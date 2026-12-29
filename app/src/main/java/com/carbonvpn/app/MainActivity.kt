@@ -304,6 +304,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen.setOnExitAnimationListener { it.remove() }
         }
+        android.util.Log.d("Roya/Typography", "vc48 exact MiSans typography applied through Noir/Glass/Roya render paths")
         android.util.Log.d("Roya/Vc45", "2.5.13.15 URnetwork and Proton engines removed")
         android.util.Log.d("Roya/Vc42", "2.5.13.12 multi-select buttons even gaps inside card; Persian settings Roya VPN right-aligned above version; server exit-country flags always shown; Developed block exact picked values; sublink real server counts; engine sublink names English; text-field hints inside box, errors below, keyboard-safe; Mozilla multi-account stored separately and switchable; Telegram proxy live fetch via channel mirrors")
         android.util.Log.d("Roya/Splash", "2.5.13.9 single splash: RoyaSplash first, system splash icon transparent")
