@@ -263,9 +263,9 @@ fun glassColorScheme(c: GlassColors): ColorScheme {
             onTertiary = white,
             tertiaryContainer = lerp(white, c.green, 0.18f),
             onTertiaryContainer = lerp(c.green, Color.Black, 0.5f),
-            background = Color(0xFFF2F2F7),
+            background = Color.White, // Roya vc49 pure white page
             onBackground = Color.Black,
-            surface = Color(0xFFF2F2F7),
+            surface = Color.White,
             onSurface = Color.Black,
             surfaceVariant = Color(0xFFE5E5EA),
             onSurfaceVariant = Color(0xFF8A8A8E),
