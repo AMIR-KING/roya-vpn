@@ -275,7 +275,7 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .androidx.compose.ui.draw.shadow(7.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f))
+                .shadow(7.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f))
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
