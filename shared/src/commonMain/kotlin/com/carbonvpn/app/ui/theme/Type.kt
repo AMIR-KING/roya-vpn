@@ -186,11 +186,44 @@ private fun persianTypography(f: FontFamily = estedadFamily(), d: FontFamily = f
 /** HyperOS system font (MiSans Arabic UI), bundled so every phone shows the same. */
 @Composable
 fun misansFamily() = FontFamily(
+    // Bundled MiSans weights: Light, Regular, Medium, DemiBold (=SemiBold W600), Bold, Heavy.
+    Font(Res.font.misans_regular, FontWeight.Light),
     Font(Res.font.misans_regular, FontWeight.Normal),
     Font(Res.font.misans_medium, FontWeight.Medium),
     Font(Res.font.misans_semibold, FontWeight.SemiBold),
     Font(Res.font.misans_bold, FontWeight.Bold),
+    Font(Res.font.misans_bold, FontWeight.Black),
 )
+
+/** Exact picked MiSans typography, app-wide. Letter spacing is English-only, never Persian. */
+@Composable
+private fun misansTypography(language: String): Typography {
+    val f = misansFamily()
+    val en = language != "fa"
+    fun track(v: Float) = if (en) v.sp else 0.sp
+    return expressiveTypography(
+        displayLarge = style(f, FontWeight.SemiBold, 31.sp, 38.75.sp, track(-0.3f)),
+        displayMedium = style(f, FontWeight.SemiBold, 28.sp, 35.sp, track(-0.25f)),
+        displaySmall = style(f, FontWeight.SemiBold, 25.sp, 31.25.sp, track(-0.2f)),
+        headlineLarge = style(f, FontWeight.SemiBold, 25.sp, 31.25.sp, track(-0.2f)),
+        headlineMedium = style(f, FontWeight.SemiBold, 22.sp, 27.5.sp, track(-0.15f)),
+        headlineSmall = style(f, FontWeight.SemiBold, 19.sp, 23.75.sp, track(-0.1f)),
+        titleLarge = style(f, FontWeight.SemiBold, 17.sp, 21.25.sp),
+        titleMedium = style(f, FontWeight.SemiBold, 15.5.sp, 19.38.sp),
+        titleSmall = style(f, FontWeight.SemiBold, 15.sp, 18.75.sp),
+        bodyLarge = style(f, FontWeight.Normal, 14.sp, 16.8.sp),
+        bodyMedium = style(f, FontWeight.Normal, 12.5.sp, 15.sp),
+        bodySmall = style(f, FontWeight.Normal, 11.5.sp, 13.8.sp),
+        labelLarge = style(f, FontWeight.Normal, 15.sp, 20.25.sp, track(0.1f)),
+        labelMedium = style(f, FontWeight.Medium, 12.sp, 15.6.sp, track(0.1f)),
+        labelSmall = style(f, FontWeight.Normal, 11.5.sp, 16.1.sp, track(0.1f)),
+        tighten = false,
+    )
+}
+
+/** Exact picked stats number style: MiSans 25sp SemiBold. */
+@Composable
+fun misansStatsStyle(): TextStyle = style(misansFamily(), FontWeight.SemiBold, 25.sp, 31.25.sp)
 
 @Composable
 fun vazirmatnFamily() = FontFamily(
@@ -253,8 +286,7 @@ fun geistMonoFamily() = FontFamily(
 
 @Composable
 private fun noirTypography(language: String, font: com.carbonvpn.app.domain.model.NoirFont): Typography =
-    if (language == "fa") persianTypography(misansFamily())
-    else latinTypography(misansFamily(), misansFamily())
+    misansTypography(language)
 
 @Composable
 fun fontFamilyOf(font: UiFont): FontFamily? = when (font) {
@@ -273,6 +305,4 @@ fun typographyFor(
     design: AppDesign = AppDesign.Noir,
     font: UiFont = UiFont.Auto,
     noirFont: com.carbonvpn.app.domain.model.NoirFont = com.carbonvpn.app.domain.model.NoirFont.Archivo,
-): Typography =
-    if (language == "fa") persianTypography(misansFamily())
-    else latinTypography(misansFamily(), misansFamily())
+): Typography = misansTypography(language)
