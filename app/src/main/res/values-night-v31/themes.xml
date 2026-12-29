@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Carbon" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/carbon_window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">#F4F8FD</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#00000000</item>
+    </style>
+    <style name="Theme.Carbon.IconBlue" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconGreen" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconPurple" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconRed" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconGold" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconPink" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconTurquoise" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconOrange" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconWhite" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconMask" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconBlack" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+    <style name="Theme.Carbon.IconBird" parent="Theme.Carbon">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+    </style>
+</resources>

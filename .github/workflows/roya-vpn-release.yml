@@ -1,0 +1,98 @@
+name: roya-vpn-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read version
+        id: v
+        run: |
+          echo "name=$(grep '^carbon.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "code=$(grep '^carbon.versionCode=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      # Custom Roya native engines are not in git and are not fetched by
+      # tools/get-cores.sh. They ship as one bundle on a private release of
+      # this same repository and are downloaded with the job token only.
+      - name: Fetch private native cores bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download native-cores-v1 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'roya-native-arm64.zip' --pattern 'roya-native-arm64.zip.sha256'
+          sha256sum -c roya-native-arm64.zip.sha256
+          unzip -q -o roya-native-arm64.zip
+          rm -f roya-native-arm64.zip roya-native-arm64.zip.sha256
+          test -s app/libs/zedcore.aar
+          for lib in libaether.so libconjure.so libgeph.so libhev-socks5-tunnel.so \
+                     liblantern.so libobfs4proxy.so libopenconnect.so libsnispoof.so \
+                     libtor.so libxray.so libzedscan.so \
+                     libzeptun-jni.so; do
+            test -s "app/src/main/jniLibs/arm64-v8a/$lib"
+          done
+          test -s app/geo/geoip.dat
+          test -s app/geo/geosite.dat
+
+      - name: Unlock signing from encrypted secrets
+        env:
+          ROYA_KEYSTORE_BASE64: ${{ secrets.ROYA_KEYSTORE_BASE64 }}
+          ROYA_KEYSTORE_PASSWORD: ${{ secrets.ROYA_KEYSTORE_PASSWORD }}
+          ROYA_KEY_ALIAS: ${{ secrets.ROYA_KEY_ALIAS }}
+          ROYA_KEY_PASSWORD: ${{ secrets.ROYA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$ROYA_KEYSTORE_BASE64"
+          printf '%s' "$ROYA_KEYSTORE_BASE64" | base64 -d > release.keystore
+          {
+            echo "storeFile=release.keystore"
+            echo "storePassword=$ROYA_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ROYA_KEY_PASSWORD"
+            echo "keyAlias=$ROYA_KEY_ALIAS"
+          } > keystore.properties
+
+      - name: Build release APK (arm64)
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verify and name APK
+        run: |
+          set -euo pipefail
+          V='${{ steps.v.outputs.name }}'
+          C='${{ steps.v.outputs.code }}'
+          src="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+          test -s "$src"
+          mkdir -p dist
+          out="dist/RoyaVPN-$V-vc$C.apk"
+          cp "$src" "$out"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$out" > badging.txt
+          grep -q "package: name='com.royavpn.android' versionCode='$C' versionName='$V'" badging.txt
+          grep -q "native-code: 'arm64-v8a'" badging.txt
+          "$BT/apksigner" verify --print-certs "$out" > certs.txt
+          grep -qi 'SHA-256 digest: 9435e9af' certs.txt
+          sha256sum "$out" | tee "$out.sha256"
+          ls -l dist
+
+      - name: Forget signing material
+        if: always()
+        run: shred -u release.keystore keystore.properties 2>/dev/null || rm -f release.keystore keystore.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoyaVPN-${{ steps.v.outputs.name }}-vc${{ steps.v.outputs.code }}
+          path: dist/*
+          retention-days: 30

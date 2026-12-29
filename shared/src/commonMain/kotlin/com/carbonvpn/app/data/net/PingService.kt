@@ -1,0 +1,286 @@
+package com.carbonvpn.app.data.net
+
+import com.carbonvpn.app.core.CoreProbe
+import com.carbonvpn.app.core.LogBus
+import com.carbonvpn.app.core.VpnManager
+import com.carbonvpn.app.domain.config.CustomConfig
+import com.carbonvpn.app.domain.config.VpnProfile
+import com.carbonvpn.app.platform.currentTimeMillis
+import com.carbonvpn.app.platform.httpGetViaSocks
+import com.carbonvpn.app.platform.httpTimedTransfer
+import com.carbonvpn.app.platform.tcpConnectMillis
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+object PingService {
+    @kotlin.concurrent.Volatile
+    var probeOptions: () -> com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions =
+        { com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions() }
+
+    private const val TCP_TIMEOUT_MS = 2_500
+
+    private const val REAL_PING_CONCURRENCY = 16
+
+    private const val GEO_CONCURRENCY = 4
+
+    const val FAILED_PING = -1
+
+    private const val PRECHECK_TIMEOUT_MS = 4_000
+
+    private const val PROBE_TIMEOUT_MS = 12_000L
+
+    private const val QUICK_FAILURE_MS = 3_000L
+
+    private const val REQUEST_PROBE_TIMEOUT_MS = 8_000
+
+    private const val CUSTOM_PROBE_CONCURRENCY = 8
+
+    private val geoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    suspend fun tcpPing(host: String, port: Int, timeoutMs: Int = TCP_TIMEOUT_MS): Long =
+        withContext(Dispatchers.IO) { tcpConnectMillis(host, port, timeoutMs) }
+
+    suspend fun realDelay(
+        profile: VpnProfile,
+        url: String = NetworkInfoRepository.DELAY_TEST_URL,
+        chainConfig: (VpnProfile) -> String? = { null },
+    ): Long = withContext(Dispatchers.IO) { measureProfile(profile, url, chainConfig) }
+
+    const val TRACE_URL = "https://www.cloudflare.com/cdn-cgi/trace"
+
+    /**
+     * The one flag source (Amir 2026-12-29): Cloudflare trace fetched INSIDE
+     * this server's own tunnel; ip/loc parsed and logged. Never guessed from
+     * name/address/GeoIP, never from the delay-test or IP-info URLs.
+     * Null = unknown = globe icon.
+     */
+    suspend fun exitCountry(profile: VpnProfile): String? = withContext(Dispatchers.IO) {
+        val connectedHere = VpnManager.status.value.state ==
+            com.carbonvpn.app.domain.model.ConnectionState.Connected &&
+            VpnManager.status.value.serverName == profile.name
+        val body: String? = when {
+            connectedHere -> VpnManager.activeSocksPort?.let { port ->
+                runCatching { httpGetViaSocks(TRACE_URL, socksPort = port) }.getOrNull()
+            }
+            profile.isCarbon || profile.needsDialCore ->
+                CarbonPing.traceFetcher?.let { f -> runCatching { f(profile) }.getOrNull() }
+            else -> null
+        }
+        if (body == null) {
+            LogBus.append("D/Roya/Flag ${profile.name} ip=? loc=? (trace unavailable)")
+            return@withContext null
+        }
+        val fields = body.lineSequence().mapNotNull {
+            val i = it.indexOf('='); if (i > 0) it.substring(0, i).trim() to it.substring(i + 1).trim() else null
+        }.toMap()
+        val ip = fields["ip"].orEmpty()
+        val loc = fields["loc"]?.uppercase()?.takeIf { it.length == 2 }
+        LogBus.append("D/Roya/Flag ${profile.name} ip=$ip loc=${loc ?: "?"}")
+        loc
+    }
+
+    suspend fun activeConnectionHealth(
+        url: String = NetworkInfoRepository.DELAY_TEST_URL,
+    ): CoreProbe.DelayOutcome = withContext(Dispatchers.IO) {
+        val first = probeActiveConnection(url)
+        if (first.ok) return@withContext first
+        if (url != NetworkInfoRepository.DELAY_TEST_URL2) {
+            val second = probeActiveConnection(NetworkInfoRepository.DELAY_TEST_URL2)
+            if (second.ok) return@withContext second
+            return@withContext CoreProbe.DelayOutcome(-1L, second.error ?: first.error)
+        }
+        first
+    }
+
+    private suspend fun probeActiveConnection(url: String): CoreProbe.DelayOutcome {
+        // The felt round trip first: a fresh HTTPS connection adds its handshakes (3-4x on a far tunnel).
+        runCatching { CoreProbe.warmDelay(url) }.getOrDefault(-1L).let { if (it > 0) return CoreProbe.DelayOutcome(it, null) }
+        if (runsXrayCore(VpnManager.activeKind.value)) {
+            return runCatching { CoreProbe.measureDelayDetailed(url) }
+                .getOrElse { CoreProbe.DelayOutcome(-1L, it.message) }
+        }
+        return runCatching {
+            val timing = httpTimedTransfer(
+                url,
+                socksPort = VpnManager.activeSocksPort,
+                upload = false,
+                uploadBytes = 0,
+                connectTimeoutMs = REQUEST_PROBE_TIMEOUT_MS,
+                readTimeoutMs = REQUEST_PROBE_TIMEOUT_MS,
+            )
+            CoreProbe.DelayOutcome((timing.ttfbNanos / 1_000_000).coerceAtLeast(1), null)
+        }.getOrElse { CoreProbe.DelayOutcome(-1L, it.message ?: it.toString()) }
+    }
+
+    fun runsXrayCore(kind: String?): Boolean =
+        kind == null || kind == VpnManager.KIND_XRAY || kind == VpnManager.KIND_SNISPOOF ||
+            kind == VpnManager.KIND_CROSS_CHAIN
+
+    suspend fun realDelayOfActiveConnection(
+        url: String = NetworkInfoRepository.DELAY_TEST_URL,
+    ): Long = withContext(Dispatchers.IO) {
+        val warm = runCatching { CoreProbe.warmDelay(url) }.getOrDefault(-1L)
+        if (warm > 0) return@withContext warm
+        val viaCore = runCatching { CoreProbe.measureDelay(url) }.getOrDefault(-1L)
+        if (viaCore > 0) return@withContext viaCore
+
+        if (url != NetworkInfoRepository.DELAY_TEST_URL2) {
+            val viaSecond =
+                runCatching { CoreProbe.measureDelay(NetworkInfoRepository.DELAY_TEST_URL2) }
+                    .getOrDefault(-1L)
+            if (viaSecond > 0) return@withContext viaSecond
+        }
+
+        if (VpnManager.activeSocksPort != null) return@withContext -1L
+        val host = url.substringAfter("://", url).substringBefore('/').substringBefore(':')
+        val port = if (url.startsWith("http://", true)) 80 else 443
+        if (host.isBlank()) -1L else runCatching { tcpConnectMillis(host, port, TCP_TIMEOUT_MS) }
+            .getOrDefault(-1L)
+    }
+
+    suspend fun measureAll(
+        profiles: List<VpnProfile>,
+        useRealDelay: Boolean,
+
+        concurrency: Int = REAL_PING_CONCURRENCY,
+        delayUrl: String = NetworkInfoRepository.DELAY_TEST_URL,
+
+        chainConfig: (VpnProfile) -> String? = { null },
+        detectCountry: Boolean = false,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+        onResult: (id: String, ms: Int?, countryCode: String?) -> Unit,
+
+    ) = withContext(Dispatchers.IO) {
+        val realPermits = concurrency.takeIf { it in 1..128 } ?: REAL_PING_CONCURRENCY
+        val url = delayUrl.ifBlank { NetworkInfoRepository.DELAY_TEST_URL }
+        val permits = Semaphore(if (useRealDelay) realPermits else realPermits * 2)
+
+        val customPermits = Semaphore(minOf(realPermits, CUSTOM_PROBE_CONCURRENCY))
+        val geoPermits = Semaphore(GEO_CONCURRENCY)
+        val carbonPermits = Semaphore(CarbonPing.CONCURRENCY)
+        val carbonProbe = CarbonPing.prober
+
+        val targets = profiles.filterNot { p ->
+            val real = p.unsealed()
+            (real.isManagedTunnel && !real.isSingBoxConfig) || real.isDnsBasedTunnel ||
+                com.carbonvpn.app.domain.config.CarbonBuiltIns.isAuto(p)
+        }
+        val total = targets.size
+        var done = 0
+        val doneLock = Semaphore(1)
+        onProgress(0, total)
+        targets.map { profile ->
+            launch(Dispatchers.IO) {
+                val heavy = useRealDelay || profile.isProxyChain
+                val pool = if (heavy && profile.isCustom) customPermits else permits
+                suspend fun attempt(): Long =
+                    if (profile.isCarbon || (profile.needsDialCore && (useRealDelay || profile.isProxyChain))) {
+                        // Carbon's engines are measured by starting them; there is no host to ping.
+                        if (carbonProbe == null) -1L
+                        else carbonPermits.withPermit { runCatching { carbonProbe(profile, url) }.getOrDefault(-1L) }
+                    } else pool.withPermit {
+                        if (heavy) measureProfile(profile, url, chainConfig)
+                        else tcpPing(profile.address, profile.port)
+                    }
+                // The connected server is measured through its live tunnel first:
+                // a server that is really working must never show as disconnected.
+                val connectedHere = VpnManager.status.value.state ==
+                    com.carbonvpn.app.domain.model.ConnectionState.Connected &&
+                    VpnManager.status.value.serverName == profile.name
+                var ms = if (connectedHere) {
+                    runCatching { activeConnectionHealth(url).ms }.getOrDefault(-1L)
+                } else -1L
+                if (ms <= 0) ms = attempt()
+                if (ms <= 0) ms = attempt() // one retry: a single timeout is not a dead server
+
+                val latency = when {
+                    ms > 0 -> ms.toInt()
+                    connectedHere && (profile.lastPingMs ?: 0) > 0 -> profile.lastPingMs!!
+                    else -> FAILED_PING
+                }
+                LogBus.append("I/Roya/Ping ${profile.name} -> ${latency}ms connected=$connectedHere")
+
+                onResult(profile.id, latency, profile.countryCode)
+                doneLock.withPermit { onProgress(++done, total) }
+
+                if (detectCountry && latency > 0) {
+                    geoScope.launch {
+                        val country = geoPermits.withPermit { exitCountry(profile) }
+                        if (country != null) onResult(profile.id, latency, country)
+                    }
+                }
+            }
+        }.joinAll()
+    }
+
+    private suspend fun measureProfile(
+        profile: VpnProfile,
+        url: String,
+        chainConfig: (VpnProfile) -> String? = { null },
+    ): Long {
+        // These run on an engine of their own; the usual core would test something else.
+        if (profile.isCarbon || profile.needsDialCore) {
+            return CarbonPing.prober?.let { probe -> runCatching { probe(profile, url) }.getOrDefault(-1L) } ?: -1L
+        }
+        val config = if (profile.isProxyChain) {
+            chainConfig(profile) ?: return -1L
+        } else {
+            if (shouldPrecheck(profile)) {
+                if (tcpConnectMillis(profile.address, profile.port, PRECHECK_TIMEOUT_MS) < 0) return -1L
+            }
+
+            runCatching { profile.unsealed().toXrayConfigJson(options = probeOptions(), forSpeedtest = true) }.getOrElse { return -1L }
+        }
+        val started = currentTimeMillis()
+        val first = probeWithTimeout(profile, config, url)
+        if (first >= 0 || currentTimeMillis() - started > QUICK_FAILURE_MS) return first
+        return probeWithTimeout(profile, config, url)
+    }
+
+    fun shouldPrecheck(profile: VpnProfile): Boolean {
+        if (profile.address.isBlank() || profile.address == "-") return false
+        if (profile.port !in 1..65535) return false
+        if (profile.isCustom) {
+            val raw = profile.rawPayload() ?: return false
+            return CustomConfig.tcpProbeable(raw)
+        }
+
+        (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.SingBox)?.let { src ->
+            val servers = com.carbonvpn.app.domain.config.SingBoxJson.servers(src.json)
+            val server = servers.firstOrNull() ?: return false
+            return !server.udp && !src.json.contains("\"detour\"")
+        }
+        if (profile.isSingBoxConfig) return false
+        return profile.protocol !in UDP_OUTBOUND_PROTOCOLS
+    }
+
+    private val UDP_OUTBOUND_PROTOCOLS = setOf("WIREGUARD", "AMNEZIAWG", "HYSTERIA", "MASQUE", "IKEV2")
+
+    private suspend fun probeWithTimeout(profile: VpnProfile, config: String, url: String): Long =
+        withContext(Dispatchers.IO) {
+            val job = async(Dispatchers.IO) {
+                runCatching { CoreProbe.measureOutboundDelay(config, url) }
+                    .getOrElse {
+                        LogBus.append("W/PingService real delay failed for ${profile.name}: ${it.message}")
+                        -1L
+                    }
+            }
+            val measured = withTimeoutOrNull(PROBE_TIMEOUT_MS) { job.await() }
+            if (measured != null && measured >= 0) {
+                LogBus.append("D/PingService real delay ${profile.name}: ${measured}ms")
+            }
+            measured ?: run {
+                job.cancel()
+                LogBus.append("W/PingService real delay timed out for ${profile.name}")
+                -1L
+            }
+        }
+}

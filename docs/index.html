@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carbon 4 — کلاینت رایگان ضدفیلتر اندروید</title>
+  <meta name="description" content="کربن ۴: کلاینت رایگان و متن‌باز ضدفیلتر برای اندروید با ده طراحی، موتورهای اختصاصی، سرورهای موزیلا و اشتراک VPN. Carbon 4: free, open-source anti-censorship VPN for Android." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Carbon 4 — free anti-censorship VPN for Android" />
+  <meta property="og:description" content="Ten designs, Carbon's own engines, Mozilla servers, real ping and VPN sharing. No account, no ads, open source." />
+  <meta property="og:image" content="https://sinamp00.github.io/Carbon/assets/og-image.png" />
+  <meta property="og:url" content="https://sinamp00.github.io/Carbon/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    // Chrome's "Desktop site" lays the page out 980px wide on a phone; zoom back to the real width.
+    (function () {
+      var sw = screen.width;
+      if (sw && sw < 700 && window.innerWidth > sw * 1.5) {
+        document.documentElement.style.zoom = String(window.innerWidth / sw);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=421" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Carbon">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" />
+        <path transform="translate(-8.96 -8.96) scale(0.08)" d="M400.93 274.96H636.21L708.02 362.25H400.93V660H708.02L636.21 749.04H315.98V362.25Z" />
+      </svg>
+      <span>Carbon</span>
+    </a>
+    <nav class="links">
+      <a href="#designs" data-i18n="nav_designs">طراحی‌ها</a>
+      <a href="#logos" data-i18n="nav_logos">لوگوها</a>
+      <a href="#new" data-i18n="nav_new">تازه‌ها</a>
+      <a href="#engines" data-i18n="nav_engines">موتورها</a>
+      <a href="#download" data-i18n="nav_download">دانلود</a>
+      <a href="https://github.com/sinamp00/Carbon" rel="noopener">GitHub</a>
+    </nav>
+    <button id="lang" class="chip mono" type="button">EN</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="matrix" aria-hidden="true"></div>
+      <div class="board" aria-label="Carbon 4">
+        <span>C</span><span>A</span><span>R</span><span>B</span><span>O</span><span>N</span><span class="four">4</span>
+      </div>
+      <h1 data-i18n="hero_title">کلاینت رایگان ضدفیلتر اندروید</h1>
+      <p class="lead" data-i18n="hero_lead">ده طراحی، موتورهای اختصاصی کربن، سرورهای موزیلا و پینگ واقعی. بدون حساب، بدون تبلیغ، متن‌باز.</p>
+      <div class="cta">
+        <a id="cta-apk" class="btn primary" href="https://github.com/sinamp00/Carbon/releases/latest">
+          <span data-i18n="cta_download">دانلود کربن ۴</span>
+        </a>
+        <a class="btn" href="https://t.me/Carbon_git" rel="noopener" data-i18n="cta_telegram">کانال تلگرام</a>
+        <a class="btn" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.carbonvpn.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsinamp00%2FCarbon%22%2C%22author%22%3A%22sinamp00%22%2C%22name%22%3A%22Carbon%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22Free%2C%20open-source%20anti-censorship%20VPN%20for%20Android.%5C%22%7D%22%7D" rel="noopener" data-i18n="cta_obtainium">نصب و آپدیت خودکار با اوبتینیوم</a>
+      </div>
+      <p id="cta-meta" class="meta mono">ARM64 · v4.2.1</p>
+      <dl class="stats">
+        <div><dt class="mono" data-i18n="stat_version">نسخه</dt><dd id="stat-version" dir="ltr">4.2.1</dd></div>
+        <div><dt class="mono" data-i18n="stat_downloads">دانلود</dt><dd id="stat-downloads" dir="ltr">150+</dd></div>
+        <div><dt class="mono" data-i18n="stat_stars">ستاره</dt><dd id="stat-stars" dir="ltr">5</dd></div>
+        <div><dt class="mono" data-i18n="stat_license">مجوز</dt><dd dir="ltr">AGPL-3.0</dd></div>
+      </dl>
+    </section>
+
+    <section id="designs" class="block designs" data-look="noir">
+      <h2 class="label mono" data-i18n="designs_title">یک برنامه، ده چهره</h2>
+      <p class="sub" data-i18n="designs_sub">هر طراحی همهٔ برنامه را عوض می‌کند: صفحهٔ اصلی، نقشه، دکمه‌ها و پیام‌ها. یکی را بزنید و ببینید.</p>
+      <div class="stage">
+        <div class="picker" id="looks" role="tablist"></div>
+        <div class="phones">
+          <figure class="phone"><img id="look-home" src="assets/looks/noir-home.webp" alt="" width="540" height="1130" /></figure>
+          <figure class="phone second"><img id="look-settings" src="assets/looks/noir-settings.webp" alt="" width="540" height="1130" loading="lazy" /></figure>
+        </div>
+        <div class="about">
+          <h3 id="look-name"></h3>
+          <p id="look-text"></p>
+        </div>
+      </div>
+      <div class="maps">
+        <figure><img src="assets/looks/map-blocks.webp" alt="" loading="lazy" width="760" height="543" /><figcaption data-i18n="map_blocks">نقشهٔ بلوکی</figcaption></figure>
+        <figure><img src="assets/looks/map-xp.webp" alt="" loading="lazy" width="760" height="543" /><figcaption data-i18n="map_xp">اطلس ایکس‌پی</figcaption></figure>
+        <figure><img src="assets/looks/map-arcade.webp" alt="" loading="lazy" width="760" height="543" /><figcaption data-i18n="map_arcade">نقشهٔ ۸ بیتی</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="logos" class="block">
+      <h2 class="label mono" data-i18n="logos_title">لوگوی دلخواه خودتان</h2>
+      <p class="sub" data-i18n="logos_sub">سه‌بعدی، میم، فوتبالی و ترندهای روز. آیکن کربن روی گوشی را هر وقت خواستید عوض کنید.</p>
+      <div class="logos" id="logo-grid"></div>
+      <button class="btn small" id="logos-more" type="button"></button>
+    </section>
+
+    <section id="new" class="block">
+      <h2 class="label mono" data-i18n="new_title">تازه‌های کربن ۴</h2>
+      <div class="grid" id="news"></div>
+    </section>
+
+    <section id="engines" class="block">
+      <h2 class="label mono" data-i18n="engines_title">موتورها</h2>
+      <p class="sub" data-i18n="engines_sub">هر موتور راه دیگری برای عبور از فیلتر است. «آی‌پی خارج» یعنی سایت‌ها شما را در کشور دیگری می‌بینند؛ «آی‌پی ثابت» یعنی فقط فیلتر دور زده می‌شود.</p>
+      <ul class="engines" id="engine-list"></ul>
+    </section>
+
+    <section id="share" class="block">
+      <h2 class="label mono" data-i18n="share_title">اشتراک VPN</h2>
+      <p class="sub" data-i18n="share_body">دستگاه‌های وصل به هات‌اسپات یا کابل USB از همین VPN استفاده می‌کنند. با روت بدون هیچ تنظیمی؛ بدون روت با پراکسی روی پورت 8899.</p>
+    </section>
+
+    <section id="download" class="block">
+      <h2 class="label mono" data-i18n="download_title">دانلود</h2>
+      <p class="sub" data-i18n="download_sub">کربن ۴ روی کربن ۳ نصب می‌شود؛ لازم نیست اول آن را پاک کنید.</p>
+      <div class="tickets">
+        <a class="ticket" data-asset="arm64" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARM64-v8a</b><span data-i18n="t_arm64">بیشتر گوشی‌های امروزی</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="universal" href="https://github.com/sinamp00/Carbon/releases/latest"><b>Universal</b><span data-i18n="t_universal">همهٔ معماری‌ها در یک فایل</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="v7" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARMv7</b><span data-i18n="t_v7">گوشی‌ها و تی‌وی‌باکس‌های قدیمی</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="x64" href="https://github.com/sinamp00/Carbon/releases/latest"><b>x86_64</b><span data-i18n="t_x64">شبیه‌سازها و کروم‌بوک</span><small class="mono">—</small></a>
+      </div>
+      <p class="sub"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.carbonvpn.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsinamp00%2FCarbon%22%2C%22author%22%3A%22sinamp00%22%2C%22name%22%3A%22Carbon%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22Free%2C%20open-source%20anti-censorship%20VPN%20for%20Android.%5C%22%7D%22%7D" rel="noopener" data-i18n="obtainium_note">با اوبتینیوم نصب کنید تا آپدیت‌ها خودکار برسند.</a></p>
+      <p id="release-note" class="meta mono"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="foot_free">کربن رایگان است و همیشه رایگان می‌ماند. اگر به کارتان آمد، در گیت‌هاب به آن ستاره بدهید.</p>
+    <p class="mono"><a href="https://github.com/sinamp00/Carbon">github.com/sinamp00/Carbon</a> · <a href="https://t.me/Carbon_git">t.me/Carbon_git</a> · AGPL-3.0</p>
+  </footer>
+  <script src="app.js?v=421"></script>
+</body>
+</html>
