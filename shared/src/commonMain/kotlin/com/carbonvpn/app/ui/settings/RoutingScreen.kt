@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -516,7 +518,7 @@ private fun ToggleRow(
 
 @Composable
 private fun RoutingCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxWidth().com.carbonvpn.app.ui.components.seatedCard()) {
+    Box(Modifier.fillMaxWidth().seatedCard()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), content = content)
     }
 }
