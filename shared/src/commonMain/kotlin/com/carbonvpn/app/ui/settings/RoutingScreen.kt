@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import com.carbonvpn.app.data.assets.usesGeoFiles
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.carbonvpn.app.domain.config.RoutingMigration
@@ -108,7 +109,6 @@ fun RoutingScreen(
     var deleting by remember { mutableStateOf<RulesetItem?>(null) }
     var unlocking by remember { mutableStateOf<RulesetItem?>(null) }
     var presetOpen by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
     val duplicateMsg = stringResource(Res.string.routing_preset_duplicate)
 
     editing?.let { rule ->
@@ -249,15 +249,20 @@ fun RoutingScreen(
                 }
                 platform.geoAssets?.let { geo -> GeoFilesBanner(geo, settings) }
 
+                SectionTitle(stringResource(Res.string.routing_rules_title))
+                // Roya vc49: preset + add-rule equal size, same row, aligned;
+                // the three-dot menu beside them is deleted completely.
                 Row(
                     Modifier.fillMaxWidth().padding(top = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SectionTitle(stringResource(Res.string.routing_rules_title))
-                    Spacer(Modifier.weight(1f))
-                    Box {
-                        OutlinedButton(onClick = { presetOpen = true }) {
-                            Text(stringResource(Res.string.routing_add_preset))
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { presetOpen = true },
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                        ) {
+                            Text(stringResource(Res.string.routing_add_preset), maxLines = 1)
                         }
                         com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = presetOpen, onDismissRequest = { presetOpen = false }) {
                             RulesetPresets.all().forEachIndexed { index, preset ->
@@ -266,7 +271,6 @@ fun RoutingScreen(
                                     divider = index < RulesetPresets.all().lastIndex,
                                     onClick = {
                                         presetOpen = false
-
                                         val incoming = preset.rules()
                                         val fresh = incoming.filterNot { candidate ->
                                             rules.any { it.sameMatcher(candidate) }
@@ -278,39 +282,14 @@ fun RoutingScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Box {
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(painterResource(Res.drawable.ic_more_vert), contentDescription = null)
-                        }
-                        com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                text = stringResource(Res.string.routing_import_clipboard), icon = null, glassIcon = null,
-                                onClick = {
-                                    menuOpen = false
-                                    val decoded = platform.readClipboard()?.let { RulesetTransfer.decode(it) }
-                                    if (decoded.isNullOrEmpty()) platform.toast(importFailMsg)
-                                    else { replaceAll(decoded); platform.toast(importOkMsg) }
-                                },
-                            )
-                            com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                text = stringResource(Res.string.routing_export_clipboard), icon = null, glassIcon = null,
-                                divider = false,
-                                onClick = {
-                                    menuOpen = false
-                                    platform.copyToClipboard(RulesetTransfer.encode(rules))
-                                    platform.toast(exportOkMsg)
-                                },
-                            )
-                        }
-                    }
-                    OutlinedButton(onClick = {
-                        editing = RulesetItem(id = RulesetItem.newId())
-                    }) {
+                    OutlinedButton(
+                        onClick = { editing = RulesetItem(id = RulesetItem.newId()) },
+                        modifier = Modifier.weight(1f).height(56.dp),
+                    ) {
                         Icon(painterResource(Res.drawable.ic_add), contentDescription = null,
                             modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.routing_add_rule))
+                        Text(stringResource(Res.string.routing_add_rule), maxLines = 1)
                     }
                 }
             }
@@ -429,8 +408,10 @@ private fun RuleRow(
     }.joinToString(", ").ifBlank { stringResource(Res.string.routing_rule_no_match) }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh, // Roya/Vc43 opaque card: no see-through overlap while scrolling
+        shape = RoundedCornerShape(28.dp),
+        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        shadowElevation = 7.dp,
+        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -535,11 +516,7 @@ private fun ToggleRow(
 
 @Composable
 private fun RoutingCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh, // Roya/Vc43 opaque card: no see-through overlap while scrolling
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Box(Modifier.fillMaxWidth().com.carbonvpn.app.ui.components.seatedCard()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), content = content)
     }
 }
