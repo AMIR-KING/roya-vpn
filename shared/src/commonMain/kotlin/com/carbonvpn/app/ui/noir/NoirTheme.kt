@@ -309,18 +309,18 @@ object NoirType {
     @ReadOnlyComposable
     private fun track(latinValue: TextUnit): TextUnit = if (Noir.latin) latinValue else 0.sp
 
+    // vc48: every Noir screen renders through these styles, so they must
+    // carry the exact picked MiSans roles instead of bypassing MaterialTheme
+    // typography with their own old sizes. Call-site size arguments are kept
+    // for compatibility but no longer override the picked role.
     @Composable
     @ReadOnlyComposable
-    private fun lines(latin: Double, persian: Double): TextUnit = if (Noir.latin) latin.em else persian.em
-
-    @Composable
-    @ReadOnlyComposable
-    fun hero(size: TextUnit = 44.sp): TextStyle = TextStyle(
+    fun hero(size: TextUnit = 31.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = size,
-        lineHeight = lines(1.04, 1.45),
-        letterSpacing = track((-0.045).em),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 31.sp,
+        lineHeight = 38.75.sp,
+        letterSpacing = track((-0.3).sp),
         lineHeightStyle = centered,
     )
 
@@ -328,41 +328,41 @@ object NoirType {
     @ReadOnlyComposable
     fun title(size: TextUnit = 22.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
-        fontWeight = FontWeight.Bold,
-        fontSize = size,
-        lineHeight = lines(1.15, 1.5),
-        letterSpacing = track((-0.025).em),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 27.5.sp,
+        letterSpacing = track((-0.15).sp),
         lineHeightStyle = centered,
     )
 
     @Composable
     @ReadOnlyComposable
-    fun headline(size: TextUnit = 17.sp): TextStyle = TextStyle(
+    fun headline(size: TextUnit = 15.5.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = FontWeight.Bold,
-        fontSize = size,
-        lineHeight = lines(1.25, 1.55),
-        letterSpacing = track((-0.01).em),
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.5.sp,
+        lineHeight = 19.38.sp,
         lineHeightStyle = centered,
     )
 
     @Composable
     @ReadOnlyComposable
-    fun body(size: TextUnit = 15.sp, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
+    fun body(size: TextUnit = 14.sp, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size,
-        lineHeight = lines(1.4, 1.7),
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 16.8.sp,
         lineHeightStyle = centered,
     )
 
     @Composable
     @ReadOnlyComposable
-    fun label(size: TextUnit = 14.sp, weight: FontWeight = FontWeight.SemiBold): TextStyle = TextStyle(
+    fun label(size: TextUnit = 15.sp, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size,
-        lineHeight = lines(1.25, 1.55),
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 20.25.sp,
+        letterSpacing = track(0.1.sp),
         lineHeightStyle = centered,
     )
 
@@ -370,42 +370,51 @@ object NoirType {
     @ReadOnlyComposable
     fun caption(size: TextUnit = 12.sp, weight: FontWeight = FontWeight.Medium): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size,
-        lineHeight = lines(1.3, 1.6),
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 15.6.sp,
+        letterSpacing = track(0.1.sp),
         lineHeightStyle = centered,
     )
 
     @Composable
     @ReadOnlyComposable
-    fun eyebrow(size: TextUnit = 11.sp): TextStyle = TextStyle(
+    fun eyebrow(size: TextUnit = 11.5.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.5.sp,
+        lineHeight = 16.1.sp,
+        letterSpacing = track(0.1.sp),
+        lineHeightStyle = centered,
+    )
+
+    @Composable
+    @ReadOnlyComposable
+    fun mono(size: TextUnit = 12.5.sp, weight: FontWeight = FontWeight.Normal): TextStyle =
+        if (size.value >= 20f) TextStyle(
+            fontFamily = Noir.fonts.mono,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 25.sp,
+            lineHeight = 31.25.sp,
+            fontFeatureSettings = "tnum",
+            lineHeightStyle = centered,
+        ) else TextStyle(
+            fontFamily = Noir.fonts.mono,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.5.sp,
+            lineHeight = 15.sp,
+            fontFeatureSettings = "tnum",
+            lineHeightStyle = centered,
+        )
+
+    @Composable
+    @ReadOnlyComposable
+    fun wide(size: TextUnit = 25.sp, weight: FontWeight = FontWeight.SemiBold): TextStyle = TextStyle(
+        fontFamily = Noir.fonts.wide,
         fontWeight = FontWeight.SemiBold,
         fontSize = size,
-        lineHeight = lines(1.3, 1.6),
-        letterSpacing = track(0.12.em),
-        lineHeightStyle = centered,
-    )
-
-    @Composable
-    @ReadOnlyComposable
-    fun mono(size: TextUnit = 14.sp, weight: FontWeight = FontWeight.Medium): TextStyle = TextStyle(
-        fontFamily = Noir.fonts.mono,
-        fontWeight = weight,
-        fontSize = size,
-        lineHeight = 1.2.em,
-        fontFeatureSettings = "tnum",
-        lineHeightStyle = centered,
-    )
-
-    @Composable
-    @ReadOnlyComposable
-    fun wide(size: TextUnit = 26.sp, weight: FontWeight = FontWeight.ExtraBold): TextStyle = TextStyle(
-        fontFamily = Noir.fonts.wide,
-        fontWeight = weight,
-        fontSize = size,
-        lineHeight = 1.05.em,
-        letterSpacing = 0.02.em,
+        lineHeight = 1.25.em,
+        letterSpacing = track(0.02.em),
         lineHeightStyle = centered,
     )
 
