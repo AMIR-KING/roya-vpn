@@ -66,6 +66,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.roundToInt
+import com.carbonvpn.app.ui.components.seatedCard
 
 private fun glassMbps(value: Double): String = when {
     value >= 100 -> value.roundToInt().toString()
@@ -239,7 +240,7 @@ private fun Gauge(st: SpeedTestState) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 14.dp)
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -366,7 +367,7 @@ private fun ResultTile(label: String, icon: ImageVector, mbps: Double?, color: C
     val c = Glass.colors
     Column(
         modifier
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

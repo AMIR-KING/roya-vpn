@@ -55,6 +55,7 @@ import com.carbonvpn.app.ui.noir.NoirType
 import com.carbonvpn.app.ui.platform.LocalPlatform
 import com.carbonvpn.app.ui.platform.mouseDragScrollVertical
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seatedCard
 
 internal val ConnDnsBlue = Color(0xFF8FD3FF)
 
@@ -103,7 +104,7 @@ fun SitesBody(sites: List<ConnSite>, anySites: Boolean, glass: Boolean, modifier
         .fillMaxSize()
         .then(
             if (glass) {
-                Modifier.com.carbonvpn.app.ui.components.seatedCard()
+                Modifier.seatedCard()
             } else {
                 Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
             },

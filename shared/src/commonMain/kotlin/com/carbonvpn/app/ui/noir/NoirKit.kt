@@ -144,6 +144,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import com.carbonvpn.app.ui.components.seatedCard
 
 object NoirShapes {
     val pill: Shape get() = RoundedCornerShape(percent = 50)
@@ -334,7 +335,7 @@ fun NoirCard(
     Column(
         modifier
             .then(if (clickable) Modifier.noirPress(interaction, pressedScale) else Modifier)
-            .then(if (color == Noir.colors.raised) Modifier.com.carbonvpn.app.ui.components.seatedCard() else Modifier.clip(shape).background(color))
+            .then(if (color == Noir.colors.raised) Modifier.seatedCard() else Modifier.clip(shape).background(color))
             .then(
                 if (clickable) {
                     Modifier.combinedClickable(
@@ -682,7 +683,7 @@ fun NoirButton(
         modifier
             .noirPress(interaction, 0.96f)
             .height(height)
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(c.text.copy(alpha = 0.07f)),
@@ -759,7 +760,7 @@ private fun NoirIconButtonImpl(
         modifier
             .noirPress(interaction, 0.9f)
             .size(size)
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),

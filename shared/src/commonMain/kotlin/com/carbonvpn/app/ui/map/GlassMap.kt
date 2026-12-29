@@ -53,6 +53,7 @@ import com.carbonvpn.app.ui.glass.glassPress
 import com.carbonvpn.app.ui.platform.appVerticalScroll
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seatedCard
 
 @Composable
 internal fun GlassMapLayout(
@@ -91,7 +92,7 @@ internal fun GlassMapLayout(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .fillMaxWidth()
                 .height(300.dp)
-                .com.carbonvpn.app.ui.components.seatedCard(),
+                .seatedCard(),
         ) {
             WorldMapCanvas(
                 countries = countries,

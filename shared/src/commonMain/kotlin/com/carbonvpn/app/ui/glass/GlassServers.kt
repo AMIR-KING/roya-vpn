@@ -61,6 +61,7 @@ import com.carbonvpn.app.shared.resources.servers_actions
 import com.carbonvpn.app.ui.roya.RoyaFlag
 import com.carbonvpn.app.ui.format.ltrIsolate
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seatedCard
 
 private const val SingBoxSuffix = " · sing-box"
 
@@ -293,7 +294,7 @@ fun GlassProviderCard(
     Column(
         modifier
             .fillMaxWidth()
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

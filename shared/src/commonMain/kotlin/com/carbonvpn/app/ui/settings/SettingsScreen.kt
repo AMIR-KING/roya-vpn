@@ -92,6 +92,7 @@ import com.carbonvpn.app.domain.config.effectiveLanSocksPort
 import com.carbonvpn.app.domain.config.effectiveLocalProxyPort
 import com.carbonvpn.app.platform.secureRandomToken
 import com.carbonvpn.app.ui.platform.appVerticalScroll
+import com.carbonvpn.app.ui.components.seatedCard
 
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
@@ -1057,7 +1058,7 @@ private fun UiPage(
                             val selected = iconMode == mode
                             Box(
                                 Modifier.weight(1f).height(48.dp)
-                                    .com.carbonvpn.app.ui.components.seatedCard()
+                                    .seatedCard()
                                     .background(if (selected) androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
                                     .clickable {
                                         val pick = "$iconDesign|$mode"

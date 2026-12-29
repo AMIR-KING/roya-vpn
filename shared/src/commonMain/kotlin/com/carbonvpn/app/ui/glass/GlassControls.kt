@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.carbonvpn.app.ui.components.seatedCard
 
 @Composable
 fun GlassSpinner(color: Color, modifier: Modifier = Modifier, animate: Boolean = true) {
@@ -148,7 +149,7 @@ fun GlassVpnCard(
         modifier
             .fillMaxWidth()
             .height(74.dp)
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .clickable(source, glassRowIndication(), role = Role.Switch, onClick = onToggle)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

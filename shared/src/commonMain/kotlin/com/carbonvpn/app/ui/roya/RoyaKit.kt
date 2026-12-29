@@ -83,6 +83,7 @@ import com.carbonvpn.app.shared.resources.ic_search
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seatedCard
 
 object RoyaShapes {
     @Composable
@@ -224,7 +225,7 @@ fun RoyaCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .royaMotif(motif ?: NoMotif, tone.content, motifSize, motifRotation, enabled = motif != null && Roya.prefs.motifs)
             .then(
                 if (onClick != null) {
@@ -328,7 +329,7 @@ fun RoyaIconButton(
                 scaleY = squash
                 alpha = if (enabled) 1f else 0.45f
             }
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

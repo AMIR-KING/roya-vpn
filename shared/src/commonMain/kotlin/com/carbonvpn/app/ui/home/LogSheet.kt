@@ -111,6 +111,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seatedCard
 
 private fun sourceOfKind(kind: String?): LogSource? = when (kind) {
     VpnManager.KIND_XRAY -> LogSource.Xray
@@ -361,7 +362,7 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                 .fillMaxSize()
                 .then(
                     if (glass) {
-                        Modifier.com.carbonvpn.app.ui.components.seatedCard()
+                        Modifier.seatedCard()
                     } else {
                         Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
                     },
