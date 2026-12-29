@@ -420,7 +420,14 @@ class AndroidPlatform(
                 // FileProvider throw and the system share sheet never opened.
                 val dir = java.io.File(context.cacheDir, "shared").apply { mkdirs() }
                 val out = java.io.File(dir, "RoyaVPN-" + com.carbonvpn.app.platform.AppInfo.versionName + ".apk")
-                src.inputStream().use { input -> out.outputStream().use { input.copyTo(it) } }
+                // Roya vc49: re-copying 164MB on every tap made the sheet look
+                // dead; reuse the identical copy, copy only when it changed.
+                if (!out.isFile || out.length() != src.length() || out.lastModified() < src.lastModified()) {
+                    val tmp = java.io.File(dir, out.name + ".tmp")
+                    src.inputStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                    if (!tmp.renameTo(out)) { tmp.copyTo(out, overwrite = true); tmp.delete() }
+                }
+                android.util.Log.d("Roya/Share", "shareAppApk ready bytes=" + out.length())
                 val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", out)
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.android.package-archive"
@@ -428,7 +435,10 @@ class AndroidPlatform(
                     clipData = android.content.ClipData.newUri(context.contentResolver, out.name, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                val chooser = Intent.createChooser(intent, null).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                val chooser = Intent.createChooser(intent, null).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    clipData = android.content.ClipData.newUri(context.contentResolver, out.name, uri)
+                }
                 mainHandler.post { context.startActivity(chooser) }
             }.onFailure {
                 com.carbonvpn.app.core.LogBus.append("E/Roya/Share app file failed: ${it.message}")
