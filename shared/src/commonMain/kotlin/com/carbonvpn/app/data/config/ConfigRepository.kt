@@ -1133,6 +1133,36 @@ class ConfigRepository(private val store: KeyValueStore) {
         return profile
     }
 
+    fun update(profile: VpnProfile) {
+        _profiles.value = _profiles.value.map { if (it.id == profile.id) profile else it }
+        persistProfiles()
+    }
+
+    fun addAether(
+        name: String,
+        settings: com.carbonvpn.app.domain.config.AetherSettings,
+        existingId: String? = null,
+    ): VpnProfile {
+        val existing = existingId?.let { id -> _profiles.value.firstOrNull { it.id == id } }
+        val profile = VpnProfile(
+            id = existing?.id ?: newId(),
+            name = name.ifBlank { "Aether" },
+            protocol = "CARBON",
+            address = "aether",
+            port = 0,
+            transportLabel = "Aether",
+            source = ProfileSource.Carbon(
+                com.carbonvpn.app.domain.config.CarbonEngineProfile("aether", aether = settings),
+            ),
+            addedAt = existing?.addedAt ?: currentTimeMillis(),
+            subscriptionId = com.carbonvpn.app.domain.config.CarbonBuiltIns.engineId("aether"),
+        )
+        _profiles.value = listOf(profile) + _profiles.value.filterNot { it.id == profile.id }
+        persistProfiles()
+        setActive(profile.id)
+        return profile
+    }
+
     fun duplicate(profile: VpnProfile, nameSuffix: String): VpnProfile {
         val copy = profile.copy(
             id = newId(),
