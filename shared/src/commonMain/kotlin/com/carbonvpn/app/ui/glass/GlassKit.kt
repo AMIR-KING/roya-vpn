@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.glass
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -557,7 +559,7 @@ fun GlassGroup(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding)
-            .com.carbonvpn.app.ui.components.seatedCard()
+            .seatedCard()
             .drawWithContent {
                 drawContent()
                 val start = inset.toPx()
