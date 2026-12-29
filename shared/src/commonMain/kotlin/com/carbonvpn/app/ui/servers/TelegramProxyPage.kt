@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,7 +88,7 @@ private fun ProxyCard(look: AiLook, content: @Composable () -> Unit) {
     // thin border, 22dp corner, 16dp padding).
     Column(
         Modifier.fillMaxWidth().padding(vertical = 10.dp)
-            .com.carbonvpn.app.ui.components.seatedCard().padding(16.dp),
+            .seatedCard().padding(16.dp),
     ) { content() }
 }
 
