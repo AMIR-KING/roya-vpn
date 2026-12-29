@@ -1058,7 +1058,7 @@ fun ServersScreen(
                 val tabWidth = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 32.dp - 16.dp) / 3
                 androidx.compose.foundation.lazy.LazyRow(
                     state = groupRow,
-                    contentPadding = PaddingValues(horizontal = if (noir) 16.dp else 20.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp), // Roya vc49: (maxWidth-16dp)/3, exactly 3 complete
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
