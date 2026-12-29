@@ -142,50 +142,24 @@ object RoyaMetrics {
 
 object RoyaType {
     @Composable
-    fun display(): TextStyle {
-        val (size, line) = when (Roya.prefs.title) {
-            RoyaTitle.Huge -> 24 to 30
-            RoyaTitle.Large -> 24 to 30
-            RoyaTitle.Compact -> 24 to 30
-        }
-        return MaterialTheme.typography.displayMedium.copy(
-            fontSize = size.sp,
-            lineHeight = line.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = if (Roya.latin) (-size * 0.033f).sp else 0.sp,
-        )
-    }
+    fun display(): TextStyle = MaterialTheme.typography.displayLarge
 
     @Composable
-    fun title(size: TextUnit, tight: Boolean = true): TextStyle = MaterialTheme.typography.titleLarge.copy(
-        fontSize = size,
-        lineHeight = size * 1.18f,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = if (Roya.latin && tight) (-size.value * 0.022f).sp else 0.sp,
-    )
+    fun title(size: TextUnit, tight: Boolean = true): TextStyle = MaterialTheme.typography.headlineMedium
 
     @Composable
-    fun caption(): TextStyle = MaterialTheme.typography.labelMedium.copy(
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = if (Roya.latin) 0.9.sp else 0.sp,
-    )
+    fun caption(): TextStyle = MaterialTheme.typography.labelMedium
 
     @Composable
-    fun number(size: TextUnit, weight: FontWeight = FontWeight.SemiBold): TextStyle = MaterialTheme.typography.titleLarge.copy(
-        fontSize = size,
-        lineHeight = size * 1.08f,
-        fontWeight = weight,
-        fontFeatureSettings = "tnum",
-        letterSpacing = if (Roya.latin) (-size.value * 0.025f).sp else 0.sp,
-    )
+    fun number(size: TextUnit, weight: FontWeight = FontWeight.SemiBold): TextStyle =
+        if (size.value >= 20f) com.carbonvpn.app.ui.theme.misansStatsStyle()
+        else MaterialTheme.typography.titleMedium
 
     @Composable
-    fun body(): TextStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp)
+    fun body(): TextStyle = MaterialTheme.typography.bodyLarge
 
     @Composable
-    fun rowTitle(): TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+    fun rowTitle(): TextStyle = MaterialTheme.typography.titleMedium
 }
 
 fun Modifier.royaMotif(
