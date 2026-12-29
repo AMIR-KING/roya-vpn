@@ -134,13 +134,13 @@ import com.carbonvpn.app.ui.noir.NoirSettingsSwitchRow
 
 private const val DisabledAlpha = 0.38f
 private val SegmentGap = 2.dp
-private val SegmentOuter = 26.dp
+private val SegmentOuter = 28.dp
 private val SegmentInner = 6.dp
 private val PressedRadius = 22.dp
 private val HoveredRadius = 12.dp
 
 @Composable
-fun segmentColor(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
+fun segmentColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White // Roya vc49 seated card
 
 @Composable
 private fun choiceIdleColor(): Color {
@@ -215,7 +215,7 @@ fun SettingsGroup(
     }
     Column(modifier.fillMaxWidth().padding(top = if (title == null) 14.dp else 6.dp)) {
         if (title != null) SettingsGroupLabel(title)
-        SegmentedColumn(Modifier.fillMaxWidth().padding(horizontal = inset), content)
+        Box(Modifier.fillMaxWidth().padding(horizontal = inset).com.carbonvpn.app.ui.components.seatedCard()) { SegmentedColumn(Modifier.fillMaxWidth(), content) }
     }
 }
 
