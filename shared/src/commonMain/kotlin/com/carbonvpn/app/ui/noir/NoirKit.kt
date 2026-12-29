@@ -672,25 +672,20 @@ fun NoirButton(
 ) {
 
     val c = Noir.colors
-    val (bg, fg) = when (kind) {
-        NoirButtonKind.Primary -> c.chalk to c.onChalk
-        NoirButtonKind.Accent -> c.accent to c.onAccent
-        NoirButtonKind.Secondary -> c.raised2 to c.text
-        NoirButtonKind.Ghost -> Color.Transparent to c.text
-        NoirButtonKind.Danger -> c.bad.copy(alpha = 0.14f) to c.bad
+    val fg = when (kind) {
+        NoirButtonKind.Danger -> c.bad
+        NoirButtonKind.Accent -> c.accent
+        else -> c.text
     }
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier
             .noirPress(interaction, 0.96f)
             .height(height)
-            .clip(NoirShapes.pill)
-            .background(bg)
-            .then(if (kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent) Modifier.pixelBevel() else Modifier)
-            .then(if (kind == NoirButtonKind.Ghost) Modifier.border(noirHair, c.line2, NoirShapes.pill) else Modifier)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .combinedClickable(
                 interactionSource = interaction,
-                indication = noirHighlight(if (kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent) Color.Black.copy(alpha = 0.1f) else c.text.copy(alpha = 0.07f)),
+                indication = noirHighlight(c.text.copy(alpha = 0.07f)),
                 enabled = enabled && !busy,
                 role = Role.Button,
                 onLongClick = onLongClick,
@@ -764,9 +759,7 @@ private fun NoirIconButtonImpl(
         modifier
             .noirPress(interaction, 0.9f)
             .size(size)
-            .shadow(6.dp, RoundedCornerShape(14.dp))
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF0A84FF))
+            .com.carbonvpn.app.ui.components.seatedCard()
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),

@@ -328,8 +328,7 @@ fun RoyaIconButton(
                 scaleY = squash
                 alpha = if (enabled) 1f else 0.45f
             }
-            .clip(CircleShape)
-            .background(container)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

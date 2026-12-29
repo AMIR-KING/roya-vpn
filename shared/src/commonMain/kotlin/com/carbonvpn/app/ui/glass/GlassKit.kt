@@ -239,7 +239,7 @@ fun GlassCircleButton(
         modifier
             .glassPress(source)
             .size(size)
-            .glassChrome(c, CircleShape, backdrop, tilt = tilt)
+            .seatedCard()
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
@@ -310,7 +310,7 @@ fun GlassCapsuleButton(
         modifier
             .glassPress(source)
             .height(32.dp)
-            .glassChrome(c, GlassShapes.capsule, elevated = false)
+            .seatedCard()
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .padding(start = if (icon != null) 10.dp else 14.dp, end = 12.dp),

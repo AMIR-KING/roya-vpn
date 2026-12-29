@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,8 +101,8 @@ internal fun AiSheet(title: String, onDismiss: () -> Unit, popCenter: Boolean = 
 internal fun AiButton(text: String, primary: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     when {
         Noir.active -> NoirButton(text, onClick, modifier, kind = if (primary) NoirButtonKind.Primary else NoirButtonKind.Secondary, enabled = enabled)
-        primary -> Button(onClick, modifier.height(52.dp), enabled = enabled) { Text(text, maxLines = 1) }
-        else -> FilledTonalButton(onClick, modifier.height(52.dp), enabled = enabled) { Text(text, maxLines = 1) }
+        primary -> Button(onClick, modifier.height(52.dp), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(28.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp)) { Text(text, maxLines = 1) }
+        else -> FilledTonalButton(onClick, modifier.height(52.dp), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(28.dp), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp)) { Text(text, maxLines = 1) }
     }
 }
 
