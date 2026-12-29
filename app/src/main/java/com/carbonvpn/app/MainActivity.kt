@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
         }
 
     private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> android.util.Log.d("Roya/Notif", "vc51 notification permission result granted=$granted") }
 
     private val openZsxLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -233,16 +233,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        maybeRequestNotificationPermission()
         runCatching { com.carbonvpn.app.core.Ikev2Controller.resync(this) }
         kotlin.concurrent.thread(name = "icon") {
-            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+            runCatching { com.carbonvpn.app.core.AppIcons.heal(applicationContext) }
         }
     }
 
     override fun onStop() {
         super.onStop()
         kotlin.concurrent.thread(name = "icon") {
-            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+            runCatching { com.carbonvpn.app.core.AppIcons.heal(applicationContext) }
         }
     }
 
@@ -310,7 +311,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        maybeRequestNotificationPermission()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen.setOnExitAnimationListener { it.remove() }
         }
@@ -535,14 +535,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var notificationAsked = false
+
+    // Roya vc51: ask only after the first frame is on screen (never in
+    // onCreate, where the system sheet could stick over the tour and
+    // Allow did nothing). Once per process; the sheet then closes and
+    // the tour continues underneath.
     private fun maybeRequestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        if (notificationAsked) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+            == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
+        notificationAsked = true
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                runCatching {
+                    notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+                android.util.Log.d("Roya/Notif", "vc51 notification permission requested after first frame")
             }
-        }
+        }, 900)
     }
 
     private fun toast(message: String) {
