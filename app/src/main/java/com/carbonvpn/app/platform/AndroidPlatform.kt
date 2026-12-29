@@ -416,13 +416,16 @@ class AndroidPlatform(
         Thread({
             runCatching {
                 val src = java.io.File(context.applicationInfo.sourceDir)
-                val dir = context.cacheDir
+                // file_paths.xml exposes cache/shared/ only; writing to cache root made
+                // FileProvider throw and the system share sheet never opened.
+                val dir = java.io.File(context.cacheDir, "shared").apply { mkdirs() }
                 val out = java.io.File(dir, "RoyaVPN-" + com.carbonvpn.app.platform.AppInfo.versionName + ".apk")
                 src.inputStream().use { input -> out.outputStream().use { input.copyTo(it) } }
                 val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", out)
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.android.package-archive"
                     putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = android.content.ClipData.newUri(context.contentResolver, out.name, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 val chooser = Intent.createChooser(intent, null).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
