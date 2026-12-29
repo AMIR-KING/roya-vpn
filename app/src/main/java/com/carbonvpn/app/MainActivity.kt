@@ -234,6 +234,18 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         runCatching { com.carbonvpn.app.core.Ikev2Controller.resync(this) }
+        // Roya vc49: follow-phone icon re-checked on open, in background.
+        kotlin.concurrent.thread(name = "icon") {
+            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Roya vc49: and again when going to background (DONT_KILL_APP).
+        kotlin.concurrent.thread(name = "icon") {
+            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
