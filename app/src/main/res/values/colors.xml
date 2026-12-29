@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="carbon_window_bg">#F4F8FD</color>
+    <color name="carbon_window_bg">#FFFFFF</color>
     <!-- The launcher icon follows the phone's theme. -->
     <color name="icon_plate">#0A84FFFF</color>
     <color name="icon_mark">#FF0A0A0A</color>

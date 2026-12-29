@@ -35,11 +35,54 @@ class ServerlessHopException(val reason: Reason) : Exception(reason.message) {
 }
 
 object XrayJsonBuilder {
-    // Xray has no "amneziawg" outbound protocol: AWG is a wireguard
-    // outbound whose settings carry the nested "awg" object. Repair any
-    // stored/imported config that named the protocol amneziawg.
+    // Xray has no "amneziawg" outbound protocol and silently drops the
+    // AWG fields, so those configs connected with zero data. The bundled
+    // sing-box core carries amneziawg-go v3: raw amneziawg outbounds are
+    // converted to a sing-box wireguard endpoint in normalizeRawJson.
+    // This rename only repairs stored configs on other paths.
     fun normalizeAwgProtocol(json: String): String =
         json.replace("\"protocol\":\"amneziawg\"", "\"protocol\":\"wireguard\"", ignoreCase = true).replace("\"type\":\"amneziawg\"", "\"type\":\"wireguard\"", ignoreCase = true)
+
+    /** ServerConfig for a raw Xray amneziawg outbound, or null. */
+    fun awgServerOf(rawJson: String): ServerConfig? {
+        val root = runCatching { leanJson.parseToJsonElement(Jsonc.strip(rawJson)) }.getOrNull() ?: return null
+        val outbounds = when (root) {
+            is JsonArray -> root
+            is JsonObject -> root["outbounds"] as? JsonArray ?: return null
+            else -> return null
+        }
+        val ob = outbounds.mapNotNull { it as? JsonObject }.firstOrNull {
+            (it["protocol"] as? JsonPrimitive)?.content?.equals("amneziawg", true) == true
+        } ?: return null
+        val st = ob["settings"] as? JsonObject ?: return null
+        fun str(k: String) = (st[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+        val peer = (st["peers"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
+        fun pstr(k: String) = (peer[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+        val endpoint = pstr("endpoint") ?: return null
+        val host = endpoint.substringBeforeLast(':').trim('[', ']')
+        val port = endpoint.substringAfterLast(':').toIntOrNull() ?: return null
+        val awgRaw = mutableMapOf<String, String>()
+        st.forEach { (k, v) ->
+            if (AwgConfig.canonicalKey(k) != null && v is JsonPrimitive) awgRaw[k] = v.content
+        }
+        (st["awg"] as? JsonObject)?.forEach { (k, v) ->
+            if (v is JsonPrimitive) awgRaw[k] = v.content
+        }
+        return ServerConfig(
+            protocol = Protocol.AMNEZIAWG,
+            remark = (ob["tag"] as? JsonPrimitive)?.content ?: "AmneziaWG",
+            address = host,
+            port = port,
+            secretKey = str("secretKey").orEmpty(),
+            peerPublicKey = pstr("publicKey").orEmpty(),
+            preSharedKey = pstr("preSharedKey"),
+            localAddresses = (st["address"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+            allowedIps = (peer["allowedIPs"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+            wireguardMtu = str("mtu")?.toIntOrNull(),
+            wireguardKeepalive = pstr("keepAlive")?.toIntOrNull(),
+            awg = AwgConfig.from(awgRaw),
+        )
+    }
 
     private val prettyJson = Json { prettyPrint = true }
     private val leanJson = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -1156,6 +1199,10 @@ object XrayJsonBuilder {
 
         options: BuildOptions = BuildOptions(),
     ): String {
+        awgServerOf(rawJson)?.let { awg ->
+            val tag = SingBoxConvert.tagOf(awg)
+            return buildSingBox(SingBoxConvert.fragment(awg, tag), tag, options = options, forSpeedtest = forSpeedtest, socksPort = socksPort)
+        }
         val root = ImportedListeners.xray(leanJson.parseToJsonElement(Jsonc.strip(normalizeAwgProtocol(rawJson))) as JsonObject)
 
         val patched = buildJsonObject {

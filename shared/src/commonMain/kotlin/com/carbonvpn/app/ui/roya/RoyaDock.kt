@@ -1,35 +1,29 @@
 package com.carbonvpn.app.ui.roya
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -44,19 +41,28 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.carbonvpn.app.domain.model.RoyaDockLabels
 import com.carbonvpn.app.ui.navigation.TopDestination
 import com.carbonvpn.app.ui.onboarding.TourTargets
 import com.carbonvpn.app.ui.onboarding.tourTarget
+import com.carbonvpn.app.ui.theme.misansFamily
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-val RoyaDockHeight: Dp = 56.dp
-val RoyaDockMargin: Dp = 20.dp
+val RoyaDockHeight: Dp = 84.dp
+val RoyaDockMargin: Dp = 14.dp
+
+// Liquid-glass dock, exact picked code (2026-12-29): static matte glass,
+// no live blur so scrolling never lags. Colors per tab.
+private fun dockColor(dest: TopDestination): Color = when (dest) {
+    TopDestination.Home -> Color(0xFF0A84FF)
+    TopDestination.Servers -> Color(0xFFBF5AF2)
+    TopDestination.Map -> Color(0xFF30D158)
+    TopDestination.Settings -> Color(0xFFFF9F0A)
+    else -> Color(0xFF0A84FF)
+}
 
 @Composable
 fun RoyaDock(
@@ -66,100 +72,108 @@ fun RoyaDock(
     visible: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val c = Roya.colors
-    val labels = Roya.prefs.dockLabels
     val haptics = LocalHapticFeedback.current
+    val dark = Roya.colors.dark
     Box(
-        modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(bottom = RoyaDockMargin),
+        modifier.fillMaxWidth().navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
         AnimatedVisibility(
             visible = visible,
-            enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) { it * 2 } + fadeIn(),
-            exit = slideOutVertically(spring(stiffness = Spring.StiffnessMedium)) { it * 2 } + fadeOut(),
+            enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeIn(),
+            exit = slideOutVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeOut(),
         ) {
-            val shape = RoundedCornerShape(30.dp)
-            Row(
-                Modifier
-                    .shadow(10.dp, shape, ambientColor = c.ink.copy(alpha = 0.18f), spotColor = c.ink.copy(alpha = 0.18f))
+            val shape = RoundedCornerShape(26.dp)
+            Box(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .padding(bottom = 14.dp)
+                    .height(84.dp)
+                    .shadow(0.dp, shape)
                     .clip(shape)
-                    .background(c.dock)
-                    .border(1.dp, c.dockLine, shape)
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .background((if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)).copy(alpha = 0.96f)),
             ) {
-                tabs.forEach { dest ->
-                    val active = dest == current
-                    DockItem(
-                        destination = dest,
-                        active = active,
-                        showLabel = when (labels) {
-                            RoyaDockLabels.Active -> active
-                            RoyaDockLabels.Always -> true
-                            RoyaDockLabels.Never -> false
-                        },
-                        onClick = {
-                            if (!active) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSelect(dest)
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DockItem(
-    destination: TopDestination,
-    active: Boolean,
-    showLabel: Boolean,
-    onClick: () -> Unit,
-) {
-    val c = Roya.colors
-    val bg by animateColorAsState(if (active) c.lime else c.lime.copy(alpha = 0f), spring(stiffness = Spring.StiffnessMedium), label = "dock-bg")
-    val fg by animateColorAsState(if (active) c.onLime else c.muted, spring(stiffness = Spring.StiffnessMedium), label = "dock-fg")
-    val label = stringResource(destination.labelRes)
-    Row(
-        Modifier
-            .tourTarget(TourTargets.nav(destination.name))
-            .height(RoyaDockHeight - 8.dp)
-            .widthIn(min = 50.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(bg)
-            .semantics {
-                if (!showLabel) contentDescription = label
-                selected = active
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            )
-            .padding(horizontal = if (showLabel) 16.dp else 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(painterResource(destination.icon), contentDescription = null, tint = fg, modifier = Modifier.size(22.dp))
-        AnimatedVisibility(
-            visible = showLabel,
-            enter = expandHorizontally(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-            exit = shrinkHorizontally(spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
-        ) {
-            Row {
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                    color = fg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                // Static matte layer (instead of live blur)
+                Box(
+                    Modifier.matchParentSize().background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color(0xFF0A84FF).copy(alpha = 0.60f * 0.55f),
+                                Color(0xFFBF5AF2).copy(alpha = 0.60f * 0.45f),
+                                Color(0xFF30D158).copy(alpha = 0.60f * 0.45f),
+                                Color(0xFFFF9F0A).copy(alpha = 0.60f * 0.45f),
+                            ),
+                        ),
+                    ),
                 )
+                // Glass shine 0%
+                Box(
+                    Modifier.matchParentSize().background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.00f),
+                                Color.White.copy(alpha = 0.00f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+                )
+                Box(Modifier.matchParentSize().border(0.dp, Color(0xFF0A84FF).copy(alpha = 0.15f), shape))
+                Row(Modifier.fillMaxSize().padding(6.dp)) {
+                    tabs.forEach { dest ->
+                        val selected = dest == current
+                        val color = dockColor(dest)
+                        val weight by animateFloatAsState(
+                            if (selected) 1.38f else 1f,
+                            spring(dampingRatio = 0.72f, stiffness = 173f),
+                            label = "dock-weight",
+                        )
+                        val label = stringResource(dest.labelRes)
+                        Box(
+                            Modifier.weight(weight).fillMaxHeight()
+                                .tourTarget(TourTargets.nav(dest.name))
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(
+                                    if (selected) Brush.verticalGradient(
+                                        listOf(lerp(color, Color.White, 0.18f), color, lerp(color, Color.Black, 0.14f)),
+                                    ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+                                )
+                                .semantics { contentDescription = label; this.selected = selected }
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    role = Role.Tab,
+                                ) {
+                                    if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(dest)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    Modifier.size(width = 46.dp, height = 38.dp)
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)),
+                                            ),
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(painterResource(dest.icon), null, tint = Color.White, modifier = Modifier.size(26.dp))
+                                }
+                                Text(
+                                    label,
+                                    fontFamily = misansFamily(),
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) Color.White else if (dark) Color.White else Color(0xFF0B1220),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -1001,8 +1001,7 @@ private fun UiPage(
             if (iconId != null) {
                 val faIcon = androidx.compose.ui.text.intl.Locale.current.language == "fa"
                 val iconDesign = iconId!!.substringBefore("|")
-                val iconMode = iconId!!.substringAfter("|", "auto")
-                SettingsGroup(title = if (faIcon) "آیکون برنامه" else "App icon") {
+                                SettingsGroup(title = if (faIcon) "آیکون برنامه" else "App icon") {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1034,48 +1033,13 @@ private fun UiPage(
                                         com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp),
                                     )
                                     .clickable {
-                                        val pick = "$id|$iconMode"
+                                        val pick = id
                                         if (platform.setAppIcon(pick)) {
                                             iconId = pick
                                             platform.toast(if (faIcon) "آیکون برنامه عوض شد" else "App icon changed")
                                         }
                                     },
                             )
-                        }
-                    }
-                    // Roya vc49: every design above gets white / black /
-                    // follow-phone background; design itself never changes.
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        listOf(
-                            "auto" to if (faIcon) "هماهنگ با گوشی" else "Follows phone",
-                            "white" to if (faIcon) "پس‌زمینه سفید" else "White background",
-                            "black" to if (faIcon) "پس‌زمینه مشکی" else "Black background",
-                        ).forEach { (mode, label) ->
-                            val selected = iconMode == mode
-                            Box(
-                                Modifier.weight(1f).height(48.dp)
-                                    .clip(com.carbonvpn.app.ui.theme.RoundedCornerShape(999.dp))
-                                    .background(if (selected) androidx.compose.ui.graphics.Color(0xFF0A84FF) else androidx.compose.ui.graphics.Color.Transparent)
-                                    .border(1.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF), com.carbonvpn.app.ui.theme.RoundedCornerShape(999.dp))
-                                    .clickable {
-                                        val pick = "$iconDesign|$mode"
-                                        if (platform.setAppIcon(pick)) {
-                                            iconId = pick
-                                            platform.toast(if (faIcon) "آیکون برنامه عوض شد" else "App icon changed")
-                                        }
-                                    }
-                                    .padding(horizontal = 4.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    label,
-                                    color = if (selected) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                )
-                            }
                         }
                     }
                 }

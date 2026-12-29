@@ -234,18 +234,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         runCatching { com.carbonvpn.app.core.Ikev2Controller.resync(this) }
-        // Roya vc49: follow-phone icon re-checked on open, in background.
-        kotlin.concurrent.thread(name = "icon") {
-            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
-        }
     }
 
     override fun onStop() {
         super.onStop()
-        // Roya vc49: and again when going to background (DONT_KILL_APP).
-        kotlin.concurrent.thread(name = "icon") {
-            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -611,7 +603,7 @@ private fun RoyaSplash() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.foundation.layout.Box(
         androidx.compose.ui.Modifier.fillMaxSize()
-            .background(androidx.compose.ui.graphics.Color(0xFFF4F8FD)),
+            .background(if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Column(
@@ -639,7 +631,7 @@ private fun RoyaSplash() {
                         fontSize = 34.sp,
                         letterSpacing = (-1.5).sp,
                     )
-                    androidx.compose.material3.Text("Roya ", style = splashNameStyle, color = androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)
+                    androidx.compose.material3.Text("Roya ", style = splashNameStyle, color = if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)
                     androidx.compose.material3.Text("VPN", style = splashNameStyle, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
                 }
             }

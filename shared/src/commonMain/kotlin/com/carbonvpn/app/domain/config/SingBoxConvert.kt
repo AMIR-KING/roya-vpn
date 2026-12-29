@@ -67,12 +67,11 @@ object SingBoxConvert {
     fun canRun(s: ServerConfig): Boolean = problems(s).isEmpty()
 
     fun problems(s: ServerConfig): List<Problem> = buildList {
-        // AmneziaWG never runs on sing-box: the bundled sing-box is upstream
-        // (sagernet v1.15.0-beta.1) and its WireGuardEndpointOptions has no
-        // AWG fields, so jc/jmin/... at the endpoint root are rejected as
-        // unknown fields. AWG runs on Xray, whose wireguard settings carry
-        // the nested "awg" object (see XrayJsonBuilder.proxyOutbound).
-        if (!s.protocol.sharedWithSingBox || s.isWarp || s.protocol == Protocol.AMNEZIAWG) {
+        // Roya vc50: the bundled sing-box (zedcore) is built with
+        // amneziawg-go v3 and accepts the AWG fields at the wireguard
+        // endpoint root; Xray has no AmneziaWG at all, so AWG profiles
+        // sent there connected with zero data. AWG runs on sing-box.
+        if (!s.protocol.sharedWithSingBox || s.isWarp) {
             add(Problem(Blocker.Protocol, if (s.isWarp) "WARP" else s.protocol.label))
             return@buildList
         }
@@ -118,7 +117,7 @@ object SingBoxConvert {
                     if (portRangesOf(hop) == null) add(Problem(Blocker.Transport, hop))
                 }
             }
-            Protocol.WIREGUARD -> {
+            Protocol.WIREGUARD, Protocol.AMNEZIAWG -> {
                 (s.localAddresses + s.allowedIps).forEach { address ->
                     if (prefixOf(address) == null) add(Problem(Blocker.Address, address))
                 }
@@ -144,7 +143,7 @@ object SingBoxConvert {
 
     fun tagOf(s: ServerConfig): String = s.remark.trim().ifEmpty { "${s.address}:${s.port}" }
 
-    fun isEndpoint(s: ServerConfig): Boolean = s.protocol == Protocol.WIREGUARD || s.protocol == Protocol.MASQUE
+    fun isEndpoint(s: ServerConfig): Boolean = s.protocol.isWireguardFamily || s.protocol == Protocol.MASQUE
 
     private fun pinsOf(s: ServerConfig): List<String>? {
         val raw = s.pinnedCertSha256?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyList()
@@ -165,8 +164,8 @@ object SingBoxConvert {
      * Full libbox sing-box config for a plain WireGuard profile: the
      * endpoint exactly as imported (endpoint, keys, AllowedIPs, MTU,
      * keepalive), route final on the endpoint, and the config's own DNS
-     * (e.g. provider 10.2.0.1) detoured through it. AmneziaWG never comes
-     * here: upstream sing-box rejects AWG fields; AWG runs on Xray.
+     * (e.g. provider 10.2.0.1) detoured through it. AmneziaWG runs here
+     * too: the bundled core carries amneziawg-go v3.
      */
     fun deviceConfig(s: ServerConfig, tag: String = tagOf(s)): String {
         val endpoint = outbound(s, tag)
@@ -308,7 +307,7 @@ object SingBoxConvert {
                     }
                 }
             }
-            Protocol.WIREGUARD -> buildJsonObject {
+            Protocol.WIREGUARD, Protocol.AMNEZIAWG -> buildJsonObject {
                 put("type", "wireguard")
                 put("tag", tag)
                 put("mtu", s.wireguardMtu ?: DEFAULT_WIREGUARD_MTU)
@@ -331,8 +330,19 @@ object SingBoxConvert {
                             ?.let { bytes -> putJsonArray("reserved") { bytes.forEach { add(it) } } }
                     }
                 }
+                // AmneziaWG obfuscation fields at the endpoint root
+                // (amneziawg-go v3 schema in the bundled sing-box core).
+                s.awg.entries.forEach { (k, v) ->
+                    when (k) {
+                        "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
+                        "max_handshake_attempts" ->
+                            v.toIntOrNull()?.let { put(k, it) } ?: put(k, v)
+                        "random_trailers", "disable_cookies" ->
+                            put(k, v.equals("true", true) || v == "1")
+                        else -> put(k, v)
+                    }
+                }
             }
-            Protocol.AMNEZIAWG -> error("unreachable: AmneziaWG runs on Xray, not sing-box")
         }
     }
 

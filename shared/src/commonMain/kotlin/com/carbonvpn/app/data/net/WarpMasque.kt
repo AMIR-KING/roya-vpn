@@ -117,6 +117,22 @@ object WarpMasque {
         return if (value.count { it == ':' } == 1) value.substringBefore(':') else value
     }
 
+    /** usque account files carry a SEC1 EC private key; the Xray MASQUE
+     *  warp block expects PKCS8 (as registration stores). Wrap SEC1. */
+    @OptIn(ExperimentalEncodingApi::class)
+    fun pkcs8EcKey(base64: String): String {
+        val der = runCatching { Base64.decode(base64) }.getOrNull() ?: return base64
+        // SEC1: SEQUENCE { INTEGER 1, OCTET STRING(32) ... }
+        val sec1 = der.size > 8 && der[0] == 0x30.toByte() &&
+            der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x01.toByte()
+        if (!sec1) return base64
+        val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
+        val octet = byteArrayOf(0x04, der.size.toByte()) + der
+        val body = byteArrayOf(0x02, 0x01, 0x00) + alg + octet
+        val pkcs8 = byteArrayOf(0x30, body.size.toByte()) + body
+        return Base64.encode(pkcs8)
+    }
+
     fun pemBody(pem: String): String =
         pem.lineSequence()
             .map { it.trim() }
@@ -157,7 +173,7 @@ object WarpMasque {
     fun serversFromAccountJson(text: String): List<ServerConfig>? {
         val account = runCatching { json.parseToJsonElement(text.trim()) as? JsonObject }.getOrNull()
             ?: return null
-        val privateKey = account.text("private_key")?.let(::pemBody)?.takeIf { it.isNotBlank() }
+        val privateKey = account.text("private_key")?.let(::pemBody)?.takeIf { it.isNotBlank() }?.let(::pkcs8EcKey)
             ?: return null
         val publicKey = account.text("endpoint_pub_key")?.let(::pemBody)?.takeIf { it.isNotBlank() }
             ?: return null

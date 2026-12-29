@@ -154,7 +154,7 @@ data class VpnProfile(
     val isSingBoxConfig: Boolean get() = source is ProfileSource.SingBoxConfig
 
     val engineLabel: String
-        get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) ENGINE_XRAY else engineLabelOf(source)
+        get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) ENGINE_SINGBOX else engineLabelOf(source)
 
     fun autoSelectSettings(): ProfileSource.AutoSelect? = source as? ProfileSource.AutoSelect
 
@@ -169,14 +169,16 @@ data class VpnProfile(
         get() = standardLink?.let { runCatching { ConfigParser.parse(it) }.getOrNull() }
 
     /**
-     * Plain WireGuard server of this profile, when it is one. Plain
-     * WireGuard runs on the bundled libbox sing-box endpoint. AmneziaWG
-     * does NOT: upstream sing-box WireGuardEndpointOptions has no AWG
-     * fields and rejects jc as an unknown field; AWG runs on Xray with
-     * the nested settings.awg object, exactly as Carbon generates it.
+     * Plain WireGuard server of this profile, when it is one. Both
+     * WireGuard and AmneziaWG run on the bundled sing-box endpoint
+     * (amneziawg-go v3 in zedcore).
      */
     val wireguardServer: ServerConfig?
         get() = linkServer?.takeIf { it.protocol == Protocol.WIREGUARD }
+
+    /** AmneziaWG server: runs on the sing-box endpoint like WireGuard. */
+    val amneziaServer: ServerConfig?
+        get() = linkServer?.takeIf { it.protocol == Protocol.AMNEZIAWG }
 
     private val chainProtocol: Protocol?
         get() = (source as? ProfileSource.Link)
@@ -342,13 +344,13 @@ data class VpnProfile(
         is ProfileSource.AutoSelect ->
             throw IllegalStateException("Auto-select profiles are built via ConfigRepository.buildAutoSelectConfig")
         is ProfileSource.SingBox -> {
-            // Repair profiles stored as sing-box fragments by the broken
-            // 2.5.10 routing: an AmneziaWG link's fragment carries jc at
-            // the endpoint root, which sing-box rejects. Rebuild it on
-            // Xray from the original link instead of the stored fragment.
+            // vc50: AmneziaWG runs on the bundled sing-box core
+            // (amneziawg-go v3). Rebuild the endpoint from the link so
+            // every AWG field is present, not the stored fragment.
             val awg = linkServer?.takeIf { it.protocol == Protocol.AMNEZIAWG }
             if (awg != null) {
-                XrayJsonBuilder.build(awg, options = options, forSpeedtest = forSpeedtest)
+                val tag = SingBoxConvert.tagOf(awg)
+                XrayJsonBuilder.buildSingBox(SingBoxConvert.fragment(awg, tag), tag, options = options, forSpeedtest = forSpeedtest)
             } else {
                 XrayJsonBuilder.buildSingBox(
                     fragment = src.json,

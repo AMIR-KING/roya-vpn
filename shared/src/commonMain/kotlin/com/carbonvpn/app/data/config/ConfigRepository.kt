@@ -207,7 +207,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     private fun importTextInner(text: String, subscriptionId: String = ""): Result<Int> = runCatching {
-        val trimmed = com.carbonvpn.app.domain.config.XrayJsonBuilder.normalizeAwgProtocol(text.trim())
+        val trimmed = text.trim() // vc50: keep amneziawg protocol name; normalizeRawJson converts it to the sing-box AWG endpoint
         require(trimmed.isNotEmpty()) { "empty" }
 
         val sshLines = trimmed.lines().map { it.trim() }.filter { SshLink.isSshLink(it) }

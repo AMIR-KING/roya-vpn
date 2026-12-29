@@ -133,7 +133,7 @@ class StartPlanner(context: Context) {
         profile.isTor -> VpnManager.KIND_TOR
         profile.sshSettings() != null -> VpnManager.KIND_SSH
         profile.sniSpoofSettings() != null -> VpnManager.KIND_SNISPOOF
-        profile.isSingBoxConfig || profile.wireguardServer != null -> VpnManager.KIND_SINGBOX
+        profile.isSingBoxConfig || profile.wireguardServer != null || profile.amneziaServer != null -> VpnManager.KIND_SINGBOX
         else -> VpnManager.KIND_XRAY
     }
 
@@ -244,10 +244,11 @@ class StartPlanner(context: Context) {
                 }
             }.toString()
         }
-        profile.wireguardServer?.let { wg ->
+        (profile.wireguardServer ?: profile.amneziaServer)?.let { wg ->
             val s = settingsRepository.settings.value
             com.carbonvpn.app.core.LogBus.append(
-                "I/roya WireGuard core: libbox sing-box endpoint ${wg.address}:${wg.port} (plain WireGuard, no AWG fields)",
+                "I/roya ${wg.protocol.label} core: libbox sing-box endpoint ${wg.address}:${wg.port}" +
+                    if (wg.awg.isEmpty) "" else " (AWG fields: ${wg.awg.entries.joinToString { it.first }})",
             )
             return com.carbonvpn.app.domain.config.SingBoxConfigs.prepareForDevice(
                 com.carbonvpn.app.domain.config.SingBoxConvert.deviceConfig(wg),

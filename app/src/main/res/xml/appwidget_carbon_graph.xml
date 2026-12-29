@@ -11,5 +11,7 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_graph_description"
+    android:previewLayout="@layout/widget_preview_graph"
+    android:previewImage="@drawable/widget_preview_graph"
     android:initialLayout="@layout/widget_graph"
     android:updatePeriodMillis="0" />

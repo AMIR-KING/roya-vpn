@@ -12,5 +12,6 @@
     android:widgetCategory="home_screen"
     android:description="@string/widget_toggle_description"
     android:previewLayout="@layout/widget_roya_small"
+    android:previewImage="@drawable/widget_preview_small"
     android:initialLayout="@layout/widget_roya_small"
     android:updatePeriodMillis="0" />

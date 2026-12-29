@@ -20,7 +20,7 @@ object CustomConfig {
 
     private val PROXY_PROTOCOLS = setOf(
         "vless", "vmess", "trojan", "shadowsocks", "socks", "http",
-        "wireguard", "hysteria2", "hysteria", "masque",
+        "wireguard", "amneziawg", "hysteria2", "hysteria", "masque",
     )
 
     fun looksLikeCustomJson(text: String): Boolean {
@@ -66,7 +66,7 @@ object CustomConfig {
         return CustomConfigInfo(remarks, protocol, address, port)
     }
 
-    private val UDP_PROTOCOLS = setOf("wireguard", "hysteria2", "hysteria", "masque")
+    private val UDP_PROTOCOLS = setOf("wireguard", "amneziawg", "hysteria2", "hysteria", "masque")
 
     private val SERVERLESS_PROTOCOLS = setOf("freedom", "direct", "blackhole", "block", "dns", "loopback")
 
