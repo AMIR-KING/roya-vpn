@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import androidx.compose.material3.MaterialTheme
+
 import com.carbonvpn.app.ui.platform.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
