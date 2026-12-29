@@ -25,6 +25,18 @@ class VpnNotifications(private val ctx: Context) {
         val error: Int,
     )
 
+    private var largeIconCache: android.graphics.Bitmap? = null
+
+    /** HyperOS-sized app icon at the side; the small icon stays the R logo. */
+    private fun largeIcon(): android.graphics.Bitmap {
+        largeIconCache?.let { return it }
+        val source = android.graphics.BitmapFactory.decodeResource(ctx.resources, R.drawable.ic_roya_facet_blue)
+        val scaled = android.graphics.Bitmap.createScaledBitmap(source, 192, 192, true)
+        if (scaled !== source) source.recycle()
+        largeIconCache = scaled
+        return scaled
+    }
+
     private var colorsKey: Any? = null
     private var colorsCache: Colors? = null
 
@@ -133,6 +145,7 @@ class VpnNotifications(private val ctx: Context) {
         val live = raised && liveUpdatesAllowed(ctx) == true
         val b = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_carbon)
+            .setLargeIcon(largeIcon())
             .setContentTitle(title)
             .setColor(colors.accent)
             .setOngoing(true)
