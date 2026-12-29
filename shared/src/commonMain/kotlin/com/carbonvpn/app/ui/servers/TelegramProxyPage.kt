@@ -72,7 +72,7 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
     EnginePageShell(
         title = if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
         onDismiss = onDismiss,
-        scrollContent = false,
+        scrollContent = true, // Roya vc49: full-page scroll so proxy cards below search are reachable
     ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ReadyProxiesTab(repository, fa)
@@ -85,9 +85,8 @@ private fun ProxyCard(look: AiLook, content: @Composable () -> Unit) {
     // Roya/Vc43: same card as the rest of the app (opaque surface,
     // thin border, 22dp corner, 16dp padding).
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp)
-            .clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().padding(vertical = 10.dp)
+            .com.carbonvpn.app.ui.components.seatedCard().padding(16.dp),
     ) { content() }
 }
 
