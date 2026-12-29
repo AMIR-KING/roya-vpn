@@ -6,6 +6,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -215,7 +217,7 @@ fun SettingsGroup(
     }
     Column(modifier.fillMaxWidth().padding(top = if (title == null) 14.dp else 6.dp)) {
         if (title != null) SettingsGroupLabel(title)
-        Box(Modifier.fillMaxWidth().padding(horizontal = inset).com.carbonvpn.app.ui.components.seatedCard()) { SegmentedColumn(Modifier.fillMaxWidth(), content) }
+        Box(Modifier.fillMaxWidth().padding(horizontal = inset).seatedCard()) { SegmentedColumn(Modifier.fillMaxWidth(), content) }
     }
 }
 
