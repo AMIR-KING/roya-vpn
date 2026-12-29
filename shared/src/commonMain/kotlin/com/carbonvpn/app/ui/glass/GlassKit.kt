@@ -92,7 +92,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 object GlassShapes {
-    val cell = RoundedCornerShape(26.dp)
+    val cell = RoundedCornerShape(28.dp)
     val module = RoundedCornerShape(24.dp)
     val capsule = RoundedCornerShape(percent = 50)
     val badge = RoundedCornerShape(8.dp)
@@ -557,7 +557,7 @@ fun GlassGroup(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding)
-            .glassCell(c)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .drawWithContent {
                 drawContent()
                 val start = inset.toPx()
