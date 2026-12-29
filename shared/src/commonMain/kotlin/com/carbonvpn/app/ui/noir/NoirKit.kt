@@ -92,6 +92,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -333,9 +334,10 @@ fun NoirCard(
     Column(
         modifier
             .then(if (clickable) Modifier.noirPress(interaction, pressedScale) else Modifier)
+            .androidx.compose.ui.draw.shadow(7.dp, shape, ambientColor = Color(0xFF0F2346).copy(alpha = 0.26f), spotColor = Color(0xFF0F2346).copy(alpha = 0.26f))
             .clip(shape)
-            .background(color)
-            .then(if (outline != null) Modifier.border(noirHair, outline, shape) else Modifier)
+            .background(if (color == Noir.colors.raised) (if (color.luminance() < 0.5f) Color.Black else Color.White) else color)
+            .border(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .then(
                 if (clickable) {
                     Modifier.combinedClickable(
