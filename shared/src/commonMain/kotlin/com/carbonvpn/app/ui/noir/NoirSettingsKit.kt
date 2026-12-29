@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
@@ -261,8 +262,8 @@ private class NoirSettingsLines {
 internal fun NoirSettingsStack(
     modifier: Modifier = Modifier,
     lineStart: Dp = 18.dp,
-    cornerOverride: Dp? = 26.dp,
-    borderWidth: Dp = 1.2.dp,
+    cornerOverride: Dp? = 28.dp,
+    borderWidth: Dp = 1.4.dp,
     content: @Composable () -> Unit,
 ) {
     val c = Noir.colors
@@ -274,10 +275,11 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
+                .androidx.compose.ui.draw.shadow(7.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f))
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
-                    drawRect(c.raised)
+                    drawRect(if (c.raised.luminance() < 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)
                     drawContent()
                     val stroke = borderWidth.toPx()
                     val start = lineStart.toPx()
@@ -292,7 +294,7 @@ internal fun NoirSettingsStack(
                         topLeft = Offset(stroke / 2f, stroke / 2f),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
-                        color = c.line,
+                        color = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f),
                         style = Stroke(stroke),
                     )
                 },
