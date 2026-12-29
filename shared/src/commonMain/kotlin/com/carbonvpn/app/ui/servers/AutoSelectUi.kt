@@ -42,6 +42,7 @@ import com.carbonvpn.app.ui.glass.glassCell
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -196,9 +197,11 @@ fun AutoSelectCard(
     }
     Surface(
         onClick = onSelect,
-        shape = if (roya) com.carbonvpn.app.ui.roya.RoyaShapes.small() else RoundedCornerShape(personalization.cornerStyle.serverCardDp.dp),
-        color = container,
-        contentColor = onContainer,
+        shape = RoundedCornerShape(28.dp),
+        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 7.dp,
+        border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
@@ -236,7 +239,7 @@ fun AutoSelectCard(
                     line,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = onContainer.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

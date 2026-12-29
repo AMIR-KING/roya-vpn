@@ -386,7 +386,7 @@ private fun Heading(look: AiLook, text: String, top: androidx.compose.ui.unit.Dp
 
 @Composable
 private fun Group(look: AiLook, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
-    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 26.dp, borderWidth = 1.2.dp, content = content)
+    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 28.dp, borderWidth = 1.4.dp, content = content)
 
 @Composable
 private fun Entry(

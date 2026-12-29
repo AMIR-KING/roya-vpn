@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -223,8 +224,7 @@ fun RoyaCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(shape)
-            .background(tone.container)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .royaMotif(motif ?: NoMotif, tone.content, motifSize, motifRotation, enabled = motif != null && Roya.prefs.motifs)
             .then(
                 if (onClick != null) {
@@ -241,7 +241,7 @@ fun RoyaCard(
                 },
             ),
     ) {
-        CompositionLocalProvider(LocalContentColor provides tone.content) {
+        CompositionLocalProvider(LocalContentColor provides if ((tone.content.luminance() < 0.5f) == (MaterialTheme.colorScheme.background.luminance() < 0.5f)) tone.content else if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.White else Color(0xFF0B1220)) {
             Column(Modifier.fillMaxWidth().padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
         }
     }

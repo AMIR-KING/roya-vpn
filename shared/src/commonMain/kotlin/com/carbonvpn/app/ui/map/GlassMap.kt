@@ -91,7 +91,7 @@ internal fun GlassMapLayout(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .fillMaxWidth()
                 .height(300.dp)
-                .glassModule(c, GlassShapes.cell),
+                .com.carbonvpn.app.ui.components.seatedCard(),
         ) {
             WorldMapCanvas(
                 countries = countries,

@@ -239,7 +239,7 @@ private fun Gauge(st: SpeedTestState) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 14.dp)
-            .glassModule(c, GlassShapes.cell)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -366,7 +366,7 @@ private fun ResultTile(label: String, icon: ImageVector, mbps: Double?, color: C
     val c = Glass.colors
     Column(
         modifier
-            .glassModule(c, GlassShapes.cell)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

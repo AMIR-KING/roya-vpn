@@ -133,10 +133,9 @@ fun Modifier.glassHighlight(shape: Shape, color: Color, thickness: Dp = 1.dp): M
     }
 }
 
+@Composable
 fun Modifier.glassCell(c: GlassColors, shape: Shape = GlassShapes.cell): Modifier =
-    clip(shape)
-        .background(c.cell)
-        .then(if (c.translucent) Modifier.glassHighlight(shape, c.highlight).glassRim(shape, c) else Modifier)
+    seatedCard()
 
 fun Modifier.glassModule(c: GlassColors, shape: Shape = GlassShapes.module): Modifier =
     clip(shape)

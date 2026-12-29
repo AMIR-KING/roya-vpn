@@ -148,7 +148,7 @@ fun GlassVpnCard(
         modifier
             .fillMaxWidth()
             .height(74.dp)
-            .glassModule(c, GlassShapes.cell)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .clickable(source, glassRowIndication(), role = Role.Switch, onClick = onToggle)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

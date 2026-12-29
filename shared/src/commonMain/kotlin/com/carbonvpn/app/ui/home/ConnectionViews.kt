@@ -103,7 +103,7 @@ fun SitesBody(sites: List<ConnSite>, anySites: Boolean, glass: Boolean, modifier
         .fillMaxSize()
         .then(
             if (glass) {
-                Modifier.glassModule(Glass.colors, GlassShapes.cell)
+                Modifier.com.carbonvpn.app.ui.components.seatedCard()
             } else {
                 Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
             },

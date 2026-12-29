@@ -361,7 +361,7 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                 .fillMaxSize()
                 .then(
                     if (glass) {
-                        Modifier.glassModule(Glass.colors, GlassShapes.cell)
+                        Modifier.com.carbonvpn.app.ui.components.seatedCard()
                     } else {
                         Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
                     },

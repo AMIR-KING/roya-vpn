@@ -86,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
@@ -2728,14 +2729,15 @@ private fun ServerCard(
     val vPad = personalization.density.cardVerticalDp.dp
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(personalization.cornerStyle.serverCardDp.dp),
-        color = if (selecting && isSelected) MaterialTheme.colorScheme.secondaryContainer else container,
-        contentColor = if (selecting && isSelected) MaterialTheme.colorScheme.onSecondaryContainer else onContainer,
+        shape = RoundedCornerShape(28.dp),
+        color = if (selecting && isSelected) MaterialTheme.colorScheme.secondaryContainer else if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White,
+        contentColor = if (selecting && isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 7.dp,
 
         border = if (selecting && isSelected) {
             androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
         } else {
-            null
+            androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f))
         },
 
         modifier = modifier.fillMaxWidth(),
@@ -2749,11 +2751,11 @@ private fun ServerCard(
                     text = profile.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = onContainer,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val subtle = onContainer.copy(alpha = 0.72f)
+                val subtle = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 
                 val typeLabel = if (profile.isCustom) {
                     stringResource(Res.string.servers_custom_config)

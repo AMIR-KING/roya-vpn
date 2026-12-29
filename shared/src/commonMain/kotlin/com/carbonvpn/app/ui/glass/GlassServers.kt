@@ -293,7 +293,7 @@ fun GlassProviderCard(
     Column(
         modifier
             .fillMaxWidth()
-            .glassModule(c, GlassShapes.cell)
+            .com.carbonvpn.app.ui.components.seatedCard()
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
