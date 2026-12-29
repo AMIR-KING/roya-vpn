@@ -286,6 +286,318 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".IconBlueWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_blue_bgwhite"
+            android:roundIcon="@drawable/ic_roya_blue_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBlueBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_blue_bgblack"
+            android:roundIcon="@drawable/ic_roya_blue_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconGreenWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_green_bgwhite"
+            android:roundIcon="@drawable/ic_roya_green_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconGreenBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_green_bgblack"
+            android:roundIcon="@drawable/ic_roya_green_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPurpleWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_purple_bgwhite"
+            android:roundIcon="@drawable/ic_roya_purple_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPurpleBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_purple_bgblack"
+            android:roundIcon="@drawable/ic_roya_purple_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconRedWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_red_bgwhite"
+            android:roundIcon="@drawable/ic_roya_red_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconRedBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_red_bgblack"
+            android:roundIcon="@drawable/ic_roya_red_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconGoldWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_gold_bgwhite"
+            android:roundIcon="@drawable/ic_roya_gold_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconGoldBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_gold_bgblack"
+            android:roundIcon="@drawable/ic_roya_gold_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBlackWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_black_bgwhite"
+            android:roundIcon="@drawable/ic_roya_black_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBlackBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_black_bgblack"
+            android:roundIcon="@drawable/ic_roya_black_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPinkWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_pink_bgwhite"
+            android:roundIcon="@drawable/ic_roya_pink_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPinkBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_pink_bgblack"
+            android:roundIcon="@drawable/ic_roya_pink_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconTurquoiseWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_turquoise_bgwhite"
+            android:roundIcon="@drawable/ic_roya_turquoise_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconTurquoiseBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_turquoise_bgblack"
+            android:roundIcon="@drawable/ic_roya_turquoise_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconOrangeWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_orange_bgwhite"
+            android:roundIcon="@drawable/ic_roya_orange_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconOrangeBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_orange_bgblack"
+            android:roundIcon="@drawable/ic_roya_orange_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconWhiteWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_white_bgwhite"
+            android:roundIcon="@drawable/ic_roya_white_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconWhiteBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_white_bgblack"
+            android:roundIcon="@drawable/ic_roya_white_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMaskWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_mask_bgwhite"
+            android:roundIcon="@drawable/ic_roya_mask_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMaskBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_mask_bgblack"
+            android:roundIcon="@drawable/ic_roya_mask_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBirdWhiteBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_bird_bgwhite"
+            android:roundIcon="@drawable/ic_roya_bird_bgwhite"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconBirdBlackBg"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_roya_bird_bgblack"
+            android:roundIcon="@drawable/ic_roya_bird_bgblack"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <receiver
             android:name=".core.IconRefresh"
             android:enabled="false"

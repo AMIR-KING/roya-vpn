@@ -234,6 +234,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         runCatching { com.carbonvpn.app.core.Ikev2Controller.resync(this) }
+        kotlin.concurrent.thread(name = "icon") {
+            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        kotlin.concurrent.thread(name = "icon") {
+            runCatching { com.carbonvpn.app.core.AppIcons.followTheme(applicationContext) }
+        }
     }
 
     override fun onStop() {

@@ -27,14 +27,14 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         LocaleManager.reassert(SettingsRepository.readLanguageTag(this))
-        kotlin.concurrent.thread(name = "widget") { com.carbonvpn.app.core.CarbonPictureWidget.refresh(this, true) }
+        kotlin.concurrent.thread(name = "icon") { runCatching { com.carbonvpn.app.core.AppIcons.followTheme(this, newConfig) }; com.carbonvpn.app.core.CarbonPictureWidget.refresh(this, true) }
     }
 
     override fun onCreate() {
         super.onCreate()
         com.carbonvpn.app.core.PlatformHttpGuard.install()
         kotlin.concurrent.thread(name = "icon") {
-            runCatching { com.carbonvpn.app.core.AppIcons.heal(this) }
+            runCatching { com.carbonvpn.app.core.AppIcons.heal(this); com.carbonvpn.app.core.AppIcons.followTheme(this) }
         }
 
         // Before the server list is read.
