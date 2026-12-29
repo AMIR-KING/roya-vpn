@@ -315,75 +315,35 @@ object GlassType {
 
     @Composable
     @ReadOnlyComposable
-    fun largeTitle(): TextStyle = MaterialTheme.typography.displaySmall.copy(
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = tracking((-0.6).sp),
-    )
+    fun largeTitle(): TextStyle = MaterialTheme.typography.displayLarge
 
     @Composable
     @ReadOnlyComposable
-    fun title2(): TextStyle = MaterialTheme.typography.titleLarge.copy(
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = tracking((-0.3).sp),
-    )
+    fun title2(): TextStyle = MaterialTheme.typography.headlineMedium
 
     @Composable
     @ReadOnlyComposable
-    fun headline(): TextStyle = MaterialTheme.typography.bodyLarge.copy(
-        fontSize = 17.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = tracking((-0.25).sp),
-    )
+    fun headline(): TextStyle = MaterialTheme.typography.titleMedium
 
     @Composable
     @ReadOnlyComposable
-    fun body(): TextStyle = MaterialTheme.typography.bodyLarge.copy(
-        fontSize = 17.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = tracking((-0.25).sp),
-    )
+    fun body(): TextStyle = MaterialTheme.typography.bodyLarge
 
     @Composable
     @ReadOnlyComposable
-    fun subhead(): TextStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = tracking((-0.15).sp),
-    )
+    fun subhead(): TextStyle = MaterialTheme.typography.titleSmall
 
     @Composable
     @ReadOnlyComposable
-    fun footnote(): TextStyle = MaterialTheme.typography.bodySmall.copy(
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = tracking((-0.05).sp),
-    )
+    fun footnote(): TextStyle = MaterialTheme.typography.bodyMedium
 
     @Composable
     @ReadOnlyComposable
-    fun caption(): TextStyle = MaterialTheme.typography.labelSmall.copy(
-        fontSize = 12.sp,
-        lineHeight = 15.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.sp,
-    )
+    fun caption(): TextStyle = MaterialTheme.typography.labelMedium
 
     @Composable
     @ReadOnlyComposable
-    fun tabLabel(): TextStyle = MaterialTheme.typography.labelSmall.copy(
-        fontSize = 10.sp,
-        lineHeight = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.1.sp,
-    )
+    fun tabLabel(): TextStyle = MaterialTheme.typography.labelSmall
 }
 
 @Composable
