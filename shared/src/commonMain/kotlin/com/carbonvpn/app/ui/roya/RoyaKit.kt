@@ -314,8 +314,8 @@ fun RoyaIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    container: Color = Roya.colors.surface,
-    content: Color = Roya.colors.ink,
+    container: Color = Color(0xFF0A84FF),
+    content: Color = Color.White,
     size: Dp = 46.dp,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -329,7 +329,7 @@ fun RoyaIconButton(
                 scaleY = squash
                 alpha = if (enabled) 1f else 0.45f
             }
-            .seatedCard()
+            .seatedCard(fill = container)
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

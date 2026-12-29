@@ -716,7 +716,7 @@ fun NoirIconButton(
     size: Dp = 44.dp,
     iconSize: Dp = 20.dp,
     tint: Color = Noir.colors.text,
-    container: Color = Noir.colors.raised,
+    container: Color = Noir.colors.accent,
     outline: Color? = Noir.colors.line,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
@@ -733,7 +733,7 @@ fun NoirIconButton(
     size: Dp = 44.dp,
     iconSize: Dp = 20.dp,
     tint: Color = Noir.colors.text,
-    container: Color = Noir.colors.raised,
+    container: Color = Noir.colors.accent,
     outline: Color? = Noir.colors.line,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
@@ -760,7 +760,7 @@ private fun NoirIconButtonImpl(
         modifier
             .noirPress(interaction, 0.9f)
             .size(size)
-            .seatedCard()
+            .seatedCard(fill = container)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),

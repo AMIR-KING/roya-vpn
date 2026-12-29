@@ -6,6 +6,8 @@
 
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -454,8 +456,7 @@ fun NoirServersRow(
             .fillMaxWidth()
             .bringIntoViewRequester(bring)
             .noirPress(interaction, 0.975f)
-            .clip(shape)
-            .background(fill)
+            .seatedCard()
             .then(
                 if (wash.isNotEmpty()) {
                     Modifier.serversWash(wash, prefs.glowStrength, rtl, 16.dp + metrics.flag / 2, metrics.height / 2)
@@ -463,7 +464,6 @@ fun NoirServersRow(
                     Modifier
                 },
             )
-            .border(noirHair, edge, shape)
             .onSecondaryClick { if (!selecting) menuOpen = true },
     ) {
         Column(Modifier.fillMaxWidth()) {

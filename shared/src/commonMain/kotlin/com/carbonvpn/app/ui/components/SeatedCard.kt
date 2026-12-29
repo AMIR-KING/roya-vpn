@@ -20,7 +20,7 @@ import com.carbonvpn.app.ui.theme.RoundedCornerShape
 
 /** Roya vc49: exact seated-card code picked by Amir, every card page. */
 @Composable
-fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp)): Modifier {
+fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return this
         .shadow(
@@ -30,7 +30,7 @@ fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp)): Modifier {
             spotColor = Color(0xFF0F2346).copy(alpha = 0.26f),
         )
         .clip(shape)
-        .background(if (dark) Color.Black else Color.White)
+        .background(fill ?: if (dark) Color.Black else Color.White)
         // Border drawn after content: opaque rows inside a group card used
         // to paint over the border, so only padded cards showed it (vc50).
         .drawWithContent {
