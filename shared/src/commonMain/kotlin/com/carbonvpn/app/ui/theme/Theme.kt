@@ -110,17 +110,21 @@ fun CarbonTheme(
 
     val density = LocalDensity.current
     val scale = com.carbonvpn.app.domain.model.UiScale.clamp(uiScale)
-    val scaled = remember(density, fontScale, scale) {
-        if (fontScale == 1f && scale == 1f) density else Density(density.density * scale, density.fontScale * fontScale)
+    // vc48: exact picked MiSans sizes must not be rescaled by the old
+    // in-app font-size setting; only the phone font scale applies.
+    val scaled = remember(density, scale) {
+        if (scale == 1f) density else Density(density.density * scale, density.fontScale)
     }
+    val typography = typographyFor(languageTag, design, font, noir.font)
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
         shapes = CarbonShapes,
-        typography = typographyFor(languageTag, design, font, noir.font),
+        typography = typography,
     ) {
         CompositionLocalProvider(
             LocalDensity provides scaled,
+            androidx.compose.material3.LocalTextStyle provides typography.bodyLarge,
             LocalIndication provides NoIndication,
             LocalAppDesign provides design,
             LocalRoyaStyle provides royaStyle,
