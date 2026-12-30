@@ -630,9 +630,20 @@ fun ServersScreen(
         } ?: userServers
     })
     // Connected server first, then auto/pinned order from listOrder.
+    // vc61-unified-filter-row-v1: one filter row only; quickFilter really filters.
+    val quickShown = when (quickFilter) {
+        "fastest" -> shownOrdered.filter { (it.lastPingMs ?: 0) > 0 }
+            .sortedBy { it.lastPingMs ?: Int.MAX_VALUE }
+        "connected" -> shownOrdered.filter { it.id == activeId }
+        "country" -> if (filterCountry.isBlank()) shownOrdered
+            else shownOrdered.filter { it.countryCode?.uppercase() == filterCountry }
+        "protocol" -> if (filterProtocol.isBlank()) shownOrdered
+            else shownOrdered.filter { it.engineLabel == filterProtocol }
+        else -> shownOrdered
+    }
     val shown = if (noirConnection == com.carbonvpn.app.domain.model.ConnectionState.Connected) {
-        shownOrdered.sortedBy { if (it.id == activeId) 0 else 1 }
-    } else shownOrdered
+        quickShown.sortedBy { if (it.id == activeId) 0 else 1 }
+    } else quickShown
     val duplicateIds = remember(profiles) { repository.duplicateIds() }
     val invalidIds = remember(profiles) { repository.invalidIds() }
 
@@ -898,44 +909,6 @@ fun ServersScreen(
                         clearLabel = stringResource(Res.string.action_clear),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     )
-                    val faF = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-                    val protocols = remember(shown) { shown.map { it.engineLabel }.filter { it.isNotBlank() }.distinct() }
-                    val countries = remember(shown) { shown.mapNotNull { it.countryCode?.uppercase()?.takeIf { c -> c.length == 2 } }.distinct().sorted() }
-                    androidx.compose.foundation.lazy.LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        item(key = "qf-all") { com.carbonvpn.app.ui.noir.NoirChip(if (faF) "همه" else "All", quickFilter == "all", { quickFilter = "all"; filterPanel = null }, count = shown.size) }
-                        item(key = "qf-fast") { com.carbonvpn.app.ui.noir.NoirChip(if (faF) "سریع‌ترین" else "Fastest", quickFilter == "fastest", { quickFilter = "fastest"; filterPanel = null }, count = shown.count { (it.lastPingMs ?: 0) > 0 }) }
-                        item(key = "qf-conn") { com.carbonvpn.app.ui.noir.NoirChip(if (faF) "متصل" else "Connected", quickFilter == "connected", { quickFilter = "connected"; filterPanel = null }, count = shown.count { it.id == activeId }) }
-                        item(key = "qf-country") { com.carbonvpn.app.ui.noir.NoirChip(if (filterCountry.isNotBlank()) filterCountry else if (faF) "کشور" else "Country", quickFilter == "country", { filterPanel = if (filterPanel == "country") null else "country" }, count = countries.size) }
-                        item(key = "qf-proto") { com.carbonvpn.app.ui.noir.NoirChip(if (filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol", quickFilter == "protocol", { filterPanel = if (filterPanel == "protocol") null else "protocol" }, count = protocols.size) }
-                        item(key = "qf-manual") { com.carbonvpn.app.ui.noir.NoirChip(if (faF) "دستی" else "Manual", quickFilter == "manual", { quickFilter = "manual"; filterPanel = null }, count = shown.count { it.subscriptionId.isBlank() }) }
-                        item(key = "qf-roya") { com.carbonvpn.app.ui.noir.NoirChip("Roya", quickFilter == "roya", { quickFilter = "roya"; filterPanel = null }, count = shown.count { it.name.contains("Roya", true) || it.subscriptionId.startsWith("carbon:") }) }
-                    }
-                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).seatedCard().padding(horizontal = 8.dp, vertical = 6.dp)) {
-                            if (filterPanel == "country") {
-                                countries.forEachIndexed { index, code ->
-                                    com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                        text = code + " · " + countryName(code), icon = null, glassIcon = null,
-                                        checked = filterCountry == code, divider = index < countries.lastIndex,
-                                        onClick = { filterCountry = code; quickFilter = "country"; filterPanel = null },
-                                    )
-                                }
-                            } else if (filterPanel == "protocol") {
-                                protocols.forEachIndexed { index, proto ->
-                                    com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                        text = proto, icon = null, glassIcon = null,
-                                        checked = filterProtocol == proto, divider = index < protocols.lastIndex,
-                                        onClick = { filterProtocol = proto; quickFilter = "protocol"; filterPanel = null },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             } else if (glass) {
                 val gc = com.carbonvpn.app.ui.glass.Glass.colors
                 Row(
@@ -1051,6 +1024,8 @@ fun ServersScreen(
                         onClick = { if (testing) PingCoordinator.cancel() else startRealPing() },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_PING),
                         enabled = !testing,
+                        size = 40.dp, iconSize = 19.dp,
+                        onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
                     )
                     com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
                         expanded = pingMenu,
@@ -1086,6 +1061,8 @@ fun ServersScreen(
                         painter = painterResource(Res.drawable.ic_info),
                         label = stringResource(Res.string.real_delay_note_title),
                         onClick = { showRealDelayNote = true },
+                        size = 40.dp, iconSize = 19.dp,
+                        onLongClick = { platform.toast("توضیح تست پینگ واقعی") },
                     )
                 }
                 if (false) SeatedIconButton(
@@ -1100,6 +1077,8 @@ fun ServersScreen(
                         label = stringResource(Res.string.servers_actions),
                         onClick = { overflowOpen = true },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
+                        size = 40.dp, iconSize = 19.dp,
+                        onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
                     )
                 }
             }
@@ -1128,95 +1107,142 @@ fun ServersScreen(
                 }
             }
 
-            // Carbon: the tabs show once there is something besides Carbon's own servers to reach.
-            if (userServers.isNotEmpty() || subscriptions.any { it.id != com.carbonvpn.app.domain.config.CarbonBuiltIns.SUBSCRIPTION_ID }) {
+            // vc61: ONE horizontal filter row for every theme. The old
+            // quick-filter row and the old group-tabs row are deleted, so
+            // همه / دستی / Roya Server Free each appear exactly once.
+            if (servers.isNotEmpty()) {
+                val faF = androidx.compose.ui.text.intl.Locale.current.language == "fa"
                 val counts = remember(userServers) { userServers.groupingBy { it.subscriptionId }.eachCount() }
-
                 val manualCount = counts[""] ?: 0
-                LaunchedEffect(showAllGroup) { if (!showAllGroup && groupIndex == 0) groupIndex = if (manualCount > 0) 1 else 2 }
-
-                val groupRow = androidx.compose.foundation.lazy.rememberLazyListState()
-                // Roya/Vc44: exactly 3 complete sublinks at rest; rest by horizontal rail scroll.
-                val tabWidth = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - 32.dp - 16.dp) / 3
+                val royaIndex = subscriptions.indexOfFirst {
+                    it.id == com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID
+                }
+                val protocols = remember(userServers) {
+                    userServers.map { it.engineLabel }.filter { it.isNotBlank() }.distinct()
+                }
+                val countries = remember(userServers) {
+                    userServers.mapNotNull { it.countryCode?.uppercase()?.takeIf { c -> c.length == 2 } }
+                        .distinct().sorted()
+                }
+                val filterRow = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy.LazyRow(
-                    state = groupRow,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp), // shadow room: border/shadow never clipped
+                    state = filterRow,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
-                        .mouseDragScroll(groupRow)
-                        .mouseWheelScroll(groupRow),
+                        .mouseDragScroll(filterRow)
+                        .mouseWheelScroll(filterRow),
                 ) {
-                    if (showAllGroup) {
-                        item(key = "group-all") {
-                            GroupTab(
-                                modifier = Modifier,
-                                label = stringResource(Res.string.group_all),
-                                count = userServers.size,
-                                selected = groupIndex == 0,
-                                onClick = { groupIndex = 0 },
+                    item(key = "qf-all") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (faF) "همه" else "All",
+                            groupIndex == 0 && quickFilter == "all",
+                            {
+                                groupIndex = 0; quickFilter = "all"; filterPanel = null
+                                com.carbonvpn.app.core.LogBus.log(
+                                    com.carbonvpn.app.core.LogSource.App, 'D',
+                                    "Roya/Servers vc61-unified-filter-row-v1 all",
+                                )
+                            },
+                            count = userServers.size,
+                        )
+                    }
+                    item(key = "qf-fast") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (faF) "سریع‌ترین" else "Fastest", quickFilter == "fastest",
+                            { groupIndex = 0; quickFilter = "fastest"; filterPanel = null },
+                            count = userServers.count { (it.lastPingMs ?: 0) > 0 },
+                        )
+                    }
+                    item(key = "qf-conn") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (faF) "متصل" else "Connected", quickFilter == "connected",
+                            { groupIndex = 0; quickFilter = "connected"; filterPanel = null },
+                            count = userServers.count { it.id == activeId },
+                        )
+                    }
+                    item(key = "qf-country") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (filterCountry.isNotBlank()) filterCountry else if (faF) "کشور" else "Country",
+                            quickFilter == "country",
+                            { filterPanel = if (filterPanel == "country") null else "country" },
+                            count = countries.size,
+                        )
+                    }
+                    item(key = "qf-proto") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol",
+                            quickFilter == "protocol",
+                            { filterPanel = if (filterPanel == "protocol") null else "protocol" },
+                            count = protocols.size,
+                        )
+                    }
+                    item(key = "qf-manual") {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            if (faF) "دستی" else "Manual",
+                            groupIndex == 1 && quickFilter == "all",
+                            { groupIndex = 1; quickFilter = "all"; filterPanel = null },
+                            count = manualCount,
+                        )
+                    }
+                    if (royaIndex >= 0) {
+                        item(key = "qf-roya") {
+                            com.carbonvpn.app.ui.noir.NoirChip(
+                                "Roya Server Free",
+                                groupIndex == royaIndex + 2 && quickFilter == "all",
+                                { groupIndex = royaIndex + 2; quickFilter = "all"; filterPanel = null },
+                                count = counts[com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID] ?: 0,
                             )
                         }
                     }
-                    if (manualCount > 0 || groupIndex == 1) {
-                        item(key = "group-manual") {
-                            GroupTab(
-                                modifier = Modifier.width(tabWidth),
-                                label = stringResource(Res.string.group_manual),
-                                count = manualCount,
-                                selected = groupIndex == 1,
-                                onClick = { groupIndex = 1 },
-                            )
-                        }
-                    }
-                    // Empty sublinks stay hidden: an engine's sublink shows only once
-                    // its servers have actually been added to it (Amir 2026-12-29).
                     itemsIndexed(
-                        subscriptions.withIndex().filter { (counts[it.value.id] ?: 0) > 0 },
-                        key = { _, iv -> iv.value.id },
+                        subscriptions.withIndex().filter {
+                            it.value.id != com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID &&
+                                (counts[it.value.id] ?: 0) > 0
+                        },
+                        key = { _, iv -> "qf-sub-" + iv.value.id },
                     ) { _, iv ->
-                        val index = iv.index
-                        val sub = iv.value
-                        // Roya Server Free tab sits right after Manual (Amir 2026-12-29).
-                        var menuOpen by remember { mutableStateOf(false) }
-                        Box {
-                            GroupTab(
-                                modifier = Modifier,
-                                label = sub.name,
-                                count = counts[sub.id] ?: 0,
-                                selected = groupIndex == index + 2,
-                                onClick = { groupIndex = index + 2 },
-                                // Carbon's own servers have no link to update and nothing to edit.
-                                onMenu = if (com.carbonvpn.app.domain.config.CarbonBuiltIns.isOwnGroup(sub.id)) null else ({ menuOpen = true }),
-                            )
-                            com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
-                                expanded = menuOpen,
-                                onDismissRequest = { menuOpen = false },
-                            ) {
+                        com.carbonvpn.app.ui.noir.NoirChip(
+                            iv.value.name,
+                            groupIndex == iv.index + 2 && quickFilter == "all",
+                            { groupIndex = iv.index + 2; quickFilter = "all"; filterPanel = null },
+                            count = counts[iv.value.id] ?: 0,
+                        )
+                    }
+                    item(key = "qf-manage") {
+                        ManageGroups(Modifier.tourTarget(TourTargets.SERVERS_SUBS)) { showSubs = true }
+                    }
+                }
+                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+                            .seatedCard().padding(horizontal = 8.dp, vertical = 6.dp),
+                    ) {
+                        if (filterPanel == "country") {
+                            countries.forEachIndexed { index, code ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    text = stringResource(Res.string.subs_update),
-                                    icon = Res.drawable.ic_sync,
-                                    glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Sync,
-                                    enabled = updatingSubId == null,
+                                    text = code + " · " + countryName(code), icon = null, glassIcon = null,
+                                    checked = filterCountry == code, divider = index < countries.lastIndex,
                                     onClick = {
-                                        menuOpen = false
-                                        updateSubscription(sub)
+                                        filterCountry = code; groupIndex = 0
+                                        quickFilter = "country"; filterPanel = null
                                     },
                                 )
+                            }
+                        } else if (filterPanel == "protocol") {
+                            protocols.forEachIndexed { index, proto ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    divider = false,
-                                    text = stringResource(Res.string.subs_title),
-                                    icon = Res.drawable.ic_edit,
-                                    glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Pencil,
+                                    text = proto, icon = null, glassIcon = null,
+                                    checked = filterProtocol == proto, divider = index < protocols.lastIndex,
                                     onClick = {
-                                        menuOpen = false
-                                        showSubs = true
+                                        filterProtocol = proto; groupIndex = 0
+                                        quickFilter = "protocol"; filterPanel = null
                                     },
                                 )
                             }
                         }
                     }
-                    item(key = "group-manage") { ManageGroups(Modifier.tourTarget(TourTargets.SERVERS_SUBS)) { showSubs = true } }
                 }
             }
 
