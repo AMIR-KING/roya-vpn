@@ -74,6 +74,12 @@ interface Platform {
 
     fun setProtonSession(value: String?) {}
 
+    /** URnetwork official SDK bridge (Android): account/quota/locations/settings as JSON. */
+    suspend fun urnetwork(action: String, arg: String = ""): String =
+        throw UnsupportedOperationException("URnetwork is not available on this platform")
+
+    fun urnetworkSecure(enabled: Boolean) {}
+
     fun toast(message: String)
 
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}
