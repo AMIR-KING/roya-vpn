@@ -470,13 +470,7 @@ class SingBoxEngine(
 
     private fun postNotification(notification: Notification) {
         val manager = service.getSystemService(NotificationManager::class.java) ?: return
-        val built = NotificationCompat.Builder(service, VpnNotifications.CHANNEL_ID)
-            .setSmallIcon(com.carbonvpn.app.R.drawable.ic_tile_carbon)
-            .setContentTitle(notification.title)
-            .setContentText(notification.body.ifBlank { notification.subtitle })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(notification.body))
-            .setAutoCancel(true)
-            .build()
+        val built = VpnNotifications.standard(service, notification.title, notification.body.ifBlank { notification.subtitle })
         manager.notify(notification.identifier, notification.typeID, built)
     }
 
