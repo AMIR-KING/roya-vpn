@@ -152,6 +152,34 @@ tasks.matching {
     dependsOn(":shared:copyComposeResForAndroid")
 }
 
+
+// vc68: URnetwork SDK and zedcore both ship gomobile libgojni.so. Rename the
+// SDK native lib to liburnetwork.so at build time so both coexist in the APK;
+// UrnetworkController loads it explicitly. Works in CI and locally.
+val urnetworkAar = layout.buildDirectory.file("generated/urnetwork/URnetworkSdk.aar")
+val renameUrnetworkLib by tasks.registering {
+    val input = layout.projectDirectory.file("libs/URnetworkSdk.aar")
+    inputs.file(input)
+    outputs.file(urnetworkAar)
+    doLast {
+        val out = urnetworkAar.get().asFile
+        out.parentFile.mkdirs()
+        java.util.zip.ZipFile(input.asFile).use { zin ->
+            java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zout ->
+                val entries = zin.entries()
+                while (entries.hasMoreElements()) {
+                    val e = entries.nextElement()
+                    if (e.name.startsWith("jni/") && e.name != "jni/arm64-v8a/libgojni.so" && e.name != "jni/arm64-v8a/liburnetwork.so") continue
+                    val name = if (e.name == "jni/arm64-v8a/libgojni.so") "jni/arm64-v8a/liburnetwork.so" else e.name
+                    zout.putNextEntry(java.util.zip.ZipEntry(name))
+                    zin.getInputStream(e).copyTo(zout)
+                    zout.closeEntry()
+                }
+            }
+        }
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":shared"))
@@ -200,7 +228,7 @@ dependencies {
 
     implementation(files("libs/zedcore.aar"))
     // URnetwork official SDK (MPL-2.0) v2026.12.30, fetched by CI from urnetwork/build.
-    implementation(files("libs/URnetworkSdk.aar"))
+    implementation(files(urnetworkAar).builtBy(renameUrnetworkLib))
     // Roya vc56: official AmneziaWG engine (Apache-2.0), AWG only.
     implementation(project(":amneziawg-tunnel"))
 
