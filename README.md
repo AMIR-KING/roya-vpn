@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 <p align="center">
-  <img src="roya-vpn-logo.jpg" width="112" alt="Roya VPN">
+  <img src="roya-vpn-logo.png" width="112" alt="Roya VPN">
 </p>
 
 <h1 align="center">Roya VPN</h1>
