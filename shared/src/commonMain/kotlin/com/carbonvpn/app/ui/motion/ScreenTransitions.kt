@@ -32,17 +32,54 @@ fun screenTransition(
     direction: Int = 1,
     reduceMotion: Boolean = false,
 ): ContentTransform {
-    // Roya vc54: slide+fade 250ms simultaneous, no delay, both pages
-    // together full width so no gap/white blink; shadow/border stay
-    // constant (alpha is per-page graphicsLayer via fade, SizeTransform
-    // clip=false at call sites so shadows are never clipped).
+    // vc59: restore every page-animation option as a real, distinct
+    // transition. The vc54-vc58 shadow fix had collapsed all styles to
+    // the same slide, so the picker preview and tab changes looked
+    // identical whatever was chosen. Call sites keep SizeTransform
+    // clip=false and transitionDecoration keeps ModulateAlpha, so card
+    // shadows are not clipped by the page container.
     val sign = (if (forward) 1 else -1) * direction
-    val ms = if (reduceMotion) 0 else 250
-    // Fade is applied once by transitionDecoration's ModulateAlpha
-    // layer; a second fadeIn/fadeOut alpha double-blends card shadows
-    // into halos and blinks on return. Slide stays 250ms simultaneous.
-    return slideInHorizontally(tween(ms)) { w -> sign * w } togetherWith
-        slideOutHorizontally(tween(ms)) { w -> -sign * w }
+    if (reduceMotion) return fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+    return when (style) {
+        // محو: cross-fade only, no travel.
+        ScreenTransition.Fade ->
+            fadeIn(tween(280)) togetherWith fadeOut(tween(220))
+        // لغزش: the new page slides over the old one, which stays put.
+        ScreenTransition.Slide ->
+            slideInHorizontally(tween(300)) { w -> sign * w } togetherWith
+                fadeOut(tween(300), targetAlpha = 0.99f)
+        // هل دادن: both pages travel together, full width, no gap.
+        ScreenTransition.Push ->
+            slideInHorizontally(tween(300)) { w -> sign * w } togetherWith
+                slideOutHorizontally(tween(300)) { w -> -sign * w }
+        // عمق: the new page rises from depth while the old one recedes.
+        ScreenTransition.Depth ->
+            (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.90f) +
+                slideInHorizontally(tween(320)) { w -> sign * w / 3 }) togetherWith
+                (fadeOut(tween(260)) + scaleOut(tween(260), targetScale = 0.92f))
+        // کشسان: spring travel with a visible overshoot/settle.
+        ScreenTransition.Elastic -> {
+            val enter = spring<Int>(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            )
+            val exit = spring<Int>(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            )
+            slideInHorizontally(enter) { w -> sign * w } togetherWith
+                slideOutHorizontally(exit) { w -> -sign * w }
+        }
+        // پرده: the new page drops in vertically like a curtain.
+        ScreenTransition.Curtain ->
+            slideInVertically(tween(340)) { h -> -h } togetherWith
+                (fadeOut(tween(300)) + scaleOut(tween(300), targetScale = 0.98f))
+        // چرخش: rotationY is applied by transitionDecoration; a short
+        // travel + fade here keeps the flip readable.
+        ScreenTransition.Flip ->
+            (fadeIn(tween(340)) + slideInHorizontally(tween(340)) { w -> sign * w / 4 }) togetherWith
+                (fadeOut(tween(300)) + slideOutHorizontally(tween(300)) { w -> -sign * w / 4 })
+    }
 }
 
 @Composable
@@ -52,14 +89,30 @@ fun AnimatedVisibilityScope.transitionDecoration(
     direction: Int = 1,
     reduceMotion: Boolean = false,
 ): Modifier {
-    // Vc56 root fix, every page/subpage: page alpha is CONSTANT. The
-    // old 0->1 fade made every seated card shadow blink/pop on entry
-    // (Settings included) because the shadow sits outside the card.
-    // The 250ms slide animation above is unchanged; shadows/borders
-    // render at their final strength from the first frame.
+    val sign = (if (forward) 1 else -1) * direction
+    // Flip needs a real 3D turn on the page itself. Entering pages turn
+    // from edge-on to flat; leaving pages turn away to edge-on.
+    val rotationY = if (style == ScreenTransition.Flip && !reduceMotion) {
+        val value by transition.animateFloat(
+            transitionSpec = { tween(340) },
+            label = "page-flip",
+        ) { state ->
+            when (state) {
+                EnterExitState.PreEnter -> sign * 72f
+                EnterExitState.Visible -> 0f
+                EnterExitState.PostExit -> -sign * 72f
+            }
+        }
+        value
+    } else {
+        0f
+    }
     return Modifier.graphicsLayer {
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         alpha = 1f
+        this.rotationY = rotationY
+        cameraDistance = 18f * density
+        transformOrigin = TransformOrigin(0.5f, 0.5f)
     }
 }
 
