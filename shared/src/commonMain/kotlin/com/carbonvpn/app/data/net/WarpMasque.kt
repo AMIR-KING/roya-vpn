@@ -25,6 +25,11 @@ class WarpRegistrationException(message: String) : Exception(message)
 object WarpMasque {
     private const val REG_URL = "https://api.cloudflareclient.com/v0a4471/reg"
     private const val PORT = 443
+    // Cloudflare returns the HTTP/3 endpoint in config.peers[0].endpoint.
+    // HTTP/2 uses its own endpoint (usque endpoint_h2_v4 default); pairing
+    // the H3 endpoint with ALPN h2 resets CONNECT-IP and the endpoint
+    // certificate key then fails Xray's publicKey pin check.
+    private const val H2_ENDPOINT = "162.159.198.2"
     const val NAME = "Cloudflare WARP"
 
     private val HEADERS = mapOf(
@@ -35,8 +40,14 @@ object WarpMasque {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
+    data class Registration(val h2: ServerConfig, val h3: ServerConfig) {
+        fun forAlpn(alpn: String?): ServerConfig = if (alpn == "h3") h3 else h2
+    }
+
+    suspend fun register(socksPort: Int? = null): ServerConfig = registerPair(socksPort).h2
+
     @OptIn(ExperimentalEncodingApi::class)
-    suspend fun register(socksPort: Int? = null): ServerConfig {
+    suspend fun registerPair(socksPort: Int? = null): Registration {
         com.carbonvpn.app.core.LogBus.append("I/roya ثبت اکانت WARP MASQUE با مسیر TCP/HTTP2؛ اگر UDP بسته باشد هم ترافیک رد می‌شود")
         val random = SecureRandom()
         val keys = KeyPairGenerator.getInstance("EC").apply {
@@ -76,19 +87,32 @@ object WarpMasque {
             socksPort = socksPort,
         )
         if (enrolled.code !in 200..299) throw WarpRegistrationException(errorOf(enrolled.code, enrolled.body))
-        return serverFrom(parse(enrolled.body), Base64.encode(keys.private.encoded))
+        val accountJson = parse(enrolled.body)
+        val privateKey = Base64.encode(keys.private.encoded)
+        return Registration(
+            h2 = serverFrom(accountJson, privateKey, "h2"),
+            h3 = serverFrom(accountJson, privateKey, "h3"),
+        )
     }
 
-    fun serverFrom(account: JsonObject, privateKey: String): ServerConfig {
+    fun serverFrom(account: JsonObject, privateKey: String, alpn: String = "h2"): ServerConfig {
         val config = account["config"] as? JsonObject ?: throw WarpRegistrationException("Cloudflare sent no tunnel config")
         val peer = (config["peers"] as? JsonArray)?.firstOrNull() as? JsonObject
             ?: throw WarpRegistrationException("Cloudflare sent no MASQUE endpoint")
         val publicKey = peer.text("public_key")?.let(::pemBody)
             ?: throw WarpRegistrationException("Cloudflare sent no endpoint key")
+        if (!isValidEcPublicKey(publicKey)) {
+            throw WarpRegistrationException("Cloudflare sent an endpoint key that is not P-256")
+        }
         val endpoint = peer["endpoint"] as? JsonObject
-        val host = endpoint?.text("v4")?.let(::hostOf)
+        val enrolledHost = endpoint?.text("v4")?.let(::hostOf)
             ?: endpoint?.text("v6")?.let(::hostOf)
             ?: throw WarpRegistrationException("Cloudflare sent no endpoint address")
+        // The enrolled endpoint is the H3 endpoint. H2 must dial the H2
+        // endpoint while keeping the same enrolled device key, endpoint
+        // public key and tunnel addresses from this registration.
+        val host = if (alpn == "h3") enrolledHost else
+            endpoint?.text("h2_v4")?.let(::hostOf) ?: H2_ENDPOINT
         val addresses = (config["interface"] as? JsonObject)?.get("addresses") as? JsonObject
         val local = listOfNotNull(
             addresses?.text("v4")?.takeIf { it.isNotBlank() }?.let { if ('/' in it) it else "$it/32" },
@@ -104,9 +128,12 @@ object WarpMasque {
             peerPublicKey = publicKey,
             localAddresses = local,
             transport = TransportConfig(network = "masque"),
-            // HTTP/2 over TCP by default: on lines where UDP/QUIC is blocked the
-            // H3 tunnel starts but no traffic passes (CONNECT-IP timeout).
-            tls = SecurityConfig(security = "tls", sni = XrayJsonBuilder.WARP_MASQUE_SNI, alpn = "h2", fingerprint = "chrome"),
+            tls = SecurityConfig(
+                security = "tls",
+                sni = XrayJsonBuilder.WARP_MASQUE_SNI,
+                alpn = alpn,
+                fingerprint = if (alpn == "h2") "chrome" else null,
+            ),
         )
     }
 
@@ -143,6 +170,26 @@ object WarpMasque {
      *  wrongly treated as broken and re-registered on each start. */
     fun isValidEcPrivateKey(raw: String): Boolean =
         decodeEcKey(raw)?.let { ecKeyKind(it) != null } == true
+
+    /** True only for an ECDSA P-256 SubjectPublicKeyInfo DER key, the exact
+     *  form Xray compares with the endpoint certificate. A WireGuard
+     *  Curve25519 peer key (32 raw bytes) is rejected. */
+    fun isValidEcPublicKey(raw: String): Boolean {
+        val der = decodeEcKey(raw) ?: return false
+        val outer = DerReader(der)
+        val (outerTag, content) = outer.read() ?: return false
+        if (outerTag != 0x30 || !outer.done) return false
+        val reader = DerReader(content)
+        val (algTag, alg) = reader.read() ?: return false
+        val p256Alg = byteArrayOf(
+            0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
+            0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07,
+        )
+        val (keyTag, key) = reader.read() ?: return false
+        return algTag == 0x30 && alg.contentEquals(p256Alg) &&
+            keyTag == 0x03 && key.size == 66 && key[0].toInt() == 0 && key[1].toInt() == 4 &&
+            reader.done
+    }
 
     @OptIn(ExperimentalEncodingApi::class)
     private fun decodeEcKey(raw: String): ByteArray? {

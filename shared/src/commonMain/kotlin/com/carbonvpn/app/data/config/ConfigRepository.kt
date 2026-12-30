@@ -171,37 +171,47 @@ class ConfigRepository(private val store: KeyValueStore) {
         }
     }
 
-    /** MASQUE profiles saved with a WireGuard (non-EC) key can never
-     *  connect: register a fresh P-256 MASQUE account once and rebuild
-     *  each broken profile on it, keeping name, id and H2/H3 choice. */
+    /** vc59: profiles built before the endpoint/ALPN pairing fix can carry
+     *  the H3 endpoint with ALPN h2 (or a stale endpoint publicKey), which
+     *  resets CONNECT-IP and fails Xray's publicKey pin. Re-register once
+     *  and rebuild every WARP MASQUE profile from that single enrollment,
+     *  keeping id, name, subscription and its H2/H3 choice. The migration
+     *  flag is set only after a successful rebuild, so a failed network
+     *  registration retries on the next start/import. */
     private fun repairBrokenMasqueProfiles() {
+        val migrationDone = getExtra(MASQUE_ENDPOINT_REPAIR_KEY) != null
         val broken = _profiles.value.filter { profile ->
             val link = profile.linkServer
+            val raw = profile.rawPayload().orEmpty()
             val rawKey = Regex("\"privateKey\"\\s*:\\s*\"([^\"]+)\"")
-                .find(profile.rawPayload().orEmpty())?.groupValues?.get(1)
-            (link?.protocol == Protocol.MASQUE && link.secretKey.isNotBlank() &&
+                .find(raw)?.groupValues?.get(1)
+            val warpMasque = (link?.protocol == Protocol.MASQUE && link.secretKey.isNotBlank()) ||
+                (rawKey != null && raw.contains("masqueSettings"))
+            val invalidKey = (link?.protocol == Protocol.MASQUE && link.secretKey.isNotBlank() &&
                 !WarpMasque.isValidEcPrivateKey(link.secretKey)) ||
-                (rawKey != null && profile.rawPayload().orEmpty().contains("masqueSettings") &&
-                    !WarpMasque.isValidEcPrivateKey(rawKey))
+                (rawKey != null && raw.contains("masqueSettings") &&
+                    !WarpMasque.isValidEcPrivateKey(rawKey)) ||
+                (link?.protocol == Protocol.MASQUE && link.secretKey.isNotBlank() &&
+                    !WarpMasque.isValidEcPublicKey(link.peerPublicKey))
+            warpMasque && (!migrationDone || invalidKey)
         }
-        if (broken.isEmpty() || masqueRepairRunning) return
+        if (broken.isEmpty()) {
+            if (!migrationDone) putExtra(MASQUE_ENDPOINT_REPAIR_KEY, "1")
+            return
+        }
+        if (masqueRepairRunning) return
         masqueRepairRunning = true
-        LogBus.append("I/roya MASQUE: ${broken.size} profile(s) with a non-EC key, re-registering P-256")
+        LogBus.append("I/roya MASQUE: ${broken.size} profile(s) to rebuild on a fresh paired H2/H3 registration")
         writer.launch {
             try {
-            runCatching { WarpMasque.register() }
+            runCatching { WarpMasque.registerPair() }
                 .onSuccess { fresh ->
+                    val brokenIds = broken.map { it.id }.toSet()
                     _profiles.value = _profiles.value.map { profile ->
-                        if (profile !in broken) profile else {
-                            val alpn = profile.linkServer?.tls?.alpn
+                        if (profile.id !in brokenIds) profile else {
+                            val alpn = profile.linkServer?.tls?.alpn?.lowercase()
                                 ?: if (profile.rawPayload().orEmpty().contains("\"h3\"")) "h3" else "h2"
-                            val rebuilt = fresh.copy(
-                                remark = profile.name,
-                                tls = fresh.tls.copy(
-                                    alpn = alpn,
-                                    fingerprint = if (alpn == "h2") "chrome" else null,
-                                ),
-                            )
+                            val rebuilt = fresh.forAlpn(alpn).copy(remark = profile.name)
                             VpnProfile.fromLink(
                                 ShareLink.build(rebuilt), profile.id, profile.addedAt,
                                 subscriptionId = profile.subscriptionId,
@@ -209,11 +219,14 @@ class ConfigRepository(private val store: KeyValueStore) {
                                 name = profile.name,
                                 lastPingMs = profile.lastPingMs,
                                 countryCode = profile.countryCode,
+                                bytesDown = profile.bytesDown,
+                                bytesUp = profile.bytesUp,
                             )
                         }
                     }
                     persistProfiles()
-                    LogBus.append("I/roya MASQUE: broken profile(s) rebuilt on a fresh P-256 registration")
+                    putExtra(MASQUE_ENDPOINT_REPAIR_KEY, "1")
+                    LogBus.append("I/roya MASQUE: profile(s) rebuilt with paired endpoint/publicKey for H2 and H3")
                 }
                 .onFailure {
                     LogBus.append("E/roya MASQUE re-registration failed: ${it.message}")
@@ -2176,6 +2189,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_SUBS = "subscriptions"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
+        private const val MASQUE_ENDPOINT_REPAIR_KEY = "masque_endpoint_repair_vc59"
         private const val STAGING = "staging:"
 
         private const val EXTRA = "extra:"
