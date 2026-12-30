@@ -82,6 +82,11 @@ fun MainScaffold(
     appVersion: String = "",
 ) {
     val platform = com.carbonvpn.app.ui.platform.LocalPlatform.current
+    androidx.compose.runtime.SideEffect {
+        com.carbonvpn.app.core.VpnManager.disconnectRequest = {
+            if (com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
+        }
+    }
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
 
     var setupDone by rememberSaveable {
