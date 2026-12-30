@@ -157,7 +157,7 @@ tasks.matching {
 // SDK native lib to liburnetwork.so at build time so both coexist in the APK;
 // UrnetworkController loads it explicitly. Works in CI and locally.
 val urnetworkAar = layout.buildDirectory.file("generated/urnetwork/URnetworkSdk.aar")
-val renameUrnetworkLib by tasks.registering {
+val renameUrnetworkLib = tasks.register("renameUrnetworkLib") {
     val input = layout.projectDirectory.file("libs/URnetworkSdk.aar")
     inputs.file(input)
     outputs.file(urnetworkAar)
