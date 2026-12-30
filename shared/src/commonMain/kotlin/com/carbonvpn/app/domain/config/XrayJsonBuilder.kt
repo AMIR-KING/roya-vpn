@@ -1697,26 +1697,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
                     val wgDns = s.dnsServers.mapNotNull(::dnsServerAddress).filter { !it.contains("://") }
                     if (wgDns.isNotEmpty()) putJsonArray("remoteDNS") { wgDns.forEach { add(it) } }
 
-                    val awgEntries = s.awg.entries
-                    if (awgEntries.isNotEmpty()) {
-                        putJsonObject("awg") {
-                            // Roya/Vc43: Xray AWG schema types — Jc/Jmin/Jmax/S1-S4
-                            // and timing fields are integers, H1-H4/I1-I5 strings,
-                            // RandomTrailers/DisableCookies booleans. Sending
-                            // numbers as strings made jc configs fail to start.
-                            awgEntries.forEach { (k, v) ->
-                                val name = AwgConfig.CONF_NAME[k] ?: k
-                                when (k) {
-                                    "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
-                                    "max_handshake_attempts" ->
-                                        v.toIntOrNull()?.let { put(name, it) } ?: put(name, v)
-                                    "random_trailers", "disable_cookies" ->
-                                        put(name, v.equals("true", true) || v == "1")
-                                    else -> put(name, v)
-                                }
-                            }
-                        }
-                    }
+                    // No "awg" object here: bundled Xray rejects jc as unknown field; AWG profiles run on sing-box (nested "awg").
                 }
 
                 Protocol.HYSTERIA -> {

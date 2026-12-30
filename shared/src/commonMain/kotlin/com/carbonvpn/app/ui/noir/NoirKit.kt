@@ -576,7 +576,7 @@ fun NoirChip(
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
     ) {
         if (leading != null) {
             Icon(leading, contentDescription = null, tint = fg, modifier = Modifier.size(15.dp))

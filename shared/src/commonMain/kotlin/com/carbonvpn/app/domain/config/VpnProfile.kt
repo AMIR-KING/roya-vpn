@@ -305,7 +305,7 @@ data class VpnProfile(
             // keys, AllowedIPs, DNS, MTU and keepalive — the Xray wireguard
             // outbound silently never completed the handshake for it, and
             // it must never go through the Aether/WARP endpoint scan.
-            if ((server.runOnSingBox || server.protocol.isWireguardFamily) && SingBoxConvert.canRun(server)) {
+            if (server.protocol == Protocol.AMNEZIAWG || (server.runOnSingBox || server.protocol.isWireguardFamily) && SingBoxConvert.canRun(server)) {
                 val tag = SingBoxConvert.tagOf(server)
                 XrayJsonBuilder.buildSingBox(SingBoxConvert.fragment(server, tag), tag, options = options, forSpeedtest = forSpeedtest)
             } else {

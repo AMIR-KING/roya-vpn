@@ -192,7 +192,7 @@ fun AutoSelectCard(
                 icon = com.carbonvpn.app.ui.glass.GlassIcons.Info,
                 label = stringResource(Res.string.auto_details),
                 onClick = onDetails,
-                tint = c.tint,
+                tint = Color(0xFF0A84FF),
             )
         }
         return
@@ -258,6 +258,7 @@ fun AutoSelectCard(
                 Icon(
                     painterResource(Res.drawable.ic_info),
                     contentDescription = stringResource(Res.string.auto_details),
+                    tint = Color(0xFF0A84FF),
                 )
             }
         }
