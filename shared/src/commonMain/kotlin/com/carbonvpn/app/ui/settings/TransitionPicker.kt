@@ -88,7 +88,8 @@ fun TransitionPicker(
                     contentColor = if (chosen) MaterialTheme.colorScheme.onPrimary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.selectable(selected = chosen, onClick = { onSelect(style) }),
-                shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+                // vc58: no shadow under the page-animation option buttons only.
+                shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                     Text(
                         transitionName(style),
                         style = MaterialTheme.typography.labelLarge,
