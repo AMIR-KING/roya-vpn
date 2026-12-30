@@ -508,7 +508,7 @@ internal fun NoirSettingsRoot(
                 )
             }
         } else {
-            val matches = (extras + sections.flatMap { sec -> sec.entries.map { sec.title to it } })
+            val matches = (extras.map { "" to it } + sections.flatMap { sec -> sec.entries.map { sec.title to it } })
                 .filter { (sectionTitle, entry) ->
                     entry.title.contains(q, ignoreCase = true) ||
                         sectionTitle.contains(q, ignoreCase = true) ||
