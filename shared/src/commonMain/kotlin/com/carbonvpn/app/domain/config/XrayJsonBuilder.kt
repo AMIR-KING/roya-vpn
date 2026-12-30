@@ -1841,6 +1841,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
                     put("privateKey", warpPrivateKey(s.secretKey))
                     if (s.peerPublicKey.isNotBlank()) put("publicKey", warpPemBody(s.peerPublicKey))
                     putJsonArray("address") { s.localAddresses.forEach { add(it.trim()) } }
+                    put("mtu", 1280)
                 }
             } else {
                 if (s.username.isNotBlank()) put("user", s.username)
