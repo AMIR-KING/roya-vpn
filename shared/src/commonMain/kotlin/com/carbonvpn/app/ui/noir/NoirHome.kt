@@ -1303,14 +1303,19 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    sub.title?.takeIf { it.isNotBlank() } ?: sub.name,
+                    sub.title?.takeIf { it.isNotBlank() }
+                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) }
+                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").ifBlank { sub.name },
                     style = NoirType.label(15.sp, FontWeight.SemiBold),
                     color = c.text,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (updated != null) {
-                    Text(updated, style = NoirType.caption(12.sp), color = c.text3, maxLines = 1)
+                    Text(
+                        (if (faPlan) "آخرین به‌روزرسانی: " else "Last update: ") + updated,
+                        style = NoirType.caption(12.sp), color = c.text3, maxLines = 1,
+                    )
                 }
             }
             if (expiryText != null) {
@@ -1320,15 +1325,22 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
                     container = if (alert) c.bad.copy(alpha = 0.14f) else c.raised2,
                 )
             }
+            var refreshTurns by remember { mutableIntStateOf(0) }
+            val refreshAngle by animateFloatAsState(
+                refreshTurns * 360f,
+                androidx.compose.animation.core.tween(700),
+                label = "plan-refresh",
+            )
             Box(
                 Modifier.size(36.dp).clip(CircleShape).background(c.raised2)
-                    .clickable(role = Role.Button, onClick = onRefresh),
+                    .clickable(role = Role.Button) { refreshTurns++; onRefresh() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     GlassIcons.Refresh,
                     contentDescription = if (faPlan) "به‌روزرسانی سابسکریپشن" else "Refresh subscription",
-                    tint = c.text2, modifier = Modifier.size(16.dp),
+                    tint = c.text2,
+                    modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = refreshAngle },
                 )
             }
         }
@@ -1353,10 +1365,10 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
         }
         if (usageText != null) {
             Text(
-                usageText,
-                style = NoirType.label(15.sp, FontWeight.SemiBold),
+                usageText + (fraction?.let { " · " + ltrIsolate("${(it * 100).toInt()}%") } ?: ""),
+                style = NoirType.label(14.sp, FontWeight.SemiBold),
                 color = if (alert) c.bad else c.text,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (alert && !expired && !exhausted) {
