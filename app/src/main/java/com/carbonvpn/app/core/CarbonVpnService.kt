@@ -2351,9 +2351,11 @@ class CarbonVpnService : VpnService() {
     }
 
     private fun scheduleRetry(delayMs: Long) {
-        retryJob?.cancel()
+        // vc63: coalesce duplicate retry requests; grace + exponential
+        // backoff already in retryDelayMs, start serialized by startLock Mutex.
+        if (retryJob?.isActive == true) return
         retryJob = scope.launch {
-            delay(delayMs)
+            delay(delayMs.coerceAtLeast(1_500L))
             retryFromHold()
         }
     }
