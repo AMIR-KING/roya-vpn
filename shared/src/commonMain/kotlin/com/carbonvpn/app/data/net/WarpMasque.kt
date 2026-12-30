@@ -127,9 +127,13 @@ object WarpMasque {
             der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x01.toByte()
         if (!sec1) return base64
         val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
-        val octet = byteArrayOf(0x04, der.size.toByte()) + der
+        // DER lengths >= 128 need long form (0x81 + length); a single
+        // length byte made every wrapped SEC1 key invalid PKCS8.
+        fun derLen(n: Int): ByteArray =
+            if (n < 128) byteArrayOf(n.toByte()) else byteArrayOf(0x81.toByte(), n.toByte())
+        val octet = byteArrayOf(0x04) + derLen(der.size) + der
         val body = byteArrayOf(0x02, 0x01, 0x00) + alg + octet
-        val pkcs8 = byteArrayOf(0x30, body.size.toByte()) + body
+        val pkcs8 = byteArrayOf(0x30) + derLen(body.size) + body
         return Base64.encode(pkcs8)
     }
 

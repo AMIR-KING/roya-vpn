@@ -2981,7 +2981,7 @@ private fun RawJsonSheet(
     val imeBottom = WindowInsets.ime
         .getBottom(androidx.compose.ui.platform.LocalDensity.current)
     val keyboardOpen = imeBottom > 0
-    if (keyboardOpen) com.carbonvpn.app.core.LogBus.append("D/Roya/Vc43 JSON box keyboard open, card/chips hidden")
+    androidx.compose.runtime.LaunchedEffect(keyboardOpen) { if (keyboardOpen) com.carbonvpn.app.core.LogBus.append("D/Roya JSON box keyboard open, card/chips hidden") }
     EnginePageShell(
         title = if (fa) "کانفیگ JSON" else "JSON config",
         subtitle = if (fa) "کانفیگ کامل Xray یا sing-box" else "A full Xray or sing-box config",
