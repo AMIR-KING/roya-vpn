@@ -473,7 +473,7 @@ private fun SourceTab(label: String, count: Int, selected: Boolean, glass: Boole
             selected = selected,
             onClick = onClick,
             label = { Text(if (count > 0) "$label  $count" else label) },
-        border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
     }
 }
 

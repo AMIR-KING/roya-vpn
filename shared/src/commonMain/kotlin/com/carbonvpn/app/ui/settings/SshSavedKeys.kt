@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.settings
 
+import androidx.compose.ui.unit.dp
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
