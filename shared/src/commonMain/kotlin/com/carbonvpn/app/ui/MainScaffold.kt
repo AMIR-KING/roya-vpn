@@ -201,7 +201,10 @@ fun MainScaffold(
 
     NudgeHost(settings = settings, onUpdateSettings = onUpdateSettings)
 
-    BackHandler(enabled = current != TopDestination.Home) { current = TopDestination.Home }
+    // An open Add Server page owns back (option -> Add -> Servers);
+    // the tab handler must never jump straight Home over it.
+    BackHandler(enabled = current != TopDestination.Home &&
+        !com.carbonvpn.app.ui.servers.AddPageUi.open) { current = TopDestination.Home }
 
 
     BackHandler(enabled = tourStep >= 0) {

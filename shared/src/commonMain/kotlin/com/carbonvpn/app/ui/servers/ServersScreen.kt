@@ -478,6 +478,21 @@ fun ServersScreen(
         showDnsTunnel || showMasterDns || showOpenConnect || showIkev2 || showSsh ||
         showProxyChain || showCrossChain ||
         showGeph || accountEngine != null || showTelegramProxy || showSubs
+    // System/predictive back: option -> Add Server -> Servers, one step
+    // each, Add list scroll preserved (sheet stays composed underneath).
+    com.carbonvpn.app.ui.platform.BackHandler(enabled = anyAddPageOpen || showAddSheet) {
+        if (anyAddPageOpen) {
+            showManual = false; showCustomJson = false; showPsiphon = false
+            simpleEngine = null; showDnsTunnel = false; showMasterDns = false
+            showOpenConnect = false; showIkev2 = false; showSsh = false
+            showProxyChain = false; showCrossChain = false; showGeph = false
+            accountEngine = null; showTelegramProxy = false; showSubs = false
+            com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer gesture back option>Add")
+        } else {
+            returnToAdd = false; showAddSheet = false
+            com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer gesture back Add>Servers")
+        }
+    }
     var wasAddPageOpen by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(anyAddPageOpen, showAddSheet) { AddPageUi.open = anyAddPageOpen || showAddSheet }
     // Dock must never vanish: if Servers leaves composition (tab switch,
