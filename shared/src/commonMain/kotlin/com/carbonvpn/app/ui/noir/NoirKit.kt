@@ -1052,20 +1052,20 @@ fun NoirMenuItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Vc56 compact menu: icon in a 32dp tinted circle, blue
-        // #EAF4FF / delete #FDECEA, icon 17dp.
-        Box(
-            Modifier.size(32.dp).background(
-                if (destructive) Color(0xFFFDECEA) else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
-                androidx.compose.foundation.shape.CircleShape,
-            ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (icon != null) {
+        // Vc60: no empty icon circle. The tinted circle exists only
+        // when this option has a real icon; otherwise text gets the width.
+        if (icon != null) {
+            Box(
+                Modifier.size(32.dp).background(
+                    if (destructive) Color(0xFFFDECEA) else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                    androidx.compose.foundation.shape.CircleShape,
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(icon, contentDescription = null, tint = if (destructive) Color(0xFFD92D20) else Color(0xFF0A84FF), modifier = Modifier.size(17.dp))
             }
         }
-        Text(text, style = NoirType.body(15.sp, FontWeight.Medium), color = tone, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(text, style = NoirType.body(15.sp, FontWeight.Medium), color = tone, modifier = Modifier.weight(1f), overflow = TextOverflow.Visible)
         if (checked) {
             Icon(GlassIcons.Check, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
         }
@@ -1393,3 +1393,4 @@ fun NoirFitTitle(
         },
     )
 }
+

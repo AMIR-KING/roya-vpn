@@ -115,7 +115,8 @@ fun SubscriptionsPanel(
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var userAgent by remember { mutableStateOf("") }
-    var more by remember { mutableStateOf(false) }
+    var openPanel by remember { mutableStateOf<String?>(null) }
+    val more = openPanel == "more"
     var problem by remember { mutableStateOf<String?>(null) }
     var adding by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -174,7 +175,7 @@ fun SubscriptionsPanel(
             repository.updateSubscription(sub.id)
                 .onSuccess {
                     platform.toast(getString(Res.string.servers_imported, it))
-                    name = ""; url = ""; userAgent = ""; more = false
+                    name = ""; url = ""; userAgent = ""; openPanel = null
                     onImported()
                 }
                 .onFailure {
@@ -213,10 +214,13 @@ fun SubscriptionsPanel(
         problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
         // Vc56: more-options (right in RTL) + new-group (left) in one
         // row, equal weight/height, edges aligned with the cards.
-        var groupOpen by remember { mutableStateOf(false) }
+        val groupOpen = openPanel == "group"
+        // Vc60: one panel only. Both panels are real in-flow Column
+        // children, so update-all and cards below move simultaneously
+        // with the server-card spring; no overlap or ghost duplicate.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { more = !more }
-            Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { groupOpen = !groupOpen }
+            Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (more) null else "more" }
+            Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (groupOpen) null else "group" }
         }
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = more) {
             Column(Modifier.fillMaxWidth().seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -226,7 +230,7 @@ fun SubscriptionsPanel(
             }
         }
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
-            NewGroupForm(look) { repository.addGroup(it); groupOpen = false }
+            NewGroupForm(look) { repository.addGroup(it); openPanel = null }
         }
 
         val links = subs.filter { it.url.isNotBlank() }
@@ -816,3 +820,4 @@ private fun SubscriptionUsage(
         }
     }
 }
+

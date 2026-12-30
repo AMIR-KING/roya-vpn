@@ -81,10 +81,8 @@ fun CarbonMenuItem(
         ) {
             if (glassIcon != null) {
                 Icon(glassIcon, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
-            } else {
-                Spacer(Modifier.size(19.dp))
             }
-            Text(text, style = GlassType.body(), color = color, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text, style = GlassType.body(), color = color, modifier = Modifier.weight(1f), overflow = TextOverflow.Visible)
             if (checked) {
                 Icon(GlassIcons.Check, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             }
@@ -102,8 +100,7 @@ fun CarbonMenuItem(
         ) {
             if (glassIcon != null) Icon(glassIcon, null, tint = color, modifier = Modifier.size(18.dp))
             else if (icon != null) Icon(painterResource(icon), null, tint = color, modifier = Modifier.size(18.dp))
-            else Spacer(Modifier.size(18.dp))
-            Text(text, color = color, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text, color = color, modifier = Modifier.weight(1f), overflow = TextOverflow.Visible)
             if (checked) Icon(GlassIcons.Check, null, tint = color, modifier = Modifier.size(16.dp))
         }
     }
@@ -247,3 +244,4 @@ fun CarbonDropdownMenu(
 ) {
     com.carbonvpn.app.ui.designsystem.SeatedMenu(expanded, onDismissRequest, modifier, content)
 }
+

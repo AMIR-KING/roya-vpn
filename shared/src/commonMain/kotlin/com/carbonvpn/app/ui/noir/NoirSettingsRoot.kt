@@ -32,6 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -391,7 +394,7 @@ internal fun NoirSettingsRoot(
             clearLabel = stringResource(Res.string.action_clear),
         )
         var dangerTarget by remember { mutableStateOf<NoirSettingsEntry?>(null) }
-        var openSections by remember { mutableStateOf<Set<Int>>(emptySet()) }
+        var openSection by remember { mutableStateOf<Int?>(null) }
         fun openEntry(entry: NoirSettingsEntry) {
             if (entry.dangerous) dangerTarget = entry else entry.onClick()
         }
@@ -404,19 +407,36 @@ internal fun NoirSettingsRoot(
             sections.forEachIndexed { i, section ->
                 val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
                 val collapsible = section.entries.size > 5
-                val open = !collapsible || i in openSections
-                Column(rise.fillMaxWidth()) {
+                val open = !collapsible || openSection == i
+                val bringIntoView = remember { BringIntoViewRequester() }
+                androidx.compose.runtime.LaunchedEffect(open) {
+                    if (collapsible && open) {
+                        kotlinx.coroutines.delay(80)
+                        bringIntoView.bringIntoView()
+                    }
+                }
+                val chevronTurn by androidx.compose.animation.core.animateFloatAsState(
+                    if (open) 180f else 0f,
+                    com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
+                    label = "settings-section-chevron",
+                )
+                // Vc60: real in-flow height. ExpandableCardContent is a
+                // normal Column child, so Tools and lower cards move with
+                // the same server-card spring; no overlay/ghost height.
+                Column(rise.fillMaxWidth().bringIntoViewRequester(bringIntoView)) {
                     Row(
                         Modifier.fillMaxWidth()
-                            .then(if (collapsible) Modifier.clickable { openSections = if (open) openSections - i else openSections + i } else Modifier),
+                            .then(if (collapsible) Modifier.clickable { openSection = if (open) null else i } else Modifier),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(section.title) }
                         if (collapsible) {
                             Text(
-                                if (open) "⌃" else "⌄",
+                                "⌄",
                                 style = NoirType.body(16.sp), color = c.text2,
-                                modifier = Modifier.padding(end = 20.dp),
+                                modifier = Modifier.padding(end = 20.dp).width(18.dp)
+                                    .graphicsLayer { rotationZ = chevronTurn },
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
@@ -555,3 +575,4 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
         NoirSettingsChevron()
     }
 }
+
