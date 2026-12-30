@@ -36,6 +36,7 @@ import com.carbonvpn.app.domain.config.SsdLink
 import com.carbonvpn.app.domain.config.SshLink
 import com.carbonvpn.app.domain.config.SingBoxJson
 import com.carbonvpn.app.domain.config.SingBoxLinks
+import com.carbonvpn.app.domain.config.WireGuardConfigBuilder
 import com.carbonvpn.app.domain.config.ServerIdentity
 import com.carbonvpn.app.domain.config.ClashYaml
 import com.carbonvpn.app.domain.config.SingBoxOnlyServers
@@ -364,6 +365,16 @@ class ConfigRepository(private val store: KeyValueStore) {
                 ?.let { setActive(it.id) }
             LogBus.append("I/roya WARP MASQUE H2 account imported; ${links.size} endpoint(s), H2 endpoint active")
             return@runCatching maxOf(added, 1)
+        }
+
+        if (WireGuardConfigBuilder.isBuilderJson(trimmed)) {
+            val parsed = WireGuardConfigBuilder.parseJson(trimmed)
+            val link = ShareLink.build(parsed)
+            LogBus.append(
+                "I/roya WireGuard builder JSON imported: endpoint ${parsed.address}:${parsed.port}, " +
+                    "core sing-box wireguard endpoint (real account/server values, no fake)",
+            )
+            return@runCatching importText(link, subscriptionId).getOrThrow()
         }
 
         if (ConfigParser.looksLikeWireguardConf(trimmed)) {

@@ -436,78 +436,8 @@ object ConfigParser {
         )
     }
 
-    fun parseWireguardConf(text: String, remark: String = ""): ServerConfig {
-        var section = ""
-        var peers = 0
-        val iface = LinkedHashMap<String, String>()
-        val peer = LinkedHashMap<String, String>()
-        text.lineSequence().forEach { rawLine ->
-            val line = rawLine.substringBefore('#').substringBefore(';').trim()
-            when {
-                line.isEmpty() -> Unit
-                line.startsWith("[") && line.endsWith("]") -> {
-                    section = line.trim('[', ']').lowercase()
-                    if (section == "peer") peers++
-                }
-                else -> {
-                    val k = line.substringBefore('=', "").trim().lowercase()
-                    val v = line.substringAfter('=', "").trim()
-                    if (k.isNotEmpty() && v.isNotEmpty() && !(section == "peer" && peers > 1)) {
-                        val target = if (section == "peer") peer else iface
-                        val previous = target[k]
-                        target[k] = if (previous != null && k in REPEATABLE_WG_KEYS) "$previous, $v" else v
-                    }
-                }
-            }
-        }
-        val endpoint = peer["endpoint"].orEmpty()
-        if (endpoint.isBlank()) throw ConfigParseException("WireGuard config is missing [Peer] Endpoint (نشانی سرور در فایل نیست)")
-        if (iface["privatekey"].isNullOrBlank()) throw ConfigParseException("WireGuard config is missing [Interface] PrivateKey (کلید خصوصی در فایل نیست)")
-        if (peer["publickey"].isNullOrBlank()) throw ConfigParseException("WireGuard config is missing [Peer] PublicKey (کلید عمومی سرور در فایل نیست)")
-        if (iface["address"].isNullOrBlank()) throw ConfigParseException("WireGuard config is missing [Interface] Address (آدرس داخلی در فایل نیست)")
-
-        val host: String
-        val portText: String
-        if (endpoint.startsWith("[")) {
-            host = endpoint.substringAfter('[').substringBefore(']')
-            portText = endpoint.substringAfterLast(':', "")
-        } else {
-            host = endpoint.substringBeforeLast(':', endpoint)
-            portText = endpoint.substringAfterLast(':', "")
-        }
-        if (host.isBlank()) throw ConfigParseException("Config has an invalid Endpoint")
-
-        val awg = AwgConfig.from(iface + peer)
-        // Roya/Vc43: broken AWG values get a clear Persian message at
-        // import instead of a silent failed connection later.
-        for (k in listOf("jc", "jmin", "jmax", "s1", "s2", "s3", "s4")) {
-            val v = awg[k]
-            if (v.isNotBlank() && (v.toIntOrNull() == null || v.toInt() < 0)) {
-                throw ConfigParseException("فایل AmneziaWG خراب است: مقدار ${AwgConfig.CONF_NAME[k]} باید عدد باشد")
-            }
-        }
-        val jmin = awg["jmin"].toIntOrNull(); val jmax = awg["jmax"].toIntOrNull()
-        if (jmin != null && jmax != null && jmin > jmax) {
-            throw ConfigParseException("فایل AmneziaWG خراب است: Jmin نباید از Jmax بزرگ‌تر باشد")
-        }
-        return ServerConfig(
-            protocol = if (awg.isEmpty) Protocol.WIREGUARD else Protocol.AMNEZIAWG,
-            remark = remark.ifBlank { wireguardConfName(text) }.ifBlank { host },
-            address = host,
-            port = portText.toIntOrNull() ?: 51820,
-            secretKey = iface["privatekey"].orEmpty(),
-            peerPublicKey = peer["publickey"].orEmpty(),
-            preSharedKey = peer["presharedkey"]?.takeIf { it.isNotBlank() },
-            localAddresses = iface["address"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
-            dnsServers = iface["dns"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
-            wireguardMtu = iface["mtu"]?.toIntOrNull(),
-            wireguardKeepalive = keepaliveSeconds(peer["persistentkeepalive"]),
-            allowedIps = peer["allowedips"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
-            awg = awg,
-        )
-    }
-
-    private val REPEATABLE_WG_KEYS = setOf("address", "allowedips", "dns")
+    fun parseWireguardConf(text: String, remark: String = ""): ServerConfig =
+        WireGuardConfigBuilder.parseConf(text, remark)
 
     private fun linkKey(raw: String): String = raw.trim().lowercase().replace("_", "").replace("-", "")
 

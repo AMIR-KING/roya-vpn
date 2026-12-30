@@ -295,19 +295,20 @@ object Windscribe {
         val address = connConfig["Address"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         val dns = connConfig["DNS"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         if (address.isEmpty()) throw ApiException("Windscribe WgConfigs/connect sent no tunnel address for $host")
-        return buildString {
-            appendLine("[Interface]")
-            appendLine("PrivateKey = $privateKey")
-            appendLine("Address = $address")
-            if (dns.isNotEmpty()) appendLine("DNS = $dns")
-            appendLine("MTU = 1280")
-            appendLine()
-            appendLine("[Peer]")
-            appendLine("PublicKey = ${server.wgPublicKey}")
-            appendLine("PresharedKey = $preshared")
-            appendLine("AllowedIPs = 0.0.0.0/0, ::/0")
-            appendLine("Endpoint = $host:443")
-            appendLine("PersistentKeepalive = 25")
-        }
+        return com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
+            com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
+                remark = "Windscribe " + server.name,
+                server = host,
+                port = 443,
+                localAddresses = address.split(",").map { it.trim() }.filter { it.isNotEmpty() },
+                privateKey = privateKey,
+                peerPublicKey = server.wgPublicKey,
+                presharedKey = preshared,
+                allowedIps = listOf("0.0.0.0/0", "::/0"),
+                mtu = 1280,
+                dns = dns.split(",").map { it.trim() }.filter { it.isNotEmpty() },
+                keepalive = 25,
+            ),
+        )
     }
 }

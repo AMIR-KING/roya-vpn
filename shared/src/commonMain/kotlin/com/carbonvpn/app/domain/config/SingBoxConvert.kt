@@ -308,30 +308,7 @@ object SingBoxConvert {
                 }
             }
             Protocol.AMNEZIAWG -> error("AmneziaWG runs on the official amneziawg-android GoBackend, never sing-box")
-            Protocol.WIREGUARD -> buildJsonObject {
-                put("type", "wireguard")
-                put("tag", tag)
-                put("mtu", s.wireguardMtu ?: DEFAULT_WIREGUARD_MTU)
-                putJsonArray("address") {
-                    s.localAddresses.ifEmpty { listOf("172.16.0.2/32") }.forEach { add(prefixOf(it)!!) }
-                }
-                put("private_key", s.secretKey.trim())
-                putJsonArray("peers") {
-                    addJsonObject {
-                        put("address", s.address)
-                        put("port", s.port)
-                        put("public_key", s.peerPublicKey.trim())
-                        s.preSharedKey?.trim()?.takeIf { it.isNotEmpty() }?.let { put("pre_shared_key", it) }
-                        putJsonArray("allowed_ips") {
-                            s.allowedIps.ifEmpty { listOf("0.0.0.0/0", "::/0") }.forEach { add(prefixOf(it)!!) }
-                        }
-                        s.wireguardKeepalive?.takeIf { it > 0 }?.let { put("persistent_keepalive_interval", it) }
-                        s.reserved?.takeIf { it.isNotBlank() }?.let { reservedOf(it) }
-                            ?.takeIf { bytes -> bytes.any { it != 0 } }
-                            ?.let { bytes -> putJsonArray("reserved") { bytes.forEach { add(it) } } }
-                    }
-                }
-            }
+            Protocol.WIREGUARD -> WireGuardConfigBuilder.singBoxEndpoint(WireGuardConfigBuilder.paramsOf(s), tag)
         }
     }
 
