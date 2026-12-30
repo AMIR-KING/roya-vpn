@@ -315,6 +315,19 @@ class AndroidPlatform(
     }
 
 
+    override suspend fun urnetwork(action: String, arg: String): String =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.carbonvpn.app.core.UrnetworkController.handle(context, action, arg)
+        }
+
+    override fun urnetworkSecure(enabled: Boolean) {
+        val activity = context as? android.app.Activity ?: return
+        activity.runOnUiThread {
+            if (enabled) activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
     override suspend fun registerGephAccount(onProgress: (Double) -> Unit): String =
         com.carbonvpn.core.engine.GephRegistrar(
             java.io.File(context.applicationInfo.nativeLibraryDir, "libgeph.so"),
