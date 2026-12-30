@@ -700,4 +700,5 @@
     <string name="widget_graph_description">A living graph of download and upload.</string>
     <string name="widget_servers_label">Roya VPN servers</string>
     <string name="widget_servers_description">Four servers on the home screen; tap one to switch.</string>
+    <string name="notif_change_server">تغییر سرور</string>
 </resources>
