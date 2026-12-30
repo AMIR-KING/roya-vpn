@@ -59,11 +59,11 @@ fun screenTransition(
                 (fadeOut(tween(260)) + scaleOut(tween(260), targetScale = 0.92f))
         // کشسان: spring travel with a visible overshoot/settle.
         ScreenTransition.Elastic -> {
-            val enter = spring<Int>(
+            val enter = spring<androidx.compose.ui.unit.IntOffset>(
                 dampingRatio = Spring.DampingRatioMediumBouncy,
                 stiffness = Spring.StiffnessMediumLow,
             )
-            val exit = spring<Int>(
+            val exit = spring<androidx.compose.ui.unit.IntOffset>(
                 dampingRatio = Spring.DampingRatioLowBouncy,
                 stiffness = Spring.StiffnessMediumLow,
             )

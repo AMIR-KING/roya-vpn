@@ -298,7 +298,7 @@ internal fun AddServerSheet(
                                     indication = null,
                                     role = Role.Button,
                                 ) { openCategory = if (openCategory == key) null else key }
-                                .padding(vertical = 14.dp, end = 16.dp),
+                                .padding(top = 14.dp, bottom = 14.dp, end = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(title) }
