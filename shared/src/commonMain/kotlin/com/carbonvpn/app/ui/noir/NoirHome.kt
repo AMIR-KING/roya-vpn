@@ -985,8 +985,11 @@ private fun SpeedBlock(
     modifier: Modifier,
 ) {
     val c = Noir.colors
+    // vc62-speed-shadow-v1: shadow room inside the parent clip bounds;
+    // bottom corners never clipped. Speed numbers untouched.
     NoirCard(
-        modifier = modifier.fillMaxWidth().graphicsLayer { alpha = if (live) 1f else 0.55f },
+        modifier = modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp)
+            .graphicsLayer { alpha = if (live) 1f else 0.55f },
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -1020,6 +1023,9 @@ private fun SpeedBlock(
         style = NoirType.caption(11.5.sp),
         color = c.text3,
         maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Visible,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
     )
     }
 }
