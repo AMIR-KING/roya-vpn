@@ -102,6 +102,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         }
     }
 
+    var signIn: () -> Unit = {}
     LaunchedEffect(Unit) { session?.let { loadServers(it) } }
     LaunchedEffect(captcha) {
         if (captcha != null) {
@@ -140,7 +141,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         }
     }
 
-    fun signIn() {
+    signIn = {
         if (username.isBlank() || password.isBlank()) {
             platform.toast(if (fa) "نام کاربری و رمز Windscribe را وارد کن" else "Enter your Windscribe username and password")
             return
