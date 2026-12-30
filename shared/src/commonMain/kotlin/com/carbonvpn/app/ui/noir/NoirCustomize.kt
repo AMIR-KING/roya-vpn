@@ -158,15 +158,6 @@ internal fun NoirCustomizePage(
             ),
         ) { NoirCustomizeHome(p, set) },
         NoirCustomizeSection(
-            key = "motion",
-            title = stringResource(Res.string.noir_customize_motion),
-            words = listOf(
-                stringResource(Res.string.noir_customize_speed),
-                stringResource(Res.string.noir_customize_blur),
-                stringResource(Res.string.noir_customize_blur_strength),
-            ),
-        ) { NoirCustomizeMotion(p, set) },
-        NoirCustomizeSection(
             key = "dock",
             title = stringResource(Res.string.noir_customize_dock),
             words = listOf(
@@ -598,58 +589,6 @@ private fun NoirCustomizeBlockRow(
             onCheckedChange = onShow,
             modifier = Modifier.semantics { contentDescription = name },
         )
-    }
-}
-
-@Composable
-private fun NoirCustomizeMotion(p: NoirPrefs, set: NoirCustomizeSet) {
-    val c = Noir.colors
-    val m = Noir.motion
-    val haptics = rememberNoirHaptics()
-    NoirCustomizePanel {
-        NoirCustomizeLabel(stringResource(Res.string.noir_customize_speed), value = ltrIsolate("${speedText(p.speed)}×"))
-        Spacer(Modifier.height(10.dp))
-        NoirCustomizeSpeedDemo()
-        NoirSlider(
-            value = p.speed,
-            onValueChange = { v -> if (v != p.speed) set { it.copy(motionSpeed = v) } },
-            valueRange = NoirPrefs.SPEEDS.first()..NoirPrefs.SPEEDS.last(),
-            stops = NoirPrefs.SPEEDS,
-            enabled = m.animate,
-        )
-        if (!m.animate) {
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(Res.string.noir_customize_reduced_note), style = NoirType.body(13.sp), color = c.text2)
-        }
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_blur),
-            stringResource(Res.string.noir_customize_blur_sub),
-            p.blur,
-            true,
-        ) { v -> set { it.copy(blur = v) } }
-        NoirCustomizeSliderRow(
-            title = stringResource(Res.string.noir_customize_blur_strength),
-            value = "${(p.blurStrength * 100).roundToInt()}%",
-            enabled = p.blur,
-        ) {
-            NoirSettingsFractionSlider(p.blurStrength, p.blur, { v -> set { it.copy(blurStrength = v) } })
-        }
-        Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            NoirCustomizeBlurDemo(p)
-        }
-    }
-}
-
-private fun speedText(v: Float): String {
-    val t = (v * 100).roundToInt()
-    val whole = t / 100
-    val frac = t % 100
-    return when {
-        frac == 0 -> "$whole"
-        frac % 10 == 0 -> "$whole.${frac / 10}"
-        else -> "$whole.${frac.toString().padStart(2, '0')}"
     }
 }
 
