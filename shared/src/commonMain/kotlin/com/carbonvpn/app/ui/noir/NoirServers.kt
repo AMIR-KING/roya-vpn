@@ -1191,16 +1191,6 @@ private fun ServersDetails(
                     ServersInfo(ltrIsolate(endpoint), GlassIcons.Copy)
                 }
             }
-            com.carbonvpn.app.domain.config.ProfileCountry.of(profile)?.let { code ->
-                ServersInfo(
-                    runCatching {
-                        java.util.Locale.Builder().setRegion(code).build()
-                            .getDisplayCountry(java.util.Locale.getDefault())
-                    }.getOrNull()?.takeIf { it.isNotBlank() } ?: code,
-                    GlassIcons.Globe, mono = false,
-                )
-            }
-            ServersInfo(tech, GlassIcons.Layers, mono = false)
             if (subscription != null) {
                 ServersInfo(subscription, GlassIcons.Subscriptions, mono = false)
             }
