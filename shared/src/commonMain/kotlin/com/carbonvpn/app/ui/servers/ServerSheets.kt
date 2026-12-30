@@ -104,8 +104,6 @@ private class SheetText(private val fa: Boolean) {
     val imageWhy = if (fa) "QR داخل یک عکس یا اسکرین‌شات" else "A QR inside a photo or screenshot"
 
     val searchHint = if (fa) "جستجوی روش افزودن…" else "Search add methods…"
-    val frequentTitle = if (fa) "پرتکرار" else "Frequent"
-    val recentTitle = if (fa) "اخیر" else "Recent"
     val favoritesTitle = if (fa) "علاقه‌مندی‌ها" else "Favorites"
     val noResults = if (fa) "روشی با این جستجو پیدا نشد." else "No add method matches this search."
     val listTitle = if (fa) "فهرست سرورها" else "Server list"
@@ -169,20 +167,27 @@ internal fun AddServerSheet(
     val look = AiLook.current()
     val platform = LocalPlatform.current
     val mozilla by CarbonGlobal.state.collectAsState()
-    // vc58: search + frequent/recent/favorites + collapsible categories.
-    // Existing Heading/Group/Entry appearance and components are unchanged;
-    // only one category card is open at a time and opening another closes
-    // the previous one first, both with the Servers server-card animation.
+    // vc60: search + favorites + collapsible categories. Frequent and
+    // Recent cards/tracking are deleted completely; categories remain.
+    // Only one category card is open at a time.
     var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
     var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
     data class AddOption(
         val id: String, val category: String, val color: Color, val icon: ImageVector,
         val title: String, val why: String, val action: () -> Unit,
     )
+    data class AddCategory(
+        val key: String, val title: String, val subtitle: String,
+        val color: Color, val icon: ImageVector,
+    )
     val categories = listOf(
-        "import" to t.importTitle, "engines" to t.enginesTitle, "tunnels" to t.tunnelsTitle,
-        "dns" to t.dnsTitle, "protocols" to t.protocolsTitle, "chains" to t.chainsTitle,
-        "subscription" to t.subscriptionTitle,
+        AddCategory("import", t.importTitle, if (fa) "لینک، فایل، QR و فرم دستی" else "Link, file, QR and manual form", Color(0xFF0A84FF), GlassIcons.Clipboard),
+        AddCategory("engines", t.enginesTitle, if (fa) "موتورهای آماده و رایگان" else "Ready and free engines", Color(0xFFFF9F0A), GlassIcons.Bolt),
+        AddCategory("tunnels", t.tunnelsTitle, if (fa) "سایفون، تور و SSH" else "Psiphon, Tor and SSH", Color(0xFFBF5AF2), GlassIcons.Routing),
+        AddCategory("dns", t.dnsTitle, if (fa) "وقتی فقط DNS باز است" else "When only DNS gets out", Color(0xFF30B0C7), GlassIcons.Antenna),
+        AddCategory("protocols", t.protocolsTitle, if (fa) "OpenConnect و IKEv2" else "OpenConnect and IKEv2", Color(0xFF34C759), GlassIcons.Shield),
+        AddCategory("chains", t.chainsTitle, if (fa) "دو مسیر پشت سر هم" else "Two paths, one after another", Color(0xFFFF2D78), GlassIcons.Link),
+        AddCategory("subscription", t.subscriptionTitle, if (fa) "همه سرورها با یک لینک" else "All servers from one link", Color(0xFF32ADE6), GlassIcons.Cloud),
     )
     val options = buildList {
         add(AddOption("paste", "import", Color(0xFF0A84FF), GlassIcons.Clipboard, t.paste, t.pasteWhy, onPasteLink))
@@ -216,12 +221,6 @@ internal fun AddServerSheet(
         add(AddOption("subscription", "subscription", Color(0xFF32ADE6), GlassIcons.Cloud, stringResource(Res.string.add_group_subscription), t.subWhy, onSubscription))
     }
     fun record(option: AddOption) {
-        onPrefsChange(
-            prefs.copy(
-                addOptionCounts = prefs.addOptionCounts + (option.id to ((prefs.addOptionCounts[option.id] ?: 0) + 1)),
-                addOptionRecent = (listOf(option.id) + prefs.addOptionRecent.filterNot { it == option.id }).take(10),
-            ),
-        )
         option.action()
     }
     fun toggleFavorite(option: AddOption) {
@@ -249,7 +248,18 @@ internal fun AddServerSheet(
     }
     val needle = query.trim().lowercase()
     val searching = needle.isNotEmpty()
-    val byId = options.associateBy { it.id }
+    // Search opens the first matching category only; tapping another
+    // category still closes the previous one.
+    androidx.compose.runtime.LaunchedEffect(needle) {
+        if (searching) {
+            openCategory = categories.firstOrNull { category ->
+                options.any {
+                    it.category == category.key &&
+                        (it.title.lowercase().contains(needle) || it.why.lowercase().contains(needle) || it.id.contains(needle))
+                }
+            }?.key
+        }
+    }
     // Full page overlay (not a dialog): the shared openAddOption transition
     // slides this page away over the destination, so Servers never flashes.
     Box(Modifier.fillMaxSize().background(com.carbonvpn.app.ui.noir.Noir.colors.ground)) {
@@ -263,33 +273,27 @@ internal fun AddServerSheet(
                 com.carbonvpn.app.ui.noir.NoirSearchField(query, { query = it }, t.searchHint)
             }
             if (!searching) {
-                Section(
-                    t.frequentTitle,
-                    options.filter { (prefs.addOptionCounts[it.id] ?: 0) > 0 }
-                        .sortedWith(compareByDescending<AddOption> { prefs.addOptionCounts[it.id] ?: 0 }
-                            .thenBy { prefs.addOptionRecent.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } })
-                        .take(5),
-                    top = 10.dp,
-                )
-                Section(t.recentTitle, prefs.addOptionRecent.mapNotNull { byId[it] }.take(5), top = 10.dp)
                 Section(t.favoritesTitle, options.filter { it.id in prefs.addOptionFavorites }, top = 10.dp)
             }
             var anyMatch = false
-            categories.forEach { (key, title) ->
-                val items = options.filter { it.category == key }
+            categories.forEach { category ->
+                val key = category.key
+                val totalItems = options.filter { it.category == key }
+                val items = totalItems
                     .filter { !searching || it.title.lowercase().contains(needle) || it.why.lowercase().contains(needle) || it.id.contains(needle) }
                 if (items.isNotEmpty()) {
                     anyMatch = true
-                    val open = searching || openCategory == key
+                    val open = openCategory == key
                     val turn by androidx.compose.animation.core.animateFloatAsState(
                         if (open) 180f else 0f,
                         com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
                         label = "add-category",
                     )
-                    // vc59: each category is its own seated app card; tapping
-                    // its header opens the options inside this same card.
-                    // openCategory keeps only one card open at a time.
-                    Spacer(Modifier.height(16.dp))
+                    // vc60: each category is its own shorter seated app card
+                    // with its own colorful icon, subtitle and option count.
+                    // Tapping opens options inside this same card; only one
+                    // card stays open. Group padding keeps shadow unclipped.
+                    Spacer(Modifier.height(12.dp))
                     Group(look) {
                         Row(
                             Modifier.fillMaxWidth()
@@ -298,10 +302,51 @@ internal fun AddServerSheet(
                                     indication = null,
                                     role = Role.Button,
                                 ) { openCategory = if (openCategory == key) null else key }
-                                .padding(top = 14.dp, bottom = 14.dp, end = 16.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(title) }
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            listOf(category.color.copy(alpha = 0.82f), category.color, category.color.copy(alpha = 0.9f)),
+                                        ),
+                                    )
+                                    .padding(9.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(category.icon, null, tint = Color.White, modifier = Modifier.fillMaxSize())
+                            }
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    category.title,
+                                    style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                                    color = Noir.colors.text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    category.subtitle,
+                                    style = look.body.copy(fontSize = 12.sp),
+                                    color = Noir.colors.text3,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Box(
+                                Modifier.clip(RoundedCornerShape(999.dp))
+                                    .background(category.color.copy(alpha = 0.12f))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                            ) {
+                                Text(
+                                    if (fa) "${totalItems.size} گزینه" else "${totalItems.size} options",
+                                    style = look.body.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                                    color = category.color,
+                                    maxLines = 1,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
                             Icon(
                                 GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
                                 modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
@@ -535,4 +580,5 @@ private fun Entry(
 
 /** True while Add Server or any of its pages is open: the dock hides so it never falls over the page. */
 object AddPageUi { var open by androidx.compose.runtime.mutableStateOf(false) }
+
 

@@ -29,56 +29,53 @@ import kotlin.math.abs
 fun screenTransition(
     style: ScreenTransition,
     forward: Boolean,
+
     direction: Int = 1,
+
     reduceMotion: Boolean = false,
 ): ContentTransform {
-    // vc59: restore every page-animation option as a real, distinct
-    // transition. The vc54-vc58 shadow fix had collapsed all styles to
-    // the same slide, so the picker preview and tab changes looked
-    // identical whatever was chosen. Call sites keep SizeTransform
-    // clip=false and transitionDecoration keeps ModulateAlpha, so card
-    // shadows are not clipped by the page container.
+    if (reduceMotion) return fadeIn(tween(180)) togetherWith fadeOut(tween(90))
     val sign = (if (forward) 1 else -1) * direction
-    if (reduceMotion) return fadeIn(tween(0)) togetherWith fadeOut(tween(0))
     return when (style) {
-        // محو: cross-fade only, no travel.
-        ScreenTransition.Fade ->
-            fadeIn(tween(280)) togetherWith fadeOut(tween(220))
-        // لغزش: the new page slides over the old one, which stays put.
+        ScreenTransition.Fade -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+
         ScreenTransition.Slide ->
-            slideInHorizontally(tween(300)) { w -> sign * w } togetherWith
-                fadeOut(tween(300), targetAlpha = 0.99f)
-        // هل دادن: both pages travel together, full width, no gap.
+            (slideInHorizontally(tween(220)) { w -> sign * w / 3 } + fadeIn(tween(180))) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
+
         ScreenTransition.Push ->
-            slideInHorizontally(tween(300)) { w -> sign * w } togetherWith
-                slideOutHorizontally(tween(300)) { w -> -sign * w }
-        // عمق: the new page rises from depth while the old one recedes.
-        ScreenTransition.Depth ->
-            (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.90f) +
-                slideInHorizontally(tween(320)) { w -> sign * w / 3 }) togetherWith
-                (fadeOut(tween(260)) + scaleOut(tween(260), targetScale = 0.92f))
-        // کشسان: spring travel with a visible overshoot/settle.
-        ScreenTransition.Elastic -> {
-            val enter = spring<androidx.compose.ui.unit.IntOffset>(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMediumLow,
-            )
-            val exit = spring<androidx.compose.ui.unit.IntOffset>(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMediumLow,
-            )
-            slideInHorizontally(enter) { w -> sign * w } togetherWith
-                slideOutHorizontally(exit) { w -> -sign * w }
+            (slideInHorizontally(tween(220)) { w -> sign * w } + fadeIn(tween(180))) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
+
+        ScreenTransition.Depth -> if (forward) {
+            (scaleIn(tween(220), initialScale = 0.88f) + fadeIn(tween(180))) togetherWith
+                (scaleOut(tween(220), targetScale = 1.12f) + fadeOut(tween(90)))
+        } else {
+            (scaleIn(tween(220), initialScale = 1.12f) + fadeIn(tween(180))) togetherWith
+                (scaleOut(tween(220), targetScale = 0.88f) + fadeOut(tween(90)))
         }
-        // پرده: the new page drops in vertically like a curtain.
-        ScreenTransition.Curtain ->
-            slideInVertically(tween(340)) { h -> -h } togetherWith
-                (fadeOut(tween(300)) + scaleOut(tween(300), targetScale = 0.98f))
-        // چرخش: rotationY is applied by transitionDecoration; a short
-        // travel + fade here keeps the flip readable.
-        ScreenTransition.Flip ->
-            (fadeIn(tween(340)) + slideInHorizontally(tween(340)) { w -> sign * w / 4 }) togetherWith
-                (fadeOut(tween(300)) + slideOutHorizontally(tween(300)) { w -> -sign * w / 4 })
+
+        ScreenTransition.Elastic ->
+            (
+                slideInVertically(
+                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                ) { h -> h / 8 } +
+                    scaleIn(
+                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                        initialScale = 0.9f,
+                    ) + fadeIn(tween(180))
+                ) togetherWith
+                (scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(160)))
+
+        ScreenTransition.Curtain -> if (forward) {
+            (slideInVertically(tween(220)) { h -> h / 2 } + fadeIn(tween(180))) togetherWith
+                (scaleOut(tween(220), targetScale = 0.94f) + fadeOut(tween(90)))
+        } else {
+            (scaleIn(tween(220), initialScale = 0.94f) + fadeIn(tween(180))) togetherWith
+                (slideOutVertically(tween(220)) { h -> h / 2 } + fadeOut(tween(90)))
+        }
+
+        ScreenTransition.Flip -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
     }
 }
 
@@ -89,32 +86,28 @@ fun AnimatedVisibilityScope.transitionDecoration(
     direction: Int = 1,
     reduceMotion: Boolean = false,
 ): Modifier {
+    if (style != ScreenTransition.Flip || reduceMotion) return Modifier
     val sign = (if (forward) 1 else -1) * direction
-    // Flip needs a real 3D turn on the page itself. Entering pages turn
-    // from edge-on to flat; leaving pages turn away to edge-on.
-    val rotationY = if (style == ScreenTransition.Flip && !reduceMotion) {
-        val value by transition.animateFloat(
-            transitionSpec = { tween(340) },
-            label = "page-flip",
-        ) { state ->
-            when (state) {
-                EnterExitState.PreEnter -> sign * 72f
-                EnterExitState.Visible -> 0f
-                EnterExitState.PostExit -> -sign * 72f
-            }
+    val angle by transition.animateFloat(
+        transitionSpec = { tween(360) },
+        label = "flip-angle",
+    ) { state ->
+        when (state) {
+            EnterExitState.PreEnter -> 78f * sign
+            EnterExitState.Visible -> 0f
+            EnterExitState.PostExit -> -78f * sign
         }
-        value
-    } else {
-        0f
     }
     return Modifier.graphicsLayer {
-        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-        alpha = 1f
-        this.rotationY = rotationY
-        cameraDistance = 18f * density
-        transformOrigin = TransformOrigin(0.5f, 0.5f)
+        rotationY = angle
+
+        cameraDistance = 14f * density
+        transformOrigin = TransformOrigin(if (sign > 0) 0.15f else 0.85f, 0.5f)
+
+        alpha = 1f - (abs(angle) / 110f)
     }
 }
 
 @Composable
 fun layoutSign(): Int = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+
