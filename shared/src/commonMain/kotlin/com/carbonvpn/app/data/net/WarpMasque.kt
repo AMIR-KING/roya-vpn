@@ -121,38 +121,91 @@ object WarpMasque {
      *  warp block expects PKCS8 (as registration stores). Wrap SEC1. */
     @OptIn(ExperimentalEncodingApi::class)
     fun pkcs8EcKey(base64: String): String {
-        val der = runCatching { Base64.decode(base64) }.getOrNull() ?: return base64
-        // SEC1: SEQUENCE { INTEGER 1, OCTET STRING(32) ... }
-        val sec1 = der.size > 8 && der[0] == 0x30.toByte() &&
-            der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x01.toByte()
-        if (!sec1) return base64
-        val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
-        // DER lengths >= 128 need long form (0x81 + length); a single
-        // length byte made every wrapped SEC1 key invalid PKCS8.
-        fun derLen(n: Int): ByteArray =
-            if (n < 128) byteArrayOf(n.toByte()) else byteArrayOf(0x81.toByte(), n.toByte())
-        val octet = byteArrayOf(0x04) + derLen(der.size) + der
-        val body = byteArrayOf(0x02, 0x01, 0x00) + alg + octet
-        val pkcs8 = byteArrayOf(0x30) + derLen(body.size) + body
-        return Base64.encode(pkcs8)
+        val der = decodeEcKey(base64) ?: return pemBody(base64)
+        return when (ecKeyKind(der)) {
+            "pkcs8" -> Base64.encode(der)
+            "sec1" -> {
+                val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
+                fun derLen(n: Int): ByteArray =
+                    if (n < 128) byteArrayOf(n.toByte()) else byteArrayOf(0x81.toByte(), n.toByte())
+                val octet = byteArrayOf(0x04) + derLen(der.size) + der
+                val body = byteArrayOf(0x02, 0x01, 0x00) + alg + octet
+                Base64.encode(byteArrayOf(0x30) + derLen(body.size) + body)
+            }
+            else -> pemBody(base64)
+        }
     }
 
     /** True only for a real ECDSA P-256 private key (PKCS8 or SEC1 DER).
-     *  A 32-byte WireGuard key is NOT one and can never be converted. */
+     *  A 32-byte WireGuard key is NOT one and can never be converted.
+     *  DER lengths >= 128 use long form (30 81 ..), which the old
+     *  fixed-offset check rejected, so every fresh Java PKCS8 key was
+     *  wrongly treated as broken and re-registered on each start. */
+    fun isValidEcPrivateKey(raw: String): Boolean =
+        decodeEcKey(raw)?.let { ecKeyKind(it) != null } == true
+
     @OptIn(ExperimentalEncodingApi::class)
-    fun isValidEcPrivateKey(raw: String): Boolean {
-        val body = pemBody(raw)
-        val der = runCatching { Base64.decode(body) }.getOrNull() ?: return false
-        if (der.size < 40 || der[0] != 0x30.toByte()) return false
-        val sec1 = der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x01.toByte()
-        val pkcs8 = der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x00.toByte() &&
-            der.toList().windowed(8).any { it == listOf<Byte>(0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07) }
-        return sec1 || pkcs8
+    private fun decodeEcKey(raw: String): ByteArray? {
+        val body = pemBody(raw).replace('-', '+').replace('_', '/')
+        val padded = when (body.length % 4) {
+            2 -> "$body=="
+            3 -> "$body="
+            else -> body
+        }
+        return runCatching { Base64.decode(padded) }.getOrNull()
+    }
+
+    private class DerReader(private val bytes: ByteArray) {
+        var pos = 0
+        val done: Boolean get() = pos == bytes.size
+        fun read(): Pair<Int, ByteArray>? {
+            if (pos + 2 > bytes.size) return null
+            val tag = bytes[pos++].toInt() and 0xff
+            var len = bytes[pos++].toInt() and 0xff
+            if (len and 0x80 != 0) {
+                val count = len and 0x7f
+                if (count == 0 || count > 2 || pos + count > bytes.size) return null
+                len = 0
+                repeat(count) { len = (len shl 8) or (bytes[pos++].toInt() and 0xff) }
+            }
+            if (len < 0 || pos + len > bytes.size) return null
+            val content = bytes.copyOfRange(pos, pos + len)
+            pos += len
+            return tag to content
+        }
+    }
+
+    private fun ecKeyKind(der: ByteArray): String? {
+        val outer = DerReader(der)
+        val (outerTag, content) = outer.read() ?: return null
+        if (outerTag != 0x30 || !outer.done) return null
+        val reader = DerReader(content)
+        val (versionTag, version) = reader.read() ?: return null
+        if (versionTag != 0x02 || version.size != 1) return null
+        return when (version[0].toInt()) {
+            1 -> {
+                val (keyTag, key) = reader.read() ?: return null
+                if (keyTag == 0x04 && key.size == 32) "sec1" else null
+            }
+            0 -> {
+                val (algTag, alg) = reader.read() ?: return null
+                val p256Alg = byteArrayOf(
+                    0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
+                    0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07,
+                )
+                val (keyTag, key) = reader.read() ?: return null
+                if (algTag == 0x30 && alg.contentEquals(p256Alg) &&
+                    keyTag == 0x04 && ecKeyKind(key) == "sec1" && reader.done
+                ) "pkcs8" else null
+            }
+            else -> null
+        }
     }
 
     fun pemBody(pem: String): String =
-        pem.lineSequence()
-            .map { it.trim() }
+        pem.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+            .lineSequence()
+            .map { it.trim().trim('"') }
             .filterNot { it.startsWith("-----") }
             .joinToString("")
             .filterNot { it.isWhitespace() }
