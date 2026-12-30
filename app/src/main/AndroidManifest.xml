@@ -613,6 +613,27 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Roya vc56: AmneziaWG engine + library VpnService in :awg -->
+        <service
+            android:name=".core.AwgService"
+            android:exported="false"
+            android:process=":awg"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+        <service
+            android:name="org.amnezia.awg.backend.AbstractBackend$VpnService"
+            android:exported="false"
+            android:process=":awg"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            tools:replace="android:process">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".core.CarbonVpnService"
             android:exported="false"
