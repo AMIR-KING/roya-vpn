@@ -32,3 +32,4 @@ rootProject.name = "Carbon"
 include(":app")
 include(":carbon-engine")
 include(":shared")
+include(":amneziawg-tunnel")

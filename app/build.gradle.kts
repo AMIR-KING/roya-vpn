@@ -199,7 +199,7 @@ dependencies {
 
     implementation(files("libs/zedcore.aar"))
     // Roya vc56: official AmneziaWG engine (Apache-2.0), AWG only.
-    implementation("com.zaneschepke:amneziawg-android:2.3.7")
+    implementation(project(":amneziawg-tunnel"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

@@ -1,0 +1,48 @@
+plugins {
+    id("com.android.library")
+}
+
+android {
+    namespace = "org.amnezia.awg.tunnel"
+    compileSdk = 37
+    ndkVersion = "27.0.12077973"
+
+    defaultConfig {
+        minSdk = 24
+        consumerProguardFiles("consumer-rules.pro")
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_PACKAGE_NAME=com.royavpn.android"
+                abiFilters("arm64-v8a")
+            }
+        }
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("tools/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.annotation:annotation:1.7.1")
+    implementation("androidx.collection:collection:1.4.0")
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+    testImplementation("junit:junit:4.13.2")
+}

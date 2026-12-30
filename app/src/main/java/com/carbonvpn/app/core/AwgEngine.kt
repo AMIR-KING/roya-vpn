@@ -10,13 +10,12 @@ import android.util.Log
 import java.io.File
 import kotlin.concurrent.thread
 import org.amnezia.awg.backend.GoBackend
-import org.amnezia.awg.backend.NoopTunnelActionHandler
 import org.amnezia.awg.backend.Tunnel
 import org.amnezia.awg.config.BadConfigException
 import org.amnezia.awg.config.Config
 
 /**
- * Roya vc56 AmneziaWG engine: the official amneziawg-android GoBackend
+ * Roya vc58 AmneziaWG engine: the official amnezia-vpn/amneziawg-android tunnel (vendored :amneziawg-tunnel, amneziawg-go v3.1.20261221) GoBackend
  * only. AWG never runs on sing-box or Xray. This service runs in the
  * separate :awg process (manifest) together with the library's own
  * VpnService, parses the FULL .conf with Config.parse (no field
@@ -76,11 +75,9 @@ class AwgService : Service() {
                 override fun onStateChange(newState: Tunnel.State) {
                     Log.i(TAG, "AWG tunnel state=$newState")
                 }
-                override fun isIpv4ResolutionPreferred(): Boolean = true
-                override fun isMetered(): Boolean = false
             }
             tunnel = tun
-            val be = GoBackend(applicationContext, NoopTunnelActionHandler())
+            val be = GoBackend(applicationContext)
             backend = be
             Log.d(TAG, "AWG core version=${runCatching { be.version }.getOrNull()} starting")
             be.setState(tun, Tunnel.State.UP, config)
@@ -91,7 +88,7 @@ class AwgService : Service() {
             while (running) {
                 val stats = runCatching { be.getStatistics(tun) }.getOrNull()
                 val handshake = stats?.peers()?.maxOfOrNull {
-                    stats.peer(it)?.latestHandshakeEpochMillis ?: 0L
+                    stats.peer(it)?.latestHandshakeEpochMillis() ?: 0L
                 } ?: 0L
                 val rx = stats?.totalRx() ?: 0L
                 val tx = stats?.totalTx() ?: 0L
