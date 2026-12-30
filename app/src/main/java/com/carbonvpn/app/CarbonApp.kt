@@ -15,6 +15,7 @@ import com.carbonvpn.app.data.settings.SettingsRepository
 import com.carbonvpn.app.di.AppContainer
 
 class CarbonApp : Application(), SingletonImageLoader.Factory {
+    companion object { @Volatile var coldStartStartMs: Long = 0L }
     lateinit var container: AppContainer
         private set
 
@@ -31,8 +32,13 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onCreate() {
+        coldStartStartMs = android.os.SystemClock.elapsedRealtime()
         super.onCreate()
-        RoyaStorageTrim.run(this)
+        // vc60 cold start: cache trim is heavy IO; run it after first frame, off main thread.
+        kotlin.concurrent.thread(name = "roya-storage-trim") {
+            Thread.sleep(1500)
+            runCatching { RoyaStorageTrim.run(this@CarbonApp) }
+        }
         com.carbonvpn.app.core.PlatformHttpGuard.install()
         kotlin.concurrent.thread(name = "icon") {
             runCatching { com.carbonvpn.app.core.AppIcons.heal(this) }
@@ -84,7 +90,9 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
                 container.configRepository.setFoxyServers(cities)
             }
         }
-        if (foxy.hasPersistedSession()) foxy.refreshServers()
+        if (foxy.hasPersistedSession()) kotlin.concurrent.thread(name = "roya-foxy-refresh") {
+            Thread.sleep(1200); runCatching { foxy.refreshServers() }
+        }
         // The shared UI's view of Carbon Global: account, data left and the city count.
         val global = com.carbonvpn.app.ui.carbon.CarbonGlobal
         global.openSignIn = { com.carbonvpn.app.foxy.FoxySignInActivity.open(this) }
