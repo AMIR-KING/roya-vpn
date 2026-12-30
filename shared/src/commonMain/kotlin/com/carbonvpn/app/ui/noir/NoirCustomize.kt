@@ -138,19 +138,13 @@ internal fun NoirCustomizePage(
             key = "colour",
             title = stringResource(Res.string.noir_customize_colour),
             words = listOf(
-                stringResource(Res.string.noir_customize_accent),
-                stringResource(Res.string.noir_customize_custom_colour),
                 stringResource(Res.string.noir_customize_ground),
                 stringResource(Res.string.noir_customize_ground_carbon),
                 stringResource(Res.string.noir_customize_ground_black),
                 stringResource(Res.string.noir_customize_ground_ink),
-                stringResource(Res.string.noir_customize_glow),
-                stringResource(Res.string.noir_customize_glow_strength),
-                stringResource(Res.string.noir_customize_flag_glow),
-            ) + NoirAccent.entries.map { noirSettingsAccentName(it) },
+            ),
         ) {
             NoirThemeRow(settings.themeMode, flush = true) { mode -> onUpdate { it.copy(themeMode = mode) } }
-            NoirCustomizeColour(p, set)
         },
         NoirCustomizeSection(
             key = "home",
@@ -466,53 +460,6 @@ private fun groundLabel(ground: NoirGround): String {
         NoirGround.Black -> if (fa) "سفید" else "White"
         NoirGround.Carbon -> if (fa) "کاغذی" else "Paper"
         NoirGround.Ink -> if (fa) "مه" else "Mist"
-    }
-}
-
-@Composable
-private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    NoirCustomizePanel {
-        NoirCustomizeGlowPreview(p)
-        Spacer(Modifier.height(18.dp))
-        NoirCustomizeLabel(stringResource(Res.string.noir_customize_accent), value = noirSettingsAccentName(p.accent), valueColor = Color(0xFF0A84FF))
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_glow),
-            stringResource(Res.string.noir_customize_glow_sub),
-            p.glow,
-            true,
-        ) { v -> set { it.copy(glow = v) } }
-        NoirCustomizeSliderRow(
-            title = stringResource(Res.string.noir_customize_glow_strength),
-            value = "${(p.glowStrength * 100).roundToInt()}%",
-            enabled = p.glow,
-        ) {
-            NoirSettingsFractionSlider(p.glowStrength, p.glow, { v -> set { it.copy(glowStrength = v) } })
-        }
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_flag_glow),
-            stringResource(Res.string.noir_customize_flag_glow_sub),
-            p.flagGlow,
-            p.glow,
-        ) { v -> set { it.copy(flagGlow = v) } }
-    }
-    if (picking) {
-        ColorPickerDialog(
-            title = stringResource(Res.string.noir_customize_custom_colour),
-            initial = Color(p.customAccent).copy(alpha = 1f),
-            preview = { color -> NoirCustomizeAccentPill(color) },
-            onPick = { color ->
-                picking = false
-                set { it.copy(accent = NoirAccent.Custom, customAccent = color.copy(alpha = 1f).toArgbLong()) }
-            },
-            onReset = {
-                picking = false
-                set { it.copy(accent = NoirAccent.Chalk, customAccent = NoirPrefs().customAccent) }
-            },
-            onDismiss = { picking = false },
-        )
     }
 }
 
