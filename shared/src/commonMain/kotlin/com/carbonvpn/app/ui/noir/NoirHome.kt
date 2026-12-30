@@ -604,7 +604,7 @@ private fun Header(
         label = "roya-title-phase",
     )
     Row(
-        modifier.fillMaxWidth().height(HeaderHeight).padding(top = 4.dp),
+        modifier.fillMaxWidth().height(HeaderHeight).padding(top = 6.dp, bottom = 2.dp), // vc62-title-exact-v1
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -614,12 +614,12 @@ private fun Header(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Roya", style = NoirType.hero(30.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
+                Text("Roya", style = NoirType.hero(40.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp), color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
                 Row {
                     "VPN".forEachIndexed { i, ch ->
                         val idx = ((phase + i).toInt()) % cycle.size
                         val col by androidx.compose.animation.animateColorAsState(cycle[idx], androidx.compose.animation.core.tween(4500 / cycle.size.coerceAtLeast(1)), label = "roya-vpn-$i")
-                        Text(ch.toString(), style = NoirType.hero(30.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = col, maxLines = 1)
+                        Text(ch.toString(), style = NoirType.hero(20.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp), color = col, maxLines = 1)
                     }
                 }
             }
