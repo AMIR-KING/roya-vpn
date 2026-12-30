@@ -76,8 +76,11 @@ class VpnNotifications(private val ctx: Context) {
             is Phase.Failed -> if (fa) "اتصال ناموفق" else "Connection failed"
         }
         val text = when (phase) {
-            Phase.Connected -> if (showSpeed) speedLine(downBps, upBps)
-                else if (fa) "متصل" else "Connected"
+            Phase.Connected -> listOf(
+                if (showSpeed) speedLine(downBps, upBps) else if (fa) "متصل" else "Connected",
+                protocolLabel.takeIf { it.isNotBlank() },
+                if (connectedAt > 0) durationLine(connectedAt) else null,
+            ).filterNotNull().joinToString(" · ")
             is Phase.Connecting -> ctx.getString(R.string.notif_chip_connecting)
             is Phase.Failed -> phase.reason
         }
@@ -86,6 +89,11 @@ class VpnNotifications(private val ctx: Context) {
             ctx, title, text, stop ?: stopTunnel(),
             subText = protocolLabel.takeIf { it.isNotBlank() },
         )
+    }
+
+    private fun durationLine(connectedAt: Long): String {
+        val sec = ((System.currentTimeMillis() - connectedAt) / 1000).coerceAtLeast(0)
+        return String.format(java.util.Locale.US, "%02d:%02d:%02d", sec / 3600, (sec % 3600) / 60, sec % 60)
     }
 
     private fun speedLine(downBps: Long, upBps: Long): String {
@@ -157,3 +165,4 @@ internal fun shownServerName(ctx: Context, stored: String): String = runCatching
         java.util.Locale.getDefault().language == "fa",
     )
 }.getOrDefault(stored)
+
