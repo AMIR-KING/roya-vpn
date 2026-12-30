@@ -163,6 +163,7 @@ internal fun AddServerSheet(
     onProxySystem: () -> Unit = {},
     onWindscribe: () -> Unit = {},
     onProton: () -> Unit = {},
+    onUrnetwork: () -> Unit = {},
     onProtocol: (String) -> Unit = {},
 ) {
     val t = sheetText()
