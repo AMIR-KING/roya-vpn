@@ -1215,6 +1215,25 @@ class ConfigRepository(private val store: KeyValueStore) {
         return profile
     }
 
+    fun addUrnetwork(locationId: String, name: String, countryCode: String?): VpnProfile {
+        val existing = _profiles.value.firstOrNull {
+            it.carbonSettings()?.protocol == "urnetwork" && it.carbonSettings()?.peer == locationId
+        }
+        val profile = VpnProfile(
+            id = existing?.id ?: newId(), name = name, protocol = "CARBON",
+            address = "urnetwork", port = 0, transportLabel = "URnetwork",
+            source = ProfileSource.Carbon(
+                com.carbonvpn.app.domain.config.CarbonEngineProfile("urnetwork", locationId, ""),
+            ),
+            addedAt = existing?.addedAt ?: currentTimeMillis(),
+            countryCode = countryCode,
+            subscriptionId = com.carbonvpn.app.domain.config.CarbonBuiltIns.engineId("urnetwork"),
+        )
+        _profiles.value = listOf(profile) + _profiles.value.filterNot { it.id == profile.id }
+        persistProfiles(); setActive(profile.id)
+        return profile
+    }
+
     fun update(profile: VpnProfile) {
         _profiles.value = _profiles.value.map { if (it.id == profile.id) profile else it }
         persistProfiles()
