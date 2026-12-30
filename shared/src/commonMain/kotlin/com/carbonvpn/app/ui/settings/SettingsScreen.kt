@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.zIndex
 import androidx.compose.material3.MaterialTheme
 
 import com.carbonvpn.app.ui.platform.BackHandler
@@ -211,7 +213,15 @@ fun SettingsScreen(
         direction = sign,
         reduceMotion = settings.reduceMotion,
     )
-    androidx.compose.foundation.layout.Box(decoration.then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background))) {
+    // vc62-page-ghost-v1: entering page is opaque, full-size and above
+    // the exiting page, so Settings/About never overlap as a ghost;
+    // the selected transition animation itself is unchanged.
+    androidx.compose.foundation.layout.Box(
+        decoration
+            .then(Modifier.zIndex(if (transition.targetState == shown) 1f else 0f))
+            .then(Modifier.fillMaxSize())
+            .then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background)),
+    ) {
     val artTransition = remember(sharedScope, visibilityScope) { ArtTransition(sharedScope, visibilityScope) }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalArtTransition provides artTransition.takeUnless { settings.reduceMotion },

@@ -1,5 +1,6 @@
 package com.carbonvpn.app.ui
 
+import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 
 import androidx.compose.foundation.background
@@ -376,7 +377,13 @@ fun MainScaffold(
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
-            Box(decoration.then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background))) {
+            // vc62-page-ghost-v1: same opaque full-size entering page.
+            Box(
+                decoration
+                    .then(Modifier.zIndex(if (transition.targetState == dest) 1f else 0f))
+                    .then(Modifier.fillMaxSize())
+                    .then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background)),
+            ) {
             when (dest) {
                 TopDestination.Home -> {
                   // Carbon's own servers read here as they do in the list.
