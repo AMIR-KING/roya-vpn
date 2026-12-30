@@ -1587,11 +1587,10 @@ fun ServersScreen(
                             ReorderableItem(reorderState, key = profile.id) {
                                 Box(
 
+                                    // No per-card entrance alpha/scale: seated
+                                    // shadow stays constant, never pops/blinks
+                                    // or replays on entry.
                                     Modifier
-                                        .then(
-                                            if (noir) Modifier.noirServersRise(position, noirEntrance)
-                                            else Modifier.springEntrance(position, entranceStart, springIn),
-                                        )
                                         .then(if (twoColumns && !noir) Modifier.fillMaxHeight() else Modifier)
 
                                         .then(if (position == 0) Modifier.tourTarget(TourTargets.SERVER_CARD) else Modifier)
