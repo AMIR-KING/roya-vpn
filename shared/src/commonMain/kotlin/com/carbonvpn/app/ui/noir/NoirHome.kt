@@ -1072,7 +1072,6 @@ private fun QuickBlock(
                 onPick(pick.id)
             }
         }
-        BrowseRow(onBrowse)
     }
 }
 
@@ -1134,36 +1133,6 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
         if (prefs.rowSignal) {
             NoirSignal(ping)
         }
-    }
-}
-
-@Composable
-private fun BrowseRow(onClick: () -> Unit) {
-    val c = Noir.colors
-    val interaction = remember { MutableInteractionSource() }
-    val shape = NoirShapes.row()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(54.dp)
-            .noirPress(interaction, 0.98f)
-            .clip(shape)
-                        .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
-            .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(GlassIcons.Server, contentDescription = null, tint = c.text2, modifier = Modifier.size(18.dp))
-        Text(
-            stringResource(Res.string.noir_home_all_servers),
-            style = NoirType.label(15.sp, FontWeight.SemiBold),
-            color = c.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
     }
 }
 
