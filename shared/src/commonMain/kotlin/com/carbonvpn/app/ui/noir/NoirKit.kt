@@ -27,6 +27,7 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -1036,7 +1037,7 @@ fun NoirMenuItem(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .drawBehind {
                 // Blue divider between menu options only, never under the last
                 // one (Amir 2026-12-29).
@@ -1047,15 +1048,23 @@ fun NoirMenuItem(
                     strokeWidth = 1.dp.toPx(),
                 )
             }
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(13.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = if (destructive) c.bad else c.text2, modifier = Modifier.size(18.dp))
-        } else {
-            Spacer(Modifier.size(18.dp))
+        // Vc56 compact menu: icon in a 32dp tinted circle, blue
+        // #EAF4FF / delete #FDECEA, icon 17dp.
+        Box(
+            Modifier.size(32.dp).background(
+                if (destructive) Color(0xFFFDECEA) else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                CircleShape,
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = if (destructive) Color(0xFFD92D20) else Color(0xFF0A84FF), modifier = Modifier.size(17.dp))
+            }
         }
         Text(text, style = NoirType.body(15.sp, FontWeight.Medium), color = tone, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (checked) {
