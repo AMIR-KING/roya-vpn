@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,7 +18,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.carbonvpn.app.ui.glass.CarbonDropdownMenu
 import com.carbonvpn.app.ui.glass.CarbonMenuItem
 import com.carbonvpn.app.ui.glass.GlassIcons
 import com.carbonvpn.app.ui.noir.Noir
@@ -71,7 +72,24 @@ fun <T> PickerField(
             )
             Icon(GlassIcons.ChevronRight, null, tint = sub, modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = arrowTurn })
         }
-        CarbonDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        // Accordion inside the same card (Amir vc56): smooth expand and
+        // collapse in layout, never a floating menu over the cards below.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = expanded,
+            enter = androidx.compose.animation.expandVertically(
+                animationSpec = androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = true,
+            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)),
+            exit = androidx.compose.animation.shrinkVertically(
+                animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = true,
+            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
+        ) {
+          Column(
+            Modifier.fillMaxWidth().heightIn(max = 320.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+          ) {
             options.forEachIndexed { index, (value, optionText) ->
                 CarbonMenuItem(
                     text = optionText,
@@ -85,6 +103,7 @@ fun <T> PickerField(
                     },
                 )
             }
+          }
         }
     }
 }
