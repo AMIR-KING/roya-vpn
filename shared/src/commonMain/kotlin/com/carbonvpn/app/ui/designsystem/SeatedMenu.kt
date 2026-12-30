@@ -64,15 +64,15 @@ fun SeatedMenu(
                 ) {
                     Column(
                         modifier
-                            .widthIn(min = 220.dp, max = 320.dp)
+                            .widthIn(min = 248.dp, max = 280.dp)
                             .heightIn(max = 480.dp)
                             .seated(
-                                shape = RoundedCornerShape(30.dp),
+                                shape = RoundedCornerShape(24.dp),
                                 fill = if (dark) Color(0xFF182131) else Color.White,
                                 borderColor = if (dark) Color(0xFF3D7BD9) else null,
                             )
                             .verticalScroll(rememberScrollState())
-                            .padding(vertical = 6.dp),
+                            .padding(6.dp),
                         content = content,
                     )
                 }
