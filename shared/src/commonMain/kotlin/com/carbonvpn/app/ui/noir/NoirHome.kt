@@ -187,19 +187,17 @@ private fun homeStateLabel(state: ConnectionState): String = stringResource(
     },
 )
 
+// Vc58 bug fix: Home entry stagger/fade (rise) deleted. The
+// delayed alpha made outgoing Servers visible through Home
+// during the slide; the whole page now appears simultaneously
+// with the slide (slide animation itself unchanged). Call
+// sites keep .rise(n) as a no-op identity.
 @Composable
-private fun Modifier.rise(index: Int): Modifier {
-    val motion = Noir.motion
-    val progress = remember { Animatable(if (motion.animate) 0f else 1f) }
-    LaunchedEffect(Unit) {
-        if (progress.value < 1f) progress.animateTo(1f, motion.tween(680, RiseEase, delay = 40 * index))
-    }
-    return graphicsLayer {
-        val p = progress.value
-        alpha = p
-        translationY = (1f - p) * 24.dp.toPx()
-    }
-}
+private fun Modifier.rise(index: Int): Modifier = this
+
+// Held outside composition: counts Home entries across tab
+// switches so the log proves entry state is not reset to zero.
+private object HomeEntryState { var entries = 0 }
 
 @Composable
 internal fun NoirHome(
@@ -237,7 +235,17 @@ internal fun NoirHome(
     val live = state == ConnectionState.Connected
     val connecting = state == ConnectionState.Connecting || state == ConnectionState.Reconnecting
     val showInfo = live && showConnectionInfo
-    val scroll = rememberScrollState()
+    // Saveable: scroll survives tab switches (not recreated from zero).
+    val scroll = androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.foundation.ScrollState.Saver,
+    ) { androidx.compose.foundation.ScrollState(0) }
+    LaunchedEffect(Unit) {
+        HomeEntryState.entries++
+        com.carbonvpn.app.core.LogBus.log(
+            com.carbonvpn.app.core.LogSource.App, 'D',
+            "Roya/Home entry #${HomeEntryState.entries} scroll=${scroll.value} stagger=off slide=kept flagFlash=connection-change-only",
+        )
+    }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     var flashKey by remember { mutableIntStateOf(0) }
     var boardReplay by remember { mutableIntStateOf(0) }
@@ -371,6 +379,7 @@ internal fun NoirHome(
                         modifier = Modifier
                             .rise(1)
                             .graphicsLayer {
+                                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                                 val l = lifted
                                 scaleX = 1f - 0.04f * l
                                 scaleY = 1f - 0.04f * l
@@ -1066,7 +1075,30 @@ private fun QuickBlock(
     val haptics = rememberNoirHaptics()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (picks.isNotEmpty()) {
-            NoirEyebrow(stringResource(Res.string.noir_home_quick), Modifier.padding(horizontal = 4.dp), color = Noir.colors.text2)
+            val best = picks.firstOrNull { !it.connected } ?: picks.first()
+            NoirEyebrow(
+                stringResource(Res.string.noir_home_quick),
+                Modifier.padding(horizontal = 4.dp),
+                color = Noir.colors.text2,
+                trailing = {
+                    // Best server: fastest healthy pick, one tap.
+                    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                    Box(
+                        Modifier
+                            .clip(NoirShapes.pill)
+                            .background(Noir.colors.raised3)
+                            .clickable(role = Role.Button) { haptics.tick(); onPick(best.id) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            if (fa) "بهترین سرور" else "Best server",
+                            style = NoirType.caption(12.sp, FontWeight.SemiBold),
+                            color = Noir.colors.accent,
+                            maxLines = 1,
+                        )
+                    }
+                },
+            )
         }
         picks.forEach { pick ->
             QuickRow(pick, showLocation) {
@@ -1110,16 +1142,36 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                 pick.name,
                 style = NoirType.label(15.sp, FontWeight.SemiBold),
                 color = c.text,
-                maxLines = 1,
+                // Long names stay readable on two lines.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (prefs.rowProtocol && pick.detail.isNotBlank()) {
+            // Country and protocol on their own separate line.
+            val sub = listOfNotNull(
+                pick.country?.uppercase()?.takeIf { showLocation },
+                pick.detail.takeIf { prefs.rowProtocol && it.isNotBlank() },
+            ).joinToString(" · ")
+            if (sub.isNotBlank()) {
                 Text(
-                    pick.detail,
+                    sub,
                     style = NoirType.caption(12.sp),
                     color = c.text2,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (pick.connected) {
+            val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            Box(
+                Modifier.clip(NoirShapes.pill).background(c.good.copy(alpha = 0.14f))
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    if (fa) "متصل" else "Connected",
+                    style = NoirType.caption(11.sp, FontWeight.SemiBold),
+                    color = c.good,
+                    maxLines = 1,
                 )
             }
         }

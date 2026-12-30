@@ -106,6 +106,9 @@ data class VpnProfile(
     val subscriptionId: String = "",
     val lastPingMs: Int? = null,
     val countryCode: String? = null,
+    // Vc58 Quick Connect health: defaults keep old stored JSON valid.
+    val lastSuccessAt: Long = 0,
+    val failStreak: Int = 0,
 
     val bytesDown: Long = 0,
     val bytesUp: Long = 0,

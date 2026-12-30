@@ -409,24 +409,45 @@ fun MainScaffold(
                                 ?.let { id -> subscriptions.firstOrNull { it.id == id } },
                         )
                     },
-                    royaPicks = androidx.compose.runtime.remember(profiles, activeId, settings.detectServerLocation, fa) {
-                        profiles
-                            .filter { !it.isLocked && it.id != activeId && (it.lastPingMs ?: 0) > 0 }
-                            .sortedBy { it.lastPingMs }
+                    royaPicks = androidx.compose.runtime.remember(profiles, activeId, settings.detectServerLocation, fa, flagStatus.state) {
+                        // Vc58 Quick Connect: top 3 by real ping +
+                        // recent success (7 days first), repeated
+                        // failures (streak 3+) auto-excluded. The
+                        // currently connected server is first with
+                        // its label, never duplicated.
+                        val now = com.carbonvpn.app.platform.currentTimeMillis()
+                        val connectedNow = flagStatus.state == com.carbonvpn.app.domain.model.ConnectionState.Connected
+                        val healthy = profiles
+                            .filter { !it.isLocked && (it.lastPingMs ?: 0) > 0 && it.failStreak < 3 }
+                            .sortedWith(
+                                compareByDescending<com.carbonvpn.app.domain.config.VpnProfile> {
+                                    it.lastSuccessAt > 0 && now - it.lastSuccessAt < 7L * 24 * 3600 * 1000
+                                }.thenBy { it.lastPingMs ?: Int.MAX_VALUE },
+                            )
+                        val current = if (connectedNow) profiles.firstOrNull { it.id == activeId && !it.isLocked } else null
+                        val ordered = (listOfNotNull(current) + healthy.filter { it.id != current?.id })
+                            .distinctBy { it.id }
                             .take(3)
-                            .map {
-                                com.carbonvpn.app.ui.roya.RoyaServerPick(
-                                    id = it.id,
-                                    name = shownName(it),
-                                    detail = shownLabel(it),
-                                    country = if (settings.detectServerLocation) com.carbonvpn.app.domain.config.ProfileCountry.of(it) else null,
-                                    pingMs = it.lastPingMs,
-                                )
-                            }
+                        ordered.map {
+                            com.carbonvpn.app.ui.roya.RoyaServerPick(
+                                id = it.id,
+                                name = shownName(it),
+                                detail = shownLabel(it),
+                                country = if (settings.detectServerLocation) com.carbonvpn.app.domain.config.ProfileCountry.of(it) else null,
+                                pingMs = it.lastPingMs,
+                                connected = connectedNow && it.id == activeId,
+                            )
+                        }
                     },
                     onPickServer = { id ->
-                        configRepository.setActive(id)
-                        onActiveServerChanged()
+                        // One tap connects: idle -> connect now;
+                        // connected to another -> switch; already
+                        // connected to this one -> no-op.
+                        val st = flagStatus.state
+                        if (!(st == com.carbonvpn.app.domain.model.ConnectionState.Connected && id == activeId)) {
+                            configRepository.setActive(id)
+                            if (st.isActive) onActiveServerChanged() else if (!st.isTransitioning) onToggleConnection()
+                        }
                     },
                     onOpenSpeedTest = {
                         if (TopDestination.SpeedTest in tabs) {

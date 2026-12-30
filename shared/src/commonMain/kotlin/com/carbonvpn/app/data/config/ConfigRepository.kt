@@ -1510,7 +1510,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val prefix = com.carbonvpn.app.domain.config.CarbonBuiltIns.FOXY_PREFIX
         val old = _profiles.value.filter { it.id.startsWith(prefix) }.associateBy { it.id }
         val fresh = com.carbonvpn.app.domain.config.CarbonBuiltIns.foxyProfiles(cities, currentTimeMillis()).map { p ->
-            old[p.id]?.let { o -> p.copy(lastPingMs = o.lastPingMs, bytesDown = o.bytesDown, bytesUp = o.bytesUp, pinned = o.pinned) } ?: p
+            old[p.id]?.let { o -> p.copy(lastPingMs = o.lastPingMs, bytesDown = o.bytesDown, bytesUp = o.bytesUp, pinned = o.pinned, lastSuccessAt = o.lastSuccessAt, failStreak = o.failStreak) } ?: p
         }
         if (fresh.map { it.id to it.name } == old.values.map { it.id to it.name }) return
         _profiles.value = _profiles.value.filterNot { it.id.startsWith(prefix) } + fresh
@@ -1566,6 +1566,24 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     fun resetUsage(id: String) {
         profile(id)?.let { update(it.copy(bytesDown = 0, bytesUp = 0)) }
+    }
+
+    /** Vc58 Quick Connect health: success stamps recency and clears
+     * the failure streak; a failed attempt grows the streak so
+     * repeated failures (3+) are auto-excluded from Quick Connect. */
+    fun recordConnectionResult(id: String?, success: Boolean) {
+        if (id == null) return
+        var changed = false
+        _profiles.update { list ->
+            list.map {
+                if (it.id != id) it else {
+                    changed = true
+                    if (success) it.copy(lastSuccessAt = currentTimeMillis(), failStreak = 0)
+                    else it.copy(failStreak = it.failStreak + 1)
+                }
+            }
+        }
+        if (changed) persistProfiles()
     }
 
     fun setPing(id: String, pingMs: Int?, countryCode: String? = null, persist: Boolean = true) {

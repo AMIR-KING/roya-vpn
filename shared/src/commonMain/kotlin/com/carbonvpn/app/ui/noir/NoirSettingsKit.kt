@@ -879,6 +879,12 @@ internal fun Modifier.noirSettingsRise(index: Int): Modifier {
     }
     val lift = with(LocalDensity.current) { 18.dp.toPx() }
     return graphicsLayer {
+        // Vc58: ModulateAlpha — the default offscreen layer clipped
+        // seated card shadows to a square during entry fade, then
+        // the shadow popped in at alpha=1. ModulateAlpha draws the
+        // shadow modulated, unclipped, same first and last frame;
+        // fade/lift animation and appearance unchanged.
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         val p = progress.value
         alpha = p
         translationY = (1f - p) * lift

@@ -130,6 +130,7 @@ data class RoyaServerPick(
     val detail: String,
     val country: String?,
     val pingMs: Int?,
+    val connected: Boolean = false,
 )
 
 private const val SPARK_POINTS = 24

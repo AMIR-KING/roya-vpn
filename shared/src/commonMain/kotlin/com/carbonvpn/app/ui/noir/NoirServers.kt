@@ -1232,6 +1232,7 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
     Column(
         modifier
             .graphicsLayer {
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                 val v = pop.value
                 alpha = v.coerceIn(0f, 1f)
                 scaleX = 0.7f + 0.3f * v

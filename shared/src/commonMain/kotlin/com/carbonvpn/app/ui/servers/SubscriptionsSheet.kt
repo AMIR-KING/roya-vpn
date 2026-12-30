@@ -373,7 +373,14 @@ private fun SubscriptionCard(
             Chevron(open, look.soft, Modifier.padding(end = 8.dp))
         }
         SubscriptionUsage(sub, onOpen = onLink)
-        if (open) Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        // Vc58: exact Servers server-card expand/collapse (shared
+        // ExpandableCardContent: spring 0.74/360 + fade, exit
+        // 0.9/520); old instant if(open) deleted, no double
+        // animation. Column layout moves lower cards smoothly in
+        // the same frames; seated shadow is on the outer card and
+        // is never clipped by the inner content animation.
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             if (link) Row(
                 Modifier.fillMaxWidth().clickable(role = Role.Switch) { onAuto(!sub.enabled) }.padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -382,22 +389,44 @@ private fun SubscriptionCard(
                 if (com.carbonvpn.app.ui.noir.Noir.active) com.carbonvpn.app.ui.noir.NoirSwitch(checked = sub.enabled, onCheckedChange = onAuto)
                 else Switch(checked = sub.enabled, onCheckedChange = onAuto)
             }
-            Line(GlassIcons.Pencil, stringResource(Res.string.subs_edit), look.text, look, onEdit)
-            if (link) Line(GlassIcons.Qr, stringResource(Res.string.action_share_qr), look.text, look, onQr)
-            if (onUp != null) Line(GlassIcons.Up, stringResource(Res.string.subs_move_up), look.text, look, onUp)
-            Line(GlassIcons.Trash, stringResource(Res.string.action_delete), look.bad, look, onDelete)
+            // Vc58: edit / QR / delete icon only, one row, exact
+            // Servers server-card tool button (42dp seated circle,
+            // #EAF4FF, delete #FDECEA red, icon 18dp, weight cells).
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp)) {
+                SubTool(GlassIcons.Pencil, "ویرایش اشتراک", false, look, Modifier.weight(1f), onEdit)
+                if (link) SubTool(GlassIcons.Qr, "نمایش کد QR اشتراک", false, look, Modifier.weight(1f), onQr)
+                if (onUp != null) SubTool(GlassIcons.Up, "بردن اشتراک به بالا", false, look, Modifier.weight(1f), onUp)
+                SubTool(GlassIcons.Trash, "حذف اشتراک", true, look, Modifier.weight(1f), onDelete)
+            }
+        }
         }
     }
 }
 
+/** Vc58: exact copy of the Servers server-card tool button
+ * (ServersToolCell circle): 42dp seated circle, fill #EAF4FF
+ * (dark #1D3A5F), delete #FDECEA (dark #3A1D22, light border
+ * #F3B8B2), icon 18dp, seated shadow; icon only, Persian
+ * contentDescription, no text. */
 @Composable
-private fun Line(icon: ImageVector, text: String, color: Color, look: AiLook, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(icon, null, tint = if (color == look.text) look.soft else color, modifier = Modifier.size(19.dp))
-        Text(text, style = look.body, color = color)
+private fun SubTool(icon: ImageVector, description: String, danger: Boolean, look: AiLook, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    Box(modifier.padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(42.dp)
+                .seated(
+                    shape = CircleShape,
+                    fill = if (danger) {
+                        if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
+                    } else if (dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                    borderColor = if (danger && !dark) Color(0xFFF3B8B2) else null,
+                )
+                .clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = description, tint = if (danger) look.bad else look.text, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -459,7 +488,11 @@ private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector?
 /** Points down while closed and turns up when open; drawn, so a right-to-left page does not mirror it. */
 @Composable
 private fun Chevron(open: Boolean, color: Color, modifier: Modifier = Modifier) {
-    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) -1f else 1f, label = "chevron")
+    val turn by androidx.compose.animation.core.animateFloatAsState(
+        if (open) -1f else 1f,
+        com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
+        label = "chevron",
+    )
     androidx.compose.foundation.Canvas(modifier.size(width = 13.dp, height = 8.dp)) {
         val pen = 2.dp.toPx()
         val mid = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2 + turn * (size.height / 2 - pen))

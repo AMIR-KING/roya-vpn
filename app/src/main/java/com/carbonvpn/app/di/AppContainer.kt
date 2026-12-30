@@ -140,9 +140,18 @@ class AppContainer(context: Context) {
 
         scope.launch {
             var counted = -1
+            var prevState: ConnectionState? = null
             VpnManager.status.collect { s ->
+                // Vc58 Quick Connect health recording.
+                if (s.state == ConnectionState.Error &&
+                    (prevState == ConnectionState.Connecting || prevState == ConnectionState.Reconnecting)
+                ) {
+                    configRepository.recordConnectionResult(configRepository.activeId.value, success = false)
+                }
+                prevState = s.state
                 if (s.state == ConnectionState.Connected && s.sessionId != counted) {
                     counted = s.sessionId
+                    configRepository.recordConnectionResult(configRepository.activeId.value, success = true)
                     settingsRepository.update { it.copy(successfulConnections = it.successfulConnections + 1) }
                     scope.launch {
                         kotlinx.coroutines.delay(SUBSCRIPTION_AFTER_CONNECT_MS)
