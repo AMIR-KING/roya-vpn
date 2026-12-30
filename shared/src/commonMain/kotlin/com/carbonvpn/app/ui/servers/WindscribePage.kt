@@ -44,8 +44,8 @@ import kotlin.math.roundToInt
 /**
  * Windscribe with the user's own account (vc61): sign in (2FA + slider
  * captcha when Windscribe asks), server list with flags/search/ping,
- * one tap adds the datacenter as a sing-box HTTPS-proxy profile and
- * activates it. UDP does not pass through this engine; the page says so.
+ * one tap builds a real WireGuard config (vc64, sing-box wireguard
+ * endpoint, UDP passes) and activates it.
  */
 @Composable
 internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit, onSaved: () -> Unit) {
@@ -170,11 +170,10 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         connectingName = server.name; error = null
         scope.launch {
             runCatching {
-                val creds = Windscribe.credentials(hash)
                 val host = server.hosts.first()
-                val link = Windscribe.profileLink(server, host, creds)
+                val config = Windscribe.wireguardConfig(hash, server)
                 val before = repository.profiles.value.map { it.id }.toSet()
-                repository.importText(link).getOrThrow()
+                repository.importText(config).getOrThrow()
                 val added = repository.profiles.value.firstOrNull { it.id !in before }
                     ?: repository.profiles.value.firstOrNull { it.address == host && it.port == 443 }
                 if (added != null) repository.setActive(added.id)
@@ -200,8 +199,8 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                     style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
                 )
                 Text(
-                    if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال از راه پروکسی HTTPS روی sing-box است، پس UDP رد نمی‌شود و بعضی تماس‌ها و بازی‌ها کار نمی‌کنند. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
-                    else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is an HTTPS proxy on sing-box, so UDP does not pass and some calls/games will not work. This is not an official Windscribe client and may stop working or get the account restricted.",
+                    if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
+                    else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes. This is not an official Windscribe client and may stop working or get the account restricted.",
                     style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
                 )
                 if (session == null) {

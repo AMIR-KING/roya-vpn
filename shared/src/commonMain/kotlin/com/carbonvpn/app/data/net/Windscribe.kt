@@ -26,9 +26,12 @@ import kotlinx.serialization.json.jsonPrimitive
  *
  * The password is only sent to Windscribe over TLS during sign-in and is
  * never stored; only the session hash is kept, encrypted by the platform
- * (Android Keystore via EncryptedSharedPreferences). The tunnel itself is
- * an HTTPS proxy outbound on the bundled sing-box core, so UDP does not
- * pass: some calls and games will not work, and the UI says so.
+ * (Android Keystore via EncryptedSharedPreferences). vc64: the tunnel is
+ * real WireGuard (sing-box wireguard endpoint, UDP passes): the server
+ * list carries each group's wg_pubkey and node endpoints, a fresh X25519
+ * key is registered via WgConfigs/init (preshared key) and
+ * WgConfigs/connect (tunnel address + DNS), and the dynamic config is
+ * built from those real values only — nothing hardcoded or fake.
  */
 object Windscribe {
     private const val CLIENT_SALT = "952b4412f002315aa50751032fcaab03"
@@ -47,6 +50,7 @@ object Windscribe {
         val countryCode: String,
         val proOnly: Boolean,
         val hosts: List<String>,
+        val wgPublicKey: String = "",
         val pingMs: Long = -2L,
     )
 
@@ -195,7 +199,7 @@ object Windscribe {
     }
 
     suspend fun servers(account: Account): List<Server> {
-        var path = "serverlist/chrome/${if (account.premium) 1 else 0}/${account.locHash}"
+        var path = "serverlist/mob-v2/${if (account.premium) 1 else 0}/${account.locHash}"
         if (account.alc.isNotEmpty()) path += "?alc=" + account.alc.joinToString(",")
         val locations = call("GET", path, assets = true) as? JsonArray ?: return emptyList()
         val out = mutableListOf<Server>()
@@ -204,9 +208,17 @@ object Windscribe {
             val groups = loc["groups"] as? JsonArray ?: continue
             for (gEl in groups) {
                 val g = gEl as? JsonObject ?: continue
-                val hosts = ((g["hosts"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty())
+                val nodes = (g["nodes"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+                val hosts = (nodes.ifEmpty {
+                    (g["hosts"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+                })
                     .sortedByDescending { it["weight"]?.jsonPrimitive?.intOrNull ?: 1 }
-                    .mapNotNull { it["hostname"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { h -> h.isNotEmpty() } }
+                    .mapNotNull { node ->
+                        listOf("ip3", "hostname", "ip", "ip2").firstNotNullOfOrNull { key ->
+                            node[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { h -> h.isNotEmpty() }
+                        }
+                    }
+                    .distinct()
                     .take(4)
                 if (hosts.isEmpty()) continue
                 val name = listOf(
@@ -219,6 +231,7 @@ object Windscribe {
                     countryCode = loc["country_code"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                     proOnly = (g["pro"]?.jsonPrimitive?.intOrNull ?: 0) != 0,
                     hosts = hosts,
+                    wgPublicKey = g["wg_pubkey"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty(),
                 )
             }
         }
@@ -235,12 +248,66 @@ object Windscribe {
         )
     }
 
-    /** sing-box HTTPS-proxy profile link for one datacenter host. */
-    fun profileLink(server: Server, host: String, creds: Credentials): String {
-        fun enc(s: String) = s.replace("%", "%25").replace("@", "%40").replace(":", "%3A")
-            .replace("/", "%2F").replace("#", "%23").replace("?", "%3F").replace(" ", "%20")
-        val remark = "Windscribe " + server.name
-        return "https://${enc(creds.username)}:${enc(creds.password)}@$host:443?sni=$host&core=singbox#" +
-            remark.replace(" ", "%20")
+    /**
+     * Real Windscribe WireGuard config (vc64): generate a fresh X25519
+     * key pair on-device, register the public key with the account
+     * (WgConfigs/init -> preshared key), ask Windscribe for this node's
+     * tunnel address/DNS (WgConfigs/connect), and build a standard
+     * WireGuard config from the server's real endpoint + wg_pubkey.
+     * Any API failure throws with Windscribe's exact message.
+     */
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    suspend fun wireguardConfig(sessionHash: String, server: Server): String {
+        val host = server.hosts.firstOrNull()
+            ?: throw ApiException("Windscribe sent no endpoint for ${server.name}")
+        if (server.wgPublicKey.isBlank()) {
+            throw ApiException("Windscribe sent no WireGuard public key for ${server.name}; refresh the server list")
+        }
+        val keys = java.security.KeyPairGenerator.getInstance("X25519").generateKeyPair()
+        val privateRaw = keys.private.encoded.takeLast(32).toByteArray()
+        val publicRaw = keys.public.encoded.takeLast(32).toByteArray()
+        val privateKey = kotlin.io.encoding.Base64.encode(privateRaw)
+        val publicKey = kotlin.io.encoding.Base64.encode(publicRaw)
+        val init = call(
+            "POST", signedPath("WgConfigs/init", true),
+            bodyOf(
+                "session_auth_hash" to sessionHash,
+                "session_type_id" to 2,
+                "wg_pubkey" to publicKey,
+                "force_init" to 1,
+            ),
+            bearer = sessionHash,
+        ).jsonObject
+        val initConfig = init["config"] as? JsonObject ?: init
+        val preshared = initConfig["PresharedKey"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        if (preshared.isEmpty()) throw ApiException("Windscribe WgConfigs/init sent no preshared key")
+        val conn = call(
+            "POST", signedPath("WgConfigs/connect", true),
+            bodyOf(
+                "session_auth_hash" to sessionHash,
+                "session_type_id" to 2,
+                "wg_pubkey" to publicKey,
+                "hostname" to host,
+            ),
+            bearer = sessionHash,
+        ).jsonObject
+        val connConfig = conn["config"] as? JsonObject ?: conn
+        val address = connConfig["Address"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        val dns = connConfig["DNS"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        if (address.isEmpty()) throw ApiException("Windscribe WgConfigs/connect sent no tunnel address for $host")
+        return buildString {
+            appendLine("[Interface]")
+            appendLine("PrivateKey = $privateKey")
+            appendLine("Address = $address")
+            if (dns.isNotEmpty()) appendLine("DNS = $dns")
+            appendLine("MTU = 1280")
+            appendLine()
+            appendLine("[Peer]")
+            appendLine("PublicKey = ${server.wgPublicKey}")
+            appendLine("PresharedKey = $preshared")
+            appendLine("AllowedIPs = 0.0.0.0/0, ::/0")
+            appendLine("Endpoint = $host:443")
+            appendLine("PersistentKeepalive = 25")
+        }
     }
 }
