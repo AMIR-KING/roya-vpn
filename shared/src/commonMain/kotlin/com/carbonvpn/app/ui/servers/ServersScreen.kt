@@ -1591,6 +1591,9 @@ fun ServersScreen(
                                     // shadow stays constant, never pops/blinks
                                     // or replays on entry.
                                     Modifier
+                                        .animateItem(
+                                            placementSpec = com.carbonvpn.app.ui.components.ExpandableCardMotion.placementSpec(),
+                                        )
                                         .then(if (twoColumns && !noir) Modifier.fillMaxHeight() else Modifier)
 
                                         .then(if (position == 0) Modifier.tourTarget(TourTargets.SERVER_CARD) else Modifier)
