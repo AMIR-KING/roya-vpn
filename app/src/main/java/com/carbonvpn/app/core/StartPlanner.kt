@@ -133,7 +133,8 @@ class StartPlanner(context: Context) {
         profile.isTor -> VpnManager.KIND_TOR
         profile.sshSettings() != null -> VpnManager.KIND_SSH
         profile.sniSpoofSettings() != null -> VpnManager.KIND_SNISPOOF
-        profile.isSingBoxConfig || profile.wireguardServer != null || profile.amneziaServer != null -> VpnManager.KIND_SINGBOX
+        profile.amneziaServer != null -> VpnManager.KIND_AWG
+        profile.isSingBoxConfig || profile.wireguardServer != null -> VpnManager.KIND_SINGBOX
         else -> VpnManager.KIND_XRAY
     }
 
@@ -244,11 +245,43 @@ class StartPlanner(context: Context) {
                 }
             }.toString()
         }
-        (profile.wireguardServer ?: profile.amneziaServer)?.let { wg ->
+        profile.amneziaServer?.let { wg ->
+            // Vc56: AWG only on official amneziawg-android GoBackend.
+            // Full .conf, every field kept, Config.parse in AwgService.
+            com.carbonvpn.app.core.LogBus.append(
+                "I/roya AmneziaWG core: official GoBackend (:awg process) ${wg.address}:${wg.port} fields=${wg.awg.entries.joinToString { it.first }}",
+            )
+            return buildString {
+                appendLine("[Interface]")
+                appendLine("PrivateKey = ${wg.secretKey.trim()}")
+                wg.localAddresses.ifEmpty { listOf("172.16.0.2/32") }
+                    .forEach { appendLine("Address = $it") }
+                wg.dnsServers.takeIf { it.isNotEmpty() }
+                    ?.let { appendLine("DNS = ${it.joinToString(", ")}") }
+                wg.wireguardMtu?.let { appendLine("MTU = $it") }
+                wg.awg.entries.forEach { (k, v) ->
+                    val name = com.carbonvpn.app.domain.config.AwgConfig.CONF_NAME[k] ?: k
+                    appendLine("$name = $v")
+                }
+                appendLine()
+                appendLine("[Peer]")
+                appendLine("PublicKey = ${wg.peerPublicKey.trim()}")
+                wg.preSharedKey?.trim()?.takeIf { it.isNotEmpty() }
+                    ?.let { appendLine("PresharedKey = $it") }
+                wg.allowedIps.ifEmpty { listOf("0.0.0.0/0", "::/0") }
+                    .forEach { appendLine("AllowedIPs = $it") }
+                val host = if (wg.address.contains(":") && !wg.address.startsWith("[")) "[${wg.address}]" else wg.address
+                appendLine("Endpoint = $host:${wg.port}")
+                wg.wireguardKeepalive?.takeIf { it > 0 }
+                    ?.let { appendLine("PersistentKeepalive = $it") }
+                wg.reserved?.takeIf { it.isNotBlank() }
+                    ?.let { appendLine("Reserved = $it") }
+            }
+        }
+        profile.wireguardServer?.let { wg ->
             val s = settingsRepository.settings.value
             com.carbonvpn.app.core.LogBus.append(
-                "I/roya ${wg.protocol.label} core: libbox sing-box endpoint ${wg.address}:${wg.port}" +
-                    if (wg.awg.isEmpty) "" else " (AWG fields: ${wg.awg.entries.joinToString { it.first }})",
+                "I/roya WireGuard core: libbox sing-box endpoint ${wg.address}:${wg.port}",
             )
             return com.carbonvpn.app.domain.config.SingBoxConfigs.prepareForDevice(
                 com.carbonvpn.app.domain.config.SingBoxConvert.deviceConfig(wg),
