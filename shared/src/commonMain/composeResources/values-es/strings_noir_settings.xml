@@ -44,19 +44,7 @@
 
     <string name="noir_customize_corners">Redondeo de esquinas</string>
 
-    <string name="noir_customize_hero">Portada</string>
-    <string name="noir_customize_hero_flag">Bandera</string>
-    <string name="noir_customize_hero_globe">Globo</string>
-    <string name="noir_customize_hero_tunnel">Túnel</string>
-    <string name="noir_customize_hero_glow">Brillo</string>
-    <string name="noir_customize_hero_minimal">Mínima</string>
-    <string name="noir_customize_stars">Estrellas</string>
-    <string name="noir_customize_stars_sub">Estrellas en movimiento tras el túnel y el globo</string>
-    <string name="noir_customize_flash">Destello al conectar</string>
-    <string name="noir_customize_flash_sub">Un destello breve cuando el túnel se conecta</string>
     <string name="noir_customize_board">Panel de salida</string>
-    <string name="noir_customize_board_flap">Paletas</string>
-    <string name="noir_customize_board_plain">Simple</string>
     <string name="noir_customize_connect">Control de conexión</string>
     <string name="noir_customize_connect_pill">Píldora</string>
     <string name="noir_customize_connect_ring">Anillo</string>

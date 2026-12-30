@@ -72,11 +72,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.carbonvpn.app.domain.model.NoirBoard
 import com.carbonvpn.app.domain.model.NoirConnect
 import com.carbonvpn.app.domain.model.NoirDensity
 import com.carbonvpn.app.domain.model.NoirGround
-import com.carbonvpn.app.domain.model.NoirHero
 import com.carbonvpn.app.domain.model.NoirPrefs
 import com.carbonvpn.app.shared.resources.Res
 import com.carbonvpn.app.shared.resources.*
@@ -265,78 +263,6 @@ internal fun NoirCustomizeCornerArc(corner: Int, modifier: Modifier = Modifier) 
     }
 }
 
-@Composable
-internal fun NoirCustomizeHeroArt(hero: NoirHero, stars: Boolean, selected: Boolean, modifier: Modifier = Modifier) {
-    val ball = if (Noir.colors.dark) Color(0xFF0E0E0E) else Color(0xFFDFDFDB)
-    val c = Noir.colors
-    val m = Noir.motion
-    val seen = remember { NoirCustomizeSeen() }
-    val period = when (hero) {
-        NoirHero.Globe -> 24000
-        NoirHero.Flag -> 2400
-        else -> 2600
-    }
-    val loop = rememberLoop(period, selected && seen.on && m.animate)
-    val accent = c.accent
-    val ring = c.line2
-    val star = c.text
-    val globe = if (hero == NoirHero.Globe) rememberNoirGlobeDots() else null
-    Canvas(modifier.fillMaxSize().seen(seen)) {
-        val t = loop?.value ?: 0.35f
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val reach = size.minDimension * 0.62f
-        when (hero) {
-            NoirHero.Flag -> {
-                val cols = 9
-                val rows = 6
-                val pitch = minOf(size.width / (cols + 1f), size.height / (rows + 1.2f))
-                val gx = (size.width - pitch * (cols - 1)) / 2f
-                val gy = (size.height - pitch * (rows - 1)) / 2f
-                for (j in 0 until rows) {
-                    for (i in 0 until cols) {
-                        val ph = i * 0.7f + j * 0.15f - t * 2f * PI.toFloat()
-                        val base = when (j / 2) {
-                            0 -> accent
-                            1 -> star
-                            else -> ring
-                        }
-                        drawCircle(
-                            base.copy(alpha = 0.78f + 0.22f * cos(ph)),
-                            radius = pitch * 0.34f,
-                            center = Offset(gx + i * pitch, gy + j * pitch + sin(ph) * pitch * 0.22f),
-                        )
-                    }
-                }
-            }
-            NoirHero.Globe -> {
-                val r = size.minDimension * 0.4f
-                drawCircle(ball, radius = r, center = center)
-                val data = globe
-                if (data != null) {
-                    val lon = t * 2f * PI.toFloat()
-                    val cl = cos(lon)
-                    val sl = sin(lon)
-                    val ca = cos(0.38f)
-                    val sa = sin(0.38f)
-                    val d = 1.1.dp.toPx()
-                    for (i in data.x.indices) {
-                        val x1 = data.x[i] * cl - data.z[i] * sl
-                        val z1 = data.x[i] * sl + data.z[i] * cl
-                        val y2 = data.y[i] * ca - z1 * sa
-                        val z2 = data.y[i] * sa + z1 * ca
-                        if (z2 <= 0f) continue
-                        drawRect(
-                            star.copy(alpha = (0.2f + 0.6f * z2).coerceIn(0f, 1f)),
-                            Offset(center.x + r * x1 - d / 2f, center.y - r * y2 - d / 2f),
-                            Size(d, d),
-                        )
-                    }
-                }
-                drawCircle(accent.copy(alpha = 0.5f), radius = r, center = center, style = Stroke(1.dp.toPx()))
-            }
-        }
-    }
-}
 
 @Composable
 internal fun NoirCustomizeConnectArt(connect: NoirConnect, selected: Boolean, modifier: Modifier = Modifier) {
@@ -406,101 +332,7 @@ internal fun NoirCustomizeConnectArt(connect: NoirConnect, selected: Boolean, mo
     }
 }
 
-@Composable
-internal fun NoirCustomizeBoardDemo(board: NoirBoard, modifier: Modifier = Modifier) {
-    val c = Noir.colors
-    val m = Noir.motion
-    val seen = remember { NoirCustomizeSeen() }
-    val words = remember { listOf("NOIR", "MONO", "FLAP") }
-    var index by remember { mutableIntStateOf(0) }
-    val live = seen.on && m.animate
-    LaunchedEffect(live, m.speed) {
-        if (!live) return@LaunchedEffect
-        while (true) {
-            delay(m.ms(2200).toLong().coerceAtLeast(600L))
-            index = (index + 1) % words.size
-        }
-    }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(84.dp)
-            .clip(NoirShapes.row())
-            .background(c.ground)
-            .seen(seen),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                words[index].forEachIndexed { i, ch ->
-                    NoirCustomizeFlapCell(ch, i, board)
-                }
-            }
-        }
-    }
-}
 
-@Composable
-private fun NoirCustomizeFlapCell(char: Char, order: Int, board: NoirBoard) {
-    val c = Noir.colors
-    val m = Noir.motion
-    val measurer = rememberTextMeasurer()
-    val style = NoirType.wide(24.sp).copy(color = c.text)
-    var current by remember { mutableStateOf(char) }
-    var previous by remember { mutableStateOf(char) }
-    val progress = remember { Animatable(1f) }
-    LaunchedEffect(char) {
-        if (char == current) return@LaunchedEffect
-        previous = current
-        current = char
-        progress.snapTo(0f)
-        delay(m.ms(order * 70).toLong())
-        progress.animateTo(1f, m.tween(if (board == NoirBoard.Flap) 460 else 260, LinearEasing))
-    }
-    val oldText = remember(previous, style) { measurer.measure(previous.toString(), style) }
-    val newText = remember(current, style) { measurer.measure(current.toString(), style) }
-    val face = c.raised3
-    val seam = c.ground
-    Canvas(Modifier.size(width = 34.dp, height = 46.dp)) {
-        val w = size.width
-        val h = size.height
-        val half = h / 2f
-        val corner = CornerRadius(5.dp.toPx())
-        val p = progress.value.coerceIn(0f, 1f)
-        fun origin(layout: androidx.compose.ui.text.TextLayoutResult) =
-            Offset((w - layout.size.width) / 2f, (h - layout.size.height) / 2f)
-        drawRoundRect(face, cornerRadius = corner)
-        if (board == NoirBoard.Plain || p >= 1f) {
-            if (p < 1f) drawText(oldText, topLeft = origin(oldText), alpha = 1f - p)
-            drawText(newText, topLeft = origin(newText), alpha = if (p < 1f) p else 1f)
-        } else {
-            val fold = cos(p * PI.toFloat())
-            clipRect(bottom = half) { drawText(newText, topLeft = origin(newText)) }
-            clipRect(top = half) { drawText(oldText, topLeft = origin(oldText)) }
-            val shade = Color.Black.copy(alpha = (1f - abs(fold)) * 0.35f)
-            if (fold > 0f) {
-                scale(1f, fold, pivot = Offset(w / 2f, half)) {
-                    clipRect(bottom = half) {
-                        drawRoundRect(face, cornerRadius = corner)
-                        drawText(oldText, topLeft = origin(oldText))
-                        drawRect(shade)
-                    }
-                }
-            } else {
-                scale(1f, -fold, pivot = Offset(w / 2f, half)) {
-                    clipRect(top = half) {
-                        drawRoundRect(face, cornerRadius = corner)
-                        drawText(newText, topLeft = origin(newText))
-                        drawRect(shade)
-                    }
-                }
-            }
-        }
-        if (board == NoirBoard.Flap) {
-            drawRect(seam, topLeft = Offset(0f, half - 0.5.dp.toPx()), size = Size(w, 1.dp.toPx()))
-        }
-    }
-}
 
 @Composable
 internal fun NoirCustomizeSpeedDemo(modifier: Modifier = Modifier) {

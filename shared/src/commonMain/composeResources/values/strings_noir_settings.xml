@@ -49,19 +49,7 @@
 
     <string name="noir_customize_corners">Corner rounding</string>
 
-    <string name="noir_customize_hero">Hero</string>
-    <string name="noir_customize_hero_flag">Flag</string>
-    <string name="noir_customize_hero_globe">Globe</string>
-    <string name="noir_customize_hero_tunnel">Tunnel</string>
-    <string name="noir_customize_hero_glow">Glow</string>
-    <string name="noir_customize_hero_minimal">Minimal</string>
-    <string name="noir_customize_stars">Stars</string>
-    <string name="noir_customize_stars_sub">Moving stars behind the tunnel and the globe</string>
-    <string name="noir_customize_flash">Arrival flash</string>
-    <string name="noir_customize_flash_sub">A short flash when the tunnel connects</string>
     <string name="noir_customize_board">Exit board</string>
-    <string name="noir_customize_board_flap">Split-flap</string>
-    <string name="noir_customize_board_plain">Plain</string>
     <string name="noir_customize_connect">Connect control</string>
     <string name="noir_customize_connect_pill">Pill</string>
     <string name="noir_customize_connect_ring">Ring</string>

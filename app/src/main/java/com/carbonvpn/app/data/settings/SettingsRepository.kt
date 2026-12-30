@@ -8,6 +8,8 @@ import com.carbonvpn.app.domain.model.AppDesign
 import com.carbonvpn.app.domain.model.AppSettings
 import com.carbonvpn.app.domain.model.RoyaPrefs
 import com.carbonvpn.app.domain.model.GlassPrefs
+import com.carbonvpn.app.domain.model.NoirBoard
+import com.carbonvpn.app.domain.model.NoirHero
 import com.carbonvpn.app.domain.model.NoirPrefs
 import com.carbonvpn.app.domain.model.DomainStrategy
 import com.carbonvpn.app.domain.model.FragmentPackets
@@ -296,9 +298,12 @@ class SettingsRepository(context: Context) {
             glass = prefs.getString("glass_prefs", null)
                 ?.let { runCatching { aiJson.decodeFromString(GlassPrefs.serializer(), it) }.getOrNull() }
                 ?: d.glass,
-            noir = prefs.getString("noir_prefs", null)
+            // vc58: hero/stars-flash/board customization cards deleted; top flag,
+            // connection flash on and split-flap exit board are fixed defaults.
+            // Stored prefs migrate in place, every other noir choice is preserved.
+            noir = (prefs.getString("noir_prefs", null)
                 ?.let { runCatching { aiJson.decodeFromString(NoirPrefs.serializer(), it) }.getOrNull() }
-                ?: d.noir,
+                ?: d.noir).copy(hero = NoirHero.Flag, arrivalFlash = true, board = NoirBoard.Flap),
             detectServerLocation = prefs.getBoolean("detect_server_location", d.detectServerLocation),
             localProxyAuth = prefs.getBoolean("local_proxy_auth", d.localProxyAuth),
             reconnectOnNetworkChange = prefs.getBoolean("reconnect_on_network_change", d.reconnectOnNetworkChange),
@@ -314,7 +319,7 @@ class SettingsRepository(context: Context) {
 
     fun update(transform: (AppSettings) -> AppSettings) {
         val prev = _settings.value
-        val next = transform(prev)
+        val next = transform(prev).let { it.copy(noir = it.noir.copy(hero = NoirHero.Flag, arrivalFlash = true, board = NoirBoard.Flap)) }
         _settings.value = next
         persist(next)
         if (next != prev) {

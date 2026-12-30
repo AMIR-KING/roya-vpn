@@ -44,19 +44,7 @@
 
     <string name="noir_customize_corners">圆角</string>
 
-    <string name="noir_customize_hero">主视觉</string>
-    <string name="noir_customize_hero_flag">旗帜</string>
-    <string name="noir_customize_hero_globe">地球</string>
-    <string name="noir_customize_hero_tunnel">隧道</string>
-    <string name="noir_customize_hero_glow">光晕</string>
-    <string name="noir_customize_hero_minimal">极简</string>
-    <string name="noir_customize_stars">星点</string>
-    <string name="noir_customize_stars_sub">隧道和地球背后的流动星星</string>
-    <string name="noir_customize_flash">连接闪光</string>
-    <string name="noir_customize_flash_sub">隧道连接时短暂闪光</string>
     <string name="noir_customize_board">出口信息板</string>
-    <string name="noir_customize_board_flap">翻牌</string>
-    <string name="noir_customize_board_plain">普通</string>
     <string name="noir_customize_connect">连接控件</string>
     <string name="noir_customize_connect_pill">胶囊</string>
     <string name="noir_customize_connect_ring">圆环</string>

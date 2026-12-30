@@ -70,12 +70,10 @@ import com.carbonvpn.app.domain.model.AppSettings
 import com.carbonvpn.app.domain.model.NavTabs
 import com.carbonvpn.app.domain.model.NoirAccent
 import com.carbonvpn.app.domain.model.NoirBlock
-import com.carbonvpn.app.domain.model.NoirBoard
 import com.carbonvpn.app.domain.model.NoirConnect
 import com.carbonvpn.app.domain.model.NoirDensity
 import com.carbonvpn.app.domain.model.NoirFont
 import com.carbonvpn.app.domain.model.NoirGround
-import com.carbonvpn.app.domain.model.NoirHero
 import com.carbonvpn.app.domain.model.NoirNumbers
 import com.carbonvpn.app.domain.model.NoirPrefs
 import com.carbonvpn.app.shared.resources.Res
@@ -158,15 +156,6 @@ internal fun NoirCustomizePage(
             key = "home",
             title = stringResource(Res.string.noir_customize_home),
             words = listOf(
-                stringResource(Res.string.noir_customize_hero),
-                stringResource(Res.string.noir_customize_hero_flag),
-                stringResource(Res.string.noir_customize_hero_globe),
-                stringResource(Res.string.noir_customize_hero_tunnel),
-                stringResource(Res.string.noir_customize_hero_glow),
-                stringResource(Res.string.noir_customize_hero_minimal),
-                stringResource(Res.string.noir_customize_stars),
-                stringResource(Res.string.noir_customize_flash),
-                stringResource(Res.string.noir_customize_board),
                 stringResource(Res.string.noir_customize_connect),
                 stringResource(Res.string.noir_customize_blocks),
                 stringResource(Res.string.noir_customize_block_speed),
@@ -533,54 +522,6 @@ private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
 @Composable
 private fun NoirCustomizeHome(p: NoirPrefs, set: NoirCustomizeSet) {
     NoirCustomizePanel {
-        NoirCustomizeLabel(stringResource(Res.string.noir_customize_hero))
-        Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf(listOf(NoirHero.Flag, NoirHero.Globe)).forEachIndexed { row, heroes ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    heroes.forEach { hero ->
-                        NoirCustomizeOption(
-                            label = stringResource(noirCustomizeHeroName(hero)),
-                            selected = p.hero == hero,
-                            onClick = { set { it.copy(hero = hero) } },
-                            previewHeight = if (row == 0) 112.dp else 84.dp,
-                        ) {
-                            NoirCustomizeHeroArt(hero, p.stars, p.hero == hero, Modifier.matchParentSize())
-                        }
-                    }
-                }
-            }
-        }
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_stars),
-            stringResource(Res.string.noir_customize_stars_sub),
-            p.stars,
-            p.hero == NoirHero.Globe,
-        ) { v -> set { it.copy(stars = v) } }
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_flash),
-            stringResource(Res.string.noir_customize_flash_sub),
-            p.arrivalFlash,
-            true,
-        ) { v -> set { it.copy(arrivalFlash = v) } }
-    }
-    NoirCustomizePanel {
-        NoirCustomizeLabel(stringResource(Res.string.noir_customize_board))
-        Spacer(Modifier.height(12.dp))
-        NoirCustomizeBoardDemo(p.board)
-        Spacer(Modifier.height(12.dp))
-        NoirSegmented(
-            options = listOf(
-                NoirBoard.Flap to stringResource(Res.string.noir_customize_board_flap),
-                NoirBoard.Plain to stringResource(Res.string.noir_customize_board_plain),
-            ),
-            selected = p.board,
-            onSelect = { b -> set { it.copy(board = b) } },
-        )
-    }
-    NoirCustomizePanel {
         NoirCustomizeLabel(stringResource(Res.string.noir_customize_connect))
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -916,10 +857,6 @@ private fun noirCustomizeGroundName(ground: NoirGround): StringResource = when (
     NoirGround.Ink -> Res.string.noir_customize_ground_ink
 }
 
-private fun noirCustomizeHeroName(hero: NoirHero): StringResource = when (hero) {
-    NoirHero.Flag -> Res.string.noir_customize_hero_flag
-    NoirHero.Globe -> Res.string.noir_customize_hero_globe
-}
 
 private fun noirCustomizeConnectName(connect: NoirConnect): StringResource = when (connect) {
     NoirConnect.Pill -> Res.string.noir_customize_connect_pill

@@ -44,19 +44,7 @@
 
     <string name="noir_customize_corners">Скругление углов</string>
 
-    <string name="noir_customize_hero">Главный блок</string>
-    <string name="noir_customize_hero_flag">Флаг</string>
-    <string name="noir_customize_hero_globe">Глобус</string>
-    <string name="noir_customize_hero_tunnel">Тоннель</string>
-    <string name="noir_customize_hero_glow">Свечение</string>
-    <string name="noir_customize_hero_minimal">Минимум</string>
-    <string name="noir_customize_stars">Звёзды</string>
-    <string name="noir_customize_stars_sub">Движущиеся звёзды за туннелем и глобусом</string>
-    <string name="noir_customize_flash">Вспышка при подключении</string>
-    <string name="noir_customize_flash_sub">Короткая вспышка, когда тоннель подключается</string>
     <string name="noir_customize_board">Табло выхода</string>
-    <string name="noir_customize_board_flap">Перекидное</string>
-    <string name="noir_customize_board_plain">Простое</string>
     <string name="noir_customize_connect">Кнопка подключения</string>
     <string name="noir_customize_connect_pill">Капсула</string>
     <string name="noir_customize_connect_ring">Кольцо</string>
