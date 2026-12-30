@@ -538,10 +538,12 @@ fun NoirServersRow(
                 // no preference may hide it again.
                 ServersFlag(country, metrics.flag, active, live, fill)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    FlowRow(
+                    // vc62-subscription-inner-v1: same exact Servers row
+                    // inside subscriptions; name/protocol one clean line,
+                    // never wrapped weirdly or truncated mid-tag.
+                    Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (active && country == null) {
                             NoirDot(color = if (live) c.accent else c.text2, pulsing = live, size = 7.dp)
@@ -550,8 +552,10 @@ fun NoirServersRow(
                             displayName,
                             style = NoirType.headline(metrics.name),
                             color = c.text,
-                            maxLines = 2,
+                            maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (profile.pinned) {
                             Icon(GlassIcons.Pin, contentDescription = null, tint = c.text, modifier = Modifier.size(13.dp))
@@ -986,7 +990,8 @@ private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, li
             plain,
             style = NoirType.body(size),
             color = c.text2,
-            maxLines = 2,
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
