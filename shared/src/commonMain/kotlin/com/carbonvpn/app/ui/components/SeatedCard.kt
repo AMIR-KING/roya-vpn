@@ -1,12 +1,4 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 package com.carbonvpn.app.ui.components
-
-import androidx.compose.ui.draw.alpha
-
-import androidx.compose.foundation.ExperimentalFoundationApi
-
-import androidx.compose.foundation.combinedClickable
 
 import androidx.compose.ui.unit.sp
 
@@ -78,7 +70,8 @@ fun Modifier.seated(
         .drawWithContent {
             drawContent()
             val stroke = strokeWidth.toPx()
-            val r = minOf(28.dp.toPx(), size.minDimension / 2f)
+            val shapeRadius = (shape as? RoundedCornerShape)?.topStart?.toPx(size, this) ?: 28.dp.toPx()
+            val r = minOf(shapeRadius, size.minDimension / 2f)
             drawRoundRect(
                 color = strokeColor,
                 topLeft = Offset(stroke / 2f, stroke / 2f),
@@ -175,7 +168,7 @@ fun SeatedIconButton(
                 borderWidth = 1.5.dp,
                 borderColor = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
             )
-            .combinedClickable(
+            .androidx.compose.foundation.combinedClickable(
                 interactionSource = interaction,
                 indication = androidx.compose.material3.ripple(color = Color.White),
                 enabled = enabled,
@@ -184,7 +177,7 @@ fun SeatedIconButton(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .alpha(if (enabled) 1f else 0.38f),
+            .androidx.compose.ui.draw.alpha(if (enabled) 1f else 0.38f),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Icon(

@@ -401,9 +401,10 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Row(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(fill)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .padding(horizontal = 16.dp)
+            .com.carbonvpn.app.ui.components.seated(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp),
+            )
             .clickable { CarbonGlobal.openPage() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
