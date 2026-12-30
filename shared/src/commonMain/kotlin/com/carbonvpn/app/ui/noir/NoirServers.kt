@@ -202,6 +202,15 @@ fun NoirServersTopBar(
     val haptics = rememberNoirHaptics()
     val platform = LocalPlatform.current
     val menuShape = RoundedCornerShape(Noir.corner * 0.8f)
+    val boltTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "bolt")
+    val boltRotation by boltTransition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+            androidx.compose.animation.core.RepeatMode.Restart,
+        ),
+        label = "boltRotation",
+    )
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -212,19 +221,23 @@ fun NoirServersTopBar(
             NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.weight(1f))
             Box(contentAlignment = Alignment.Center) {
                 NoirIconButton(
-                    icon = if (testing) GlassIcons.Stop else GlassIcons.Bolt,
+                    icon = GlassIcons.Bolt,
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 40.dp,
-                    iconSize = 18.dp,
+                    size = 36.dp,
+                    iconSize = 17.dp,
                     tint = if (testing) c.accent else c.text,
-                    modifier = Modifier.tourTarget(TourTargets.SERVERS_PING),
+                    modifier = Modifier.tourTarget(TourTargets.SERVERS_PING)
+                        .graphicsLayer {
+                            // vc61-top-buttons-v1: lightning rotates while ping testing.
+                            rotationZ = if (testing) boltRotation else 0f
+                        },
                 )
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(36.dp),
                         color = c.accent,
                         trackColor = c.accent.copy(alpha = 0.18f),
                         strokeWidth = 2.5.dp,
@@ -242,8 +255,8 @@ fun NoirServersTopBar(
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 40.dp,
-                    iconSize = 18.dp,
+                    size = 36.dp,
+                    iconSize = 17.dp,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                 )
             }
@@ -253,13 +266,14 @@ fun NoirServersTopBar(
                 onClick = onAdd,
                 onLongClick = {
                     haptics.heavy()
+                    platform.toast("افزودن سرور")
                     onAddLongPress()
                 },
                 tint = c.onAccent,
                 container = c.accent,
                 outline = null,
-                size = 40.dp,
-                iconSize = 18.dp,
+                size = 36.dp,
+                iconSize = 17.dp,
                 modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
             )
         }
