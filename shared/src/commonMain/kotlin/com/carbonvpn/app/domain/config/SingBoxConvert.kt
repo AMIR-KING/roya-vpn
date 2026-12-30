@@ -71,7 +71,7 @@ object SingBoxConvert {
         // amneziawg-go v3 and accepts the AWG fields at the wireguard
         // endpoint root; Xray has no AmneziaWG at all, so AWG profiles
         // sent there connected with zero data. AWG runs on sing-box.
-        if (!s.protocol.sharedWithSingBox || s.isWarp) {
+        if (!s.protocol.sharedWithSingBox || s.isWarp || s.protocol == Protocol.AMNEZIAWG) {
             add(Problem(Blocker.Protocol, if (s.isWarp) "WARP" else s.protocol.label))
             return@buildList
         }
@@ -307,7 +307,8 @@ object SingBoxConvert {
                     }
                 }
             }
-            Protocol.WIREGUARD, Protocol.AMNEZIAWG -> buildJsonObject {
+            Protocol.AMNEZIAWG -> error("AmneziaWG runs on the official amneziawg-android GoBackend, never sing-box")
+            Protocol.WIREGUARD -> buildJsonObject {
                 put("type", "wireguard")
                 put("tag", tag)
                 put("mtu", s.wireguardMtu ?: DEFAULT_WIREGUARD_MTU)
@@ -330,19 +331,6 @@ object SingBoxConvert {
                             ?.let { bytes -> putJsonArray("reserved") { bytes.forEach { add(it) } } }
                     }
                 }
-                // AmneziaWG fields live at the wireguard endpoint ROOT in
-                // the bundled core (amneziawg-go v3): nesting them under
-                // "awg" is rejected as unknown field "awg", and every
-                // field is passed through, never stripped.
-                s.awg.entries.forEach { (k, v) ->
-                    when (k) {
-                        "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
-                        "h1", "h2", "h3", "h4", "max_handshake_attempts" ->
-                            v.toIntOrNull()?.let { put(k, it) } ?: put(k, v)
-                        "random_trailers", "disable_cookies" ->
-                            put(k, v.equals("true", true) || v == "1")
-                        else -> put(k, v)
-                    }
                 }
             }
         }
