@@ -1,5 +1,6 @@
 package com.carbonvpn.app.data.net
 
+import com.carbonvpn.app.core.VpnManager
 import com.carbonvpn.app.platform.currentTimeMillis
 import com.carbonvpn.app.platform.httpJson
 import com.carbonvpn.app.platform.md5
@@ -71,6 +72,12 @@ object Windscribe {
         assets: Boolean = false,
     ): kotlinx.serialization.json.JsonElement {
         var last: Throwable? = null
+        // vc62-windscribe-route-v1: try through the current VPN's local
+        // SOCKS first (when connected), then direct; a TLS/parse failure
+        // (e.g. an HTML block page instead of JSON) falls through to the
+        // next route/domain instead of failing the whole sign-in.
+        val routes = listOf(VpnManager.activeSocksPort, null).distinct()
+        for (socksPort in routes) {
         for (candidate in listOf(domain, "windscribe.com", "totallyacdn.com").distinct()) {
             try {
                 val host = (if (assets) "assets." else "api.") + candidate
@@ -79,12 +86,12 @@ object Windscribe {
                     if (bearer != null) put("Authorization", "Bearer $bearer")
                     if (body != null) put("Content-Type", "text/plain;charset=UTF-8")
                 }
-                val resp = httpJson(method, "https://$host/$path", headers, body?.toString(), 15_000, 20_000)
+                val resp = httpJson(method, "https://$host/$path", headers, body?.toString(), 15_000, 20_000, socksPort = socksPort)
                 val text = resp.body.trim()
                 val parsed = when {
                     text.startsWith("{") -> json.parseToJsonElement(text).jsonObject
                     text.startsWith("[") -> json.parseToJsonElement(text).jsonArray
-                    else -> throw ApiException("HTTP ${resp.code} from $host")
+                    else -> throw IllegalStateException("non-JSON reply (HTTP ${resp.code}) from $host")
                 }
                 if (parsed is JsonObject && parsed.containsKey("errorCode")) {
                     throw ApiException(parsed["errorMessage"]?.jsonPrimitive?.contentOrNull ?: "Windscribe error")
@@ -93,12 +100,16 @@ object Windscribe {
                 domain = candidate
                 return if (parsed is JsonObject && parsed.containsKey("data")) parsed.getValue("data") else parsed
             } catch (e: ApiException) {
-                throw e
+                // Real Windscribe errors (wrong password, 2FA, captcha)
+                // are final; transport/TLS/parse failures retry elsewhere.
+                if (e.message?.startsWith("HTTP ") != true) throw e
+                last = e
             } catch (e: Throwable) {
                 last = e
             }
         }
-        throw ApiException("Can't reach the Windscribe API: ${last?.message ?: "network error"}")
+        }
+        throw ApiException("Can't reach the Windscribe API (TLS/network): ${last?.message ?: "network error"}")
     }
 
     private fun bodyOf(vararg pairs: Pair<String, Any?>): JsonObject =

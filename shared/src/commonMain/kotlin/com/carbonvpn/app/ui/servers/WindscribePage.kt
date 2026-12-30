@@ -227,6 +227,16 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
                     ) { Text(if (busy) "…" else if (fa) "ورود" else "Sign in") }
+                    // vc62-windscribe-signup-v1: official signup in the
+                    // browser; returning to the app keeps this login page.
+                    OutlinedButton(
+                        onClick = { platform.openUri("https://windscribe.com/signup") },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) { Text(if (fa) "ساخت حساب در سایت رسمی Windscribe" else "Create account on the official Windscribe site") }
+                    Text(
+                        if (fa) "حساب نداری؟ در سایت رسمی بساز، بعد برگرد همین‌جا وارد شو." else "No account yet? Create one on the official site, then come back here to sign in.",
+                        style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                    )
                 } else {
                     Text(
                         (if (account?.premium == true) if (fa) "حساب Pro" else "Pro account"
@@ -251,7 +261,26 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                         ) { Text(if (fa) "خروج از حساب" else "Sign out") }
                     }
                 }
-                if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = look.body)
+                if (error != null) {
+                    // vc62-windscribe-error-fa-v1: Persian, honest, retryable.
+                    val raw = error.orEmpty()
+                    val shown = if (fa && (raw.contains("TLS", true) || raw.contains("SSL", true) ||
+                            raw.contains("Can't reach", true) || raw.contains("non-JSON", true) ||
+                            raw.contains("HTTP ", true) || raw.contains("parse", true) ||
+                            raw.contains("timeout", true) || raw.contains("Unable to resolve", true))
+                    ) "به سرور Windscribe وصل نشد (خطای شبکه/TLS). اگر VPN دیگری روشن است یک بار با آن و یک بار بدون آن تلاش کن، بعد دوباره بزن."
+                    else raw
+                    Text(shown, color = MaterialTheme.colorScheme.error, style = look.body)
+                    OutlinedButton(
+                        onClick = {
+                            val hash = session
+                            if (hash != null) loadServers(hash)
+                            else if (captcha != null) finishSignIn() else signIn()
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) { Text(if (fa) "تلاش دوباره" else "Retry") }
+                }
             }
 
             if (session != null) {
