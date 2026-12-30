@@ -198,6 +198,8 @@ dependencies {
     implementation(libs.conscrypt)
 
     implementation(files("libs/zedcore.aar"))
+    // URnetwork official SDK (MPL-2.0) v2026.12.30, fetched by CI from urnetwork/build.
+    implementation(files("libs/URnetworkSdk.aar"))
     // Roya vc56: official AmneziaWG engine (Apache-2.0), AWG only.
     implementation(project(":amneziawg-tunnel"))
 
