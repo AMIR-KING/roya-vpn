@@ -39,6 +39,7 @@ fun Modifier.seated(
     borderWidth: androidx.compose.ui.unit.Dp? = null,
     borderColor: Color? = null,
     brush: androidx.compose.ui.graphics.Brush? = null,
+    shadowElevation: androidx.compose.ui.unit.Dp? = null,
 ): Modifier {
     // App theme, not phone theme / surface guess (White-theme fix).
     val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
@@ -51,13 +52,13 @@ fun Modifier.seated(
         .then(
             if (dark) {
                 Modifier.shadow(
-                    elevation = 18.dp,
+                    elevation = shadowElevation ?: 18.dp,
                     shape = shape,
                     ambientColor = Color(0xFF0A84FF).copy(alpha = 0.22f),
                     spotColor = Color(0xFF0A84FF).copy(alpha = 0.22f),
                 )
             } else {
-                Modifier.shadow(elevation = 7.dp, shape = shape)
+                Modifier.shadow(elevation = shadowElevation ?: 7.dp, shape = shape)
             },
         )
         .clip(shape)
@@ -157,6 +158,10 @@ fun SeatedIconButton(
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     iconModifier: Modifier = Modifier,
+    fill: Color = Color(0xFF0A84FF),
+    iconTint: Color = Color.White,
+    shadowElevation: androidx.compose.ui.unit.Dp? = null,
+    borderColor: Color? = null,
 ) {
     val interaction = androidx.compose.runtime.remember {
         androidx.compose.foundation.interaction.MutableInteractionSource()
@@ -166,9 +171,10 @@ fun SeatedIconButton(
             .size(size)
             .seated(
                 shape = androidx.compose.foundation.shape.CircleShape,
-                fill = Color(0xFF0A84FF),
+                fill = fill,
                 borderWidth = 1.5.dp,
-                borderColor = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
+                borderColor = borderColor ?: if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
+                shadowElevation = shadowElevation,
             )
             .combinedClickable(
                 interactionSource = interaction,
@@ -185,7 +191,7 @@ fun SeatedIconButton(
         androidx.compose.material3.Icon(
             painter = painter,
             contentDescription = label,
-            tint = Color.White,
+            tint = iconTint,
             modifier = iconModifier.size(iconSize),
         )
     }
