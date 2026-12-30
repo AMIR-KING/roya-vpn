@@ -62,7 +62,7 @@ class VpnNotifications(private val ctx: Context) {
         // DecoratedCustomViewStyle, no BigPictureStyle, no large icon.
         val fa = java.util.Locale.getDefault().language == "fa"
         val exit = com.carbonvpn.app.data.net.NetworkInfoRepository.exitCountry()
-            ?.uppercase()?.takeIf { it.length == 2 && phase is Phase.Connected }
+            ?.uppercase()?.takeIf { it.length == 2 }
         val country = exit?.let {
             java.util.Locale("", it).getDisplayCountry(if (fa) java.util.Locale("fa") else java.util.Locale.getDefault())
         }?.takeIf { it.isNotBlank() }
@@ -72,7 +72,7 @@ class VpnNotifications(private val ctx: Context) {
             Phase.Connected ->
                 if (country != null) "$flag ${if (fa) "متصل" else "Connected"} · $country"
                 else "$flag ${if (fa) "متصل" else "Connected"}"
-            is Phase.Connecting -> if (fa) "در حال اتصال…" else "Connecting…"
+            is Phase.Connecting -> "$flag ${if (fa) "در حال اتصال" else "Connecting"}${country?.let { " · $it" } ?: server.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""}"
             is Phase.Failed -> if (fa) "اتصال ناموفق" else "Connection failed"
         }
         val text = when (phase) {
@@ -81,13 +81,30 @@ class VpnNotifications(private val ctx: Context) {
                 protocolLabel.takeIf { it.isNotBlank() },
                 if (connectedAt > 0) durationLine(connectedAt) else null,
             ).filterNotNull().joinToString(" · ")
-            is Phase.Connecting -> ctx.getString(R.string.notif_chip_connecting)
+            is Phase.Connecting -> {
+                val now = System.currentTimeMillis()
+                if (connectingSince == 0L) connectingSince = now
+                val stageFa = when (phase.stage) {
+                    Stage.Preparing -> "آماده‌سازی"; Stage.Interface -> "ساخت رابط"
+                    Stage.Engine -> "شروع موتور"; Stage.Tunnel -> "ساخت تونل"; Stage.Connected -> "متصل"
+                }
+                val long = now - connectingSince > 20_000
+                listOf(protocolLabel.takeIf { it.isNotBlank() }, stageFa,
+                    if (long) "هنوز در حال اتصال…" else null).filterNotNull().joinToString(" · ")
+            }
             is Phase.Failed -> phase.reason
         }
-        Log.d(TAG, "notification phase=${phase.javaClass.simpleName}")
+        if (phase !is Phase.Connecting) connectingSince = 0L
+        Log.d(TAG, "notification phase=${phase.javaClass.simpleName} sameId=$NOTIFICATION_ID")
         return standard(
             ctx, title, text, stop ?: stopTunnel(),
             subText = protocolLabel.takeIf { it.isNotBlank() },
+            primaryLabel = when (phase) {
+                is Phase.Connecting -> "لغو"
+                is Phase.Failed -> if (phase.retryable) "تلاش دوباره" else "قطع اتصال"
+                Phase.Connected -> "قطع اتصال"
+            },
+            showChangeServer = phase is Phase.Connected,
         )
     }
 
@@ -124,13 +141,14 @@ class VpnNotifications(private val ctx: Context) {
         const val NOTIFICATION_ID = 1
         const val IKEV2_NOTIFICATION_ID = 2
         const val ACTION_CONNECT = "com.carbonvpn.app.action.CONNECT"
+        @Volatile private var connectingSince: Long = 0L
         private const val REQ_OPEN = 0
         private const val REQ_STOP = 1
 
         fun liveUpdatesAllowed(context: Context): Boolean? = null
 
         /** The single standard builder: ongoing, onlyAlertOnce, LOW, tap opens app. */
-        fun standard(ctx: Context, title: String, text: String, disconnect: PendingIntent? = null, subText: String? = null): Notification {
+        fun standard(ctx: Context, title: String, text: String, disconnect: PendingIntent? = null, subText: String? = null, primaryLabel: String = "قطع اتصال", showChangeServer: Boolean = true): Notification {
             val open = PendingIntent.getActivity(
                 ctx, REQ_OPEN, ctx.packageManager.getLaunchIntentForPackage(ctx.packageName),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -149,8 +167,8 @@ class VpnNotifications(private val ctx: Context) {
                 .setShowWhen(false)
             if (!subText.isNullOrBlank()) b.setSubText(subText)
             if (disconnect != null) {
-                b.addAction(R.drawable.ic_close, "قطع اتصال", disconnect)
-                b.addAction(R.drawable.ic_qs_roya, "تغییر سرور", open)
+                b.addAction(R.drawable.ic_close, primaryLabel, if (primaryLabel == "تلاش دوباره") open else disconnect)
+                if (showChangeServer) b.addAction(R.drawable.ic_qs_roya, "تغییر سرور", open)
             }
             return b.build()
         }
