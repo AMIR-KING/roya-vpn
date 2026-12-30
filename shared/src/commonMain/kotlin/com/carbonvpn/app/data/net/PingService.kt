@@ -25,21 +25,21 @@ object PingService {
     var probeOptions: () -> com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions =
         { com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions() }
 
-    private const val TCP_TIMEOUT_MS = 2_500
+    private const val TCP_TIMEOUT_MS = 1_500 // vc62-ping-fast-v1
 
-    private const val REAL_PING_CONCURRENCY = 16
+    private const val REAL_PING_CONCURRENCY = 24 // bounded parallel, progressive onResult, stale generation cancelled in PingCoordinator
 
     private const val GEO_CONCURRENCY = 4
 
     const val FAILED_PING = -1
 
-    private const val PRECHECK_TIMEOUT_MS = 4_000
+    private const val PRECHECK_TIMEOUT_MS = 1_500
 
-    private const val PROBE_TIMEOUT_MS = 12_000L
+    private const val PROBE_TIMEOUT_MS = 6_000L
 
     private const val QUICK_FAILURE_MS = 3_000L
 
-    private const val REQUEST_PROBE_TIMEOUT_MS = 8_000
+    private const val REQUEST_PROBE_TIMEOUT_MS = 5_000
 
     private const val CUSTOM_PROBE_CONCURRENCY = 8
 
@@ -199,7 +199,7 @@ object PingService {
                     runCatching { activeConnectionHealth(url).ms }.getOrDefault(-1L)
                 } else -1L
                 if (ms <= 0) ms = attempt()
-                if (ms <= 0) ms = attempt() // one retry: a single timeout is not a dead server
+                if (ms <= 0 && !heavy) ms = attempt() // retry only cheap TCP; heavy real-delay already retries quick failures inside
 
                 val latency = when {
                     ms > 0 -> ms.toInt()

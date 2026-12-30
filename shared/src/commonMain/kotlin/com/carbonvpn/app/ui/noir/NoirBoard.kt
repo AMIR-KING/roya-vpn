@@ -311,14 +311,18 @@ private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier
                     tween(420, delayMillis = i * 55),
                     label = "city-tile-$i",
                 )
-                val lum = 0.299f * tileColor.red + 0.587f * tileColor.green + 0.114f * tileColor.blue
+                // vc62-city-letters-v1: white/light flag phase becomes a
+                // light-gray tile with a dark letter, never invisible.
+                val rawLum = 0.299f * tileColor.red + 0.587f * tileColor.green + 0.114f * tileColor.blue
+                val shownTile = if (rawLum > 0.85f) Color(0xFFE5E7EB) else tileColor
+                val lum = 0.299f * shownTile.red + 0.587f * shownTile.green + 0.114f * shownTile.blue
                 Box(
                     Modifier
                         .height(52.dp)
                         .weight(1f, fill = false)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(tileColor)
-                        .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                        .background(shownTile)
+                        .border(1.5.dp, if (rawLum > 0.85f) Color(0xFFB6BCC6) else Color.White.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
                         .padding(horizontal = 8.dp)
                         .graphicsLayer {
                             rotationX = (1f - phase.value) * -84f
