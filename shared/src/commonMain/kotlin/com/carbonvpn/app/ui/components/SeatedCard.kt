@@ -20,14 +20,14 @@ import com.carbonvpn.app.ui.theme.RoundedCornerShape
 
 /** Roya vc52: exact seated-card code picked by Amir, every frame/card/button in the app. */
 @Composable
-fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier {
+fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(30.dp), fill: Color? = null): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return this
         .shadow(
-            elevation = 7.dp,
+            elevation = 15.dp,
             shape = shape,
-            ambientColor = Color(0xFF0F2346).copy(alpha = 0.26f),
-            spotColor = Color(0xFF0F2346).copy(alpha = 0.26f),
+            ambientColor = Color(0xFF0F2346).copy(alpha = 0.22f),
+            spotColor = Color(0xFF0F2346).copy(alpha = 0.22f),
         )
         .clip(shape)
         .background(fill ?: if (dark) Color.Black else Color.White)
@@ -36,7 +36,7 @@ fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? =
         .drawWithContent {
             drawContent()
             val stroke = 1.4.dp.toPx()
-            val r = minOf(28.dp.toPx(), size.minDimension / 2f)
+            val r = minOf(30.dp.toPx(), size.minDimension / 2f)
             drawRoundRect(
                 color = Color(0xFF0A84FF).copy(alpha = 0.40f),
                 topLeft = Offset(stroke / 2f, stroke / 2f),

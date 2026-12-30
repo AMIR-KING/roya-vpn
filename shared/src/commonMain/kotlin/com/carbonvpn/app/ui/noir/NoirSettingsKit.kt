@@ -262,7 +262,7 @@ private class NoirSettingsLines {
 internal fun NoirSettingsStack(
     modifier: Modifier = Modifier,
     lineStart: Dp = 18.dp,
-    cornerOverride: Dp? = 28.dp,
+    cornerOverride: Dp? = 30.dp,
     borderWidth: Dp = 1.4.dp,
     content: @Composable () -> Unit,
 ) {
@@ -275,7 +275,7 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .shadow(7.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.26f))
+                .shadow(15.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.22f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.22f))
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
