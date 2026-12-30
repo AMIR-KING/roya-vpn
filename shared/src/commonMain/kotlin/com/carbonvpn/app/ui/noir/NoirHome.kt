@@ -940,14 +940,19 @@ private fun SpeedBlock(
     modifier: Modifier,
 ) {
     val c = Noir.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    NoirCard(
+        modifier = modifier.fillMaxWidth().graphicsLayer { alpha = if (live) 1f else 0.55f },
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SpeedCard(
             icon = GlassIcons.Down,
             label = stringResource(Res.string.home_download),
             bps = if (live) ui.downloadBps else 0L,
             total = if (live) ui.totalDownload else 0L,
             history = down,
-            tone = c.accent,
+            tone = androidx.compose.ui.graphics.Color(0xFF0A84FF),
             live = live,
             modifier = Modifier.weight(1f),
         )
@@ -957,10 +962,17 @@ private fun SpeedBlock(
             bps = if (live) ui.uploadBps else 0L,
             total = if (live) ui.totalUpload else 0L,
             history = up,
-            tone = c.chalk,
+            tone = androidx.compose.ui.graphics.Color(0xFFFF9F0A),
             live = live,
             modifier = Modifier.weight(1f),
         )
+    }
+    Text(
+        stringResource(Res.string.noir_home_session_total, ltrIsolate(NoirHomeFormat.bytes(if (live) ui.totalDownload + ui.totalUpload else 0L))),
+        style = NoirType.caption(11.5.sp),
+        color = c.text3,
+        maxLines = 1,
+    )
     }
 }
 
@@ -977,11 +989,7 @@ private fun SpeedCard(
 ) {
     val c = Noir.colors
     val (value, unit) = NoirHomeFormat.rate(bps)
-    NoirCard(
-        modifier = modifier,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, contentDescription = null, tint = if (live) tone else c.text3, modifier = Modifier.size(13.dp))
             Text(
