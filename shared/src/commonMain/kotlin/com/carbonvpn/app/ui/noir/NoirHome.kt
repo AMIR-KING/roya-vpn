@@ -128,7 +128,7 @@ private const val BurstTaps = 3
 private const val TapWindowMs = 1_200L
 private val Gutter = 16.dp
 private val HeaderHeight = 64.dp
-private val ServerLineHeight = 52.dp
+private val ServerLineHeight = 46.dp
 private val BoardSpace = 62.dp
 private val MinimalHero = 140.dp
 private val RiseEase = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
@@ -871,7 +871,7 @@ private fun ServerLine(
             // download/upload; whole card tappable, edges aligned.
             .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -899,21 +899,26 @@ private fun ServerLine(
                 )
             }
         } else {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        if (active.name.equals(active.engine, true) || active.detail?.equals(active.name, true) == true) active.engine else active.name,
-                        style = NoirType.headline(17.sp),
-                        color = c.text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (active.locked) {
-                        Icon(GlassIcons.Lock, contentDescription = null, tint = c.text2, modifier = Modifier.size(14.dp))
-                    }
-                }
+            // Vc61: engine icon + engine name at start (right in RTL),
+            // تغییر سرور + arrow at end. No server name/flag/ping here.
+            Icon(GlassIcons.Bolt, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(18.dp))
+            Text(
+                active.engine.ifBlank { active.name },
+                style = NoirType.headline(16.sp),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (active.locked) {
+                Icon(GlassIcons.Lock, contentDescription = null, tint = c.text2, modifier = Modifier.size(14.dp))
             }
+            Text(
+                if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
+                style = NoirType.caption(13.sp, FontWeight.SemiBold),
+                color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                maxLines = 1,
+            )
         }
         Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
     }
