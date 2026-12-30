@@ -436,10 +436,9 @@ private fun RowScope.NoirCustomizeOption(
             Modifier
                 .fillMaxWidth()
                 .height(previewHeight)
-                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(outer))
+                .seated(shape = RoundedCornerShape(outer), fill = c.ground)
                 .padding(gap)
-                .clip(RoundedCornerShape((outer - gap).coerceAtLeast(0.dp)))
-                .background(c.ground),
+                .clip(RoundedCornerShape((outer - gap).coerceAtLeast(0.dp))),
             contentAlignment = Alignment.Center,
             content = preview,
         )
@@ -787,9 +786,7 @@ private fun NoirCustomizeMotion(p: NoirPrefs, set: NoirCustomizeSet) {
                     .fillMaxWidth()
                     .height(84.dp)
                     .noirTilt(8f)
-                    .clip(NoirShapes.row())
-                    .background(c.raised2)
-                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.row()),
+                    .seated(shape = NoirShapes.row(), fill = c.raised2),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -969,16 +966,17 @@ private fun NoirCustomizeWidgets() {
     val c = Noir.colors
     val platform = LocalPlatform.current
     val pinFailed = stringResource(Res.string.noir_customize_widget_pin_failed)
-    Column(Modifier.fillMaxWidth()) {
+    NoirCustomizePanel(padding = 0.dp) {
         Text(
             stringResource(Res.string.noir_customize_widgets_sub),
             style = NoirType.body(15.sp),
             color = c.text2,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = 18.dp).padding(top = 18.dp),
         )
         Spacer(Modifier.height(14.dp))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        androidx.compose.foundation.lazy.LazyRow(
+            Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             listOf(
@@ -987,7 +985,8 @@ private fun NoirCustomizeWidgets() {
                 Triple("graph", Res.string.noir_customize_widget_graph, 248.dp),
                 Triple("servers", Res.string.noir_customize_widget_servers, 208.dp),
             ).forEach { (kind, label, width) ->
-                Column(Modifier.width(width)) {
+              item {
+                Column(Modifier.width(208.dp)) {
                     NoirWidgetPreview(kind) {
                         if (!platform.pinWidget(kind)) platform.toast(pinFailed)
                     }
@@ -999,6 +998,7 @@ private fun NoirCustomizeWidgets() {
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
                 }
+              }
             }
         }
     }
@@ -1024,8 +1024,7 @@ private fun NoirWidgetPreview(kind: String, onClick: () -> Unit) {
     }
     Box(
         Modifier.fillMaxWidth().height(118.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(c.ground)
+            .seated(shape = RoundedCornerShape(24.dp), fill = c.ground)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         art?.let {
@@ -1052,7 +1051,7 @@ private fun NoirWidgetPreview(kind: String, onClick: () -> Unit) {
                 style = NoirType.body(12.sp), color = c.text, maxLines = 1,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp),
             )
-            else -> Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp)) {
+            else -> Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp, end = 64.dp)) {
                 Text("Roya VPN", style = NoirType.title(15.sp), color = c.text, maxLines = 1)
             }
         }
