@@ -534,11 +534,6 @@ private fun RootPage(
                 stringResource(Res.string.summary_speedtest),
                 art = SettingsArts.SpeedTest,
             ) { onOpen(SettingsPage.SpeedTest) }
-            SettingsMenuRow(
-                stringResource(Res.string.dnsscan_title),
-                stringResource(Res.string.dnsscan_subtitle),
-                art = SettingsArts.Scanner,
-            ) { onOpen(SettingsPage.DnsScanner) }
         }
 
         SettingsGroup(
