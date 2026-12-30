@@ -466,6 +466,8 @@ fun MainScaffold(
 
                         onActiveServerChanged()
                     },
+                    addPrefs = settings.noir,
+                    onAddPrefsChange = { p -> onUpdateSettings { it.copy(noir = p) } },
                     detectServerLocation = settings.detectServerLocation,
                     onDetectServerLocation = { v -> onUpdateSettings { it.copy(detectServerLocation = v) } },
                 )

@@ -63,6 +63,10 @@ data class NoirPrefs(
     val font: NoirFont = NoirFont.System,
     val numbers: NoirNumbers = NoirNumbers.Mono, // tabular numbers by default
     val haptics: Boolean = true,
+    // vc58 Add Server: option usage for frequent/recent/favorites sections.
+    val addOptionCounts: Map<String, Int> = emptyMap(),
+    val addOptionRecent: List<String> = emptyList(),
+    val addOptionFavorites: Set<String> = emptySet(),
 ) {
     val orderedBlocks: List<NoirBlock>
         get() = blocks.distinct() + NoirBlock.entries.filterNot { it in blocks }

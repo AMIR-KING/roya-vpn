@@ -103,6 +103,11 @@ private class SheetText(private val fa: Boolean) {
     val scanWhy = if (fa) "کانفیگ را با دوربین بخوانید" else "Read a config with the camera"
     val imageWhy = if (fa) "QR داخل یک عکس یا اسکرین‌شات" else "A QR inside a photo or screenshot"
 
+    val searchHint = if (fa) "جستجوی روش افزودن…" else "Search add methods…"
+    val frequentTitle = if (fa) "پرتکرار" else "Frequent"
+    val recentTitle = if (fa) "اخیر" else "Recent"
+    val favoritesTitle = if (fa) "علاقه‌مندی‌ها" else "Favorites"
+    val noResults = if (fa) "روشی با این جستجو پیدا نشد." else "No add method matches this search."
     val listTitle = if (fa) "فهرست سرورها" else "Server list"
     val update = if (fa) "به‌روزرسانی" else "Update"
     val select = if (fa) "انتخاب" else "Select"
@@ -131,6 +136,8 @@ private fun sheetText() = SheetText(Locale.current.language == "fa")
  */
 @Composable
 internal fun AddServerSheet(
+    prefs: com.carbonvpn.app.domain.model.NoirPrefs = com.carbonvpn.app.domain.model.NoirPrefs(),
+    onPrefsChange: (com.carbonvpn.app.domain.model.NoirPrefs) -> Unit = {},
     onDismiss: () -> Unit,
     onPasteLink: () -> Unit,
     onImportFile: () -> Unit,
@@ -162,6 +169,87 @@ internal fun AddServerSheet(
     val look = AiLook.current()
     val platform = LocalPlatform.current
     val mozilla by CarbonGlobal.state.collectAsState()
+    // vc58: search + frequent/recent/favorites + collapsible categories.
+    // Existing Heading/Group/Entry appearance and components are unchanged;
+    // only one category card is open at a time and opening another closes
+    // the previous one first, both with the Servers server-card animation.
+    var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+    var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    data class AddOption(
+        val id: String, val category: String, val color: Color, val icon: ImageVector,
+        val title: String, val why: String, val action: () -> Unit,
+    )
+    val categories = listOf(
+        "import" to t.importTitle, "engines" to t.enginesTitle, "tunnels" to t.tunnelsTitle,
+        "dns" to t.dnsTitle, "protocols" to t.protocolsTitle, "chains" to t.chainsTitle,
+        "subscription" to t.subscriptionTitle,
+    )
+    val options = buildList {
+        add(AddOption("paste", "import", Color(0xFF0A84FF), GlassIcons.Clipboard, t.paste, t.pasteWhy, onPasteLink))
+        add(AddOption("file", "import", Color(0xFFFF9F0A), GlassIcons.Folder, t.file, t.fileWhy, onImportFile))
+        if (platform.supportsQrScan) add(AddOption("scan", "import", Color(0xFFBF5AF2), GlassIcons.QrFill, t.scan, t.scanWhy, onScanQr))
+        add(AddOption("image", "import", Color(0xFFFF375F), GlassIcons.Qr, t.image, t.imageWhy, onScanQrImage))
+        add(AddOption("manual", "import", Color(0xFF30D158), GlassIcons.Pencil, t.manual, t.manualWhy, onManual))
+        add(AddOption("json", "import", Color(0xFF5E5CE6), GlassIcons.Code, t.json, t.jsonWhy, onCustom))
+        add(AddOption("openvpn", "import", Color(0xFFFF6B35), GlassIcons.Shield, "OpenVPN", if (fa) "فایل .ovpn و نام/رمز جدا؛ فرم کامل" else ".ovpn file and separate credentials", onImportFile))
+        if (mozilla.known && !mozilla.signedIn) {
+            add(AddOption("mozilla", "engines", Color(0xFFE22865), GlassIcons.Globe, t.mozilla, t.mozillaWhy) { onDismiss(); CarbonGlobal.openPage() })
+        }
+        add(AddOption("lantern", "engines", Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern", if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page", onLantern))
+        add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
+        add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
+        add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))
+        add(AddOption("webtunnel", "engines", Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel", if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page", onWebTunnel))
+        add(AddOption("wireguard", "engines", Color(0xFFE63946), GlassIcons.Shield, "WireGuard", if (fa) "موتور WireGuard داخلی؛ سرور آماده و کانفیگ‌های خودتان داخل صفحهٔ خودش" else "Built-in WireGuard engine; the ready server and your own configs inside its own page", onWireGuard))
+        add(AddOption("xray", "engines", Color(0xFF0A84FF), GlassIcons.Server, "Xray", if (fa) "VMess، VLESS، Shadowsocks، SOCKS، HTTP، Trojan، Hysteria2، MASQUE — با فرم دستی" else "VMess, VLESS, Shadowsocks, SOCKS, HTTP, Trojan, Hysteria2, MASQUE — by manual form", onManual))
+        add(AddOption("singbox", "engines", Color(0xFFAF52DE), GlassIcons.Box, "sing-box", if (fa) "کانفیگ JSON و گروه سیاست (Policy group)" else "JSON config and policy group", onCustom))
+        add(AddOption("outline", "engines", Color(0xFF1F9D55), GlassIcons.Lock, "Outline", if (fa) "کلید دسترسی ss:// سرور Outline خودتان" else "The ss:// access key of your own Outline server", onOutline))
+        add(AddOption("psiphon", "tunnels", Color(0xFF0A84FF), GlassIcons.Bolt, t.psiphon, t.psiphonWhy, onPsiphon))
+        add(AddOption("tor", "tunnels", Color(0xFF7D4698), GlassIcons.Layers, t.tor, t.torWhy, onTor))
+        add(AddOption("ssh", "tunnels", Color(0xFF3A3A3C), GlassIcons.Code, if (fa) "تونل SSH" else "SSH tunnel", t.ssh, onSsh))
+        add(AddOption("dns", "dns", Color(0xFF64D2FF), GlassIcons.Antenna, stringResource(Res.string.add_group_dns), t.dns, onDnsTunnel))
+        add(AddOption("masterdns", "dns", Color(0xFF30B0C7), GlassIcons.Routing, "MasterDNS", t.masterDns, onMasterDns))
+        add(AddOption("openconnect", "protocols", Color(0xFF0047BB), GlassIcons.Shield, "OpenConnect", t.openConnect, onOpenConnect))
+        add(AddOption("ikev2", "protocols", Color(0xFF8E6E53), GlassIcons.Lock, "IKEv2/IPsec", t.ikev2, onIkev2))
+        add(AddOption("chain", "chains", Color(0xFFFF2D78), GlassIcons.Link, stringResource(Res.string.proxychain_add_title), t.chain, onProxyChain))
+        add(AddOption("cross", "chains", Color(0xFFFF9500), GlassIcons.Merge, stringResource(Res.string.crosschain_add_title), t.cross, onCrossChain))
+        add(AddOption("subscription", "subscription", Color(0xFF32ADE6), GlassIcons.Cloud, stringResource(Res.string.add_group_subscription), t.subWhy, onSubscription))
+    }
+    fun record(option: AddOption) {
+        onPrefsChange(
+            prefs.copy(
+                addOptionCounts = prefs.addOptionCounts + (option.id to ((prefs.addOptionCounts[option.id] ?: 0) + 1)),
+                addOptionRecent = (listOf(option.id) + prefs.addOptionRecent.filterNot { it == option.id }).take(10),
+            ),
+        )
+        option.action()
+    }
+    fun toggleFavorite(option: AddOption) {
+        onPrefsChange(
+            prefs.copy(
+                addOptionFavorites = if (option.id in prefs.addOptionFavorites) prefs.addOptionFavorites - option.id
+                else prefs.addOptionFavorites + option.id,
+            ),
+        )
+    }
+    @Composable
+    fun OptionEntry(option: AddOption) {
+        Entry(
+            look, color = option.color, icon = option.icon, title = option.title, why = option.why,
+            favorite = option.id in prefs.addOptionFavorites,
+            onToggleFavorite = { toggleFavorite(option) },
+            onClick = { record(option) },
+        )
+    }
+    @Composable
+    fun Section(title: String, items: List<AddOption>, top: androidx.compose.ui.unit.Dp = 22.dp) {
+        if (items.isEmpty()) return
+        Heading(look, title, top = top)
+        Group(look) { items.forEach { OptionEntry(it) } }
+    }
+    val needle = query.trim().lowercase()
+    val searching = needle.isNotEmpty()
+    val byId = options.associateBy { it.id }
     // Full page overlay (not a dialog): the shared openAddOption transition
     // slides this page away over the destination, so Servers never flashes.
     Box(Modifier.fillMaxSize().background(com.carbonvpn.app.ui.noir.Noir.colors.ground)) {
@@ -171,79 +259,61 @@ internal fun AddServerSheet(
             com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
                 com.carbonvpn.app.ui.noir.NoirTopBar(title = stringResource(Res.string.servers_add))
             }
-            Heading(look, t.importTitle, top = 2.dp)
-            Group(look) {
-                Entry(look, color = Color(0xFF0A84FF), GlassIcons.Clipboard, t.paste, t.pasteWhy, onClick = onPasteLink)
-                Entry(look, color = Color(0xFFFF9F0A), GlassIcons.Folder, t.file, t.fileWhy, onClick = onImportFile)
-                if (platform.supportsQrScan) Entry(look, color = Color(0xFFBF5AF2), GlassIcons.QrFill, t.scan, t.scanWhy, onClick = onScanQr)
-                Entry(look, color = Color(0xFFFF375F), GlassIcons.Qr, t.image, t.imageWhy, onClick = onScanQrImage)
-                Entry(look, color = Color(0xFF30D158), GlassIcons.Pencil, t.manual, t.manualWhy, onClick = onManual)
-                Entry(look, color = Color(0xFF5E5CE6), GlassIcons.Code, t.json, t.jsonWhy, onClick = onCustom)
-                Entry(look, color = Color(0xFFFF6B35), GlassIcons.Shield, "OpenVPN", if (fa) "فایل .ovpn و نام/رمز جدا؛ فرم کامل" else ".ovpn file and separate credentials", onClick = onImportFile)
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                com.carbonvpn.app.ui.noir.NoirSearchField(query, { query = it }, t.searchHint)
             }
-
-            Heading(look, t.enginesTitle)
-            Group(look) {
-                if (mozilla.known && !mozilla.signedIn) {
-                    Entry(look, color = Color(0xFFE22865), GlassIcons.Globe, t.mozilla, t.mozillaWhy) { onDismiss(); CarbonGlobal.openPage() }
+            if (!searching) {
+                Section(
+                    t.frequentTitle,
+                    options.filter { (prefs.addOptionCounts[it.id] ?: 0) > 0 }
+                        .sortedWith(compareByDescending<AddOption> { prefs.addOptionCounts[it.id] ?: 0 }
+                            .thenBy { prefs.addOptionRecent.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } })
+                        .take(5),
+                    top = 10.dp,
+                )
+                Section(t.recentTitle, prefs.addOptionRecent.mapNotNull { byId[it] }.take(5), top = 10.dp)
+                Section(t.favoritesTitle, options.filter { it.id in prefs.addOptionFavorites }, top = 10.dp)
+            }
+            var anyMatch = false
+            categories.forEach { (key, title) ->
+                val items = options.filter { it.category == key }
+                    .filter { !searching || it.title.lowercase().contains(needle) || it.why.lowercase().contains(needle) || it.id.contains(needle) }
+                if (items.isNotEmpty()) {
+                    anyMatch = true
+                    val open = searching || openCategory == key
+                    val turn by androidx.compose.animation.core.animateFloatAsState(
+                        if (open) 180f else 0f,
+                        com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
+                        label = "add-category",
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 22.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                            ) { openCategory = if (openCategory == key) null else key }
+                            .padding(end = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(title) }
+                        Icon(
+                            GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
+                            modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
+                        )
+                    }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
+                        Group(look) { items.forEach { OptionEntry(it) } }
+                    }
                 }
-                Entry(look, color = Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern",
-                    if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page",
-                    onClick = onLantern)
-                Entry(look, color = Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph",
-                    if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app",
-                    onClick = onGeph)
-                Entry(look, color = Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether",
-                    if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account",
-                    onClick = onAether)
-                Entry(look, color = Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
-                    if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare",
-                    onClick = onTelegramProxy)
-                Entry(look, color = Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel",
-                    if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page",
-                    onClick = onWebTunnel)
-                Entry(look, color = Color(0xFFE63946), GlassIcons.Shield, "WireGuard",
-                    if (fa) "موتور WireGuard داخلی؛ سرور آماده و کانفیگ‌های خودتان داخل صفحهٔ خودش" else "Built-in WireGuard engine; the ready server and your own configs inside its own page",
-                    onClick = onWireGuard)
-                Entry(look, color = Color(0xFF0A84FF), GlassIcons.Server, "Xray",
-                    if (fa) "VMess، VLESS، Shadowsocks، SOCKS، HTTP، Trojan، Hysteria2، MASQUE — با فرم دستی" else "VMess, VLESS, Shadowsocks, SOCKS, HTTP, Trojan, Hysteria2, MASQUE — by manual form",
-                    onClick = onManual)
-                Entry(look, color = Color(0xFFAF52DE), GlassIcons.Box, "sing-box",
-                    if (fa) "کانفیگ JSON و گروه سیاست (Policy group)" else "JSON config and policy group",
-                    onClick = onCustom)
-                Entry(look, color = Color(0xFF1F9D55), GlassIcons.Lock, "Outline",
-                    if (fa) "کلید دسترسی ss:// سرور Outline خودتان" else "The ss:// access key of your own Outline server",
-                    onClick = onOutline)
             }
-
-            Heading(look, t.tunnelsTitle)
-            Group(look) {
-                Entry(look, color = Color(0xFF0A84FF), GlassIcons.Bolt, t.psiphon, t.psiphonWhy, onClick = onPsiphon)
-                Entry(look, color = Color(0xFF7D4698), GlassIcons.Layers, t.tor, t.torWhy, onClick = onTor)
-                Entry(look, color = Color(0xFF3A3A3C), GlassIcons.Code, if (fa) "تونل SSH" else "SSH tunnel", t.ssh, onClick = onSsh)
-            }
-
-            Heading(look, t.dnsTitle)
-            Group(look) {
-                Entry(look, color = Color(0xFF64D2FF), GlassIcons.Antenna, stringResource(Res.string.add_group_dns), t.dns, onClick = onDnsTunnel)
-                Entry(look, color = Color(0xFF30B0C7), GlassIcons.Routing, "MasterDNS", t.masterDns, onClick = onMasterDns)
-            }
-
-            Heading(look, t.protocolsTitle)
-            Group(look) {
-                Entry(look, color = Color(0xFF0047BB), GlassIcons.Shield, "OpenConnect", t.openConnect, onClick = onOpenConnect)
-                Entry(look, color = Color(0xFF8E6E53), GlassIcons.Lock, "IKEv2/IPsec", t.ikev2, onClick = onIkev2)
-            }
-
-            Heading(look, t.chainsTitle)
-            Group(look) {
-                Entry(look, color = Color(0xFFFF2D78), GlassIcons.Link, stringResource(Res.string.proxychain_add_title), t.chain, onClick = onProxyChain)
-                Entry(look, color = Color(0xFFFF9500), GlassIcons.Merge, stringResource(Res.string.crosschain_add_title), t.cross, onClick = onCrossChain)
-            }
-
-            Heading(look, t.subscriptionTitle)
-            Group(look) {
-                Entry(look, color = Color(0xFF32ADE6), GlassIcons.Cloud, stringResource(Res.string.add_group_subscription), t.subWhy, onClick = onSubscription)
+            if (searching && !anyMatch) {
+                Text(
+                    t.noResults,
+                    style = look.body,
+                    color = look.soft,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 24.dp),
+                )
             }
         }
     }
@@ -405,6 +475,8 @@ private fun Entry(
     why: String,
     enabled: Boolean = true,
     pill: String? = null,
+    favorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
     end: @Composable () -> Unit = { Icon(GlassIcons.ChevronRight, null, tint = Noir.colors.text3, modifier = Modifier.size(14.dp)) },
     onClick: () -> Unit,
 ) {
@@ -429,6 +501,24 @@ private fun Entry(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (pill != null) { FreePill(look, pill); Spacer(Modifier.width(8.dp)) }
+                if (onToggleFavorite != null) {
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                                onClick = onToggleFavorite,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            GlassIcons.Star, null,
+                            tint = if (favorite) Color(0xFFFFB800) else Noir.colors.text3,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
                 end()
             }
         },

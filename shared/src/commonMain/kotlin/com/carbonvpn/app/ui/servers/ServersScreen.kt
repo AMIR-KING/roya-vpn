@@ -165,6 +165,8 @@ fun ServersScreen(
     onUseWebTunnel: (String?) -> Unit = {},
     // Tor page bridge pick: the bundled bridge line + its transport, stored as own bridges.
     onUseTorBridge: (transport: String, line: String) -> Unit = { _, _ -> },
+    addPrefs: com.carbonvpn.app.domain.model.NoirPrefs = com.carbonvpn.app.domain.model.NoirPrefs(),
+    onAddPrefsChange: (com.carbonvpn.app.domain.model.NoirPrefs) -> Unit = {},
 ) {
     val platform = LocalPlatform.current
     // Carbon: one list of every server, no group tabs (subscriptions live in the menu).
@@ -2341,6 +2343,8 @@ fun ServersScreen(
         ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)),
     ) {
         AddServerSheet(
+            prefs = addPrefs,
+            onPrefsChange = onAddPrefsChange,
             onDismiss = { addExitToLeft = false; showAddSheet = false },
             onPasteLink = {
                 openAddOption {
