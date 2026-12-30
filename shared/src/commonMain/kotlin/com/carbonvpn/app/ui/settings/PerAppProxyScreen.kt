@@ -199,7 +199,7 @@ fun PerAppProxyScreen(
                 placeholder = { Text(stringResource(Res.string.per_app_search)) },
                 singleLine = true,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().height(40.dp).seated(),
+                modifier = Modifier.fillMaxWidth().height(52.dp).seated(), // vc63 search text unclipped
             colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,17 +302,13 @@ fun PerAppProxyScreen(
             }
             }
         }
-        // Vc61 sticky bottom apply bar, seated shadow/border unclipped.
-        Column(
-            Modifier.fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp)
-                .seatedCard().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        // vc63: transparent compact apply, list visible behind, no opaque card.
+        androidx.compose.material3.Button(
+            onClick = onReconnect,
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp).height(42.dp),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White),
         ) {
-            Text(stringResource(Res.string.per_app_reconnect_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(46.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
-                Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size)
-            }
+            Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size, maxLines = 1)
         }
     }
 }
@@ -402,4 +398,5 @@ private fun AppIcon(iconPng: ByteArray?, label: String) {
         }
     }
 }
+
 
