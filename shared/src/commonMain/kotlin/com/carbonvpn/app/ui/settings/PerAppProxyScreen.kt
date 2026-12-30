@@ -7,6 +7,7 @@ import com.carbonvpn.app.ui.components.seatedCard
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -302,13 +303,15 @@ fun PerAppProxyScreen(
             }
             }
         }
-        // vc63: transparent compact apply, list visible behind, no opaque card.
+        // vc63: matte opaque compact apply, list not visible behind.
+        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 8.dp)) {
         androidx.compose.material3.Button(
             onClick = onReconnect,
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp).height(42.dp),
+            modifier = Modifier.fillMaxWidth().height(42.dp),
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White),
         ) {
             Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size, maxLines = 1)
+        }
         }
     }
 }
