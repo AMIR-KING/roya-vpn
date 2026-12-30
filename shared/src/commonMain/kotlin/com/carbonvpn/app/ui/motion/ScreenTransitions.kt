@@ -38,8 +38,11 @@ fun screenTransition(
     // clip=false at call sites so shadows are never clipped).
     val sign = (if (forward) 1 else -1) * direction
     val ms = if (reduceMotion) 0 else 250
-    return (slideInHorizontally(tween(ms)) { w -> sign * w } + fadeIn(tween(ms))) togetherWith
-        (slideOutHorizontally(tween(ms)) { w -> -sign * w } + fadeOut(tween(ms)))
+    // Fade is applied once by transitionDecoration's ModulateAlpha
+    // layer; a second fadeIn/fadeOut alpha double-blends card shadows
+    // into halos and blinks on return. Slide stays 250ms simultaneous.
+    return slideInHorizontally(tween(ms)) { w -> sign * w } togetherWith
+        slideOutHorizontally(tween(ms)) { w -> -sign * w }
 }
 
 @Composable
@@ -48,7 +51,19 @@ fun AnimatedVisibilityScope.transitionDecoration(
     forward: Boolean,
     direction: Int = 1,
     reduceMotion: Boolean = false,
-): Modifier = Modifier
+): Modifier {
+    // Root fix for shadow halo/blink on return: the whole opaque page
+    // fades in ONE ModulateAlpha layer, so card shadows/borders keep
+    // their exact shape and are never clipped or double-blended.
+    val alpha by transition.animateFloat(
+        transitionSpec = { tween(if (reduceMotion) 0 else 250) },
+        label = "page-alpha",
+    ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+    return Modifier.graphicsLayer {
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        this.alpha = alpha
+    }
+}
 
 @Composable
 fun layoutSign(): Int = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
