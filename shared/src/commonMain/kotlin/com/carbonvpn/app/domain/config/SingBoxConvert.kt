@@ -331,7 +331,6 @@ object SingBoxConvert {
                             ?.let { bytes -> putJsonArray("reserved") { bytes.forEach { add(it) } } }
                     }
                 }
-                }
             }
         }
     }
