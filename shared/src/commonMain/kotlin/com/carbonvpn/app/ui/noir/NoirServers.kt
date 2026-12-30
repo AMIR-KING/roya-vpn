@@ -1179,8 +1179,8 @@ private fun ServersDetails(
         profile.transportLabel.removeSuffix(NoirServersSingBox)
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1203,11 +1203,13 @@ private fun ServersDetails(
                 )
             }
             if (profile.bytesDown > 0 || profile.bytesUp > 0) {
+                Box(Modifier.fillMaxWidth()) {
                 ServersInfo(
                     text = (if (faDetails) "آخرین اتصال · " else "Last connect · ") +
                         ltrIsolate(formatBytes(profile.bytesDown + profile.bytesUp)),
                     icon = GlassIcons.Check, mono = false,
                 )
+                }
             }
         }
         ServersUse(active, connection) {
@@ -1264,7 +1266,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
     if (active && connection.isActive) {
         // Vc61: active server labeled once; this is the disconnect button.
         Row(
-            Modifier.fillMaxWidth().height(46.dp)
+            Modifier.fillMaxWidth().height(40.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
                 .clickable(role = Role.Button, onClick = onUse),
             verticalAlignment = Alignment.CenterVertically,
@@ -1280,7 +1282,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
         }
     } else if (active) {
         Row(
-            Modifier.fillMaxWidth().height(46.dp)
+            Modifier.fillMaxWidth().height(40.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1298,7 +1300,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
             text = stringResource(if (connection.isActive) Res.string.noir_servers_switch else Res.string.noir_servers_use),
             onClick = onUse,
             kind = NoirButtonKind.Accent,
-            height = 46.dp,
+            height = 40.dp,
             modifier = Modifier.fillMaxWidth(),
         )
     }
