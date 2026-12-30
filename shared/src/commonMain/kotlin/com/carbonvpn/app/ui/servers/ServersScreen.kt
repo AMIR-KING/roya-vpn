@@ -893,7 +893,10 @@ fun ServersScreen(
                     testing = testing,
                     pingDone = pingProgress?.done ?: 0,
                     pingTotal = pingProgress?.total ?: 0,
-                    onPing = { if (testing) PingCoordinator.cancel() else startRealPing() },
+                    // vc62-ping-menu-tap-v1: TAP opens پینگ TCP همه
+                    // سرورها / تأخیر واقعی همه سرورها (both real,
+                    // parallel, progressive; failures show dash).
+                    onPing = { if (testing) PingCoordinator.cancel() else pingMenu = true },
                     pingMenuOpen = pingMenu,
                     onPingMenuDismiss = { pingMenu = false },
                     pingMenu = pingMenuItems,

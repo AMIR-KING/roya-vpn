@@ -61,7 +61,12 @@ class VpnNotifications(private val ctx: Context) {
         // Vc56 exact standard notification: no RemoteViews, no
         // DecoratedCustomViewStyle, no BigPictureStyle, no large icon.
         val fa = java.util.Locale.getDefault().language == "fa"
+        // vc62-notification-flag-v2: immediate flag from the selected
+        // server's country name/code in its name (e.g. Netherlands),
+        // no globe, no waiting for exit lookup; confirmed exit later
+        // rebuilds the same notification id.
         val exit = (com.carbonvpn.app.data.net.NetworkInfoRepository.exitCountry()
+            ?: countryCodeFromServerName(server)
             ?: com.carbonvpn.app.data.net.NetworkInfoRepository.cachedCountry())
             ?.uppercase()?.takeIf { it.length == 2 }
         val country = exit?.let {
@@ -110,6 +115,42 @@ class VpnNotifications(private val ctx: Context) {
             },
             showChangeServer = phase is Phase.Connected,
         )
+    }
+
+    private fun countryCodeFromServerName(name: String): String? {
+        val n = name.lowercase()
+        val map = mapOf(
+            "netherlands" to "NL", "holland" to "NL", "amsterdam" to "NL", "هلند" to "NL",
+            "germany" to "DE", "frankfurt" to "DE", "آلمان" to "DE",
+            "france" to "FR", "paris" to "FR", "فرانسه" to "FR",
+            "finland" to "FI", "helsinki" to "FI", "فنلاند" to "FI",
+            "sweden" to "SE", "stockholm" to "SE", "سوئد" to "SE",
+            "poland" to "PL", "warsaw" to "PL", "لهستان" to "PL",
+            "turkey" to "TR", "türkiye" to "TR", "istanbul" to "TR", "ترکیه" to "TR",
+            "united states" to "US", "usa" to "US", "america" to "US", "آمریکا" to "US",
+            "united kingdom" to "GB", "london" to "GB", "انگلیس" to "GB",
+            "canada" to "CA", "کانادا" to "CA", "japan" to "JP", "tokyo" to "JP", "ژاپن" to "JP",
+            "singapore" to "SG", "سنگاپور" to "SG", "switzerland" to "CH", "zurich" to "CH", "سوئیس" to "CH",
+            "austria" to "AT", "vienna" to "AT", "اتریش" to "AT",
+            "spain" to "ES", "madrid" to "ES", "اسپانیا" to "ES",
+            "italy" to "IT", "milan" to "IT", "ایتالیا" to "IT",
+            "norway" to "NO", "oslo" to "NO", "نروژ" to "NO",
+            "denmark" to "DK", "copenhagen" to "DK", "دانمارک" to "DK",
+            "ireland" to "IE", "dublin" to "IE", "ایرلند" to "IE",
+            "romania" to "RO", "bucharest" to "RO", "رومانی" to "RO",
+            "lithuania" to "LT", "vilnius" to "LT", "لیتوانی" to "LT",
+            "latvia" to "LV", "riga" to "LV", "estonia" to "EE", "tallinn" to "EE",
+            "czech" to "CZ", "prague" to "CZ", "hungary" to "HU", "budapest" to "HU",
+            "bulgaria" to "BG", "sofia" to "BG", "ukraine" to "UA", "kyiv" to "UA",
+            "iran" to "IR", "tehran" to "IR", "ایران" to "IR",
+            "india" to "IN", "mumbai" to "IN", "هند" to "IN",
+            "australia" to "AU", "sydney" to "AU", "استرالیا" to "AU",
+            "brazil" to "BR", "sao paulo" to "BR", "برزیل" to "BR",
+        )
+        map.entries.firstOrNull { n.contains(it.key) }?.let { return it.value }
+        // Bare two-letter code token, e.g. "NL-1" / "[DE]".
+        return Regex("(?<![A-Za-z])([A-Z]{2})(?![A-Za-z])").find(name)?.groupValues?.get(1)
+            ?.takeIf { java.util.Locale("", it).getDisplayCountry(java.util.Locale.ENGLISH).isNotBlank() && it != "IR" || it == "IR" }
     }
 
     private fun durationLine(connectedAt: Long): String {
