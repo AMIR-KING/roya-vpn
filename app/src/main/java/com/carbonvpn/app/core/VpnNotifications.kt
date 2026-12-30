@@ -61,7 +61,8 @@ class VpnNotifications(private val ctx: Context) {
         // Vc56 exact standard notification: no RemoteViews, no
         // DecoratedCustomViewStyle, no BigPictureStyle, no large icon.
         val fa = java.util.Locale.getDefault().language == "fa"
-        val exit = com.carbonvpn.app.data.net.NetworkInfoRepository.exitCountry()
+        val exit = (com.carbonvpn.app.data.net.NetworkInfoRepository.exitCountry()
+            ?: com.carbonvpn.app.data.net.NetworkInfoRepository.cachedCountry())
             ?.uppercase()?.takeIf { it.length == 2 }
         val country = exit?.let {
             java.util.Locale("", it).getDisplayCountry(if (fa) java.util.Locale("fa") else java.util.Locale.getDefault())

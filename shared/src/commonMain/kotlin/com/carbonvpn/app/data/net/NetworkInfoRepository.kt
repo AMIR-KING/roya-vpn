@@ -230,6 +230,11 @@ class NetworkInfoRepository(
         fun exitCountry(): String? =
             lastInfo?.takeIf { it.underVpn && lastConnected && lastExit == currentExitKey() }?.countryCode
 
+        // vc62-notification-flag-v1: last known exit country for the
+        // notification title immediately; the same notification (same
+        // id) is rebuilt with the confirmed exit when geo lands.
+        fun cachedCountry(): String? = lastInfo?.countryCode
+
         private const val CACHE_TTL_MS = 45_000L
         private const val TRIES = 3
         private const val GEO_TIMEOUT_MS = 5_000
