@@ -216,8 +216,8 @@ fun PerAppProxyScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                contentPadding = PaddingValues(top = 10.dp, bottom = contentPadding.calculateBottomPadding() + 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "per-app-actions") {
                     Text(
@@ -227,7 +227,7 @@ fun PerAppProxyScreen(
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
 
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 10.dp)) {
                         com.carbonvpn.app.ui.components.SeatedChip(
                             selected = false,
                             onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) },
@@ -323,17 +323,19 @@ private fun AppRow(
     enabled: Boolean,
     onToggle: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (checked) MaterialTheme.colorScheme.primaryContainer
-        else androidx.compose.ui.graphics.Color.Transparent,
-        modifier = Modifier.fillMaxWidth(),
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    // Single seated card: opaque white/dark, one border, one shadow —
+    // no gray inner frame / double card.
+    Box(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .seated(
+                fill = if (checked) androidx.compose.ui.graphics.Color(0xFFEAF4FF) else null,
+            ),
+    ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .clickable(enabled = enabled, onClick = onToggle)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val platform = LocalPlatform.current
