@@ -440,6 +440,8 @@ internal fun NoirHome(
                                 boardReplay++
                                 onStatusTap()
                             },
+                            flagColors = flagColors,
+                            flagActive = live || connecting,
                             modifier = Modifier.rise(2),
                         )
                         Spacer(Modifier.height(8.dp))
@@ -481,6 +483,8 @@ internal fun NoirHome(
                                             boardReplay++
                                             onStatusTap()
                                         },
+                                        flagColors = flagColors,
+                                        flagActive = live || connecting,
                                         modifier = Modifier.rise(order),
                                     )
                                 }
