@@ -2639,12 +2639,15 @@ fun ServersScreen(
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
 @Composable
 private fun ManageGroups(modifier: Modifier, onClick: () -> Unit) {
-    val look = com.carbonvpn.app.ui.settings.AiLook.current()
-    Box(
-        modifier.size(width = 48.dp, height = 40.dp).clip(RoundedCornerShape(50)).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(50))
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Icon(com.carbonvpn.app.ui.glass.GlassIcons.Pencil, stringResource(Res.string.subs_title), tint = look.soft, modifier = Modifier.size(17.dp)) }
+    // Shared seated icon button: opaque blue, border + shadow, both themes.
+    com.carbonvpn.app.ui.components.SeatedIconButton(
+        icon = com.carbonvpn.app.ui.glass.GlassIcons.Pencil,
+        label = stringResource(Res.string.subs_title),
+        onClick = onClick,
+        modifier = modifier,
+        size = 48.dp,
+        iconSize = 20.dp,
+    )
 }
 
 @Composable
@@ -2691,15 +2694,19 @@ private fun GroupTab(
         )
         return
     }
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
+    // Shared seated chip surface: opaque fill, seated shadow + border.
+    Box(
+        modifier = modifier
+            .seated(
+                shape = RoundedCornerShape(50),
+                fill = if (selected) androidx.compose.ui.graphics.Color(0xFF0A84FF)
+                    else if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current)
+                        androidx.compose.ui.graphics.Color(0xFF182131)
+                    else androidx.compose.ui.graphics.Color.White,
+            )
             .combinedClickable(onClick = onClick, onLongClick = onMenu)
             .then(if (onMenu != null) Modifier.onSecondaryClick(onMenu) else Modifier),
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    ) {
         Row(
             Modifier.height(48.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -2709,8 +2716,10 @@ private fun GroupTab(
                 text = label,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.5.sp),
                 fontWeight = FontWeight.SemiBold,
-                color = if (selected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (selected) androidx.compose.ui.graphics.Color.White
+                else if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current)
+                    androidx.compose.ui.graphics.Color(0xFFF2F5FA)
+                else androidx.compose.ui.graphics.Color(0xFF16181D),
                 maxLines = 1,
                 overflow = TextOverflow.Visible,
                 softWrap = false,
