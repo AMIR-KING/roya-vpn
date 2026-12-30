@@ -909,6 +909,7 @@ fun ServersScreen(
                         clearLabel = stringResource(Res.string.action_clear),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     )
+                }
             } else if (glass) {
                 val gc = com.carbonvpn.app.ui.glass.Glass.colors
                 Row(
@@ -2749,8 +2750,6 @@ fun ServersScreen(
             },
         containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
-}
-
 }
 
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
