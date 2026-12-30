@@ -62,6 +62,12 @@ interface Platform {
     suspend fun localSocksServer(enabled: Boolean, args: List<String>): String =
         throw UnsupportedOperationException("Not available on this platform")
 
+    /** Windscribe session hash, stored encrypted where the platform can
+     *  (Android Keystore). The password itself is never stored anywhere. */
+    fun windscribeSession(): String? = null
+
+    fun setWindscribeSession(value: String?) {}
+
     fun toast(message: String)
 
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}
