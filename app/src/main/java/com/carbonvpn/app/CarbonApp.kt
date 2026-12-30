@@ -32,6 +32,7 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        RoyaStorageTrim.run(this)
         com.carbonvpn.app.core.PlatformHttpGuard.install()
         kotlin.concurrent.thread(name = "icon") {
             runCatching { com.carbonvpn.app.core.AppIcons.heal(this) }
@@ -163,4 +164,39 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
         ImageLoader.Builder(context)
             .components { add(SvgDecoder.Factory()) }
             .build()
+}
+
+
+/** Roya vc60 storage: cache cap 50MB, startup trim, top-20 log.
+ * Only cache dirs are touched; servers/settings in filesDir stay. */
+internal object RoyaStorageTrim {
+    private const val CAP = 50L * 1024 * 1024
+    fun run(app: android.app.Application) {
+        kotlin.concurrent.thread(name = "storage-trim") {
+            runCatching {
+                val roots = listOfNotNull(app.cacheDir, app.codeCacheDir, app.externalCacheDir)
+                fun files() = roots.flatMap { root -> root.walkTopDown().filter { it.isFile }.toList() }
+                val before = files().sumOf { it.length() }
+                files().sortedByDescending { it.length() }.take(20).forEachIndexed { i, f ->
+                    android.util.Log.d("Roya/Storage", "top${i + 1} ${f.length()} ${f.absolutePath}")
+                }
+                // Temp, downloaded update APKs and old logs go first.
+                files().filter { f ->
+                    val n = f.name.lowercase()
+                    n.endsWith(".apk") || n.endsWith(".tmp") || n.endsWith(".log") ||
+                        f.path.contains("/tor/") && n.contains("cache")
+                }.forEach { it.delete() }
+                var total = files().sumOf { it.length() }
+                if (total > CAP) {
+                    for (f in files().sortedBy { it.lastModified() }) {
+                        if (total <= CAP) break
+                        val len = f.length()
+                        if (f.delete()) total -= len
+                    }
+                }
+                val after = files().sumOf { it.length() }
+                android.util.Log.d("Roya/Storage", "cache before=$before after=$after cap=$CAP")
+            }
+        }
+    }
 }
