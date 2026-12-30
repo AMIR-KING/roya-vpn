@@ -76,9 +76,22 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         busy = true; error = null
         scope.launch {
             runCatching {
-                val acc = Windscribe.account(hash)
-                account = acc
-                Windscribe.servers(acc).filter { acc.premium || !it.proOnly }
+                // vc63: cached servers first, retry fetch with backoff.
+                if (servers.isEmpty()) servers = WindscribeCache.servers
+                var last: Throwable? = null
+                repeat(3) { attempt ->
+                    try {
+                        val acc = Windscribe.account(hash)
+                        account = acc
+                        val fetched = Windscribe.servers(acc).filter { acc.premium || !it.proOnly }
+                        WindscribeCache.servers = fetched
+                        return@runCatching fetched
+                    } catch (e: Throwable) {
+                        last = e
+                        if (attempt < 2) kotlinx.coroutines.delay(800L * (attempt + 1))
+                    }
+                }
+                throw last ?: IllegalStateException("Windscribe server fetch failed")
             }.onSuccess { servers = it }
                 .onFailure {
                     error = it.message
@@ -433,3 +446,6 @@ private fun WindscribeCaptcha(
         )
     }
 }
+
+
+private object WindscribeCache { var servers: List<Windscribe.Server> = emptyList() }
