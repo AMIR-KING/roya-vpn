@@ -57,7 +57,7 @@ fun <T> ExpandableSelectCard(
                     CarbonMenuItem(
                         text = optionText,
                         icon = null,
-                        glassIcon = null,
+                        glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.CheckCircle,
                         checked = value == selected,
                         divider = index < options.lastIndex,
                         onClick = {
