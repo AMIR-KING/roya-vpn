@@ -1199,9 +1199,8 @@ object XrayJsonBuilder {
 
         options: BuildOptions = BuildOptions(),
     ): String {
-        awgServerOf(rawJson)?.let { awg ->
-            val tag = SingBoxConvert.tagOf(awg)
-            return buildSingBox(SingBoxConvert.fragment(awg, tag), tag, options = options, forSpeedtest = forSpeedtest, socksPort = socksPort)
+        awgServerOf(rawJson)?.let {
+            error("AmneziaWG runs on the official amneziawg-android GoBackend, never Xray/sing-box")
         }
         val root = ImportedListeners.xray(leanJson.parseToJsonElement(Jsonc.strip(normalizeAwgProtocol(rawJson))) as JsonObject)
 
@@ -1686,7 +1685,8 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
                     }
                     if (s.protocol == Protocol.HTTP) masqueHeaders(s.transport.headers)?.let { put("headers", it) }
                 }
-                Protocol.WIREGUARD, Protocol.AMNEZIAWG -> {
+                Protocol.AMNEZIAWG -> error("AmneziaWG runs on the official amneziawg-android GoBackend, never Xray")
+                Protocol.WIREGUARD -> {
                     put("secretKey", s.secretKey)
                     putJsonArray("address") {
                         val addresses = s.localAddresses.ifEmpty { listOf("172.16.0.2/32") }
