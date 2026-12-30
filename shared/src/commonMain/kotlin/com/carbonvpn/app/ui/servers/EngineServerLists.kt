@@ -80,8 +80,8 @@ internal fun EngineServerListSection(
     val fa = Locale.current.language == "fa"
     val look = AiLook.current()
     val scope = rememberCoroutineScope()
-    var open by rememberSaveable(title) { mutableStateOf(!collapsible) }
-    var query by rememberSaveable(title) { mutableStateOf("") }
+    var open by remember(title) { mutableStateOf(!collapsible) }
+    var query by remember(title) { mutableStateOf("") }
     var pinging by remember { mutableStateOf<Set<String>>(emptySet()) }
     var freshPings by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "engine-list")
@@ -131,8 +131,11 @@ internal fun EngineServerListSection(
         }
         AnimatedVisibility(
             open,
-            enter = androidx.compose.animation.expandVertically(clip = false) + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.shrinkVertically(clip = false) + androidx.compose.animation.fadeOut(),
+            // Same expand/collapse animation, clipped to its animated
+            // bounds: clip=false drew the regions/search over the mode,
+            // activate button and auto card below while expanding.
+            enter = androidx.compose.animation.expandVertically(clip = true) + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.shrinkVertically(clip = true) + androidx.compose.animation.fadeOut(),
         ) {
             // Shadow room so seated cards inside never overlap the
             // header or clip while the same expand animation runs.
