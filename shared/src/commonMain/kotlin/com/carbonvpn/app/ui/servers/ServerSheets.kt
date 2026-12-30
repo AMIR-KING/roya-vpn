@@ -162,6 +162,7 @@ internal fun AddServerSheet(
     onTelegramProxy: () -> Unit = {},
     onProxySystem: () -> Unit = {},
     onWindscribe: () -> Unit = {},
+    onProton: () -> Unit = {},
     onProtocol: (String) -> Unit = {},
 ) {
     val t = sheetText()
@@ -206,6 +207,7 @@ internal fun AddServerSheet(
         add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
         add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
         add(AddOption("windscribe", "engines", Color(0xFF1B4F9C), GlassIcons.Shield, "Windscribe", if (fa) "حساب خودت؛ ورود با 2FA و کپچا، سرورها با پرچم و پینگ، اتصال sing-box؛ UDP ندارد" else "Your own account; 2FA + captcha sign-in, servers with flags and ping, sing-box tunnel; no UDP", onWindscribe))
+        add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard واقعی؛ Stealth غیرفعال است" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard tunnel; Stealth disabled", onProton))
         add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))
         add(AddOption("webtunnel", "engines", Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel", if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page", onWebTunnel))
         add(AddOption("wireguard", "engines", Color(0xFFE63946), GlassIcons.Shield, "WireGuard", if (fa) "موتور WireGuard داخلی؛ سرور آماده و کانفیگ‌های خودتان داخل صفحهٔ خودش" else "Built-in WireGuard engine; the ready server and your own configs inside its own page", onWireGuard))

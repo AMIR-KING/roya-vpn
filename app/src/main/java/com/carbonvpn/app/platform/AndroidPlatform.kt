@@ -286,6 +286,34 @@ class AndroidPlatform(
         }
     }
 
+    // Proton session (UID + tokens + certificate seed, never the
+    // password), encrypted with an Android Keystore master key.
+    private val protonPrefs: android.content.SharedPreferences? by lazy {
+        runCatching {
+            val masterKey = androidx.security.crypto.MasterKey.Builder(context.applicationContext)
+                .setKeyScheme(androidx.security.crypto.MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            androidx.security.crypto.EncryptedSharedPreferences.create(
+                context.applicationContext,
+                "roya_proton",
+                masterKey,
+                androidx.security.crypto.EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                androidx.security.crypto.EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }.getOrNull()
+    }
+
+    override fun protonSession(): String? =
+        runCatching { protonPrefs?.getString("session", null) }.getOrNull()
+
+    override fun setProtonSession(value: String?) {
+        runCatching {
+            val prefs = protonPrefs ?: return
+            if (value == null) prefs.edit().clear().apply()
+            else prefs.edit().putString("session", value).apply()
+        }
+    }
+
 
     override suspend fun registerGephAccount(onProgress: (Double) -> Unit): String =
         com.carbonvpn.core.engine.GephRegistrar(

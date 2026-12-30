@@ -49,7 +49,7 @@
 | انتخاب برنامه‌ها (per-app) | کد هست ولی تست/اتصال ندارد | صفحه انتخاب برنامه‌ها | vc62/vc63 جمع‌وجور و مات ادعا شد؛ اثبات گوشی لازم |
 | داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
 | URnetwork SDK رسمی | اصلاً پیاده نشده | — | اجازه دانلود SDK داده شد، AAR بررسی شد؛ TUN/IoLoop و حساب فوری مرحله جدا می‌خواهد |
-| Proton SRP/Stealth | اصلاً پیاده نشده | — | اجازه سورس رسمی داده شد؛ SRP/2FA/گواهی/Stealth مرحله جدا می‌خواهد |
+| Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/servers/wireguardConfig`، `ProtonPage` | vc67؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
 | armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
 
@@ -77,7 +77,19 @@
 
 1. اثبات گوشی vc65: Windscribe WireGuard (ترافیک/IP) و `.conf` واقعی.
 2. URnetwork با SDK رسمی: حساب فوری، JWT/Recovery امن، موقعیت‌ها، TUN/IoLoop، سهمیه.
-3. Proton رسمی: SRP/2FA/refresh، logicals، گواهی WireGuard، Stealth/خودکار، کانفیگ دستی.
+3. Proton vc67: SRP/2FA/refresh، logicals و گواهی WireGuard پیاده شد (کد هست، اثبات گوشی لازم)؛ Stealth غیرفعال و صادقانه اعلام شده، چون هسته ProTUN داخل برنامه نیست.
 4. MASQUE/WARP: ترافیک واقعی CONNECT-IP روی گوشی.
 5. AmneziaWG 3.1 با کانفیگ واقعی کاربر روی گوشی.
 6. داک اپل‌موزیک بعد از انتخاب کاربر از پیش‌نمایش.
+
+
+## vc67 Proton (2026-12-30)
+
+- وضعیت: کد هست ولی تست/اتصال ندارد — اثبات گوشی لازم است.
+- ورود واقعی SRP: `Proton.signIn` (auth/info + auth، 2FA، بررسی ServerProof)،
+  توکن‌ها رمزنگاری‌شده در `roya_proton`؛ رمز ذخیره نمی‌شود.
+- سرورها: `Proton.servers` از `/vpn/v1/logicals`؛ گواهی WireGuard:
+  `Proton.wireguardConfig` از `/vpn/v1/certificate` با Mode=persistent
+  (standalone UDP؛ گواهی session بدون Local Agent ترافیک نمی‌دهد).
+- UI: `ProtonPage` با همان کامپوننت‌های Carbon؛ Stealth غیرفعال با پیام واضح.
+- URnetwork: Blocked / متوقف، بدون کد جعلی.

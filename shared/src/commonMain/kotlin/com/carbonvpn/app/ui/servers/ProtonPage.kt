@@ -1,0 +1,334 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.carbonvpn.app.ui.servers
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.data.net.Proton
+import com.carbonvpn.app.platform.tcpConnectMillis
+import com.carbonvpn.app.ui.components.seated
+import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.seatedTextFieldColors
+import com.carbonvpn.app.ui.platform.LocalPlatform
+import com.carbonvpn.app.ui.settings.AiLook
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+/**
+ * Proton VPN with the user's own account (vc67): real SRP sign-in
+ * (2FA when Proton asks), server list from the account API with
+ * flags/search/ping, one tap registers a real WireGuard certificate
+ * and activates the config. Stealth (TLS 443) is honestly disabled:
+ * it needs Proton's ProTUN core, which is not bundled.
+ */
+@Composable
+internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onSaved: () -> Unit) {
+    val fa = Locale.current.language == "fa"
+    val platform = LocalPlatform.current
+    val look = AiLook.current()
+    val scope = rememberCoroutineScope()
+
+    var session by remember { mutableStateOf(Proton.Session.decode(platform.protonSession())) }
+    var username by remember { mutableStateOf(session?.username.orEmpty()) }
+    var password by remember { mutableStateOf("") }
+    var twoFactor by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    var servers by remember { mutableStateOf<List<Proton.Server>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
+    var freeOnly by remember { mutableStateOf(true) }
+    var pinging by remember { mutableStateOf(false) }
+    var connectingName by remember { mutableStateOf<String?>(null) }
+
+    fun saveSession(value: Proton.Session?) {
+        session = value
+        platform.setProtonSession(value?.encode())
+    }
+
+    fun loadServers(current: Proton.Session) {
+        busy = true; error = null
+        scope.launch {
+            runCatching {
+                if (servers.isEmpty()) servers = ProtonCache.servers
+                var last: Throwable? = null
+                repeat(3) { attempt ->
+                    try {
+                        val fetched = Proton.servers(current) { saveSession(it) }
+                        ProtonCache.servers = fetched
+                        return@runCatching fetched
+                    } catch (e: Throwable) {
+                        last = e
+                        if (attempt < 2) kotlinx.coroutines.delay(800L * (attempt + 1))
+                    }
+                }
+                throw last ?: IllegalStateException("Proton server fetch failed")
+            }.onSuccess { servers = it }
+                .onFailure {
+                    error = it.message
+                    if (servers.isEmpty()) saveSession(null)
+                }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(Unit) { session?.let { loadServers(it) } }
+
+    fun signIn() {
+        if (username.isBlank() || password.isBlank()) {
+            platform.toast(if (fa) "نام کاربری و رمز Proton را وارد کن" else "Enter your Proton username and password")
+            return
+        }
+        busy = true; error = null
+        scope.launch {
+            runCatching { Proton.signIn(username.trim(), password, twoFactor) }
+                .onSuccess { signed ->
+                    password = ""; twoFactor = ""
+                    saveSession(signed)
+                    loadServers(signed)
+                }
+                .onFailure { error = it.message }
+            busy = false
+        }
+    }
+
+    fun pingAll() {
+        if (servers.isEmpty() || pinging) return
+        pinging = true
+        val current = servers
+        scope.launch {
+            val gate = Semaphore(16)
+            val done = current.map { server ->
+                async {
+                    gate.withPermit {
+                        val ms = runCatching { tcpConnectMillis(server.endpoint, 443, 3000) }
+                            .getOrNull()?.takeIf { it >= 0 }
+                        server.copy(pingMs = ms ?: -1L)
+                    }
+                }
+            }.awaitAll()
+            servers = done.sortedWith(
+                compareBy<Proton.Server> { it.tier }
+                    .thenBy { if (it.pingMs >= 0) 0 else 1 }
+                    .thenBy { it.pingMs },
+            )
+            pinging = false
+        }
+    }
+
+    fun connect(server: Proton.Server) {
+        val current = session ?: return
+        connectingName = server.name; error = null
+        scope.launch {
+            runCatching {
+                val (updated, config) = Proton.wireguardConfig(current, server) { saveSession(it) }
+                saveSession(updated)
+                val before = repository.profiles.value.map { it.id }.toSet()
+                repository.importText(config).getOrThrow()
+                val added = repository.profiles.value.firstOrNull { it.id !in before }
+                    ?: repository.profiles.value.firstOrNull { it.address == server.endpoint && it.port == 51820 }
+                if (added != null) repository.setActive(added.id)
+            }.onSuccess {
+                platform.toast(
+                    if (fa) "سرور Proton افزوده و فعال شد؛ برای اتصال دکمه اتصال را بزن"
+                    else "Proton server added and activated; tap Connect",
+                )
+                onSaved()
+            }.onFailure { error = it.message }
+            connectingName = null
+        }
+    }
+
+    EnginePageShell(title = "Proton VPN", onDismiss = onDismiss, scrollContent = true) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (fa) "حساب خودت در Proton VPN" else "Your own Proton VPN account",
+                    style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
+                )
+                Text(
+                    if (fa) "ورود واقعی با SRP است؛ رمز نه ارسال می‌شود نه ذخیره، فقط توکن نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی UDP است. حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
+                    else "Sign-in is real SRP; the password is neither sent nor stored, only the session token is kept encrypted on the phone. The tunnel is real WireGuard over UDP. Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted.",
+                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                )
+                if (session == null) {
+                    OutlinedTextField(
+                        username, { username = it },
+                        label = { Text(if (fa) "نام کاربری یا ایمیل" else "Username or email") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    OutlinedTextField(
+                        password, { password = it },
+                        label = { Text(if (fa) "رمز عبور" else "Password") }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    OutlinedTextField(
+                        twoFactor, { twoFactor = it.filter { c -> c.isDigit() } },
+                        label = { Text(if (fa) "کد تأیید دومرحله‌ای (اگر داری)" else "2FA code (if you use it)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    Button(
+                        onClick = { signIn() },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) { Text(if (busy) "…" else if (fa) "ورود" else "Sign in") }
+                    OutlinedButton(
+                        onClick = { platform.openUri("https://account.protonvpn.com/signup") },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) { Text(if (fa) "ساخت حساب در سایت رسمی Proton" else "Create account on the official Proton site") }
+                } else {
+                    Text(
+                        (session?.username?.takeIf { it.isNotBlank() } ?: "Proton") +
+                            if (servers.isNotEmpty()) " · ${servers.size} " + (if (fa) "سرور" else "servers") else "",
+                        style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { session?.let { loadServers(it) } }, enabled = !busy,
+                            modifier = Modifier.weight(1f).height(52.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                        ) { Text(if (busy) "…" else if (fa) "به‌روزرسانی سرورها" else "Refresh servers") }
+                        OutlinedButton(
+                            onClick = {
+                                val current = session
+                                saveSession(null); servers = emptyList(); password = ""
+                                if (current != null) scope.launch { Proton.signOut(current) }
+                            },
+                            modifier = Modifier.weight(1f).height(52.dp),
+                        ) { Text(if (fa) "خروج از حساب" else "Sign out") }
+                    }
+                }
+                if (error != null) {
+                    val raw = error.orEmpty()
+                    val shown = if (fa && (raw.contains("two-factor", true) || raw.contains("2FA", true)))
+                        "Proton کد تأیید دومرحله‌ای می‌خواهد؛ کد را وارد کن و دوباره ورود را بزن."
+                    else if (fa && (raw.contains("Can't reach", true) || raw.contains("non-JSON", true) ||
+                            raw.contains("timeout", true) || raw.contains("Unable to resolve", true))
+                    ) "به سرور Proton وصل نشد (خطای شبکه/TLS). اگر VPN دیگری روشن است یک بار با آن و یک بار بدون آن تلاش کن، بعد دوباره بزن."
+                    else raw
+                    Text(shown, color = MaterialTheme.colorScheme.error, style = look.body)
+                    OutlinedButton(
+                        onClick = {
+                            val current = session
+                            if (current != null) loadServers(current) else signIn()
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) { Text(if (fa) "تلاش دوباره" else "Retry") }
+                }
+            }
+
+            if (session != null) {
+                Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        query, { query = it },
+                        placeholder = { Text(if (fa) "جستجوی کشور، شهر یا سرور" else "Search country, city or server") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (fa) "فقط سرورهای رایگان" else "Free servers only",
+                            style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = freeOnly, onCheckedChange = { freeOnly = it })
+                    }
+                    Button(
+                        onClick = { pingAll() }, enabled = !pinging && servers.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) { Text(if (pinging) "…" else if (fa) "پینگ همه و مرتب‌سازی سریع‌ترین" else "Ping all and sort by fastest") }
+                }
+                val shown = servers.filter { server ->
+                    (!freeOnly || server.tier == 0) &&
+                        (query.isBlank() || server.name.contains(query, true) ||
+                            server.city.contains(query, true) ||
+                            server.countryCode.equals(query.trim(), true))
+                }
+                shown.forEach { server ->
+                    Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(protonFlag(server.countryCode), fontSize = 26.sp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    server.name, style = look.body.copy(fontWeight = FontWeight.Bold),
+                                    color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    "Proton" +
+                                        (if (server.city.isNotBlank()) " · ${server.city}" else "") +
+                                        (if (server.tier == 0) " · " + (if (fa) "رایگان" else "Free")
+                                        else " · Plus") +
+                                        " · ${server.load}%",
+                                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text(
+                                when {
+                                    server.pingMs >= 0 -> "${server.pingMs} ms"
+                                    server.pingMs == -1L -> if (fa) "جواب نداد" else "no answer"
+                                    else -> ""
+                                },
+                                style = look.body.copy(fontWeight = FontWeight.Bold),
+                                color = when {
+                                    server.pingMs in 0..199 -> Color(0xFF34C759)
+                                    server.pingMs in 200..499 -> Color(0xFFFF9F0A)
+                                    server.pingMs >= 500 -> Color(0xFFFF3B30)
+                                    else -> look.soft
+                                },
+                            )
+                        }
+                        Button(
+                            onClick = { connect(server) },
+                            enabled = connectingName == null && server.pingMs != -1L,
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                        ) {
+                            Text(
+                                if (connectingName == server.name) "…"
+                                else if (fa) "افزودن و فعال‌کردن (WireGuard)" else "Add & activate (WireGuard)",
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+private fun protonFlag(code: String): String {
+    val c = code.uppercase().let { if (it == "UK") "GB" else it }
+    if (c.length != 2 || c.any { it !in 'A'..'Z' }) return "🌐"
+    return c.map { ch -> buildString { append(0xD83C.toChar()); append((0xDDE6 + (ch - 'A')).toChar()) } }
+        .joinToString("")
+}
+
+private object ProtonCache { var servers: List<Proton.Server> = emptyList() }

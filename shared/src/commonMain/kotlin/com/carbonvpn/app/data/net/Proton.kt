@@ -1,0 +1,461 @@
+package com.carbonvpn.app.data.net
+
+import com.carbonvpn.app.core.VpnManager
+import com.carbonvpn.app.platform.httpJson
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import java.math.BigInteger
+import java.security.MessageDigest
+import java.security.SecureRandom
+
+/**
+ * Proton VPN with the user's own account (Roya VPN vc67).
+ *
+ * Real SRP sign-in against Proton's API (auth/info + auth, Proton's
+ * SRP-6a variant: 2048-bit group, g=2, little-endian wire integers,
+ * expandHash, bcrypt password hashing with the server salt + "proton"),
+ * server list from /vpn/v1/logicals and a real WireGuard certificate
+ * from /vpn/v1/certificate. The password is never sent and never
+ * stored; only UID + access/refresh tokens are kept, encrypted by the
+ * platform (Android Keystore via EncryptedSharedPreferences).
+ *
+ * The certificate uses Mode=persistent: a session certificate needs
+ * Proton's Local Agent (mTLS to 10.2.0.1:65432) or the gateway keeps
+ * the tunnel jailed with no traffic, while a persistent certificate is
+ * standalone WireGuard UDP, exactly like the .conf files Proton hands
+ * out on its dashboard. Stealth (WireGuard inside TLS 443) needs
+ * Proton's ProTUN core, which is not bundled: it is honestly disabled
+ * in the UI with a clear message, never faked.
+ *
+ * Nothing is hardcoded or fake: every server, endpoint and key comes
+ * from the account's own API answers, and any failure throws Proton's
+ * exact error message.
+ */
+object Proton {
+    private const val API = "https://vpn-api.proton.me"
+    private const val APP_VERSION = "AndroidVPN_5.10.31.0"
+    private const val UA = "ProtonVPN/5.10.31.0 (Android)"
+
+    class ApiException(message: String) : Exception(message)
+
+    /** Stored encrypted by the platform; never contains the password. */
+    data class Session(
+        val uid: String,
+        val accessToken: String,
+        val refreshToken: String,
+        val username: String = "",
+        // Ed25519 seed (base64) for the persistent WireGuard certificate,
+        // reused so reconnecting does not register a new config each time.
+        val certSeed: String = "",
+        val certExpiry: Long = 0L,
+    ) {
+        fun encode(): String = buildJsonObject {
+            put("uid", uid); put("access", accessToken); put("refresh", refreshToken)
+            put("username", username); put("seed", certSeed); put("expiry", certExpiry)
+        }.toString()
+
+        companion object {
+            fun decode(text: String?): Session? {
+                if (text.isNullOrBlank()) return null
+                val o = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+                fun s(k: String) = o[k]?.jsonPrimitive?.contentOrNull.orEmpty()
+                if (s("uid").isEmpty() || s("access").isEmpty()) return null
+                return Session(
+                    s("uid"), s("access"), s("refresh"), s("username"), s("seed"),
+                    o["expiry"]?.jsonPrimitive?.longOrNull ?: 0L,
+                )
+            }
+        }
+    }
+
+    data class Server(
+        val name: String,
+        val countryCode: String,
+        val city: String,
+        val tier: Int,
+        val load: Int,
+        val endpoint: String,
+        val publicKey: String,
+        val pingMs: Long = -2L,
+    )
+
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val random = SecureRandom()
+
+    // ---- HTTP -------------------------------------------------------
+
+    private suspend fun call(
+        method: String,
+        path: String,
+        body: JsonObject? = null,
+        session: Session? = null,
+    ): JsonObject {
+        var last: Throwable? = null
+        // Same route policy as Windscribe: through the current VPN's
+        // local SOCKS first (when connected), then direct.
+        for (socksPort in listOf(VpnManager.activeSocksPort, null).distinct()) {
+            try {
+                val headers = buildMap {
+                    put("User-Agent", UA)
+                    put("x-pm-appversion", APP_VERSION)
+                    put("x-pm-apiversion", "3")
+                    put("Accept", "application/vnd.protonmail.v1+json")
+                    if (body != null) put("Content-Type", "application/json")
+                    if (session != null) {
+                        put("x-pm-uid", session.uid)
+                        put("Authorization", "Bearer ${session.accessToken}")
+                    }
+                }
+                val resp = httpJson(method, API + path, headers, body?.toString(), 15_000, 30_000, socksPort = socksPort)
+                val obj = runCatching { json.parseToJsonElement(resp.body.trim()).jsonObject }.getOrNull()
+                    ?: throw ApiException("Proton sent a non-JSON reply (HTTP ${resp.code})")
+                val code = obj["Code"]?.jsonPrimitive?.intOrNull ?: resp.code
+                if (resp.code >= 400 || code >= 400) {
+                    val msg = obj["Error"]?.jsonPrimitive?.contentOrNull
+                        ?: obj["error"]?.jsonPrimitive?.contentOrNull
+                        ?: "HTTP ${resp.code}"
+                    throw ApiException("Proton: $msg (code $code)")
+                }
+                return obj
+            } catch (e: ApiException) {
+                // A real Proton answer (wrong password, 2FA, tier) is
+                // final; only transport failures try the next route.
+                if (!e.message.orEmpty().contains("non-JSON")) throw e
+                last = e
+            } catch (e: Throwable) {
+                last = e
+            }
+        }
+        throw ApiException("Can't reach the Proton API (network/TLS): ${last?.message ?: "network error"}")
+    }
+
+    // ---- SRP --------------------------------------------------------
+
+    private fun sha512(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-512").digest(data)
+
+    private fun expandHash(data: ByteArray): ByteArray {
+        val out = ByteArray(256)
+        for (i in 0..3) sha512(data + i.toByte()).copyInto(out, i * 64)
+        return out
+    }
+
+    private fun fromLe(bytes: ByteArray): BigInteger =
+        BigInteger(1, bytes.reversedArray())
+
+    private fun toLe256(value: BigInteger): ByteArray {
+        val be = value.toByteArray() // big-endian, may carry a sign byte
+        val out = ByteArray(256)
+        var i = 0
+        while (i < be.size && i < 256) {
+            out[i] = be[be.size - 1 - i]
+            i++
+        }
+        return out
+    }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private fun b64(bytes: ByteArray): String = kotlin.io.encoding.Base64.encode(bytes)
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private fun unb64(text: String): ByteArray = kotlin.io.encoding.Base64.decode(text.trim())
+
+    /** The modulus arrives PGP clear-signed; the base64 block is the value. */
+    private fun modulusBytes(signed: String): ByteArray {
+        val lines = signed.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        val start = lines.indexOfFirst { it.startsWith("-----BEGIN PGP SIGNED MESSAGE") }
+        val sig = lines.indexOfFirst { it.startsWith("-----BEGIN PGP SIGNATURE") }
+        val block = when {
+            start >= 0 && sig > start -> lines.subList(start + 1, sig)
+                .filter { !it.startsWith("Hash:") && !it.startsWith("-----") }
+            else -> lines.filter { !it.startsWith("-----") && !it.startsWith("Hash:") && !it.startsWith("=") }
+        }
+        val joined = block.joinToString("")
+        if (joined.isEmpty()) throw ApiException("Proton sent an empty SRP modulus")
+        return unb64(joined)
+    }
+
+    private fun hashPassword(version: Int, password: String, salt: ByteArray, modulus: ByteArray): ByteArray {
+        if (version !in 3..4) throw ApiException("Proton SRP version $version is not supported in this build")
+        val salt16 = (salt + "proton".encodeToByteArray()).copyOf(16)
+        val bcrypt = org.bouncycastle.crypto.generators.OpenBSDBCrypt.generate(
+            password.toCharArray(), salt16, 10,
+        )
+        return expandHash(bcrypt.encodeToByteArray() + modulus)
+    }
+
+    private data class Proofs(val clientEphemeral: String, val clientProof: String, val expectedServerProof: String)
+
+    private fun proofs(version: Int, password: String, saltB64: String, serverEphemeralB64: String, signedModulus: String): Proofs {
+        val modulus = modulusBytes(signedModulus)
+        val n = fromLe(modulus)
+        val g = BigInteger.valueOf(2)
+        val b = fromLe(unb64(serverEphemeralB64))
+        if (b.mod(n) == BigInteger.ZERO) throw ApiException("Proton sent an invalid SRP server ephemeral")
+        val nLe = toLe256(n)
+        val k = fromLe(expandHash(toLe256(g) + nLe)).mod(n)
+        val x = fromLe(hashPassword(version, password, unb64(saltB64), modulus))
+        val nMinusOne = n - BigInteger.ONE
+        var a: BigInteger
+        do {
+            val buf = ByteArray(256).also { random.nextBytes(it) }
+            a = fromLe(buf).mod(nMinusOne)
+        } while (a <= BigInteger.valueOf(4096))
+        val bigA = g.modPow(a, n)
+        val aBytes = toLe256(bigA)
+        val bBytes = toLe256(b)
+        val u = fromLe(expandHash(aBytes + bBytes))
+        val v = g.modPow(x, n)
+        val base = b.subtract(k.multiply(v)).mod(n)
+        val s = base.modPow(a.add(u.multiply(x)).mod(nMinusOne), n)
+        val sBytes = toLe256(s)
+        val m1 = expandHash(aBytes + bBytes + sBytes)
+        val m2 = expandHash(aBytes + m1 + sBytes)
+        return Proofs(b64(aBytes), b64(m1), b64(m2))
+    }
+
+    // ---- Auth -------------------------------------------------------
+
+    /**
+     * Real SRP sign-in. Returns the session; when Proton asks for a
+     * second factor and [twoFactor] is blank, throws with a clear
+     * message so the UI can ask for the code and call again.
+     */
+    suspend fun signIn(username: String, password: String, twoFactor: String = ""): Session {
+        // Unauthenticated session first, like the official Android app.
+        val anon = runCatching { call("POST", "/auth/v4/sessions", buildJsonObject {}) }.getOrNull()
+        val anonSession = anon?.let {
+            val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val token = it["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (uid.isNotEmpty() && token.isNotEmpty()) Session(uid, token, "") else null
+        }
+        val info = call(
+            "POST", "/core/v4/auth/info",
+            buildJsonObject { put("Username", username.trim()) },
+            anonSession,
+        )
+        val version = info["Version"]?.jsonPrimitive?.intOrNull ?: 4
+        val p = proofs(
+            version, password,
+            info["Salt"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            info["ServerEphemeral"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            info["Modulus"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        )
+        val auth = call(
+            "POST", "/core/v4/auth",
+            buildJsonObject {
+                put("Username", username.trim())
+                put("ClientEphemeral", p.clientEphemeral)
+                put("ClientProof", p.clientProof)
+                put("SRPSession", info["SRPSession"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            },
+            anonSession,
+        )
+        val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {
+            throw ApiException("Proton server proof did not verify; sign-in aborted")
+        }
+        var session = Session(
+            uid = auth["UID"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            accessToken = auth["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            refreshToken = auth["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            username = username.trim(),
+        )
+        if (session.uid.isEmpty() || session.accessToken.isEmpty()) {
+            throw ApiException("Proton sign-in returned no session token")
+        }
+        val scopes = (auth["Scopes"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
+        val needs2fa = scopes.any { it.contains("twofactor", true) } ||
+            (auth["2FA"] as? JsonObject)?.get("Enabled")?.jsonPrimitive?.intOrNull?.let { it != 0 } == true
+        if (needs2fa) {
+            if (twoFactor.isBlank()) {
+                throw ApiException("Proton asks for a two-factor code; enter it and sign in again")
+            }
+            val two = call(
+                "POST", "/core/v4/auth/2fa",
+                buildJsonObject { put("TwoFactorCode", twoFactor.trim()) },
+                session,
+            )
+            session = session.copy(
+                accessToken = two["AccessToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.accessToken }
+                    ?: session.accessToken,
+                refreshToken = two["RefreshToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.refreshToken }
+                    ?: session.refreshToken,
+            )
+        }
+        return session
+    }
+
+    suspend fun refresh(session: Session): Session {
+        if (session.refreshToken.isBlank()) throw ApiException("Proton session expired; sign in again")
+        val r = call(
+            "POST", "/core/v4/auth/refresh",
+            buildJsonObject {
+                put("ResponseType", "token")
+                put("GrantType", "refresh_token")
+                put("RefreshToken", session.refreshToken)
+                put("RedirectURI", "http://protonmail.ch")
+            },
+            session,
+        )
+        return session.copy(
+            uid = r["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.uid } ?: session.uid,
+            accessToken = r["AccessToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.accessToken }
+                ?: session.accessToken,
+            refreshToken = r["RefreshToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.refreshToken }
+                ?: session.refreshToken,
+        )
+    }
+
+    suspend fun signOut(session: Session) {
+        runCatching { call("DELETE", "/core/v4/auth", null, session) }
+    }
+
+    /** One call, one automatic token refresh on an expired session. */
+    private suspend fun authed(
+        session: Session,
+        onRefreshed: (Session) -> Unit,
+        block: suspend (Session) -> JsonObject,
+    ): JsonObject = try {
+        block(session)
+    } catch (e: ApiException) {
+        val msg = e.message.orEmpty()
+        if (!msg.contains("401") && !msg.contains("Invalid access token", true) &&
+            !msg.contains("Session", true)
+        ) throw e
+        val fresh = refresh(session)
+        onRefreshed(fresh)
+        block(fresh)
+    }
+
+    // ---- Servers + certificate --------------------------------------
+
+    suspend fun servers(session: Session, onRefreshed: (Session) -> Unit = {}): List<Server> {
+        val r = authed(session, onRefreshed) { call("GET", "/vpn/v1/logicals", null, it) }
+        val logicals = r["LogicalServers"] as? JsonArray ?: return emptyList()
+        val out = mutableListOf<Server>()
+        for (el in logicals) {
+            val logical = el as? JsonObject ?: continue
+            if ((logical["Status"]?.jsonPrimitive?.intOrNull ?: 1) != 1) continue
+            val physical = (logical["Servers"] as? JsonArray)
+                ?.mapNotNull { it as? JsonObject }
+                ?.filter { (it["Status"]?.jsonPrimitive?.intOrNull ?: 1) == 1 }
+                .orEmpty()
+            val entry = physical.firstOrNull {
+                !it["X25519PublicKey"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()
+            } ?: continue
+            val endpoint = entry["Domain"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+                ?: entry["EntryIP"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            if (endpoint.isEmpty()) continue
+            out += Server(
+                name = logical["Name"]?.jsonPrimitive?.contentOrNull.orEmpty().ifBlank { endpoint },
+                countryCode = logical["ExitCountry"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                city = logical["City"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                tier = logical["Tier"]?.jsonPrimitive?.intOrNull ?: 0,
+                load = logical["Load"]?.jsonPrimitive?.intOrNull ?: 0,
+                endpoint = endpoint,
+                publicKey = entry["X25519PublicKey"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty(),
+            )
+        }
+        return out.sortedWith(compareBy<Server> { it.tier }.thenBy { it.load })
+    }
+
+    /**
+     * Real WireGuard config for [server]: an Ed25519 key pair is made
+     * on-device (seed kept encrypted with the session and reused), the
+     * public key is registered through /vpn/v1/certificate
+     * (Mode=persistent, standalone UDP), and the WireGuard private key
+     * is the X25519 conversion of the same seed, exactly like Proton's
+     * own dashboard configs. Returns the updated session (seed/expiry)
+     * together with the profile JSON for WireGuardConfigBuilder.
+     */
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    suspend fun wireguardConfig(
+        session: Session,
+        server: Server,
+        onRefreshed: (Session) -> Unit = {},
+    ): Pair<Session, String> {
+        var current = session
+        val seed = if (current.certSeed.isNotBlank()) {
+            runCatching { unb64(current.certSeed) }.getOrNull()?.takeIf { it.size == 32 }
+        } else null
+        val seedBytes = seed ?: ByteArray(32).also { random.nextBytes(it) }
+        if (seed == null) current = current.copy(certSeed = b64(seedBytes), certExpiry = 0L)
+
+        val nowSec = System.currentTimeMillis() / 1000
+        if (current.certExpiry <= nowSec + 3600) {
+            val publicRaw = ed25519Public(seedBytes)
+            val pem = pemPublicKey(publicRaw)
+            val cert = authed(current, onRefreshed) { s ->
+                call(
+                    "POST", "/vpn/v1/certificate",
+                    buildJsonObject {
+                        put("ClientPublicKey", pem)
+                        put("ClientPublicKeyMode", "EC")
+                        put("Mode", "persistent")
+                        put("DeviceName", "Roya VPN")
+                        put("Duration", "365 days")
+                        putJsonObject("Features") {
+                            put("NetShieldLevel", 0)
+                            put("RandomNAT", false)
+                            put("SplitTCP", true)
+                            put("PortForwarding", false)
+                        }
+                    },
+                    s,
+                )
+            }
+            if (cert["Certificate"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
+                throw ApiException("Proton sent no WireGuard certificate")
+            }
+            current = current.copy(
+                certExpiry = cert["ExpirationTime"]?.jsonPrimitive?.longOrNull ?: (nowSec + 30L * 24 * 3600),
+            )
+        }
+
+        val x25519Private = sha512(seedBytes).copyOf(32).also {
+            it[0] = (it[0].toInt() and 248).toByte()
+            it[31] = ((it[31].toInt() and 127) or 64).toByte()
+        }
+        val config = com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
+            com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
+                remark = "Proton " + server.name,
+                server = server.endpoint,
+                port = 51820,
+                localAddresses = listOf("10.2.0.2/32"),
+                privateKey = b64(x25519Private),
+                peerPublicKey = server.publicKey,
+                allowedIps = listOf("0.0.0.0/0", "::/0"),
+                mtu = 1280,
+                dns = listOf("10.2.0.1"),
+                keepalive = 25,
+            ),
+        )
+        return current to config
+    }
+
+    private fun ed25519Public(seed: ByteArray): ByteArray {
+        val params = org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters(seed, 0)
+        return params.generatePublicKey().encoded
+    }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private fun pemPublicKey(publicRaw: ByteArray): String {
+        // SubjectPublicKeyInfo prefix for Ed25519 (OID 1.3.101.112).
+        val spki = byteArrayOf(
+            0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,
+        ) + publicRaw
+        val body = b64(spki).chunked(64).joinToString("\n")
+        return "-----BEGIN PUBLIC KEY-----\n$body\n-----END PUBLIC KEY-----"
+    }
+}

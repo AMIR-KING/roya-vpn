@@ -68,6 +68,12 @@ interface Platform {
 
     fun setWindscribeSession(value: String?) {}
 
+    /** Proton session (UID + tokens, never the password), stored
+     *  encrypted where the platform can (Android Keystore). */
+    fun protonSession(): String? = null
+
+    fun setProtonSession(value: String?) {}
+
     fun toast(message: String)
 
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}

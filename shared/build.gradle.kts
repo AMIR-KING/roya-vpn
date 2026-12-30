@@ -51,6 +51,7 @@ kotlin {
                 implementation(libs.androidx.graphics.shapes)
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.reorderable)
+                implementation(libs.bouncycastle)
                 implementation(libs.backdrop)
             }
         }
