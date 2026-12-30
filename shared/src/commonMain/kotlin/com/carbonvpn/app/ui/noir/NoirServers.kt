@@ -550,9 +550,9 @@ fun NoirServersRow(
             }
             AnimatedVisibility(
                 visible = open,
-                enter = expandVertically(m.spring(0.74f, 360f, IntSize.VisibilityThreshold), expandFrom = Alignment.Top, clip = false) +
+                enter = expandVertically(m.spring(0.74f, 360f, IntSize.VisibilityThreshold), expandFrom = Alignment.Top, clip = true) +
                     fadeIn(m.tween(320, delay = 110)),
-                exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold), shrinkTowards = Alignment.Top, clip = false) +
+                exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold), shrinkTowards = Alignment.Top, clip = true) +
                     fadeOut(m.tween(120)),
             ) {
                 ServersDetails(
