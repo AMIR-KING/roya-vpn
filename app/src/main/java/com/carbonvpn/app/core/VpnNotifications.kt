@@ -78,7 +78,7 @@ class VpnNotifications(private val ctx: Context) {
             Phase.Connected ->
                 if (country != null) "$flag ${if (fa) "متصل" else "Connected"} · $country"
                 else "$flag ${if (fa) "متصل" else "Connected"}"
-            is Phase.Connecting -> "$flag ${if (fa) "در حال اتصال" else "Connecting"}${country?.let { " · $it" } ?: "" // vc62-notification-title-v1 title never engine/server}"
+            is Phase.Connecting -> "$flag ${if (fa) "در حال اتصال" else "Connecting"}${country?.let { " · $it" } ?: ""}"
             is Phase.Failed -> if (fa) "اتصال ناموفق" else "Connection failed"
         }
         // Vc61: stable two-line layout, never wraps/jumps. No stage
