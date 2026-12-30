@@ -99,3 +99,8 @@
 ## Verification 2026-12-31 00:05 Tehran
 - Workspace source verified vc67 / 2.5.13.37; vc66 DNS/connectivity/MASQUE fallback + Windscribe WireGuard + Proton SRP code present (see HANDOFF.md).
 - Build successful via GitHub Actions; APK SHA re-verified. Phone traffic proof still owed for Proton/MASQUE/Windscribe; statuses unchanged.
+
+## vc68 local build attempt 2026-12-31
+- Source: vc67 snapshot; URnetwork SDK AAR at app/libs/URnetworkSdk.aar (official v2026.12.30, MPL-2.0), go/ classes stripped locally to avoid duplicate gomobile Seq with zedcore.
+- Local assembleRelease blocked: Gradle daemon dies on start ("first result from the daemon was empty") with JDK21/Gradle9.7.1 and JDK17/Gradle8.10 in this sandbox. No local APK produced; nothing marked verified.
+- Manual publish prep: fix UrnetworkController networkName compile error is in local source; CI build needs that fix pushed (user said do not push, GitHub read-only) or a working local Gradle.

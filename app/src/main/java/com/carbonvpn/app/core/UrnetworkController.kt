@@ -82,11 +82,11 @@ object UrnetworkController {
                         else -> {
                             prefs.edit()
                                 .putString("jwt", result.network.byJwt)
-                                .putString("account", result.networkName ?: name)
+                                .putString("account", name)
                                 .putString("seed", result.seedphrase ?: "")
                                 .apply()
                             api.setByJwt(result.network.byJwt)
-                            cont.resume(JSONObject().put("account", result.networkName ?: name).toString())
+                            cont.resume(JSONObject().put("account", name).toString())
                         }
                     }
                 }
