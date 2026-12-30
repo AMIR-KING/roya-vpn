@@ -997,7 +997,6 @@ private fun SpeedBlock(
         SpeedCard(
             icon = GlassIcons.Down,
             label = stringResource(Res.string.home_download),
-            sessionLabel = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "دانلود در این اتصال" else "Downloaded this session",
             bps = if (live) ui.downloadBps else 0L,
             total = if (live) ui.totalDownload else 0L,
             history = down,
@@ -1008,7 +1007,6 @@ private fun SpeedBlock(
         SpeedCard(
             icon = GlassIcons.Up,
             label = stringResource(Res.string.home_upload),
-            sessionLabel = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آپلود در این اتصال" else "Uploaded this session",
             bps = if (live) ui.uploadBps else 0L,
             total = if (live) ui.totalUpload else 0L,
             history = up,
@@ -1017,7 +1015,7 @@ private fun SpeedBlock(
             modifier = Modifier.weight(1f),
         )
     }
-    // vc62-speed-chips-v1: title once, three volume chips
+    // vc63-speed-chips-only-v1: title once, three volume chips
     // (download blue, upload orange, total gray/light-blue).
     Text(
         if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "حجم این اتصال" else "Session volume",
@@ -1033,22 +1031,22 @@ private fun SpeedBlock(
             Triple(if (fa) "دانلود" else "Down", if (live) ui.totalDownload else 0L, androidx.compose.ui.graphics.Color(0xFF0A84FF)),
             Triple(if (fa) "آپلود" else "Up", if (live) ui.totalUpload else 0L, androidx.compose.ui.graphics.Color(0xFFFF9F0A)),
             Triple(if (fa) "مجموع" else "Total", if (live) ui.totalDownload + ui.totalUpload else 0L, androidx.compose.ui.graphics.Color(0xFF7FB3E8)),
-        ).forEach { (label, bytes, tone) ->
+        ).forEachIndexed { index, (label, bytes, tone) ->
             Row(
-                Modifier.weight(1f).clip(NoirShapes.pill)
+                Modifier.weight(if (index == 2) 1.25f else 1f).clip(NoirShapes.pill)
                     .background(tone.copy(alpha = if (c.dark) 0.20f else 0.14f))
                     .border(1.dp, tone.copy(alpha = 0.45f), NoirShapes.pill)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 5.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     label + " " + ltrIsolate(NoirHomeFormat.bytes(bytes)),
-                    style = NoirType.caption(11.sp),
+                    style = NoirType.caption(10.5.sp),
                     color = c.text,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -1060,7 +1058,6 @@ private fun SpeedBlock(
 private fun SpeedCard(
     icon: ImageVector,
     label: String,
-    sessionLabel: String,
     bps: Long,
     total: Long,
     history: List<Float>,
@@ -1099,13 +1096,6 @@ private fun SpeedCard(
             }
         }
         Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(28.dp))
-        Text(
-            "$sessionLabel: " + ltrIsolate(NoirHomeFormat.bytes(total)),
-            style = NoirType.caption(11.5.sp),
-            color = c.text3,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -2055,4 +2045,5 @@ private fun SheetTools(tools: List<NoirHomeTool>, modifier: Modifier) {
         }
     }
 }
+
 
