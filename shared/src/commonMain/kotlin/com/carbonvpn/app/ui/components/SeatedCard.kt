@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.components
 
+import androidx.compose.ui.draw.alpha
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 
 import androidx.compose.foundation.combinedClickable
@@ -182,7 +184,7 @@ fun SeatedIconButton(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .androidx.compose.ui.draw.alpha(if (enabled) 1f else 0.38f),
+            .alpha(if (enabled) 1f else 0.38f),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Icon(
