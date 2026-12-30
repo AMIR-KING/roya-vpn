@@ -416,6 +416,7 @@ private fun RuleRow(
         Row(
             Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
                 painterResource(Res.drawable.ic_drag_handle),
@@ -423,7 +424,6 @@ private fun RuleRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = dragHandle.size(24.dp),
             )
-            Spacer(Modifier.width(6.dp))
             Column(
                 Modifier.weight(1f)
 
@@ -458,6 +458,11 @@ private fun RuleRow(
                 painter = painterResource(Res.drawable.ic_keyboard_arrow_down),
                 label = stringResource(Res.string.rule_move_up),
                 onClick = onMoveUp,
+                size = 36.dp,
+                iconSize = 18.dp,
+                shadowElevation = 3.dp, // radius ~8, offset ~3
+                fill = if (!isFirst) Color(0xFFEAF4FF) else Color(0xFFF2F7FD),
+                iconTint = if (!isFirst) Color(0xFF0A84FF) else Color(0xFFA9C6E8),
                 enabled = !isFirst,
                 iconModifier = Modifier.graphicsLayer(rotationZ = 180f),
             )
@@ -465,12 +470,22 @@ private fun RuleRow(
                 painter = painterResource(Res.drawable.ic_keyboard_arrow_down),
                 label = stringResource(Res.string.rule_move_down),
                 onClick = onMoveDown,
+                size = 36.dp,
+                iconSize = 18.dp,
+                shadowElevation = 3.dp, // radius ~8, offset ~3
+                fill = if (!isLast) Color(0xFFEAF4FF) else Color(0xFFF2F7FD),
+                iconTint = if (!isLast) Color(0xFF0A84FF) else Color(0xFFA9C6E8),
                 enabled = !isLast,
             )
             SeatedIconButton(
                 painter = painterResource(Res.drawable.ic_delete),
                 label = stringResource(Res.string.action_delete),
                 onClick = onDelete,
+                size = 36.dp,
+                iconSize = 18.dp,
+                shadowElevation = 3.dp, // radius ~8, offset ~3
+                fill = if (!rule.locked) Color(0xFFFDECEA) else Color(0xFFFDF3F2),
+                iconTint = if (!rule.locked) Color(0xFFD92D20) else Color(0xFFE8B4AE),
                 enabled = !rule.locked,
             )
             Switch(checked = rule.enabled, onCheckedChange = onToggle)
