@@ -75,22 +75,25 @@ class VpnNotifications(private val ctx: Context) {
             is Phase.Connecting -> "$flag ${if (fa) "در حال اتصال" else "Connecting"}${country?.let { " · $it" } ?: server.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""}"
             is Phase.Failed -> if (fa) "اتصال ناموفق" else "Connection failed"
         }
+        // Vc61: stable two-line layout, never wraps/jumps. No stage
+        // text at all (no ساخت رابط); connecting = engine + cancel.
+        val bidi = androidx.core.text.BidiFormatter.getInstance(java.util.Locale.US)
         val text = when (phase) {
-            Phase.Connected -> listOf(
-                if (showSpeed) speedLine(downBps, upBps) else if (fa) "متصل" else "Connected",
-                protocolLabel.takeIf { it.isNotBlank() },
-                if (connectedAt > 0) durationLine(connectedAt) else null,
-            ).filterNotNull().joinToString(" · ")
+            Phase.Connected -> {
+                val line1 = if (showSpeed) speedLine(downBps, upBps) else if (fa) "متصل" else "Connected"
+                val line2 = listOf(
+                    protocolLabel.takeIf { it.isNotBlank() },
+                    if (connectedAt > 0) bidi.unicodeWrap(durationLine(connectedAt)) else bidi.unicodeWrap("00:00:00"),
+                ).filterNotNull().joinToString(" · ")
+                "$line1\n$line2"
+            }
             is Phase.Connecting -> {
                 val now = System.currentTimeMillis()
                 if (connectingSince == 0L) connectingSince = now
-                val stageFa = when (phase.stage) {
-                    Stage.Preparing -> "آماده‌سازی"; Stage.Interface -> "ساخت رابط"
-                    Stage.Engine -> "شروع موتور"; Stage.Tunnel -> "ساخت تونل"; Stage.Connected -> "متصل"
-                }
                 val long = now - connectingSince > 20_000
-                listOf(protocolLabel.takeIf { it.isNotBlank() }, stageFa,
+                listOf(protocolLabel.takeIf { it.isNotBlank() },
                     if (long) "هنوز در حال اتصال…" else null).filterNotNull().joinToString(" · ")
+                    .ifBlank { if (fa) "در حال اتصال…" else "Connecting…" }
             }
             is Phase.Failed -> phase.reason
         }
@@ -156,7 +159,8 @@ class VpnNotifications(private val ctx: Context) {
             val b = NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_qs_roya)
                 .setContentTitle(title)
-                .setContentText(text)
+                .setContentText(text.substringBefore("\n"))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
