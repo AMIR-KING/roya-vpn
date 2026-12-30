@@ -676,14 +676,29 @@ object XrayJsonBuilder {
                 putJsonArray("rules") {
                     if (forSpeedtest) return@putJsonArray
 
-                    // vc63: MIUI connectivity + DoH hosts direct first: never block, never loop through MASQUE.
+                    // vc66: system connectivity checks + DoH hosts direct
+                    // first: never blocked, never looped through a broken
+                    // MASQUE/QUIC outbound, so Android/MIUI never marks
+                    // the Wi-Fi as "no internet" because of the tunnel.
                     addJsonObject {
                         put("type", "field")
                         put("outboundTag", "direct")
                         putJsonArray("domain") {
+                            add("full:mcc.intl.inf.miui.com")
+                            add("full:connectivitycheck.gstatic.com")
                             add("domain:miui.com"); add("domain:xiaomi.com")
                             add("domain:cloudflare-dns.com"); add("domain:dns.google")
                         }
+                    }
+                    // vc66: plain DNS (udp:53) is separated from the proxy
+                    // outbound and answered by the DNS module over direct
+                    // DoH (1.1.1.1), so a dead MASQUE tunnel cannot kill
+                    // name resolution for the whole phone.
+                    addJsonObject {
+                        put("type", "field")
+                        put("network", "udp")
+                        put("port", "53")
+                        put("outboundTag", if (localDnsActive(options)) TAG_DNS_OUT else "direct")
                     }
                     if (options.tunTraffic && !options.carrier) tunNoiseRules(TAG_SOCKS_IN).forEach { add(it) }
 

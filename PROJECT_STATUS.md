@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.35/vc65** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.36/vc66** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -35,7 +35,9 @@
 | فایل `.conf` کاربر | کد هست ولی تست/اتصال ندارد | `ConfigParser.parseWireguardConf` → `WireGuardConfigBuilder.parseConf` | vc65 از همان بیلدر؛ وارد کردن و اتصال روی گوشی ثابت نشده |
 | endpoint WireGuard در sing-box | کد هست ولی تست/اتصال ندارد | `SingBoxConvert.outbound` → `WireGuardConfigBuilder.singBoxEndpoint` | آدرس داخلی حدسی حذف شد؛ هندشیک واقعی ثابت نشده |
 | لینک‌های vless/vmess/trojan/ss | کد هست ولی تست/اتصال ندارد | `ConfigParser.kt`، `SingBoxConvert.kt` | مسیر جدا از WireGuard؛ اثبات هر پروتکل روی گوشی جداگانه لازم |
-| MASQUE/WARP فعلی (H2/H3) | نصفه پیاده شده | `WarpMasque.kt`، `SingBoxConvert.kt` (MASQUE) | تونل بالا می‌آید ولی CONNECT-IP timeout و ترافیک صفر روی گوشی دیده شد |
+| MASQUE/WARP فعلی (H2/H3) | نصفه پیاده شده | `WarpMasque.kt` (`registerPair`/`serverFrom`)، `XrayJsonBuilder.masqueStreamSettings`، `CarbonEngineController.UDP_TO_TCP` | H3 timeout به H2/TCP برمی‌گردد؛ ترافیک واقعی CONNECT-IP روی گوشی هنوز ثابت نشده |
+| DNS جدا از MASQUE + دامنه اتصال سیستم | کد هست ولی تست/اتصال ندارد | `XrayJsonBuilder.build` (قانون direct برای `mcc.intl.inf.miui.com` و `connectivitycheck.gstatic.com`، قانون udp:53 به DNS/direct، DoH مستقیم 1.1.1.1) | vc66؛ روی گوشی ثابت نشده که Wi-Fi دیگر «بدون اینترنت» نمی‌شود |
+| WebView | اصلاً پیاده نشده | — | در کل برنامه هیچ WebView نیست (جستجوی سورس)؛ کرش Renderer از این برنامه نیست و چیزی برای بازیابی وجود ندارد |
 | AmneziaWG / AWG 3.1 | نصفه پیاده شده | موتور رسمی amneziawg-android، `SingBoxConvert.kt` | `jc`/فیلدهای 3.1 و کانفیگ کاربر روی گوشی ثابت نشده؛ هرگز به sing-box/Xray داده نمی‌شود |
 | Aether | نصفه پیاده شده | `libaether.so`، `CarbonEngineController.kt` | وصل و قطع می‌شود، OFFLINE و 0B روی گوشی |
 | Mozilla/Foxy | نصفه پیاده شده | `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt` | چندحسابی ادعا شد؛ اتصال و ترافیک روی گوشی ثابت نشده |
@@ -66,10 +68,8 @@
 
 ## آخرین بیلد
 
-- vc65: GitHub Actions ‏52810637765 موفق (BUILD SUCCESSFUL)، کامیت `c431c3f7`،
-  APK ‏174,629,791 بایت، SHA-256 با `c076ff93`، zipalign سالم، v2+v3 همان کلید،
-  نشانگر `WireGuardConfigBuilder` داخل dex نهایی.
-- اثبات گوشی vc65 لازم: ورود Windscribe و اتصال واقعی، وارد کردن `.conf` واقعی.
+- vc66: اولین مورد ناقص (MASQUE/DNS/WebView) در کد کامل شد؛ بیلد و اثبات گوشی
+  در گزارش تحویل vc66 ثبت می‌شود، قبل از آن وضعیت «تأییدشده» نیست.
 
 ## باقی‌مانده‌ها (به ترتیب)
 
