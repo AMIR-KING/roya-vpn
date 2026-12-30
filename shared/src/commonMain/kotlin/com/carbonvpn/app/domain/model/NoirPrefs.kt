@@ -49,7 +49,7 @@ data class NoirPrefs(
     val tilt: Boolean = true,
     val rollingNumbers: Boolean = true,
     val blur: Boolean = true,
-    val blurStrength: Float = 0.5f,
+    val blurStrength: Float = 1f, // Vc61: blur card deleted; intensity 100
     val dockLabels: Boolean = true,
     val dockAutoHide: Boolean = false, // Carbon: the dock stays put
     val statusPill: Boolean = false,
