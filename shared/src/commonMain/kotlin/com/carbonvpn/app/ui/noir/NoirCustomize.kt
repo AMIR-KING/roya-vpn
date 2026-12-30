@@ -161,7 +161,6 @@ internal fun NoirCustomizePage(
             key = "dock",
             title = stringResource(Res.string.noir_customize_dock),
             words = listOf(
-                stringResource(Res.string.noir_customize_dock_labels),
                 stringResource(Res.string.noir_customize_dock_autohide),
                 stringResource(Res.string.noir_customize_status_pill),
             ),
@@ -598,12 +597,6 @@ private fun NoirCustomizeDock(p: NoirPrefs, set: NoirCustomizeSet, tabs: List<To
         NoirCustomizeDockDemo(p, tabs)
     }
     NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_dock_labels),
-            stringResource(Res.string.noir_customize_dock_labels_sub),
-            p.dockLabels,
-            true,
-        ) { v -> set { it.copy(dockLabels = v) } }
         NoirSettingsSwitchRow(
             stringResource(Res.string.noir_customize_dock_autohide),
             stringResource(Res.string.noir_customize_dock_autohide_sub),
