@@ -402,8 +402,10 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
     }
     androidx.compose.foundation.layout.Row(
         modifier
+            // Vc56: no extra horizontal padding — the Servers grid
+            // already provides the common 16dp margin, so this card's
+            // edges align exactly with automatic/server cards.
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .seated(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp),
             )
