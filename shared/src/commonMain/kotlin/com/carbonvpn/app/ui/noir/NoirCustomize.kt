@@ -226,9 +226,8 @@ internal fun NoirCustomizePage(
 private fun NoirCustomizeBlock(number: Int, title: String, modifier: Modifier, content: @Composable () -> Unit) {
     val c = Noir.colors
     Column(modifier.fillMaxWidth().padding(top = 28.dp)) {
-        NoirEyebrow(title, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) {
-            Text(number.toString().padStart(2, '0'), style = NoirType.mono(11.sp), color = c.text3, maxLines = 1)
-        }
+        // vc62-customize-no-numbers-v1: titles only, no 01/02 numbers.
+        NoirEyebrow(title, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) {}
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -462,13 +461,6 @@ private fun NoirCustomizeBlockRow(
             .padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            number.toString().padStart(2, '0'),
-            style = NoirType.mono(12.sp),
-            color = c.text3,
-            maxLines = 1,
-            modifier = Modifier.width(26.dp),
-        )
         Column(Modifier.weight(1f)) {
             Text(
                 name,
