@@ -319,6 +319,15 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("Roya/Vc42", "2.5.13.12 multi-select buttons even gaps inside card; Persian settings Roya VPN right-aligned above version; server exit-country flags always shown; Developed block exact picked values; sublink real server counts; engine sublink names English; text-field hints inside box, errors below, keyboard-safe; Mozilla multi-account stored separately and switchable; Telegram proxy live fetch via channel mirrors")
         android.util.Log.d("Roya/Splash", "2.5.13.9 single splash: RoyaSplash first, system splash icon transparent")
         val coldStart = savedInstanceState == null
+        if (coldStart) {
+            window.decorView.post {
+                android.view.Choreographer.getInstance().postFrameCallback {
+                    val start = CarbonApp.coldStartStartMs
+                    val ms = if (start > 0) android.os.SystemClock.elapsedRealtime() - start else -1
+                    android.util.Log.d("Roya/ColdStart", "vc60 first frame cold start ms=$ms splash visible briefly not skipped")
+                }
+            }
+        }
         android.util.Log.d("Roya/AddZedNoir", "add-server Zed Noir sheet, dock spacing, no ripple, deleted engines absent")
         android.util.Log.d("Roya/NoirHome", "2.5.13.7 Noir home restored, other-theme home removed from Noir path")
         android.util.Log.d("Roya/NoirFix", "2.5.13.6 Noir original black/blue, deleted themes removed")
