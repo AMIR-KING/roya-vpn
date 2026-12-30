@@ -15,3 +15,5 @@ UI: Carbon components/animations/RTL preserved; no mock/fake data.
 1. Phone-test vc67: Proton sign-in (2FA), free server, real WireGuard traffic/IP
 2. Phone-test vc66 MASQUE/DNS/Wi-Fi and Windscribe WireGuard
 3. URnetwork only when official SDK path is unblocked
+
+Build vc67 verified: Actions 52831664816 success, commit 9335506b, APK 174665241 bytes, SHA c3e4bd70, v2+v3 same key, zipalign ok. Phone proof owed.

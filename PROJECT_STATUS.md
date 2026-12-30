@@ -93,3 +93,5 @@
   (standalone UDP؛ گواهی session بدون Local Agent ترافیک نمی‌دهد).
 - UI: `ProtonPage` با همان کامپوننت‌های Carbon؛ Stealth غیرفعال با پیام واضح.
 - URnetwork: Blocked / متوقف، بدون کد جعلی.
+
+- vc67 build: GitHub Actions 52831664816 موفق (BUILD SUCCESSFUL)، کامیت `9335506b`، APK ‏174,665,241 بایت، SHA-256 با `c3e4bd70`، zipalign سالم، v2+v3 همان کلید `9435e9af`، نشانگرهای Proton داخل dex نهایی. اثبات گوشی لازم: ورود SRP/2FA، سرور رایگان، ترافیک واقعی WireGuard.
