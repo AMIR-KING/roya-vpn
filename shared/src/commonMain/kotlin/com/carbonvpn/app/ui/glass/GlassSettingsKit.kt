@@ -161,9 +161,9 @@ fun <T> GlassListRow(
     onSelected: (T) -> Unit,
 ) {
     val c = Glass.colors
-    var open by rememberSaveable(title) { mutableStateOf(false) }
+    var open by remember(title) { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()
-    Box(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         GlassRow(
             title = title,
             value = current,
@@ -171,12 +171,25 @@ fun <T> GlassListRow(
             trailing = {
                 Icon(GlassIcons.UpDown, contentDescription = null, tint = c.label2, modifier = Modifier.size(width = 13.dp, height = 16.dp))
             },
-            onClick = { open = true },
+            onClick = { if (enabled) open = !open },
         )
-        Box(Modifier.align(Alignment.BottomEnd)) {
-            com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
-                expanded = open && enabled,
-                onDismissRequest = { open = false },
+        // Accordion inside the same card (Amir vc56), clipped to its
+        // animated bounds so it never overlaps or jumps over rows below.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = open && enabled,
+            enter = androidx.compose.animation.expandVertically(
+                animationSpec = androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = true,
+            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)),
+            exit = androidx.compose.animation.shrinkVertically(
+                animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = true,
+            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
+        ) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 320.dp)
+                    .androidx.compose.foundation.verticalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 options.forEachIndexed { index, (value, label) ->
                     CarbonMenuItem(label, null, null, onClick = {
