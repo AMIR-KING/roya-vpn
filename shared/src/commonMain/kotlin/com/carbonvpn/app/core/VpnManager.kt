@@ -29,6 +29,10 @@ object VpnManager {
     @Volatile
     var deviceVpnProbe: () -> Boolean = { false }
 
+    /** Vc61: root toggle, so server/subscription cards can disconnect. */
+    @Volatile
+    var disconnectRequest: () -> Unit = {}
+
     fun deviceVpnActive(): Boolean = runCatching { deviceVpnProbe() }.getOrDefault(false)
 
     private val _activeKind = MutableStateFlow<String?>(null)
