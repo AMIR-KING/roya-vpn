@@ -601,17 +601,17 @@ private fun SubscriptionUsage(
         if (sub.supportUrl != null || sub.webPageUrl != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sub.supportUrl?.let { url ->
-                    androidx.compose.material3.AssistChip(
+                    com.carbonvpn.app.ui.components.SeatedChip(
+                        selected = false,
                         onClick = { onOpen(url) },
                         label = { Text(stringResource(Res.string.subs_support)) },
-                        leadingIcon = { Icon(painterResource(Res.drawable.ic_info), null, Modifier.size(18.dp)) },
                     )
                 }
                 sub.webPageUrl?.let { url ->
-                    androidx.compose.material3.AssistChip(
+                    com.carbonvpn.app.ui.components.SeatedChip(
+                        selected = false,
                         onClick = { onOpen(url) },
                         label = { Text(stringResource(Res.string.subs_website)) },
-                        leadingIcon = { Icon(painterResource(Res.drawable.ic_public), null, Modifier.size(18.dp)) },
                     )
                 }
             }
