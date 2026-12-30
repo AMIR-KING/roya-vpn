@@ -1271,7 +1271,24 @@ private fun ServersInfo(
 @Composable
 private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -> Unit) {
     val c = Noir.colors
-    if (active) {
+    if (active && connection.isActive) {
+        // Vc61: active server labeled once; this is the disconnect button.
+        Row(
+            Modifier.fillMaxWidth().height(46.dp)
+                .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
+                .clickable(role = Role.Button, onClick = onUse),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        ) {
+            Icon(GlassIcons.Close, contentDescription = null, tint = Color(0xFFEF4337), modifier = Modifier.size(16.dp))
+            Text(
+                if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "قطع اتصال" else "Disconnect",
+                style = NoirType.label(15.sp, FontWeight.Bold),
+                color = Color(0xFFEF4337),
+                maxLines = 1,
+            )
+        }
+    } else if (active) {
         Row(
             Modifier.fillMaxWidth().height(46.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
@@ -1280,9 +1297,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
         ) {
             Icon(GlassIcons.Check, contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
             Text(
-                stringResource(
-                    if (connection == ConnectionState.Connected) Res.string.noir_servers_in_use else Res.string.noir_servers_badge_selected,
-                ),
+                stringResource(Res.string.noir_servers_badge_selected),
                 style = NoirType.label(15.sp, FontWeight.Bold),
                 color = c.text,
                 maxLines = 1,
