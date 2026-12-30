@@ -1191,7 +1191,8 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
     val c = Noir.colors
     if (active) {
         Row(
-            Modifier.fillMaxWidth().height(46.dp).clip(NoirShapes.pill).background(c.raised3),
+            Modifier.fillMaxWidth().height(46.dp)
+                .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
@@ -1249,8 +1250,13 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
         Box(
             Modifier
                 .size(42.dp)
-                .clip(CircleShape)
-                .background(if (tool.danger) c.bad.copy(alpha = 0.14f) else c.raised3),
+                .seated(
+                    shape = CircleShape,
+                    fill = if (tool.danger) {
+                        if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
+                    } else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                    borderColor = if (tool.danger && !c.dark) Color(0xFFF3B8B2) else null,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(tool.icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
