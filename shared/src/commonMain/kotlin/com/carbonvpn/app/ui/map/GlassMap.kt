@@ -128,7 +128,7 @@ internal fun GlassMapLayout(
             ) {
                 if (originLabel.isNotBlank()) MapChip(originLabel.substringBefore(','), dot = null)
                 if (exitLabel.isNotBlank()) {
-                    Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.tint, modifier = Modifier.size(14.dp))
+                    com.carbonvpn.app.ui.designsystem.SeatedChevron(size = 30.dp)
                     MapChip(exitLabel.substringBefore(','), dot = c.tint)
                 }
             }

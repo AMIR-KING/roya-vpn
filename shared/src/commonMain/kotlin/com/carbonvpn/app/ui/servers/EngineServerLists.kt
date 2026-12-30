@@ -93,9 +93,11 @@ internal fun EngineServerListSection(
     }
     Column(
         modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Row(
             Modifier.fillMaxWidth()
+                .seated(shape = RoundedCornerShape(30.dp))
                 .clickable(enabled = collapsible, role = Role.Button) { open = !open }
                 .heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -132,14 +134,14 @@ internal fun EngineServerListSection(
             enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (rows.size > 8) {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
                         placeholder = { Text(if (fa) "جستجو در سرورها…" else "Search servers…") },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).seated(),
+                        modifier = Modifier.fillMaxWidth().seated(shape = RoundedCornerShape(30.dp)),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                 }
                 if (visible.isEmpty()) {
@@ -151,8 +153,15 @@ internal fun EngineServerListSection(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     )
                 }
-                visible.take(150).forEachIndexed { index, row ->
-                    if (index > 0) HorizontalDivider(color = look.line, modifier = Modifier.padding(start = 62.dp))
+                // Bounded smooth list card (35 Psiphon countries): own
+                // seated opaque card, scrolls inside, parent never clips.
+                androidx.compose.foundation.lazy.LazyColumn(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp)
+                        .seated(shape = RoundedCornerShape(30.dp)),
+                ) {
+                items(visible.take(150).size) { index ->
+                    val row = visible[index]
+                    if (index > 0) HorizontalDivider(color = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) androidx.compose.ui.graphics.Color(0xFF3D7BD9) else androidx.compose.ui.graphics.Color(0xFFE3ECF7), thickness = 1.dp, modifier = Modifier.padding(start = 62.dp))
                     val ping = freshPings[row.id] ?: row.pingMs
                     Row(
                         Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(row) }
@@ -220,6 +229,7 @@ internal fun EngineServerListSection(
                             }
                         }
                     }
+                }
                 }
                 if (visible.size > 150) {
                     Text(

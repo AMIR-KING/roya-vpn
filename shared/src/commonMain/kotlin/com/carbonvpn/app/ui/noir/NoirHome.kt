@@ -866,7 +866,7 @@ private fun ServerLine(
                 }
             }
         }
-        Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
+        com.carbonvpn.app.ui.designsystem.SeatedChevron()
     }
 }
 
@@ -1163,7 +1163,7 @@ private fun BrowseRow(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
+        com.carbonvpn.app.ui.designsystem.SeatedChevron()
     }
 }
 

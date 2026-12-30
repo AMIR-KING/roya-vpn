@@ -249,7 +249,7 @@ internal fun NoirSettingsArtBadge(art: SettingsArt, modifier: Modifier = Modifie
 private fun NoirSettingsIconBadge(icon: DrawableResource, tint: Color?) {
     val c = Noir.colors
     Box(
-        Modifier.size(44.dp).shadow(7.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF0A84FF)),
+        Modifier.size(44.dp).seated(shape = RoundedCornerShape(14.dp), fill = Color(0xFF0A84FF), borderWidth = 1.5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -399,7 +399,7 @@ internal fun Modifier.noirSettingsClick(enabled: Boolean = true, role: Role = Ro
 
 @Composable
 internal fun NoirSettingsChevron(tint: Color = Noir.colors.text3) {
-    Icon(GlassIcons.ChevronRight, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+    com.carbonvpn.app.ui.designsystem.SeatedChevron()
 }
 
 /** The round arrow of the cards that open something. */

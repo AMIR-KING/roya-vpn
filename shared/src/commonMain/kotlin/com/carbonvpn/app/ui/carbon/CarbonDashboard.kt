@@ -227,7 +227,7 @@ internal fun ServerRow(active: RoyaActiveServer?, labels: CarbonHomeLabels, more
         }
         Spacer(Modifier.width(8.dp))
         Box(Modifier.size(34.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
-            Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.muted, modifier = Modifier.size(16.dp))
+            com.carbonvpn.app.ui.designsystem.SeatedChevron()
         }
     }
 }

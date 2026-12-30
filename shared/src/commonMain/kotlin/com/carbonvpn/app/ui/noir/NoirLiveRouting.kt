@@ -87,7 +87,7 @@ internal fun NoirLiveRouting(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(stringResource(Res.string.noir_live_routing_all), style = NoirType.label(13.sp), color = c.text)
-                    Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text2, modifier = Modifier.size(12.dp))
+                    com.carbonvpn.app.ui.designsystem.SeatedChevron(size = 30.dp)
                 }
             }
         }

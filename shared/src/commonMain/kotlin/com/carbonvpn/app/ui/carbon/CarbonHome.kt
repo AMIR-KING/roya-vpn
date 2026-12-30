@@ -344,7 +344,7 @@ private fun ServerCard(active: RoyaActiveServer?, pingMs: Int?, labels: CarbonHo
                 color = badge ?: CarbonColors.onServerCard.copy(alpha = 0.7f))
         }
         Spacer(Modifier.width(6.dp))
-        Icon(GlassIcons.ChevronRight, null, tint = CarbonColors.onServerCard.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+        com.carbonvpn.app.ui.designsystem.SeatedChevron()
     }
 }
 

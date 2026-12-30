@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -92,4 +93,26 @@ fun SeatedMenuDivider() {
             .heightIn(min = 1.dp, max = 1.dp)
             .widthIn(min = 180.dp),
     )
+}
+
+/** Roya vc54: navigation chevron — blue rounded-square, white chevron,
+ *  seated shadow (the circled Settings one, everywhere). */
+@Composable
+fun SeatedChevron(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 36.dp) {
+    Box(
+        modifier.size(size).seated(
+            shape = RoundedCornerShape(12.dp),
+            fill = Color(0xFF0A84FF),
+            borderColor = if (LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
+            borderWidth = 1.5.dp,
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(
+            com.carbonvpn.app.ui.glass.GlassIcons.ChevronRight,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(16.dp),
+        )
+    }
 }

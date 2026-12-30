@@ -650,7 +650,7 @@ fun GlassRow(
         }
         if (trailing != null) trailing()
         if (chevron) {
-            Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.label3, modifier = Modifier.size(15.dp))
+            com.carbonvpn.app.ui.designsystem.SeatedChevron()
         }
     }
 }
