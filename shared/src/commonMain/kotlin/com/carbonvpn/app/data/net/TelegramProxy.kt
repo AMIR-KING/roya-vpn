@@ -163,6 +163,19 @@ object TelegramProxy {
         throw lastError ?: IllegalStateException("channel @$channel unavailable")
     }
 
+    /** All hidden source channels merged + deduped (server:port:secret). */
+    suspend fun fetchAllChannels(): List<MtProxy> {
+        val merged = LinkedHashMap<String, MtProxy>()
+        var lastError: Throwable? = null
+        for (channel in suggestedChannels) {
+            runCatching { fetchFromChannel(channel) }
+                .onSuccess { list -> list.forEach { merged.putIfAbsent("${it.server}:${it.port}:${it.secret}", it) } }
+                .onFailure { lastError = it }
+        }
+        if (merged.isEmpty()) throw lastError ?: IllegalStateException("no proxies")
+        return merged.values.toList()
+    }
+
     /** Real TCP-connect ping for every proxy, fastest first, failures last. */
     suspend fun pingAll(proxies: List<MtProxy>): List<MtProxy> = withContext(Dispatchers.Default) {
         val gate = Semaphore(16)

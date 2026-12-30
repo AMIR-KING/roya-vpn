@@ -123,10 +123,9 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
         loading = true; error = null; fetched = false
         repository.putExtra(KEY_CHANNEL, TelegramProxy.cleanChannelId(channel))
         scope.launch {
-            runCatching { TelegramProxy.fetchFromChannel(channel) }
+            runCatching { TelegramProxy.fetchAllChannels() }
                 .onSuccess { list ->
                     proxies = list; fetched = true
-                    sourceLabel = if (fa) "زنده از کانال @${TelegramProxy.cleanChannelId(channel)}" else "Live from @${TelegramProxy.cleanChannelId(channel)}"
                     repository.putExtra("tgproxy.cache", TelegramProxy.serializeProxies(list))
                     testAll(list)
                 }
@@ -136,10 +135,8 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     val cached = TelegramProxy.deserializeProxies(repository.getExtra("tgproxy.cache"))
                     if (cached.isNotEmpty()) {
                         proxies = cached; fetched = true
-                        sourceLabel = if (fa) "لیست حافظه گوشی است (آخرین دریافت موفق)" else "This is the saved list from your phone (last successful fetch)"
                     } else {
                         proxies = TelegramProxy.snapshotProxies; fetched = true
-                        sourceLabel = if (fa) "این لیست همراه برنامه است، گرفته‌شده در ${TelegramProxy.SNAPSHOT_DATE} از @ProxyMTProto" else "This is the bundled list taken ${TelegramProxy.SNAPSHOT_DATE} from @ProxyMTProto"
                     }
                     // Roya/Vc43: proxies are shown, so no red error —
                     // sourceLabel above clearly says which list this is.
@@ -151,59 +148,9 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(
-            if (fa) "پروکسی‌ها عمومی‌اند و صاحبشان آی‌پی شما را می‌بیند؛ برای کار حساس استفاده نکنید."
-            else "They are public and their owner sees your IP; do not use them for sensitive work.",
-            style = look.body, color = look.soft,
-        )
-        Spacer(Modifier.height(12.dp))
-        Spacer(Modifier.height(16.dp))
         ProxyCard(look) {
-            Text(
-                if (fa) "کانال تلگرام مبدأ پروکسی‌ها" else "Source Telegram channel",
-                style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                if (fa) "کانال عمومی (Public)" else "Public channel",
-                style = look.body.copy(fontSize = 12.5.sp), color = look.accent,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = channel, onValueChange = { channel = it },
-                    placeholder = { Text(if (fa) "آیدی کانال تلگرام" else "Telegram channel id") },
-                    singleLine = true, modifier = Modifier.weight(1f).seated(),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
-                Spacer(Modifier.width(10.dp))
-                Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.heightIn(min = 52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
-                    Text(if (loading) "…" else if (fa) "دریافت" else "Fetch")
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(if (fa) "کانال‌های پیشنهادی:" else "Suggested channels:", style = look.body.copy(fontSize = 12.5.sp), color = look.soft)
-            Spacer(Modifier.height(6.dp))
-            // Roya/Vc44: one even row — equal-width chips, no lone second
-            // row and no empty space beside TelMTProto.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TelegramProxy.suggestedChannels.forEach { suggested ->
-                    val selected = TelegramProxy.cleanChannelId(channel) == suggested
-                    Box(
-                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(999.dp))
-                            .background(if (selected) look.accent else look.fill)
-                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(999.dp))
-                            .clickable { channel = suggested }
-                            .padding(horizontal = 4.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            "@$suggested",
-                            style = look.body.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                            color = if (selected) look.onAccent else look.text,
-                            maxLines = 1, softWrap = false,
-                        )
-                    }
-                }
+            Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                Text(if (loading) "…" else if (fa) "دریافت" else "Fetch")
             }
         }
 
@@ -225,8 +172,8 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
             }
             fetched && proxies.isEmpty() -> ProxyCard(look) {
                 Text(
-                    if (fa) "در این کانال پروکسی آماده‌ای پیدا نشد. یک کانال پیشنهادی دیگر را امتحان کنید."
-                    else "No ready proxies found in this channel. Try another suggested channel.",
+                    if (fa) "پروکسی آماده‌ای پیدا نشد."
+                    else "No ready proxies found.",
                     color = look.text, style = look.body,
                 )
             }
@@ -238,20 +185,10 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     Button(onClick = { fetch() }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "تلاش دوباره" else "Retry") }
                 }
                 ProxyCard(look) {
-                    sourceLabel?.let { label ->
-                        Text(label, style = look.body.copy(fontSize = 12.5.sp), color = look.accent)
-                        Spacer(Modifier.height(6.dp))
-                    }
                     Text(
                         if (fa) "${proxies.size} پروکسی آماده اتصال" + if (testing) "؛ در حال تست پینگ…" else "؛ $alive تا جواب دادند"
                         else "${proxies.size} proxies ready" + if (testing) "; testing ping…" else "; $alive answered",
                         style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        if (fa) "پروکسی‌ها مستقیماً با پروتکل MTProto و استتار TLS باز می‌شوند. با زدن «اتصال در تلگرام» اپلیکیشن تلگرام باز شده و پروکسی بلافاصله اضافه می‌شود."
-                        else "Proxies open directly over MTProto with TLS camouflage. Connect in Telegram opens Telegram and adds the proxy at once.",
-                        style = look.body.copy(fontSize = 13.sp, lineHeight = 20.sp), color = look.soft,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -331,13 +268,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     }
                 }
             }
-            else -> ProxyCard(look) {
-                Text(
-                    if (fa) "کانال را انتخاب کنید و «دریافت» را بزنید تا پروکسی‌های آماده با پینگ واقعی بیایند."
-                    else "Pick a channel and tap Fetch to get ready proxies with real ping.",
-                    color = look.text, style = look.body,
-                )
-            }
+            else -> Unit
         }
         Spacer(Modifier.height(16.dp))
     }
