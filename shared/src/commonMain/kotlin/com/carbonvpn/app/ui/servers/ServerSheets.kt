@@ -286,24 +286,30 @@ internal fun AddServerSheet(
                         com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
                         label = "add-category",
                     )
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 22.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                role = Role.Button,
-                            ) { openCategory = if (openCategory == key) null else key }
-                            .padding(end = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(title) }
-                        Icon(
-                            GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
-                            modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
-                        )
-                    }
-                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
-                        Group(look) { items.forEach { OptionEntry(it) } }
+                    // vc59: each category is its own seated app card; tapping
+                    // its header opens the options inside this same card.
+                    // openCategory keeps only one card open at a time.
+                    Spacer(Modifier.height(16.dp))
+                    Group(look) {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    role = Role.Button,
+                                ) { openCategory = if (openCategory == key) null else key }
+                                .padding(vertical = 14.dp, end = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(title) }
+                            Icon(
+                                GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
+                                modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
+                            )
+                        }
+                        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
+                            Column { items.forEach { OptionEntry(it) } }
+                        }
                     }
                 }
             }
@@ -419,6 +425,8 @@ internal fun ServerListSheet(
                         }
                         Text(
                             text,
+                            // vc59: menu text uses the Android system font.
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (danger) dangerColor else textColor,
