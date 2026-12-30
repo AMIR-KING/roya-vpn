@@ -29,54 +29,16 @@ import kotlin.math.abs
 fun screenTransition(
     style: ScreenTransition,
     forward: Boolean,
-
     direction: Int = 1,
-
     reduceMotion: Boolean = false,
 ): ContentTransform {
-    if (reduceMotion) return fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+    // Roya vc54 white-blink fix: NO fade/alpha anywhere. Both pages
+    // slide horizontally together, 250ms, full width, no gap — the
+    // opaque page background is never exposed mid-transition.
     val sign = (if (forward) 1 else -1) * direction
-    return when (style) {
-        ScreenTransition.Fade -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
-
-        ScreenTransition.Slide ->
-            (slideInHorizontally(tween(220)) { w -> sign * w / 3 } + fadeIn(tween(180))) togetherWith
-                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
-
-        ScreenTransition.Push ->
-            (slideInHorizontally(tween(220)) { w -> sign * w } + fadeIn(tween(180))) togetherWith
-                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
-
-        ScreenTransition.Depth -> if (forward) {
-            (scaleIn(tween(220), initialScale = 0.88f) + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 1.12f) + fadeOut(tween(90)))
-        } else {
-            (scaleIn(tween(220), initialScale = 1.12f) + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 0.88f) + fadeOut(tween(90)))
-        }
-
-        ScreenTransition.Elastic ->
-            (
-                slideInVertically(
-                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-                ) { h -> h / 8 } +
-                    scaleIn(
-                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-                        initialScale = 0.9f,
-                    ) + fadeIn(tween(180))
-                ) togetherWith
-                (scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(160)))
-
-        ScreenTransition.Curtain -> if (forward) {
-            (slideInVertically(tween(220)) { h -> h / 2 } + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 0.94f) + fadeOut(tween(90)))
-        } else {
-            (scaleIn(tween(220), initialScale = 0.94f) + fadeIn(tween(180))) togetherWith
-                (slideOutVertically(tween(220)) { h -> h / 2 } + fadeOut(tween(90)))
-        }
-
-        ScreenTransition.Flip -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
-    }
+    val ms = if (reduceMotion) 0 else 250
+    return slideInHorizontally(tween(ms)) { w -> sign * w } togetherWith
+        slideOutHorizontally(tween(ms)) { w -> -sign * w }
 }
 
 @Composable
@@ -85,28 +47,7 @@ fun AnimatedVisibilityScope.transitionDecoration(
     forward: Boolean,
     direction: Int = 1,
     reduceMotion: Boolean = false,
-): Modifier {
-    if (style != ScreenTransition.Flip || reduceMotion) return Modifier
-    val sign = (if (forward) 1 else -1) * direction
-    val angle by transition.animateFloat(
-        transitionSpec = { tween(360) },
-        label = "flip-angle",
-    ) { state ->
-        when (state) {
-            EnterExitState.PreEnter -> 78f * sign
-            EnterExitState.Visible -> 0f
-            EnterExitState.PostExit -> -78f * sign
-        }
-    }
-    return Modifier.graphicsLayer {
-        rotationY = angle
-
-        cameraDistance = 14f * density
-        transformOrigin = TransformOrigin(if (sign > 0) 0.15f else 0.85f, 0.5f)
-
-        alpha = 1f - (abs(angle) / 110f)
-    }
-}
+): Modifier = Modifier
 
 @Composable
 fun layoutSign(): Int = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1

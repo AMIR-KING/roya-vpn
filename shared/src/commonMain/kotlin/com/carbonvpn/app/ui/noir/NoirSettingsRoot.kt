@@ -497,6 +497,6 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        NoirSettingsGo()
+        NoirSettingsChevron()
     }
 }

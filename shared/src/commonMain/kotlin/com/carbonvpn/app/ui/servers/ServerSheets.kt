@@ -397,7 +397,7 @@ private fun Entry(
     why: String,
     enabled: Boolean = true,
     pill: String? = null,
-    end: @Composable () -> Unit = { com.carbonvpn.app.ui.designsystem.SeatedChevron() },
+    end: @Composable () -> Unit = { Icon(GlassIcons.ChevronRight, null, tint = Noir.colors.text3, modifier = Modifier.size(14.dp)) },
     onClick: () -> Unit,
 ) {
     NoirSettingsLine(

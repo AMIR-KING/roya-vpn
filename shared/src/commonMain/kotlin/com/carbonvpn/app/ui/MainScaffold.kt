@@ -1,5 +1,6 @@
 package com.carbonvpn.app.ui
 
+import androidx.compose.foundation.background
 import com.carbonvpn.app.ui.platform.BackHandler
 import com.carbonvpn.app.ui.home.HomeFabCluster
 import androidx.compose.animation.AnimatedContent
@@ -335,7 +336,7 @@ fun MainScaffold(
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
-            Box(decoration) {
+            Box(decoration.then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background))) {
             when (dest) {
                 TopDestination.Home -> {
                   // Carbon's own servers read here as they do in the list.

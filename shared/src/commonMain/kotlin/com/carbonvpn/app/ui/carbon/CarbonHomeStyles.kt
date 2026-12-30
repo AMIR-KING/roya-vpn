@@ -382,7 +382,7 @@ private fun EasyHome(
             Spacer(Modifier.width(14.dp))
             Text(active?.name ?: labels.noServer, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            com.carbonvpn.app.ui.designsystem.SeatedChevron()
+            Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
         }
         Row(
             Modifier.fillMaxWidth().tourTarget(TourTargets.TRAFFIC).clip(RoundedCornerShape(26.dp)).background(c.blue.container).padding(18.dp),

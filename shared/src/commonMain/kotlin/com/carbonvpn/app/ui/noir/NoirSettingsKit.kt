@@ -399,7 +399,7 @@ internal fun Modifier.noirSettingsClick(enabled: Boolean = true, role: Role = Ro
 
 @Composable
 internal fun NoirSettingsChevron(tint: Color = Noir.colors.text3) {
-    com.carbonvpn.app.ui.designsystem.SeatedChevron()
+    Icon(GlassIcons.ChevronRight, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
 }
 
 /** The round arrow of the cards that open something. */

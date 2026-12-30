@@ -210,7 +210,7 @@ fun SettingsScreen(
         direction = sign,
         reduceMotion = settings.reduceMotion,
     )
-    androidx.compose.foundation.layout.Box(decoration) {
+    androidx.compose.foundation.layout.Box(decoration.then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background))) {
     val artTransition = remember(sharedScope, visibilityScope) { ArtTransition(sharedScope, visibilityScope) }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalArtTransition provides artTransition.takeUnless { settings.reduceMotion },
