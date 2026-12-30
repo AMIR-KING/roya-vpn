@@ -148,7 +148,9 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        ProxyCard(look) {
+        // While fetching, only the loading card below is visible; the
+        // top fetch/input card is hidden completely and restored after.
+        if (!loading) ProxyCard(look) {
             Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(if (loading) "…" else if (fa) "دریافت" else "Fetch")
             }
