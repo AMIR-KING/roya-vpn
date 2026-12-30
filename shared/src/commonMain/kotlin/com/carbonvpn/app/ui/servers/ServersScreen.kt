@@ -484,11 +484,12 @@ fun ServersScreen(
     var showProxySystem by remember { mutableStateOf(false) }
     var showWindscribe by remember { mutableStateOf(false) }
     var showProton by remember { mutableStateOf(false) }
+    var showUrnetwork by remember { mutableStateOf(false) }
     // Back from any Add Server page returns to Add Server (Amir 2026-12-28).
     val anyAddPageOpen = showManual || showCustomJson || showPsiphon || simpleEngine != null ||
         showDnsTunnel || showMasterDns || showOpenConnect || showIkev2 || showSsh ||
         showProxyChain || showCrossChain ||
-        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showWindscribe || showProton || showSubs
+        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showWindscribe || showProton || showUrnetwork || showSubs
     // System/predictive back: option -> Add Server -> Servers, one step
     // each, Add list scroll preserved (sheet stays composed underneath).
     com.carbonvpn.app.ui.platform.BackHandler(enabled = anyAddPageOpen || showAddSheet) {
@@ -497,7 +498,7 @@ fun ServersScreen(
             simpleEngine = null; showDnsTunnel = false; showMasterDns = false
             showOpenConnect = false; showIkev2 = false; showSsh = false
             showProxyChain = false; showCrossChain = false; showGeph = false
-            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showWindscribe = false; showProton = false; showSubs = false
+            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showWindscribe = false; showProton = false; showUrnetwork = false; showSubs = false
             com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer gesture back option>Add")
         } else {
             returnToAdd = false; showAddSheet = false
@@ -2007,6 +2008,9 @@ fun ServersScreen(
     if (showProton) {
         ProtonPage(repository = repository, onDismiss = { showProton = false }, onSaved = { showProton = false; savedToServers() })
     }
+    if (showUrnetwork) {
+        UrnetworkPage(repository = repository, onDismiss = { showUrnetwork = false }, onSaved = { showUrnetwork = false; savedToServers() })
+    }
 
 
     if (showGeph) {
@@ -2530,6 +2534,7 @@ fun ServersScreen(
             onProxySystem = { openAddOption { showProxySystem = true } },
             onWindscribe = { openAddOption { showWindscribe = true } },
             onProton = { openAddOption { showProton = true } },
+            onUrnetwork = { openAddOption { showUrnetwork = true } },
             onLantern = { openAddOption { simpleEngine = "lantern" } },
             onGeph = {
                 openAddOption {
