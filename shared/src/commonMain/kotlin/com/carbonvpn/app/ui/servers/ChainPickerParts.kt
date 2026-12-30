@@ -43,7 +43,35 @@ internal val VpnProfile.chainEngine: ChainEngine
 internal fun List<VpnProfile>.filterByChainQuery(query: String): List<VpnProfile> {
     val q = query.trim()
     if (q.isEmpty()) return this
-    return filter { it.name.contains(q, ignoreCase = true) || it.address.contains(q, ignoreCase = true) }
+    return filter {
+        it.name.contains(q, ignoreCase = true) ||
+            it.address.contains(q, ignoreCase = true) ||
+            it.protocol.contains(q, ignoreCase = true) ||
+            it.transportLabel.contains(q, ignoreCase = true) ||
+            (it.countryCode?.contains(q, ignoreCase = true) == true)
+    }
+}
+
+/** Same server imported twice (same protocol + address + port) shows once. */
+internal fun VpnProfile.chainDupKey(): String =
+    "${protocol.lowercase()}|${address.lowercase()}|$port"
+
+internal fun List<VpnProfile>.dedupedForChain(): List<VpnProfile> =
+    distinctBy { it.chainDupKey() }
+
+internal fun List<VpnProfile>.chainDuplicateKeys(): Set<String> =
+    groupBy { it.chainDupKey() }.filterValues { it.size > 1 }.keys
+
+/** A name that carries the same flag twice (e.g. two Iran flags) shows it once. */
+internal fun chainDisplayName(name: String): String {
+    var out = name.trim()
+    // Regional-indicator pairs are flag emoji; collapse exact repeats at the start.
+    while (out.length >= 8) {
+        val first = out.substring(0, 4)
+        val rest = out.substring(4).trimStart()
+        if (rest.startsWith(first)) out = first + " " + rest.substring(4).trimStart() else break
+    }
+    return out
 }
 
 @Composable
@@ -89,6 +117,7 @@ internal fun ChainCandidateRow(
     leading: String,
     picked: Boolean,
     onClick: () -> Unit,
+    duplicate: Boolean = false,
 ) {
     Surface(
         onClick = onClick,
@@ -98,20 +127,24 @@ internal fun ChainCandidateRow(
         modifier = Modifier.fillMaxWidth(),
     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(leading, style = MaterialTheme.typography.titleMedium)
             Column(Modifier.weight(1f)) {
                 Text(
-                    profile.name,
+                    chainDisplayName(profile.name),
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${profile.transportLabel}  ·  ${profile.address}",
+                    "${profile.transportLabel}  ·  ${profile.address}" +
+                        (profile.countryCode?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: "") +
+                        if (duplicate) {
+                            if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "  ·  تکراری" else "  ·  duplicate"
+                        } else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -121,7 +154,7 @@ internal fun ChainCandidateRow(
 
             profile.lastPingMs?.let { ms ->
                 Text(
-                    stringResource(Res.string.chain_ping_ms, ms),
+                    "$ms ms",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -176,8 +209,10 @@ internal fun ChainCandidateColumn(
     picked: (VpnProfile) -> Boolean,
     onSelect: (VpnProfile) -> Unit,
 ) {
+    val dupKeys = options.chainDuplicateKeys()
+    val deduped = options.dedupedForChain()
     val groups = ChainEngine.entries.mapNotNull { engine ->
-        options.filter { it.chainEngine == engine }.takeIf { it.isNotEmpty() }?.let { engine to it }
+        deduped.filter { it.chainEngine == engine }.takeIf { it.isNotEmpty() }?.let { engine to it }
     }
     val showHeaders = groups.size > 1
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,6 +234,7 @@ internal fun ChainCandidateColumn(
                     leading = leading(profile),
                     picked = picked(profile),
                     onClick = { onSelect(profile) },
+                    duplicate = profile.chainDupKey() in dupKeys,
                 )
             }
         }
