@@ -52,16 +52,14 @@ fun AnimatedVisibilityScope.transitionDecoration(
     direction: Int = 1,
     reduceMotion: Boolean = false,
 ): Modifier {
-    // Root fix for shadow halo/blink on return: the whole opaque page
-    // fades in ONE ModulateAlpha layer, so card shadows/borders keep
-    // their exact shape and are never clipped or double-blended.
-    val alpha by transition.animateFloat(
-        transitionSpec = { tween(if (reduceMotion) 0 else 250) },
-        label = "page-alpha",
-    ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+    // Vc56 root fix, every page/subpage: page alpha is CONSTANT. The
+    // old 0->1 fade made every seated card shadow blink/pop on entry
+    // (Settings included) because the shadow sits outside the card.
+    // The 250ms slide animation above is unchanged; shadows/borders
+    // render at their final strength from the first frame.
     return Modifier.graphicsLayer {
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-        this.alpha = alpha
+        alpha = 1f
     }
 }
 
