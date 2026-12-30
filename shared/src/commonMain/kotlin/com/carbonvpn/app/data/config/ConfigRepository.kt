@@ -82,6 +82,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     private val prettyJson = Json { prettyPrint = true }
 
     private val writer = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+    private var masqueRepairRunning = false
     private val profileWrites = Channel<List<VpnProfile>>(Channel.CONFLATED)
     private val subscriptionWrites = Channel<List<Subscription>>(Channel.CONFLATED)
 
@@ -183,9 +184,11 @@ class ConfigRepository(private val store: KeyValueStore) {
                 (rawKey != null && profile.rawPayload().orEmpty().contains("masqueSettings") &&
                     !WarpMasque.isValidEcPrivateKey(rawKey))
         }
-        if (broken.isEmpty()) return
+        if (broken.isEmpty() || masqueRepairRunning) return
+        masqueRepairRunning = true
         LogBus.append("I/roya MASQUE: ${broken.size} profile(s) with a non-EC key, re-registering P-256")
         writer.launch {
+            try {
             runCatching { WarpMasque.register() }
                 .onSuccess { fresh ->
                     _profiles.value = _profiles.value.map { profile ->
@@ -215,6 +218,9 @@ class ConfigRepository(private val store: KeyValueStore) {
                 .onFailure {
                     LogBus.append("E/roya MASQUE re-registration failed: ${it.message}")
                 }
+            } finally {
+                masqueRepairRunning = false
+            }
         }
     }
 
@@ -245,6 +251,9 @@ class ConfigRepository(private val store: KeyValueStore) {
             if (outermost) {
                 result.onSuccess {
                     LogBus.append("I/roya import OK: $it profile(s) added (total ${_profiles.value.size})")
+                    // A just-imported MASQUE profile must be repaired in
+                    // this session too, not only on the next app start.
+                    repairBrokenMasqueProfiles()
                 }.onFailure {
                     LogBus.append("E/roya import failed: ${it.message?.lineSequence()?.firstOrNull() ?: it.toString()}")
                 }
