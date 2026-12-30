@@ -165,7 +165,7 @@ internal fun AddServerSheet(
     // slides this page away over the destination, so Servers never flashes.
     Box(Modifier.fillMaxSize().background(com.carbonvpn.app.ui.noir.Noir.colors.ground)) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(rememberScrollState()).padding(bottom = 12.dp)
+            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }).padding(bottom = 12.dp)
         ) {
             com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
                 com.carbonvpn.app.ui.noir.NoirTopBar(title = stringResource(Res.string.servers_add))

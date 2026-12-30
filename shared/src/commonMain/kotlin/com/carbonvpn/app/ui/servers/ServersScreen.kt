@@ -416,12 +416,26 @@ fun ServersScreen(
     // the destination opens FIRST underneath, then the Add Server page
     // slides+ fades away over it (250ms, right-to-left) — Servers never
     // flashes and no option jumps without animation.
+    // ONE stack Servers -> Add -> option (vc54): the Add list stays in
+    // the stack underneath; back from any option returns to it with its
+    // scroll preserved. Only a successful save goes to Servers.
     fun openAddOption(action: () -> Unit) {
-        returnToAdd = false
+        returnToAdd = true
         addExitToLeft = true
         action()
+        com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer stack Servers>Add>option")
+    }
+    fun savedToServers() {
+        returnToAdd = false
         showAddSheet = false
-        com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer open option slide250")
+        com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer save -> Servers")
+        onServerActivated()
+    }
+    fun freeSavedToServers() {
+        returnToAdd = false
+        showAddSheet = false
+        com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer save -> Servers")
+        onFreeEngineActivated()
     }
     var showManual by remember { mutableStateOf(false) }
     var manualProtocolKey by remember { mutableStateOf<String?>(null) }
@@ -476,8 +490,11 @@ fun ServersScreen(
         if (anyAddPageOpen) wasAddPageOpen = true
         else if (wasAddPageOpen) {
             wasAddPageOpen = false
-            returnToAdd = false
-            showAddSheet = false
+            if (returnToAdd) {
+                // Back (top or phone) from an option: one step to Add.
+                showAddSheet = true
+                com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer back option>Add")
+            }
         }
     }
 
@@ -612,7 +629,7 @@ fun ServersScreen(
             if (faLocale) "${com.carbonvpn.app.domain.config.CarbonBuiltIns.displayName(profile, true)} فعال شد؛ در خانه وصل کنید"
             else "${profile.name} is active; connect from Home",
         )
-        onFreeEngineActivated()
+        freeSavedToServers()
     }
     suspend fun pingEngineProfile(profile: VpnProfile): Int? {
         repository.clearPings(listOf(profile.id), persist = false)
@@ -1250,7 +1267,7 @@ fun ServersScreen(
                             com.carbonvpn.app.ui.carbon.CarbonMethodUi.open(com.carbonvpn.app.domain.config.CarbonMethods.kindOf(profile)!!)
                         } else {
                             repository.setActive(profile.id)
-                            onServerActivated()
+                            savedToServers()
                         }
                     }
                     val shareLink = runCatching { repository.shareLinkOf(profile) }.getOrNull()
@@ -1533,7 +1550,7 @@ fun ServersScreen(
                                     memberName = { id -> profiles.firstOrNull { it.id == id }?.name },
                                     onSelect = {
                                         repository.setActive(autoId)
-                                        onServerActivated()
+                                        savedToServers()
                                     },
                                     onDetails = { showAutoSheet = true },
                                     personalization = personalization,
@@ -1722,7 +1739,7 @@ fun ServersScreen(
         AetherCustomizePage(
             repository = repository,
             onDismiss = { simpleEngine = null },
-            onActivated = { onFreeEngineActivated() },
+            onActivated = { freeSavedToServers() },
         )
     } else simpleEngine?.let { engine ->
         val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
@@ -1754,7 +1771,7 @@ fun ServersScreen(
             }
             simpleEngine = null
             platform.toast(if (fa) "$title فعال شد؛ در خانه وصل کنید" else "$title is active; connect from Home")
-            onFreeEngineActivated()
+            freeSavedToServers()
         }
         EngineGuidePage(
             title = title,
@@ -1818,7 +1835,7 @@ fun ServersScreen(
                             repository.setActive((existing ?: repository.addTor("Tor")).id)
                             simpleEngine = null
                             platform.toast(if (fa) "تور با پل ${bridge.transport} فعال شد؛ در خانه وصل کنید" else "Tor with a ${bridge.transport} bridge is active; connect from Home")
-                            onFreeEngineActivated()
+                            freeSavedToServers()
                         },
                         onPingRow = { row ->
                             bridges.firstOrNull { it.line == row.id }
@@ -1889,7 +1906,7 @@ fun ServersScreen(
             if (gephSecret.isNotBlank()) repository.addGephSecret(gephSecret) else repository.addGeph(gephUser, gephPass)
             showGeph = false
             platform.toast(if (fa) "گف (Geph) فعال شد؛ در خانه وصل کنید" else "Geph is active; connect from Home")
-            onFreeEngineActivated()
+            freeSavedToServers()
         }
         EngineGuidePage(
             title = if (fa) "گف (Geph)" else "Geph",
@@ -1986,7 +2003,7 @@ fun ServersScreen(
             repository.setActive((existing ?: repository.addTor("Tor")).id)
             accountEngine = null
             platform.toast(if (fa) "WebTunnel فعال شد؛ در خانه وصل کنید" else "WebTunnel is active; connect from Home")
-            onFreeEngineActivated()
+            freeSavedToServers()
         }
         fun importAccountConfig() {
             val text = configText.trim()
@@ -2011,7 +2028,7 @@ fun ServersScreen(
                         ?.let { repository.setActive(it.id) }
                     accountEngine = null
                     platform.toast(if (fa) "$title اضافه و فعال شد؛ در خانه وصل کنید" else "$title added and active; connect from Home")
-                    onFreeEngineActivated()
+                    freeSavedToServers()
                 }
                 .onFailure { toastImportFailure(it) }
         }
@@ -2150,7 +2167,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showDnsTunnel = false
                 repository.addDnsTunnel(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2162,7 +2179,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showMasterDns = false
                 repository.addMasterDns(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2173,7 +2190,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showOpenConnect = false
                 repository.addOpenConnect(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2184,7 +2201,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showIkev2 = false
                 repository.addIkev2(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2195,7 +2212,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showSsh = false
                 repository.addSsh(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2208,7 +2225,7 @@ fun ServersScreen(
             onSave = { name, memberIds ->
                 showProxyChain = false
                 repository.addProxyChain(memberIds, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2222,7 +2239,7 @@ fun ServersScreen(
             onSave = { name, innerId, outerId ->
                 showCrossChain = false
                 repository.addCrossChain(innerId = innerId, outerId = outerId, name = name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2233,7 +2250,7 @@ fun ServersScreen(
             onSave = { name, settings ->
                 showPsiphon = false
                 repository.addPsiphon(settings, name)
-                onServerActivated()
+                savedToServers()
             },
         )
     }
@@ -2290,16 +2307,16 @@ fun ServersScreen(
     }
 
     androidx.compose.animation.AnimatedVisibility(
-        visible = showAddSheet,
+        visible = showAddSheet && !anyAddPageOpen,
         // Soft slide-up from the bottom, soft slide-down back (Amir 2026-12-29).
-        enter = androidx.compose.animation.slideInVertically(
-            animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 380f),
-            initialOffsetY = { it / 3 },
-        ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
-        exit = androidx.compose.animation.slideOutVertically(
-            animationSpec = androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            targetOffsetY = { it / 3 },
-        ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
+        enter = androidx.compose.animation.slideInHorizontally(
+            animationSpec = androidx.compose.animation.core.tween(250),
+            initialOffsetX = { it / 4 },
+        ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(250)),
+        exit = androidx.compose.animation.slideOutHorizontally(
+            animationSpec = androidx.compose.animation.core.tween(250),
+            targetOffsetX = { -it / 4 },
+        ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)),
     ) {
         AddServerSheet(
             onDismiss = { addExitToLeft = false; showAddSheet = false },
