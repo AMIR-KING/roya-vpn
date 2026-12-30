@@ -63,6 +63,8 @@ private class NoirSettingsEntry(
     val words: List<String>,
     val key: String = art.key,
     val busy: Boolean = false,
+    val dangerous: Boolean = false,
+    val dimReason: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -84,6 +86,7 @@ internal fun NoirSettingsRoot(
     onReplaySetup: (() -> Unit)?,
     onOpenVault: (() -> Unit)?,
     hasAi: Boolean,
+    onUpdate: ((AppSettings) -> AppSettings) -> Unit = {},
 ) {
     val c = Noir.colors
     val platform = LocalPlatform.current
@@ -125,7 +128,7 @@ internal fun NoirSettingsRoot(
                 add(
                     NoirSettingsEntry(
                         stringResource(Res.string.title_ui_settings),
-                        null,
+                        if (fa) "تم و زبان" else "Theme & language",
                         SettingsArts.Ui,
                         listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.title_pref_live_notif), stringResource(Res.string.settings_group_notification), stringResource(Res.string.home_design_title)),
                     ) { onOpen(SettingsPage.Ui) },
@@ -133,7 +136,7 @@ internal fun NoirSettingsRoot(
                 add(
                     NoirSettingsEntry(
                         stringResource(Res.string.nav_style_title),
-                        null,
+                        navTabsSummary(settings),
                         SettingsArts.Mode,
                         listOf(navTabsSummary(settings)),
                         key = "dock",
@@ -150,7 +153,7 @@ internal fun NoirSettingsRoot(
                 add(
                     NoirSettingsEntry(
                         stringResource(Res.string.monitor_title),
-                        null,
+                        if (settings.reduceMotion) off else on,
                         SettingsArts.Monitor,
                         listOf(stringResource(Res.string.monitor_subtitle)),
                     ) { onOpen(SettingsPage.Monitor) },
@@ -205,7 +208,7 @@ internal fun NoirSettingsRoot(
                 ) { onOpen(SettingsPage.PerApp) },
                 NoirSettingsEntry(
                     stringResource(Res.string.assets_title),
-                    null,
+                    if (fa) "قوانین و داده" else "Rules & data",
                     SettingsArts.Assets,
                     listOf(stringResource(Res.string.assets_subtitle)),
                 ) { onOpen(SettingsPage.Assets) },
@@ -217,14 +220,14 @@ internal fun NoirSettingsRoot(
             entries = listOf(
                 NoirSettingsEntry(
                     stringResource(Res.string.title_dns_protocols),
-                    null,
+                    settings.vpnDns,
                     SettingsArts.Dns,
                     listOf(stringResource(Res.string.summary_dns_protocols), "DNS"),
                 ) { onOpen(SettingsPage.DnsProtocols) },
                 // Carbon: no Tor (ZedSecure's; its cores are not shipped).
                 NoirSettingsEntry(
                     stringResource(Res.string.title_ssh_settings),
-                    null,
+                    if (fa) "تونل SSH" else "SSH tunnel",
                     SettingsArts.Ssh,
                     listOf(stringResource(Res.string.summary_ssh_settings)),
                 ) { onOpen(SettingsPage.Ssh) },
@@ -238,49 +241,56 @@ internal fun NoirSettingsRoot(
                     stringResource(Res.string.title_vpn_settings),
                     "MTU ${settings.vpnMtu}",
                     SettingsArts.Vpn,
-                    listOf(stringResource(Res.string.summary_vpn_settings), "MTU", "IPv6", "TUN"),
+                    listOf(stringResource(Res.string.summary_vpn_settings), "MTU", "IPv6", "TUN", "DNS", "بایپس", "آدرس رابط"),
+                    dangerous = true,
+                    dimReason = if (settings.runMode == RunMode.ProxyOnly) (if (fa) "در حالت پروکسی کاربرد ندارد" else "Not used in proxy mode") else null,
                 ) { onOpen(SettingsPage.Vpn) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_core_settings),
-                    null,
+                    settings.logLevel.name,
                     SettingsArts.Core,
-                    listOf(stringResource(Res.string.summary_core_settings)),
+                    listOf(stringResource(Res.string.summary_core_settings), "log", "لاگ", "sniffing", "پورت"),
+                    dangerous = true,
                 ) { onOpen(SettingsPage.Core) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_mux_settings),
                     if (settings.muxEnabled) on else off,
                     SettingsArts.Mux,
-                    listOf(stringResource(Res.string.summary_mux_settings)),
+                    listOf(stringResource(Res.string.summary_mux_settings), "mux", "xudp", "همزمانی"),
+                    dangerous = true,
                 ) { onOpen(SettingsPage.Mux) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_fragment_settings),
                     if (settings.fragmentEnabled) on else off,
                     SettingsArts.Fragment,
-                    listOf(stringResource(Res.string.summary_fragment_settings)),
+                    listOf(stringResource(Res.string.summary_fragment_settings), "fragment", "فرگمنت", "tlshello"),
+                    dangerous = true,
                 ) { onOpen(SettingsPage.Fragment) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_singbox_settings),
-                    null,
+                    if (settings.singBoxMuxEnabled) on else off,
                     SettingsArts.SingBox,
-                    listOf(stringResource(Res.string.summary_singbox_settings)),
+                    listOf(stringResource(Res.string.summary_singbox_settings), "sing-box", "utls", "fingerprint", "brutal"),
+                    dangerous = true,
                 ) { onOpen(SettingsPage.SingBox) },
                 NoirSettingsEntry(
                     com.carbonvpn.app.ui.carbon.CarbonGlobalText.current().title,
-                    null,
+                    "Mozilla",
                     SettingsArts.Global,
                     listOf(com.carbonvpn.app.ui.carbon.CarbonGlobalText.current().summary, "Mozilla", "Firefox", "Cloudflare", "Worker"),
                 ) { onOpen(SettingsPage.Global) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_observatory_settings),
-                    null,
+                    if (fa) "پینگ خودکار" else "Auto ping",
                     SettingsArts.Observatory,
                     listOf(stringResource(Res.string.summary_observatory_settings)),
                 ) { onOpen(SettingsPage.Observatory) },
                 NoirSettingsEntry(
                     stringResource(Res.string.title_advanced),
-                    null,
+                    if (fa) "پیشرفته" else "Advanced",
                     SettingsArts.Advanced,
-                    listOf(stringResource(Res.string.summary_advanced)),
+                    listOf(stringResource(Res.string.summary_advanced), "advanced", "پیشرفته", "json", "کانفیگ"),
+                    dangerous = true,
                 ) { onOpen(SettingsPage.Advanced) },
             ),
         ),
@@ -307,7 +317,7 @@ internal fun NoirSettingsRoot(
                 add(
                     NoirSettingsEntry(
                         com.carbonvpn.app.ui.carbon.CarbonShareText.current().title,
-                        null,
+                        if (settings.hotspotSharing) on else off,
                         SettingsArts.Share,
                         listOf(com.carbonvpn.app.ui.carbon.CarbonShareText.current().summary, "hotspot", "USB", "root"),
                     ) { onOpen(SettingsPage.Share) },
@@ -342,7 +352,7 @@ internal fun NoirSettingsRoot(
                 },
                 NoirSettingsEntry(
                     stringResource(Res.string.privacy_title),
-                    null,
+                    if (fa) "حریم خصوصی" else "Privacy",
                     SettingsArts.Privacy,
                     listOf(stringResource(Res.string.privacy_settings_sub)),
                 ) { onOpen(SettingsPage.Privacy) },
@@ -380,24 +390,133 @@ internal fun NoirSettingsRoot(
             modifier = Modifier.padding(horizontal = 16.dp),
             clearLabel = stringResource(Res.string.action_clear),
         )
+        var dangerTarget by remember { mutableStateOf<NoirSettingsEntry?>(null) }
+        var resetTarget by remember { mutableStateOf<Int?>(null) }
+        var openSections by remember { mutableStateOf<Set<Int>>(emptySet()) }
+        fun openEntry(entry: NoirSettingsEntry) {
+            onUpdate { s ->
+                s.copy(noir = s.noir.copy(
+                    settingsRecent = (listOf(entry.key) + s.noir.settingsRecent.filterNot { it == entry.key }).take(5),
+                ))
+            }
+            if (entry.dangerous) dangerTarget = entry else entry.onClick()
+        }
         val q = query.trim()
         if (q.isEmpty()) {
             NoirSettingsAppCard(
                 onClick = onAbout,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).noirSettingsRise(0),
             )
-            sections.forEachIndexed { i, section ->
-                val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
-                NoirSettingsGroup(section.title, modifier = rise, lineStart = 68.dp) {
-                    section.entries.forEach { NoirSettingsEntryRow(it) }
+            val allEntries = extras + sections.flatMap { it.entries }
+            val recent = settings.noir.settingsRecent.mapNotNull { key -> allEntries.firstOrNull { it.key == key } }
+            if (recent.isNotEmpty()) {
+                NoirSettingsGroup(if (fa) "اخیر" else "Recent", lineStart = 68.dp) {
+                    recent.forEach { entry -> NoirSettingsEntryRow(entry) { openEntry(entry) } }
                 }
             }
-        } else {
-            val matches = (extras + sections.flatMap { it.entries }).filter { entry ->
-                entry.title.contains(q, ignoreCase = true) ||
-                    entry.value?.contains(q, ignoreCase = true) == true ||
-                    entry.words.any { it.contains(q, ignoreCase = true) }
+            sections.forEachIndexed { i, section ->
+                val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
+                val collapsible = section.entries.size > 5
+                val open = !collapsible || i in openSections
+                Column(rise.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .then(if (collapsible) Modifier.clickable { openSections = if (open) openSections - i else openSections + i } else Modifier),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(section.title) }
+                        if (collapsible) {
+                            Text(
+                                if (open) "⌃" else "⌄",
+                                style = NoirType.body(16.sp), color = c.text2,
+                                modifier = Modifier.padding(end = 20.dp),
+                            )
+                        }
+                    }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
+                        NoirSettingsStack(Modifier.padding(horizontal = 16.dp), 68.dp) {
+                            section.entries.forEach { entry -> NoirSettingsEntryRow(entry) { openEntry(entry) } }
+                            // Per-section reset; servers are never deleted.
+                            NoirSettingsLine(
+                                title = if (fa) "بازنشانی این بخش" else "Reset this section",
+                                description = if (fa) "سرورها حذف نمی‌شوند" else "Servers are not deleted",
+                                enabled = true,
+                                modifier = Modifier.noirSettingsClick { resetTarget = i },
+                                minHeight = 52.dp,
+                            )
+                        }
+                    }
+                }
             }
+            dangerTarget?.let { entry ->
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { dangerTarget = null },
+                    title = { Text(entry.title) },
+                    text = {
+                        Text(
+                            if (fa) "این تنظیمات روی اتصال اثر می‌گذارد و مقدار اشتباه می‌تواند اتصال را خراب کند. ادامه می‌دهید؟"
+                            else "These settings affect the connection and a wrong value can break it. Continue?",
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { dangerTarget = null; entry.onClick() }) {
+                            Text(if (fa) "ادامه" else "Continue")
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { dangerTarget = null }) {
+                            Text(if (fa) "لغو" else "Cancel")
+                        }
+                    },
+                    containerColor = if (c.dark) Color(0xFF182131) else Color.White,
+                    tonalElevation = 7.dp,
+                )
+            }
+            resetTarget?.let { index ->
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { resetTarget = null },
+                    title = { Text(sections[index].title) },
+                    text = {
+                        Text(
+                            if (fa) "فقط تنظیمات این بخش به پیش‌فرض برمی‌گردد؛ سرورها و اشتراک‌ها حذف نمی‌شوند."
+                            else "Only this section returns to defaults; servers and subscriptions are not deleted.",
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = {
+                            val d = AppSettings()
+                            onUpdate { s ->
+                                when (index) {
+                                    0 -> s.copy(themeMode = d.themeMode, language = d.language, navTabs = d.navTabs, screenTransition = d.screenTransition, reduceMotion = d.reduceMotion, runMode = d.runMode)
+                                    1 -> s.copy(routingMode = d.routingMode, perAppProxyEnabled = d.perAppProxyEnabled, perAppPackages = d.perAppPackages)
+                                    2 -> s.copy(vpnDns = d.vpnDns, dnsGlobalResolverEnabled = d.dnsGlobalResolverEnabled, dnsPoolEnabled = d.dnsPoolEnabled)
+                                    3 -> s.copy(vpnMtu = d.vpnMtu, muxEnabled = d.muxEnabled, fragmentEnabled = d.fragmentEnabled, singBoxMuxEnabled = d.singBoxMuxEnabled, singBoxTlsFragment = d.singBoxTlsFragment, logLevel = d.logLevel)
+                                    4 -> s.copy(hotspotSharing = d.hotspotSharing)
+                                    else -> s
+                                }
+                            }
+                            resetTarget = null
+                        }) { Text(if (fa) "بازنشانی" else "Reset") }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { resetTarget = null }) {
+                            Text(if (fa) "لغو" else "Cancel")
+                        }
+                    },
+                    containerColor = if (c.dark) Color(0xFF182131) else Color.White,
+                    tonalElevation = 7.dp,
+                )
+            }
+        } else {
+            val matches = (extras + sections.flatMap { sec -> sec.entries.map { sec.title to it } })
+                .filter { (sectionTitle, entry) ->
+                    entry.title.contains(q, ignoreCase = true) ||
+                        sectionTitle.contains(q, ignoreCase = true) ||
+                        entry.value?.contains(q, ignoreCase = true) == true ||
+                        entry.words.any { it.contains(q, ignoreCase = true) }
+                }
+                .map { it.second }
+                .distinctBy { it.key }
             if (matches.isEmpty()) {
                 Text(
                     stringResource(Res.string.noir_settings_no_results, q),
@@ -408,7 +527,7 @@ internal fun NoirSettingsRoot(
                 )
             } else {
                 NoirSettingsGroup(title = null, lineStart = 68.dp) {
-                    matches.forEach { NoirSettingsEntryRow(it) }
+                    matches.forEach { entry -> NoirSettingsEntryRow(entry) { openEntry(entry) } }
                 }
             }
         }
@@ -422,13 +541,13 @@ internal fun NoirSettingsRoot(
 }
 
 @Composable
-private fun NoirSettingsEntryRow(entry: NoirSettingsEntry) {
+private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = entry.onClick) {
     val c = Noir.colors
     NoirSettingsLine(
         title = entry.title,
-        description = null,
-        enabled = true,
-        modifier = Modifier.noirSettingsClick(enabled = !entry.busy, onClick = entry.onClick),
+        description = entry.dimReason,
+        enabled = entry.dimReason == null,
+        modifier = Modifier.noirSettingsClick(enabled = !entry.busy, onClick = onOpen),
         leading = { NoirSettingsKeyBadge(entry.key, fallback = entry.art.icon) },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {

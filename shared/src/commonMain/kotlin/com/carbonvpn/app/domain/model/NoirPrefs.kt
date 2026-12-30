@@ -67,6 +67,8 @@ data class NoirPrefs(
     val addOptionCounts: Map<String, Int> = emptyMap(),
     val addOptionRecent: List<String> = emptyList(),
     val addOptionFavorites: Set<String> = emptySet(),
+    // vc58 Settings: recently used option keys, newest first.
+    val settingsRecent: List<String> = emptyList(),
 ) {
     val orderedBlocks: List<NoirBlock>
         get() = blocks.distinct() + NoirBlock.entries.filterNot { it in blocks }

@@ -234,6 +234,7 @@ fun SettingsScreen(
                     onReplaySetup = null,
                     onOpenVault = onOpenVault,
                     hasAi = ai != null,
+                    onUpdate = onUpdate,
                 )
             } else {
                 RootPage(
