@@ -82,11 +82,11 @@ object UrnetworkController {
                         else -> {
                             prefs.edit()
                                 .putString("jwt", result.network.byJwt)
-                                .putString("account", result.network.networkName ?: name)
+                                .putString("account", result.networkName ?: name)
                                 .putString("seed", result.seedphrase ?: "")
                                 .apply()
                             api.setByJwt(result.network.byJwt)
-                            cont.resume(JSONObject().put("account", result.network.networkName ?: name).toString())
+                            cont.resume(JSONObject().put("account", result.networkName ?: name).toString())
                         }
                     }
                 }
@@ -106,9 +106,9 @@ object UrnetworkController {
                                 IllegalStateException("ورود با عبارت بازیابی پذیرفته نشد"))
                             else -> {
                                 prefs.edit().putString("jwt", jwt).putString("seed", phrase)
-                                    .putString("account", result.network.networkName ?: "").apply()
+                                    .putString("account", result.networkName ?: "").apply()
                                 api.setByJwt(jwt)
-                                cont.resume(JSONObject().put("account", result.network.networkName ?: "").toString())
+                                cont.resume(JSONObject().put("account", result.networkName ?: "").toString())
                             }
                         }
                     }
