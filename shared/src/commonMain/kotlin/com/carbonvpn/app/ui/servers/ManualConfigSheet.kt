@@ -728,3 +728,4 @@ private fun Field(
         modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
+

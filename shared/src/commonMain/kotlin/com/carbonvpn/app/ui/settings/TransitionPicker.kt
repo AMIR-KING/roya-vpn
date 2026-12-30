@@ -184,3 +184,4 @@ fun transitionName(style: ScreenTransition): String = when (style) {
     ScreenTransition.Curtain -> stringResource(Res.string.transition_curtain)
     ScreenTransition.Flip -> stringResource(Res.string.transition_flip)
 }
+

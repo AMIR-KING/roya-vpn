@@ -275,3 +275,4 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
         Spacer(Modifier.height(16.dp))
     }
 }
+

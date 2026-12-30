@@ -1135,3 +1135,4 @@ fun SettingsPageScaffold(
         Spacer(Modifier.height(104.dp)) // clear of the dock (Amir)
     }
 }
+

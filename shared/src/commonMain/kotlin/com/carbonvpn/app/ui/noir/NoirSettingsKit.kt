@@ -1181,3 +1181,4 @@ internal fun NoirSettingsDesignPreview(modifier: Modifier = Modifier) {
         }
     }
 }
+

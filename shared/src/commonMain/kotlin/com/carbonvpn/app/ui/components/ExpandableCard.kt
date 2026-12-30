@@ -50,3 +50,4 @@ fun ExpandableCardContent(
         exit = ExpandableCardMotion.exit,
     ) { content() }
 }
+
