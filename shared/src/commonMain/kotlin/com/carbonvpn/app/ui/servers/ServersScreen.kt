@@ -1222,7 +1222,7 @@ fun ServersScreen(
                         if (filterPanel == "country") {
                             countries.forEachIndexed { index, code ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    text = code + " · " + countryName(code), icon = null, glassIcon = null,
+                                    text = code + " · " + countryName(code), icon = null, glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Globe,
                                     checked = filterCountry == code, divider = index < countries.lastIndex,
                                     onClick = {
                                         filterCountry = code; groupIndex = 0
@@ -1233,7 +1233,7 @@ fun ServersScreen(
                         } else if (filterPanel == "protocol") {
                             protocols.forEachIndexed { index, proto ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    text = proto, icon = null, glassIcon = null,
+                                    text = proto, icon = null, glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Layers,
                                     checked = filterProtocol == proto, divider = index < protocols.lastIndex,
                                     onClick = {
                                         filterProtocol = proto; groupIndex = 0
@@ -1364,6 +1364,8 @@ fun ServersScreen(
                         if (selecting) {
                             selected = if (profile.id in selected) selected - profile.id
                             else selected + profile.id
+                        } else if (profile.id == activeId && com.carbonvpn.app.core.VpnManager.status.value.state.isActive) {
+                            com.carbonvpn.app.core.VpnManager.disconnectRequest()
                         } else if (com.carbonvpn.app.domain.config.CarbonMethods.kindOf(profile) != null) {
                             com.carbonvpn.app.ui.carbon.CarbonMethodUi.open(com.carbonvpn.app.domain.config.CarbonMethods.kindOf(profile)!!)
                         } else {
@@ -2747,6 +2749,8 @@ fun ServersScreen(
             },
         containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
+}
+
 }
 
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
