@@ -440,3 +440,11 @@ The XP design
 -------------
 Its wallpaper, map, icons, windows and buttons were made for Carbon (`tools/xp_art.py` and the app's own
 code). No file, logo or picture of Microsoft Windows is used. Carbon has no tie to Microsoft or Mojang.
+Windscribe account engine (vc61): implemented for Roya VPN from the public
+behaviour of the Windscribe client API, using rasool-mrr/windbro-android
+(https://github.com/rasool-mrr/windbro-android, GPL-3.0-or-later) and
+acylicide/access as references for endpoints and the signing scheme. No
+WindBro code, UI or assets are copied or bundled. Roya VPN is AGPL-3.0
+(see LICENSE); the complete corresponding source of every release is in
+the AMIR-KING/roya-vpn repository. Windscribe is a trademark of its owner;
+this is not an official Windscribe client.
