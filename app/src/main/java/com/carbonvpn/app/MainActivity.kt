@@ -298,6 +298,12 @@ class MainActivity : ComponentActivity() {
         val peeked = runCatching { configRepository.peekLocked(bytes) }
         val meta = peeked.getOrNull()
         if (meta == null) {
+            // vc69 decryptor: other apps' locked config files, on-device.
+            val extracted = com.carbonvpn.app.domain.config.ConfigDecryptor.extract(bytes)
+            if (extracted != null) {
+                val added = runCatching { configRepository.importText(extracted).getOrThrow() }.getOrDefault(0)
+                if (added > 0) { toast("سرور استخراج و اضافه شد"); return }
+            }
             val legacy = peeked.exceptionOrNull() is com.carbonvpn.app.crypto.ZsxLegacyException
             toast(getString(if (legacy) R.string.zsx_legacy else R.string.zsx_invalid))
             return

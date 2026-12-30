@@ -319,7 +319,19 @@ fun ServersScreen(
             importArchive(picked.bytes)
             return
         }
-        val text = picked.bytes.decodeToString()
+        // vc69 decryptor: locked/special config files from other apps are
+        // opened on-device and standard configs extracted for import.
+        val decrypted = if (com.carbonvpn.app.domain.config.ConfigDecryptor.isSupportedName(picked.name)) {
+            com.carbonvpn.app.domain.config.ConfigDecryptor.extract(picked.bytes)
+        } else null
+        if (com.carbonvpn.app.domain.config.ConfigDecryptor.isSupportedName(picked.name) &&
+            picked.name.substringAfterLast('.', "").lowercase() !in setOf("conf", "json", "txt") &&
+            decrypted == null
+        ) {
+            platform.toast(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "این فایل قفل‌شده باز نشد؛ فرمتش پشتیبانی نمی‌شود یا به حساب برنامه اصلی وابسته است" else "This locked file could not be opened; its format is unsupported or bound to the original app account")
+            return
+        }
+        val text = decrypted ?: picked.bytes.decodeToString()
         if (text.isBlank()) {
             toastRes(Res.string.config_invalid)
             return

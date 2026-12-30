@@ -138,7 +138,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                 val (updated, config) = Proton.wireguardConfig(current, server) { saveSession(it) }
                 saveSession(updated)
                 val before = repository.profiles.value.map { it.id }.toSet()
-                repository.importText(config).getOrThrow()
+                repository.importText(config, "engine:proton").getOrThrow()
                 val added = repository.profiles.value.firstOrNull { it.id !in before }
                     ?: repository.profiles.value.firstOrNull { it.address == server.endpoint && it.port == 51820 }
                 if (added != null) repository.setActive(added.id)

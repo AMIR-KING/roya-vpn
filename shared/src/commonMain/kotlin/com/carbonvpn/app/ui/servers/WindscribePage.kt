@@ -3,7 +3,7 @@ package com.carbonvpn.app.ui.servers
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -103,6 +103,15 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     }
 
     LaunchedEffect(Unit) { session?.let { loadServers(it) } }
+    LaunchedEffect(captcha) {
+        if (captcha != null) {
+            kotlinx.coroutines.delay(75_000)
+            if (captcha != null && session == null && !busy) {
+                captcha = null; authToken = null; captchaSolution = null; trailX = emptyList(); trailY = emptyList()
+                signIn()
+            }
+        }
+    }
 
     fun finishSignIn() {
         busy = true; error = null
@@ -120,7 +129,13 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 platform.setWindscribeSession(acc.sessionHash)
                 account = acc
                 loadServers(acc.sessionHash)
-            }.onFailure { error = it.message }
+            }.onFailure {
+                error = it.message
+                if (it.message.orEmpty().contains("captcha", true) || it.message.orEmpty().contains("Invalid solution", true)) {
+                    captcha = null; authToken = null; captchaSolution = null; trailX = emptyList(); trailY = emptyList()
+                    busy = false; signIn(); return@launch
+                }
+            }
             busy = false
         }
     }
@@ -173,7 +188,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 val host = server.hosts.first()
                 val config = Windscribe.wireguardConfig(hash, server)
                 val before = repository.profiles.value.map { it.id }.toSet()
-                repository.importText(config).getOrThrow()
+                repository.importText(config, "engine:windscribe").getOrThrow()
                 val added = repository.profiles.value.firstOrNull { it.id !in before }
                     ?: repository.profiles.value.firstOrNull { it.address == host && it.port == 443 }
                 if (added != null) repository.setActive(added.id)
@@ -403,16 +418,16 @@ private fun WindscribeCaptcha(
             .pointerInput(captcha, boxWidthPx) {
                 if (boxWidthPx <= 0) return@pointerInput
                 val unit = boxWidthPx / 221f
-                detectDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { trailX.clear(); trailY.clear() },
                     onDragEnd = {
-                        onSolved((pieceX / scale).roundToInt(), trailX.toList(), trailY.toList())
+                        onSolved(pieceX.roundToInt(), trailX.toList(), trailY.toList())
                     },
-                ) { change, drag ->
+                ) { change, dragX ->
                     change.consume()
-                    pieceX = (pieceX + drag.x / unit).coerceIn(0f, 221f - pieceWidthUnits)
+                    pieceX = (pieceX + dragX / unit).coerceIn(0f, 221f - pieceWidthUnits)
                     trailX.add(pieceX.roundToInt())
-                    trailY.add((change.position.y / unit).roundToInt())
+                    trailY.add((captcha.top * scale).roundToInt())
                     if (trailX.size > 50) { trailX.removeAt(0); trailY.removeAt(0) }
                 }
             },
@@ -435,7 +450,7 @@ private fun WindscribeCaptcha(
             Modifier
                 .offset {
                     IntOffset(
-                        ((pieceX + 16f) * unitPx).roundToInt(),
+                        ((pieceX + pieceWidthUnits / 2f - 16f) * unitPx).roundToInt(),
                         ((bgHeightUnits + 10f) * unitPx).roundToInt(),
                     )
                 }

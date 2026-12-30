@@ -44,8 +44,8 @@ import java.security.SecureRandom
  */
 object Proton {
     private const val API = "https://vpn-api.proton.me"
-    private const val APP_VERSION = "AndroidVPN_5.10.31.0"
-    private const val UA = "ProtonVPN/5.10.31.0 (Android)"
+    private const val APP_VERSION = "AndroidVPN_5.22.38.0"
+    private const val UA = "ProtonVPN/5.22.38.0 (Android)"
 
     class ApiException(message: String) : Exception(message)
 

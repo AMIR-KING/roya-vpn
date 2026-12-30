@@ -110,3 +110,10 @@
 - Official URnetwork SDK v2026.12.30 (MPL-2.0) AAR fetched by CI from urnetwork/build, SHA-256 verified e2977a23…, go/ classes stripped, native lib renamed liburnetwork.so at build time (Gradle renameUrnetworkLib) so it coexists with zedcore libgojni.so; UrnetworkController loads it explicitly. Final APK contains both libs (119,073,808 + 84,849,608 bytes).
 - Local assembleRelease BUILD SUCCESSFUL; GitHub Actions private release v2.5.13.38-vc68 asset 200,419,060 bytes; Drive id 1Vbk7vUMu0FlCtoxgihRhY2PIGH5wJmeh; local APK 200,419,018 bytes SHA-256 94833b47…, zipalign OK, v2+v3 same key 9435e9af, package com.royavpn.android vc68.
 - Honest limit: displayed ms is API response time, not server ping (SDK exposes no server address).
+
+## vc69 — decryptor + Proton 5003 + Windscribe captcha + engine sections
+- Status: کد هست ولی تست/اتصال ندارد for all four (phone proof owed).
+- ConfigDecryptor.kt: locked formats .slip/.ehi/.dark/.hat/.npvt/.npvs/.nm/.happ/.bpf/.tls/.v2box/.zsx/.sip/.rkt + subscription/Base64/JSON; extracts standard links/WireGuard/sing-box/Xray JSON on-device, imports via ConfigRepository; account-bound/private-key files show clear error, no fake server. Share/Open With via AndroidManifest + MainActivity.offerLockedConfig fallback.
+- Proton.kt APP_VERSION AndroidVPN_5.22.38.0 (was 5.10.31.0, phone code 5003).
+- WindscribePage captcha root cause: solution sent in image pixels while trail in 221 units; now pieceX.roundToInt(), horizontal-only drag, slider aligned under piece, 75s expiry auto-refresh, fresh captcha on Invalid solution, fields preserved.
+- Engine servers tagged engine:windscribe / engine:proton (URnetwork/Geph already engineId), never in Xray subscription/manual sections.
