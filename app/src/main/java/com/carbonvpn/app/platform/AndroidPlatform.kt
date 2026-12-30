@@ -258,6 +258,34 @@ class AndroidPlatform(
     override val supportsGephRegistration: Boolean
         get() = java.io.File(context.applicationInfo.nativeLibraryDir, "libgeph.so").isFile
 
+    // Windscribe session hash only (never the password), encrypted with an
+    // Android Keystore master key, same store pattern as FoxyTokenStore.
+    private val windscribePrefs: android.content.SharedPreferences? by lazy {
+        runCatching {
+            val masterKey = androidx.security.crypto.MasterKey.Builder(context.applicationContext)
+                .setKeyScheme(androidx.security.crypto.MasterKey.KeyScheme.AES256_GCM)
+                .build()
+            androidx.security.crypto.EncryptedSharedPreferences.create(
+                context.applicationContext,
+                "roya_windscribe",
+                masterKey,
+                androidx.security.crypto.EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                androidx.security.crypto.EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }.getOrNull()
+    }
+
+    override fun windscribeSession(): String? =
+        runCatching { windscribePrefs?.getString("session", null) }.getOrNull()
+
+    override fun setWindscribeSession(value: String?) {
+        runCatching {
+            val prefs = windscribePrefs ?: return
+            if (value == null) prefs.edit().clear().apply()
+            else prefs.edit().putString("session", value).apply()
+        }
+    }
+
 
     override suspend fun registerGephAccount(onProgress: (Double) -> Unit): String =
         com.carbonvpn.core.engine.GephRegistrar(
