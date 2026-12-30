@@ -140,6 +140,7 @@ fun ConnectionInfoPill(
                             Icon(
                                 painterResource(Res.drawable.ic_sync),
                                 contentDescription = stringResource(Res.string.info_refresh),
+                        tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                             )
                         }
                         Text(

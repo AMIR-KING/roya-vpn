@@ -463,6 +463,7 @@ private fun RuleRow(
                 Icon(
                     painterResource(Res.drawable.ic_keyboard_arrow_down),
                     contentDescription = stringResource(Res.string.rule_move_down),
+                    tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                 )
             }
             IconButton(onClick = onDelete, enabled = !rule.locked, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {

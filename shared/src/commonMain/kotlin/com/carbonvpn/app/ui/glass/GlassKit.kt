@@ -223,7 +223,7 @@ fun GlassCircleButton(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     iconSize: Dp = 21.dp,
-    tint: Color = Glass.colors.label,
+    tint: Color = Color(0xFF0A84FF),
     enabled: Boolean = true,
     backdrop: Backdrop? = null,
     tilt: State<Float>? = null,
@@ -277,6 +277,7 @@ fun GlassToolIcon(
         modifier
             .glassPress(source)
             .size(44.dp)
+            .seatedCard(shape = androidx.compose.foundation.shape.CircleShape)
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },

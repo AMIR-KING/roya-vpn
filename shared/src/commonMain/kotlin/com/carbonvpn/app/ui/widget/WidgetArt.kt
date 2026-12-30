@@ -42,7 +42,7 @@ object WidgetArt {
         val image = ImageBitmap(w, h)
         CanvasDrawScope().draw(Density(density), LayoutDirection.Ltr, Canvas(image), Size(w.toFloat(), h.toFloat())) {
             val round = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(corner))) }
-            clipPath(round) { draw() }
+            draw() // full-bleed: no white edges
         }
         return image
     }
@@ -87,7 +87,7 @@ object WidgetArt {
         }
     }
 
-    /** The exit country's flag in dots, as on Noir's home; a C in the same dots while nothing is connected. */
+    /** The exit country's flag in dots, as on Noir's home; an R in the same dots while nothing is connected. */
     suspend fun flag(exit: String?, w: Int, h: Int, corner: Float, density: Float, look: Look): ImageBitmap? {
         val flags = NoirFlagData.load() ?: return null
         return picture(w, h, corner, density) {
@@ -107,8 +107,12 @@ object WidgetArt {
                 } else {
                     val m = min(size.width, size.height)
                     val px = ((x + 0.5f) * cell - size.width / 2f) / m * 1.25f; val py = ((y + 0.5f) * cell - size.height * 0.34f) / m * 1.25f
-                    val frame = px in -0.22f..0.24f && py in -0.26f..0.26f && (px < -0.1f || py < -0.15f || py > 0.15f)
-                    if (frame && !(px > 0.13f && kotlin.math.abs(py) > 0.26f - (px - 0.13f))) look.ink else look.dim.copy(alpha = 0.35f)
+                    // Dotted R (exact type): stem, bowl, middle bar, diagonal leg.
+                    val stem = px in -0.22f..-0.10f && py in -0.26f..0.26f
+                    val bowl = px in -0.22f..0.20f && (py in -0.26f..-0.15f || py in -0.04f..0.05f) ||
+                        px in 0.09f..0.20f && py in -0.26f..0.05f
+                    val leg = py in 0.05f..0.26f && px in (-0.02f + (py - 0.05f) * 0.85f)..(0.09f + (py - 0.05f) * 0.85f)
+                    if (stem || bowl || leg) look.ink else look.dim.copy(alpha = 0.35f)
                 }
                 drawCircle(color, cell * 0.4f, Offset((x + 0.5f) * cell, (y + 0.5f) * cell))
             }

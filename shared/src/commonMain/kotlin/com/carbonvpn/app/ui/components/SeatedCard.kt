@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.components
 
+import androidx.compose.ui.unit.sp
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize

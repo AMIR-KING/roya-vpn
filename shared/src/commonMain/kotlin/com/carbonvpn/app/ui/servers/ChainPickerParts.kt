@@ -62,6 +62,7 @@ internal fun ChainSearchField(
                     Icon(
                         painterResource(Res.drawable.ic_close),
                         contentDescription = stringResource(Res.string.chain_search_clear),
+                        tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                     )
                 }
             }

@@ -6,6 +6,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import androidx.compose.ui.unit.sp
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.foundation.border
@@ -978,6 +980,7 @@ fun ServersScreen(
                         Icon(
                             painterResource(Res.drawable.ic_close),
                             contentDescription = stringResource(Res.string.ping_stop),
+                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                         )
                     }
                 }
@@ -992,6 +995,7 @@ fun ServersScreen(
                             Icon(
                                 painterResource(Res.drawable.ic_sync),
                                 contentDescription = stringResource(Res.string.subs_update),
+                                tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                             )
                         }
                     }
@@ -1000,6 +1004,7 @@ fun ServersScreen(
                         Icon(
                             painterResource(Res.drawable.ic_info),
                             contentDescription = stringResource(Res.string.real_delay_note_title),
+                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                         )
                     }
                 }
@@ -1204,6 +1209,7 @@ fun ServersScreen(
                             Icon(
                                 painterResource(Res.drawable.ic_close),
                                 contentDescription = stringResource(Res.string.action_cancel),
+                                tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                             )
                         }
                     }
@@ -2829,6 +2835,7 @@ private fun ServerCard(
                     Icon(
                         painterResource(Res.drawable.ic_more_vert),
                         contentDescription = stringResource(Res.string.servers_actions),
+                        tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                     )
                 }
                 com.carbonvpn.app.ui.glass.CarbonDropdownMenu(

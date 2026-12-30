@@ -535,6 +535,7 @@ private fun CreateLockedSheet(
                                 else Res.drawable.ic_key,
                             ),
                             contentDescription = stringResource(Res.string.vault_toggle_password),
+                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                         )
                     }
                 },
