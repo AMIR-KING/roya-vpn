@@ -27,7 +27,6 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -1058,7 +1057,7 @@ fun NoirMenuItem(
         Box(
             Modifier.size(32.dp).background(
                 if (destructive) Color(0xFFFDECEA) else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
-                CircleShape,
+                androidx.compose.foundation.shape.CircleShape,
             ),
             contentAlignment = Alignment.Center,
         ) {
