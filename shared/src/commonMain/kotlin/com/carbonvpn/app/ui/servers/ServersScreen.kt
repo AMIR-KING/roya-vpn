@@ -3005,10 +3005,13 @@ private fun RawJsonSheet(
     // Roya/Vc43: with the keyboard open the weighted JSON box was squeezed
     // to a thin line (imePadding + dock padding). Hide the account card and
     // chips while typing so the box keeps a real height and Save stays put.
-    val imeBottom = WindowInsets.ime
-        .getBottom(androidx.compose.ui.platform.LocalDensity.current)
-    val keyboardOpen = imeBottom > 0
-    androidx.compose.runtime.LaunchedEffect(keyboardOpen) { if (keyboardOpen) com.carbonvpn.app.core.LogBus.append("D/Roya JSON box keyboard open, card/chips hidden") }
+    // Read only the open/closed boolean through derivedStateOf: reading
+    // the raw IME inset in composition recomposed on every keyboard
+    // animation frame (and the old log line spammed hundreds of times).
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val keyboardOpen by remember(density) {
+        androidx.compose.runtime.derivedStateOf { WindowInsets.ime.getBottom(density) > 0 }
+    }
     EnginePageShell(
         title = if (fa) "کانفیگ JSON" else "JSON config",
         subtitle = if (fa) "کانفیگ کامل Xray یا sing-box" else "A full Xray or sing-box config",
