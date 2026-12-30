@@ -31,7 +31,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -465,11 +464,10 @@ private fun SourceTab(label: String, count: Int, selected: Boolean, glass: Boole
     if (glass) {
         GlassGroupChip(label = label, count = count, selected = selected, onClick = onClick)
     } else {
-        FilterChip(
+        com.carbonvpn.app.ui.components.SeatedChip(
             selected = selected,
             onClick = onClick,
-            label = { Text(if (count > 0) "$label  $count" else label) },
-        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+            label = { Text(if (count > 0) "$label  $count" else label) },)
     }
 }
 

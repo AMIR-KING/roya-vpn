@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.heightIn
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -498,26 +497,22 @@ private fun UserAgentPicker(value: String, onChange: (String) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            com.carbonvpn.app.ui.components.SeatedChip(
                 selected = isDefault && !custom,
                 onClick = { custom = false; onChange("") },
-                label = { Text(stringResource(Res.string.subs_ua_v2rayng), maxLines = 1) },
-            border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
-            FilterChip(
+                label = { Text(stringResource(Res.string.subs_ua_v2rayng), maxLines = 1) },)
+            com.carbonvpn.app.ui.components.SeatedChip(
                 selected = isAlt && !custom,
                 onClick = { custom = false; onChange(alt) },
-                label = { Text(stringResource(Res.string.subs_ua_carbon), maxLines = 1) },
-            border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
-            FilterChip(
+                label = { Text(stringResource(Res.string.subs_ua_carbon), maxLines = 1) },)
+            com.carbonvpn.app.ui.components.SeatedChip(
                 selected = isSingBox && !custom,
                 onClick = { custom = false; onChange(singBox) },
-                label = { Text("sing-box", maxLines = 1) },
-            border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
-            FilterChip(
+                label = { Text("sing-box", maxLines = 1) },)
+            com.carbonvpn.app.ui.components.SeatedChip(
                 selected = custom,
                 onClick = { custom = true },
-                label = { Text(stringResource(Res.string.subs_ua_custom), maxLines = 1) },
-            border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+                label = { Text(stringResource(Res.string.subs_ua_custom), maxLines = 1) },)
         }
         if (custom) {
             OutlinedTextField(

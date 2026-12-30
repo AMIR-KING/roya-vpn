@@ -78,8 +78,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SheetValue
@@ -2991,24 +2989,22 @@ private fun RawJsonSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                AssistChip(
+                com.carbonvpn.app.ui.components.SeatedChip(
+                    selected = true,
                     onClick = { parsed.getOrNull()?.let { text = JsonEditor.pretty.encodeToString(it) } },
-                    enabled = parsed.isSuccess,
-                    label = { Text(stringResource(Res.string.json_format)) }, colors = AssistChipDefaults.assistChipColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), labelColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.35f), disabledLabelColor = androidx.compose.ui.graphics.Color.White), border = null,
-                elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                AssistChip(
+                    label = { Text(stringResource(Res.string.json_format)) })
+                com.carbonvpn.app.ui.components.SeatedChip(
+                    selected = true,
                     onClick = { parsed.getOrNull()?.let { text = JsonEditor.json.encodeToString(it) } },
-                    enabled = parsed.isSuccess,
-                    label = { Text(stringResource(Res.string.json_minify)) }, colors = AssistChipDefaults.assistChipColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), labelColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.35f), disabledLabelColor = androidx.compose.ui.graphics.Color.White), border = null,
-                elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                AssistChip(
+                    label = { Text(stringResource(Res.string.json_minify)) })
+                com.carbonvpn.app.ui.components.SeatedChip(
+                    selected = true,
                     onClick = { platform.copyToClipboard(text) },
-                    label = { Text(stringResource(Res.string.action_copy)) }, colors = AssistChipDefaults.assistChipColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), labelColor = androidx.compose.ui.graphics.Color.White), border = null,
-                elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                AssistChip(
+                    label = { Text(stringResource(Res.string.action_copy)) })
+                com.carbonvpn.app.ui.components.SeatedChip(
+                    selected = true,
                     onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { text = it } },
-                    label = { Text(stringResource(Res.string.json_paste)) }, colors = AssistChipDefaults.assistChipColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), labelColor = androidx.compose.ui.graphics.Color.White), border = null,
-                elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
+                    label = { Text(stringResource(Res.string.json_paste)) })
             }
 
             // Amir 2026-12-29: hint stays inside the box, the error

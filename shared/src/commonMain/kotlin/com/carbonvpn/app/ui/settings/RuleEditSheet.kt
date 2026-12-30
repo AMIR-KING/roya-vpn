@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -239,13 +238,12 @@ private fun NetworkTypeField(selected: List<String>, onChange: (List<String>) ->
         ) {
             RulesetItem.NETWORK_TYPES.forEach { type ->
                 val on = type in selected
-                FilterChip(
+                com.carbonvpn.app.ui.components.SeatedChip(
                     selected = on,
                     onClick = {
                         onChange(RulesetItem.NETWORK_TYPES.filter { if (it == type) !on else it in selected })
                     },
-                    label = { Text(networkTypeLabel(type), maxLines = 1) },
-                border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+                    label = { Text(networkTypeLabel(type), maxLines = 1) },)
             }
         }
         Text(

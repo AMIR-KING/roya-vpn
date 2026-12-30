@@ -3,6 +3,7 @@ package com.carbonvpn.app.ui.components
 import androidx.compose.ui.unit.sp
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -236,3 +237,40 @@ fun ServerCountBadge(count: Int, selected: Boolean) {
         )
     }
 }
+
+/** Roya vc54: opaque seated chip (user-agent gray-blob fix). Fill is
+ *  always opaque: white / selected #E8F3FF in light, card / deep blue
+ *  in dark; text #16181D / selected #0A5FCC. One shadow+clip+fill via
+ *  seated (chip shadow ~radius14/offset5 via elevation 7). */
+@Composable
+fun SeatedChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    val fill = when {
+        selected && dark -> Color(0xFF1D3A5F)
+        selected -> Color(0xFFE8F3FF)
+        dark -> Color(0xFF182131)
+        else -> Color.White
+    }
+    val content = when {
+        selected && dark -> Color(0xFF6FB6FF)
+        selected -> Color(0xFF0A5FCC)
+        dark -> Color(0xFFF2F5FA)
+        else -> Color(0xFF16181D)
+    }
+    Box(
+        modifier
+            .seated(shape = RoundedCornerShape(50), fill = fill)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides content,
+        ) { label() }
+    }
+}
+

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -209,11 +208,10 @@ fun DnsTunnelSheet(
                     Label(Res.string.dns_tunnel_resolver_mode)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         DnsTunnelProfile.RESOLVER_MODES.forEach { (value, display) ->
-                            FilterChip(
+                            com.carbonvpn.app.ui.components.SeatedChip(
                                 selected = resolverMode == value,
                                 onClick = { resolverMode = value },
-                                label = { Text(display) },
-                            border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+                                label = { Text(display) },)
                         }
                     }
                     if (resolverMode == DnsTunnelProfile.MODE_ROUND_ROBIN) {
@@ -238,11 +236,10 @@ fun DnsTunnelSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DnsTunnelProfile.RECORD_TYPES.forEach { rt ->
-                        FilterChip(
+                        com.carbonvpn.app.ui.components.SeatedChip(
                             selected = recordType == rt,
                             onClick = { recordType = rt },
-                            label = { Text(rt.uppercase()) },
-                        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+                            label = { Text(rt.uppercase()) },)
                     }
                 }
                 run {
@@ -296,11 +293,10 @@ fun DnsTunnelSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DnsTunnelProfile.PAYLOAD_PRESETS.forEach { p ->
-                        FilterChip(
+                        com.carbonvpn.app.ui.components.SeatedChip(
                             selected = payloadSize == p,
                             onClick = { payloadSize = p },
-                            label = { Text(if (p == 0) "Full" else "$p") },
-                        border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
+                            label = { Text(if (p == 0) "Full" else "$p") },)
                     }
                 }
             }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -229,23 +228,24 @@ fun PerAppProxyScreen(
                     )
 
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = false,
                             onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) },
-                            label = { Text(stringResource(Res.string.per_app_select_all)) },
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                        AssistChip(
+                            label = { Text(stringResource(Res.string.per_app_select_all)) },)
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = false,
                             onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) },
-                            label = { Text(stringResource(Res.string.per_app_select_none)) },
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                        AssistChip(
+                            label = { Text(stringResource(Res.string.per_app_select_none)) },)
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = false,
                             onClick = {
                                 val shown = visible.map { it.packageName }.toSet()
                                 val kept = settings.perAppPackages - shown
                                 setSelection(kept + shown.filterNot { it in settings.perAppPackages })
                             },
-                            label = { Text(stringResource(Res.string.per_app_invert)) },
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                        AssistChip(
+                            label = { Text(stringResource(Res.string.per_app_invert)) },)
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = false,
                             onClick = {
                                 val parsed = platform.readClipboard().orEmpty()
                                     .split('\n', ',')
@@ -257,25 +257,24 @@ fun PerAppProxyScreen(
                                     imported = parsed.size
                                 }
                             },
-                            label = { Text(stringResource(Res.string.per_app_import)) },
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
-                        AssistChip(
+                            label = { Text(stringResource(Res.string.per_app_import)) },)
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = false,
                             onClick = {
                                 platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n"))
                                 platform.toast(exportOkMsg)
                             },
-                            label = { Text(stringResource(Res.string.per_app_export)) },
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
+                            label = { Text(stringResource(Res.string.per_app_export)) },)
                         if (platform.isComputer) {
-                            AssistChip(
+                            com.carbonvpn.app.ui.components.SeatedChip(
+                                selected = false,
                                 onClick = {
                                     scope.launch {
                                         val picked = platform.pickProgram() ?: return@launch
                                         onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) }
                                     }
                                 },
-                                label = { Text(stringResource(Res.string.per_app_add_program)) },
-                            border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
+                                label = { Text(stringResource(Res.string.per_app_add_program)) },)
                         }
                     }
 
