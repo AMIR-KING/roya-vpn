@@ -300,7 +300,14 @@ object CarbonBuiltIns {
 
     /** Localized display name for built-in Carbon and Mozilla servers; leaves user profiles unchanged. */
     fun displayName(profile: VpnProfile, fa: Boolean): String {
-        if (!fa || !isBuiltIn(profile)) return profile.name
+        // The card already shows the real flag; strip small duplicate
+        // flag emoji from the name (including a stray Iran flag).
+        val cleanName = profile.name.filterNot { ch ->
+            Character.getType(ch) == Character.SURROGATE.toInt() &&
+                ch.code in 0xD83C..0xD83C
+        }.replace(Regex("[\uDDE6-\uDDFF]"), "").trim().trim('-', '·', '|').trim()
+            .ifBlank { profile.name }
+        if (!fa || !isBuiltIn(profile)) return cleanName
         BUILTIN_NAME_FA[profile.id]?.let { return it }
         when (profile.name) {
             "Anycast (Nearest)" -> return "انی‌کست (نزدیک‌ترین)"
@@ -314,7 +321,7 @@ object CarbonBuiltIns {
                 return if (suffix != null) "$localized $suffix" else localized
             }
         }
-        return profile.name
+        return cleanName
     }
 
     /** The same for a session, which is known by its server's stored name only. */

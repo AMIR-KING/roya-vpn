@@ -7,7 +7,10 @@ object ProfileCountry {
     /** One shared flag source: only the exit-verified stored country.
      *  Never guessed from the name/address; null shows the globe. */
     fun of(profile: VpnProfile): String? =
-        profile.countryCode?.trim()?.uppercase()?.takeIf { it.length == 2 }
+        (profile.countryCode?.trim()?.uppercase()?.takeIf { it.length == 2 }
+            ?: fromFlag(profile.name))
+            // Iran is the origin here, never shown as a server flag.
+            ?.takeUnless { it == "IR" }
 
     fun fromFlag(text: String): String? {
         var i = 0

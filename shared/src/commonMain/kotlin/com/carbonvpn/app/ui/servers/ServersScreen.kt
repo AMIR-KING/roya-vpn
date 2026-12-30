@@ -1378,7 +1378,7 @@ fun ServersScreen(
                             profile = profile,
                             displayName = shownName,
                             detail = listOfNotNull(
-                                com.carbonvpn.app.domain.config.ProfileCountry.of(profile)?.uppercase(),
+                                com.carbonvpn.app.domain.config.ProfileCountry.of(profile)?.let { countryName(it) },
                                 typeLabel.takeIf { it.isNotBlank() },
                             ).joinToString(" · "),
                             country = com.carbonvpn.app.domain.config.ProfileCountry.of(profile), // Amir 2026-12-29: flag always

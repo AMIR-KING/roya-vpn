@@ -1312,10 +1312,9 @@ internal fun flagColorsOf(svg: String): List<Color> {
 
 fun noirPingLevel(ms: Int?): Int = when {
     ms == null -> -1
-    ms < 0 -> 0
-    ms <= 180 -> 4
-    ms <= 350 -> 3
-    ms <= 700 -> 2
+    ms <= 0 -> 0
+    ms <= 200 -> 4
+    ms <= 500 -> 2
     else -> 1
 }
 
@@ -1325,9 +1324,9 @@ fun noirPingColor(ms: Int?): Color {
     val c = Noir.colors
     return when (noirPingLevel(ms)) {
         -1 -> c.text3
-        4, 3 -> c.good
-        2 -> c.warn
-        else -> c.bad
+        4 -> Color(0xFF30D158)
+        2 -> Color(0xFFFF9F0A)
+        else -> Color(0xFFEF4337)
     }
 }
 

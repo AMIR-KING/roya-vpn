@@ -442,8 +442,8 @@ fun NoirServersRow(
     )
     val edge by animateColorAsState(
         when {
-            chosen -> c.chalk.copy(alpha = 0.6f)
-            active -> c.accent.copy(alpha = 0.55f)
+            live -> Color(0xFF30D158)
+            chosen || active -> Color(0xFF0A84FF)
             else -> c.line
         },
         m.tween(300),
@@ -519,12 +519,17 @@ fun NoirServersRow(
                         if (tag != null) {
                             ServersTag(text = tag, color = c.text, container = c.raised3)
                         }
-                        if (active && !prefs.rowProtocol) {
+                        if (active) {
                             ServersStateTag(live)
                         }
                     }
                     if (prefs.rowProtocol) {
-                        ServersDetailLine(detail, metrics.detail, state = active, live = live)
+                        ServersDetailLine(
+                            detail, metrics.detail,
+                            state = !active && ping != null && ping <= 0,
+                            live = false,
+                            failed = !active && ping != null && ping <= 0,
+                        )
                     }
                 }
                 if (prefs.rowSignal || prefs.rowPing) {
@@ -542,6 +547,21 @@ fun NoirServersRow(
                 if (selecting) {
                     Spacer(Modifier.width(6.dp))
                 } else {
+                    if (!active) {
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape)
+                                .background(Color(0xFF0A84FF).copy(alpha = 0.12f))
+                                .clickable(role = Role.Button, onClick = onClick),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                GlassIcons.Bolt,
+                                contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "اتصال" else "Connect",
+                                tint = Color(0xFF0A84FF),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                     ServersChevron(open) {
                         haptics.tick()
                         onExpandedChange(!expanded)
@@ -893,29 +913,37 @@ private fun ServersTag(
 }
 
 @Composable
-private fun ServersStateTag(live: Boolean) {
-    val c = Noir.colors
+private fun ServersStateTag(live: Boolean, failed: Boolean = false) {
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
     ServersTag(
-        text = stringResource(if (live) Res.string.noir_servers_badge_live else Res.string.noir_servers_badge_selected),
-        color = if (live) c.onAccent else c.text,
-        container = if (live) c.accent else c.raised3,
+        text = when {
+            failed -> if (fa) "ناموفق" else "Failed"
+            live -> stringResource(Res.string.noir_servers_badge_live)
+            else -> stringResource(Res.string.noir_servers_badge_selected)
+        },
+        color = Color.White,
+        container = when {
+            failed -> Color(0xFFEF4337)
+            live -> Color(0xFF30D158)
+            else -> Color(0xFF0A84FF)
+        },
     )
 }
 
 @Composable
-private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, live: Boolean) {
+private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, live: Boolean, failed: Boolean = false) {
     val c = Noir.colors
     val singBox = detail.endsWith(NoirServersSingBox)
     val plain = if (singBox) detail.removeSuffix(NoirServersSingBox) else detail
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (state) {
-            ServersStateTag(live)
+            ServersStateTag(live, failed = failed)
         }
         Text(
             plain,
             style = NoirType.body(size),
             color = c.text2,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
@@ -1108,6 +1136,8 @@ private fun ServersDetails(
         add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
         add(NoirServersTool(GlassIcons.Trash, Res.string.action_delete, onDelete, danger = true))
     }
+    val platform = LocalPlatform.current
+    val faDetails = androidx.compose.ui.text.intl.Locale.current.language == "fa"
     val tech = if (profile.isCustom) {
         stringResource(Res.string.servers_custom_config)
     } else {
@@ -1121,8 +1151,21 @@ private fun ServersDetails(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            serversEndpoint(profile)?.let { ServersInfo(ltrIsolate(it), GlassIcons.Globe) }
-            ServersInfo(NoirType.caps(tech), GlassIcons.Layers, mono = Noir.latin)
+            serversEndpoint(profile)?.let { endpoint ->
+                Box(Modifier.clickable(role = Role.Button) { platform.copyToClipboard(endpoint) }) {
+                    ServersInfo(ltrIsolate(endpoint), GlassIcons.Copy)
+                }
+            }
+            com.carbonvpn.app.domain.config.ProfileCountry.of(profile)?.let { code ->
+                ServersInfo(
+                    runCatching {
+                        java.util.Locale.Builder().setRegion(code).build()
+                            .getDisplayCountry(java.util.Locale.getDefault())
+                    }.getOrNull()?.takeIf { it.isNotBlank() } ?: code,
+                    GlassIcons.Globe, mono = false,
+                )
+            }
+            ServersInfo(tech, GlassIcons.Layers, mono = false)
             if (subscription != null) {
                 ServersInfo(subscription, GlassIcons.Subscriptions, mono = false)
             }
@@ -1134,17 +1177,21 @@ private fun ServersDetails(
                     mono = ping > 0,
                 )
             }
+            if (profile.bytesDown > 0 || profile.bytesUp > 0) {
+                ServersInfo(
+                    text = (if (faDetails) "آخرین اتصال · " else "Last connect · ") +
+                        ltrIsolate(formatBytes(profile.bytesDown + profile.bytesUp)),
+                    icon = GlassIcons.Check, mono = false,
+                )
+            }
         }
         ServersUse(active, connection) {
             haptics.confirm()
             onUse()
         }
-        tools.chunked(4).forEachIndexed { r, line ->
-            Row(Modifier.fillMaxWidth()) {
-                line.forEachIndexed { i, tool ->
-                    ServersToolCell(tool, r * 4 + i, Modifier.weight(1f))
-                }
-                repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
+        Row(Modifier.fillMaxWidth()) {
+            tools.forEachIndexed { i, tool ->
+                ServersToolCell(tool, i, Modifier.weight(1f))
             }
         }
     }

@@ -526,7 +526,7 @@ fun RoyaFlag(
             )
         } else {
             Text(
-                (fallback ?: code ?: "··").take(3),
+                (fallback ?: code ?: "🌐").take(3),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = (size.value * 0.32f).sp, fontWeight = FontWeight.Bold),
                 color = content,
                 maxLines = 1,
