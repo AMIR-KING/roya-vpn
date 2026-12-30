@@ -806,9 +806,11 @@ private fun ServerLine(
             .fillMaxWidth()
             .heightIn(min = ServerLineHeight)
             .noirPress(interaction, 0.98f)
-            .clip(NoirShapes.row())
-                        .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            // Vc56: selected server is its own seated card, same as
+            // download/upload; whole card tappable, edges aligned.
+            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
