@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -161,7 +162,7 @@ fun <T> GlassListRow(
     onSelected: (T) -> Unit,
 ) {
     val c = Glass.colors
-    var open by remember(title) { mutableStateOf(false) }
+    val open = com.carbonvpn.app.ui.components.ExpandableSelectState.openKey == "glass:$title"
     val current = options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()
     Column(Modifier.fillMaxWidth()) {
         GlassRow(
@@ -171,29 +172,29 @@ fun <T> GlassListRow(
             trailing = {
                 Icon(GlassIcons.UpDown, contentDescription = null, tint = c.label2, modifier = Modifier.size(width = 13.dp, height = 16.dp))
             },
-            onClick = { if (enabled) open = !open },
+            onClick = { if (enabled) com.carbonvpn.app.ui.components.ExpandableSelectState.openKey = if (open) null else "glass:$title" },
         )
         // Accordion inside the same card (Amir vc56), clipped to its
         // animated bounds so it never overlaps or jumps over rows below.
         androidx.compose.animation.AnimatedVisibility(
             visible = open && enabled,
             enter = androidx.compose.animation.expandVertically(
-                animationSpec = androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                animationSpec = androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 clip = true,
-            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)),
+            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(250)),
             exit = androidx.compose.animation.shrinkVertically(
-                animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                animationSpec = androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 clip = true,
-            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
+            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)),
         ) {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 320.dp)
-                    .androidx.compose.foundation.verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 options.forEachIndexed { index, (value, label) ->
                     CarbonMenuItem(label, null, null, onClick = {
-                        open = false
+                        com.carbonvpn.app.ui.components.ExpandableSelectState.openKey = null
                         onSelected(value)
                     }, checked = value == selected, divider = index < options.lastIndex)
                 }
