@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.36/vc66** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.38/vc68** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -48,7 +48,7 @@
 | نوتیفیکیشن موتور واقعی | کد هست ولی تست/اتصال ندارد | `core/VpnNotifications.kt` | vc63؛ موتور واقعی یا خالی، هرگز Roya؛ اثبات گوشی لازم |
 | انتخاب برنامه‌ها (per-app) | کد هست ولی تست/اتصال ندارد | صفحه انتخاب برنامه‌ها | vc62/vc63 جمع‌وجور و مات ادعا شد؛ اثبات گوشی لازم |
 | داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
-| URnetwork SDK رسمی | اصلاً پیاده نشده | — | اجازه دانلود SDK داده شد، AAR بررسی شد؛ TUN/IoLoop و حساب فوری مرحله جدا می‌خواهد |
+| URnetwork SDK رسمی | کد هست ولی تست/اتصال ندارد | `UrnetworkController.handle/startTunnel`، `UrnetworkPage`، `CarbonVpnService.startUrnetwork` | vc68؛ SDK رسمی MPL-2.0 v2026.12.30، حساب مهمان/سهمیه/موقعیت‌ها/TUN IoLoop؛ اثبات گوشی لازم؛ پینگ سرور در SDK نیست، تأخیر API نمایش داده می‌شود |
 | Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/servers/wireguardConfig`، `ProtonPage` | vc67؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
 | armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
@@ -95,3 +95,7 @@
 - URnetwork: Blocked / متوقف، بدون کد جعلی.
 
 - vc67 build: GitHub Actions 52831664816 موفق (BUILD SUCCESSFUL)، کامیت `9335506b`، APK ‏174,665,241 بایت، SHA-256 با `c3e4bd70`، zipalign سالم، v2+v3 همان کلید `9435e9af`، نشانگرهای Proton داخل dex نهایی. اثبات گوشی لازم: ورود SRP/2FA، سرور رایگان، ترافیک واقعی WireGuard.
+
+## Verification 2026-12-31 00:05 Tehran
+- Workspace source verified vc67 / 2.5.13.37; vc66 DNS/connectivity/MASQUE fallback + Windscribe WireGuard + Proton SRP code present (see HANDOFF.md).
+- Build successful via GitHub Actions; APK SHA re-verified. Phone traffic proof still owed for Proton/MASQUE/Windscribe; statuses unchanged.
