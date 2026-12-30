@@ -758,20 +758,21 @@ private fun NoirIconButtonImpl(
     enabled: Boolean,
     onLongClick: (() -> Unit)?,
 ) {
-    // vc54 root fix: the old impl hardcoded a white icon and ignored
-    // tint/container, so info/up/down/folder/close on transparent or
-    // pale raised circles were white-on-white in light mode. Every
-    // round icon button now renders through the one shared
-    // SeatedIconButton (blue circle, white icon); size/position kept.
+    // vc61 root fix: tint/container were ignored here, so the multi-select
+    // folder (filled yellow) and trash (filled red) rendered blue/white.
+    // The one shared SeatedIconButton now receives the real fill + icon
+    // tint; defaults stay blue circle / white icon.
     SeatedIconButton(
         painter = painter,
         label = label,
         onClick = onClick,
         modifier = modifier,
         size = size,
-        iconSize = 22.dp,
+        iconSize = iconSize,
         enabled = enabled,
         onLongClick = onLongClick,
+        fill = container,
+        iconTint = tint,
     )
 }
 
