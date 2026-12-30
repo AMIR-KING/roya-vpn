@@ -448,3 +448,5 @@ WindBro code, UI or assets are copied or bundled. Roya VPN is AGPL-3.0
 (see LICENSE); the complete corresponding source of every release is in
 the AMIR-KING/roya-vpn repository. Windscribe is a trademark of its owner;
 this is not an official Windscribe client.
+
+URnetwork SDK (com.bringyour.sdk) v2026.12.30, Mozilla Public License 2.0, https://github.com/urnetwork/sdk
