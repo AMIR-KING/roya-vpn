@@ -166,7 +166,7 @@ abstract class CarbonPictureWidget : AppWidgetProvider() {
             // Two pixels to a unit are plenty here and keep the picture small enough to hand over.
             val scale = minOf(density, 2f)
             val w = (wdp * scale).toInt().coerceIn(80, 1100); val h = (hdp * scale).toInt().coerceIn(60, 900)
-            val corner = (if (Build.VERSION.SDK_INT >= 31) ctx.resources.getDimension(android.R.dimen.system_app_widget_background_radius) / density else 24f) * scale
+            val corner = 0f // vc54: bitmap square ARGB_8888; radius once via widget_background
             val look = WidgetArt.Look(Color(p.surface), Color(p.ink), Color(p.muted).copy(alpha = 0.42f), Color(p.accent))
             val base = listOf(kind.simpleName, w, h, p.surface, p.accent, p.ink, snap.state, snap.server, snap.label, snap.on, exit, settings.appDesign, settings.noir.accent)
 
