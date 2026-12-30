@@ -1831,8 +1831,13 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         putJsonObject("masqueSettings") {
             (runCatching { Json.parseToJsonElement(s.transport.xhttpExtra.orEmpty()) }.getOrNull() as? JsonObject)
                 ?.forEach { (k, v) -> if (k !in MASQUE_TYPED_KEYS) put(k, v) }
-            val masqueHost = s.transport.host?.takeIf { it.isNotBlank() }
-                ?: if (s.isWarp) sni else null
+            // vc62-masque-authority-v1: for WARP the CONNECT-IP authority
+            // is Cloudflare's own default (cloudflareaccess.com); forcing
+            // host=consumer-masque... (the TLS SNI) made the edge accept
+            // TLS then never answer CONNECT-IP (timeout, no activity).
+            // SNI stays consumer-masque.cloudflareclient.com, endpoint
+            // IP/port/ALPN and enrolled keys/addresses are unchanged.
+            val masqueHost = s.transport.host?.takeIf { it.isNotBlank() && !s.isWarp }
             masqueHost?.let { put("host", it) }
             s.transport.path?.takeIf { it.isNotBlank() }?.let { put("path", it) }
             masqueHeaders(s.transport.headers)?.let { put("headers", it) }

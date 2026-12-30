@@ -222,15 +222,20 @@ fun SubscriptionsPanel(
             Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (more) null else "more" }
             Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (groupOpen) null else "group" }
         }
+        // vc62-subscription-expand-v1: real in-flow height (below moves
+        // simultaneously, one panel open), shadow room inside the clip
+        // bounds so it never blinks/clips, server-card animation.
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = more) {
-            Column(Modifier.fillMaxWidth().seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp).seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
                 UserAgentPicker(userAgent) { userAgent = it }
             }
         }
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
-            NewGroupForm(look) { repository.addGroup(it); openPanel = null }
+            Box(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp)) {
+                NewGroupForm(look) { repository.addGroup(it); openPanel = null }
+            }
         }
 
         val links = subs.filter { it.url.isNotBlank() }

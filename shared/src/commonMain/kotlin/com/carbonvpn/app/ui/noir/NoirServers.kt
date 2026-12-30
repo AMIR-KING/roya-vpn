@@ -227,7 +227,11 @@ fun NoirServersTopBar(
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
                     size = 36.dp,
                     iconSize = 17.dp,
-                    tint = if (testing) c.accent else c.text,
+                    // vc62-lightning-visible-v1: white bolt on the blue
+                    // circle in both states (accent-on-accent vanished).
+                    tint = Color.White,
+                    container = Color(0xFF0A84FF),
+                    outline = null,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_PING)
                         .graphicsLayer {
                             // vc61-top-buttons-v1: lightning rotates while ping testing.
@@ -238,8 +242,8 @@ fun NoirServersTopBar(
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
                         modifier = Modifier.size(36.dp),
-                        color = c.accent,
-                        trackColor = c.accent.copy(alpha = 0.18f),
+                        color = Color.White,
+                        trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
                     )
                 }
