@@ -14,6 +14,9 @@ android {
             cmake {
                 arguments += "-DANDROID_PACKAGE_NAME=com.royavpn.android"
                 abiFilters("arm64-v8a")
+                // Official tunnel targets: without libwg-go.so here AGP
+                // neither builds nor packages the Go core.
+                targets("libwg-go.so", "libwg.so", "libwg-quick.so")
             }
         }
         ndk {
