@@ -176,17 +176,7 @@ fun <T> GlassListRow(
         )
         // Accordion inside the same card (Amir vc56), clipped to its
         // animated bounds so it never overlaps or jumps over rows below.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = open && enabled,
-            enter = androidx.compose.animation.expandVertically(
-                animationSpec = androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = true,
-            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(250)),
-            exit = androidx.compose.animation.shrinkVertically(
-                animationSpec = androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = true,
-            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)),
-        ) {
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open && enabled) {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 320.dp)
                     .verticalScroll(rememberScrollState())
