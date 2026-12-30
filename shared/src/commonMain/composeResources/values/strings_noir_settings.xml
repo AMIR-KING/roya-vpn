@@ -66,14 +66,6 @@
 
     <string name="noir_customize_speed">Animation speed</string>
     <string name="noir_customize_reduced_note">Reduce motion is on in Interface, so animations stay off.</string>
-    <string name="noir_customize_press">Spring press</string>
-    <string name="noir_customize_press_sub">Cards give a little when pressed</string>
-    <string name="noir_customize_press_demo">Press here</string>
-    <string name="noir_customize_tilt">Tilt</string>
-    <string name="noir_customize_tilt_sub">Cards lean toward your finger</string>
-    <string name="noir_customize_tilt_demo">Drag across</string>
-    <string name="noir_customize_rolling">Rolling numbers</string>
-    <string name="noir_customize_rolling_sub">Digits roll when they change</string>
     <string name="noir_customize_blur">Blur</string>
     <string name="noir_customize_blur_sub">Frosted glass behind the dock</string>
     <string name="noir_customize_blur_strength">Blur strength</string>

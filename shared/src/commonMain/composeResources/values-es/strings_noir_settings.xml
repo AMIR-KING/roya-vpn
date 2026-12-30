@@ -61,14 +61,6 @@
 
     <string name="noir_customize_speed">Velocidad de animación</string>
     <string name="noir_customize_reduced_note">«Reducir movimiento» está activado en Interfaz, así que las animaciones siguen apagadas.</string>
-    <string name="noir_customize_press">Pulsación elástica</string>
-    <string name="noir_customize_press_sub">Las tarjetas ceden un poco al pulsarlas</string>
-    <string name="noir_customize_press_demo">Pulsa aquí</string>
-    <string name="noir_customize_tilt">Inclinación</string>
-    <string name="noir_customize_tilt_sub">Las tarjetas se inclinan hacia tu dedo</string>
-    <string name="noir_customize_tilt_demo">Arrastra por aquí</string>
-    <string name="noir_customize_rolling">Números rodantes</string>
-    <string name="noir_customize_rolling_sub">Los dígitos ruedan al cambiar</string>
     <string name="noir_customize_blur">Desenfoque</string>
     <string name="noir_customize_blur_sub">Vidrio esmerilado detrás de la barra</string>
     <string name="noir_customize_blur_strength">Intensidad del desenfoque</string>

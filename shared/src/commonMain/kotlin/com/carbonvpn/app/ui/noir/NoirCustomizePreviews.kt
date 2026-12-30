@@ -356,28 +356,6 @@ internal fun NoirCustomizeSpeedDemo(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-internal fun NoirCustomizeRollingDemo(modifier: Modifier = Modifier) {
-    val c = Noir.colors
-    val m = Noir.motion
-    val seen = remember { NoirCustomizeSeen() }
-    val values = remember { listOf("128.4", "96.0", "312.7", "48.9") }
-    var index by remember { mutableIntStateOf(0) }
-    val live = seen.on && m.animate
-    LaunchedEffect(live) {
-        if (!live) return@LaunchedEffect
-        while (true) {
-            delay(1300L)
-            index = (index + 1) % values.size
-        }
-    }
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(modifier.seen(seen), verticalAlignment = Alignment.CenterVertically) {
-            NoirOdometer(values[index], NoirType.mono(34.sp, FontWeight.SemiBold), color = c.text)
-            Text(" MB/s", style = NoirType.mono(14.sp), color = c.text3, maxLines = 1)
-        }
-    }
-}
 
 @Composable
 private fun NoirCustomizeBackdrop(modifier: Modifier) {

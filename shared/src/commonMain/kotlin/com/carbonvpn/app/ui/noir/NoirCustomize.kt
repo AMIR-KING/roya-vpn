@@ -168,9 +168,6 @@ internal fun NoirCustomizePage(
             title = stringResource(Res.string.noir_customize_motion),
             words = listOf(
                 stringResource(Res.string.noir_customize_speed),
-                stringResource(Res.string.noir_customize_press),
-                stringResource(Res.string.noir_customize_tilt),
-                stringResource(Res.string.noir_customize_rolling),
                 stringResource(Res.string.noir_customize_blur),
                 stringResource(Res.string.noir_customize_blur_strength),
             ),
@@ -692,60 +689,6 @@ private fun NoirCustomizeMotion(p: NoirPrefs, set: NoirCustomizeSet) {
         if (!m.animate) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.noir_customize_reduced_note), style = NoirType.body(13.sp), color = c.text2)
-        }
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_press),
-            stringResource(Res.string.noir_customize_press_sub),
-            p.springPress,
-            true,
-        ) { v -> set { it.copy(springPress = v) } }
-        Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            NoirCard(
-                modifier = Modifier.fillMaxWidth(),
-                color = c.raised2,
-                outline = null,
-                onClick = { haptics.tick() },
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(stringResource(Res.string.noir_customize_press_demo), style = NoirType.label(15.sp), color = c.text)
-            }
-        }
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_tilt),
-            stringResource(Res.string.noir_customize_tilt_sub),
-            p.tilt,
-            true,
-        ) { v -> set { it.copy(tilt = v) } }
-        Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(84.dp)
-                    .noirTilt(8f)
-                    .seated(shape = NoirShapes.row(), fill = c.raised2),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(GlassIcons.Hand, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(Res.string.noir_customize_tilt_demo), style = NoirType.label(15.sp), color = c.text)
-            }
-        }
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_rolling),
-            stringResource(Res.string.noir_customize_rolling_sub),
-            p.rollingNumbers,
-            true,
-        ) { v -> set { it.copy(rollingNumbers = v) } }
-        Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-            NoirCustomizeRollingDemo()
         }
     }
     NoirSettingsStack {

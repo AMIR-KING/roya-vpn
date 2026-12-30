@@ -61,14 +61,6 @@
 
     <string name="noir_customize_speed">Скорость анимации</string>
     <string name="noir_customize_reduced_note">В разделе «Интерфейс» включено «Уменьшить анимацию», поэтому анимации выключены.</string>
-    <string name="noir_customize_press">Пружинное нажатие</string>
-    <string name="noir_customize_press_sub">Карточки слегка сжимаются при нажатии</string>
-    <string name="noir_customize_press_demo">Нажмите сюда</string>
-    <string name="noir_customize_tilt">Наклон</string>
-    <string name="noir_customize_tilt_sub">Карточки наклоняются к пальцу</string>
-    <string name="noir_customize_tilt_demo">Проведите пальцем</string>
-    <string name="noir_customize_rolling">Прокрутка цифр</string>
-    <string name="noir_customize_rolling_sub">Цифры прокручиваются при изменении</string>
     <string name="noir_customize_blur">Размытие</string>
     <string name="noir_customize_blur_sub">Матовое стекло под панелью</string>
     <string name="noir_customize_blur_strength">Сила размытия</string>

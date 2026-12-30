@@ -61,14 +61,6 @@
 
     <string name="noir_customize_speed">动画速度</string>
     <string name="noir_customize_reduced_note">界面中已开启“减弱动效”，所以动画保持关闭。</string>
-    <string name="noir_customize_press">弹性按压</string>
-    <string name="noir_customize_press_sub">按下时卡片会轻微收缩</string>
-    <string name="noir_customize_press_demo">按这里</string>
-    <string name="noir_customize_tilt">倾斜</string>
-    <string name="noir_customize_tilt_sub">卡片随手指倾斜</string>
-    <string name="noir_customize_tilt_demo">在这里拖动</string>
-    <string name="noir_customize_rolling">滚动数字</string>
-    <string name="noir_customize_rolling_sub">数字变化时滚动</string>
     <string name="noir_customize_blur">模糊</string>
     <string name="noir_customize_blur_sub">底栏后方的磨砂玻璃效果</string>
     <string name="noir_customize_blur_strength">模糊强度</string>

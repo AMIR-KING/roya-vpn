@@ -66,14 +66,6 @@
 
     <string name="noir_customize_speed">سرعت انیمیشن</string>
     <string name="noir_customize_reduced_note">«کاهش حرکت» در رابط کاربری روشن است، برای همین انیمیشن‌ها خاموش می‌مانند.</string>
-    <string name="noir_customize_press">فشردن فنری</string>
-    <string name="noir_customize_press_sub">کارت‌ها با فشردن کمی جمع می‌شوند</string>
-    <string name="noir_customize_press_demo">اینجا را فشار بده</string>
-    <string name="noir_customize_tilt">کج شدن</string>
-    <string name="noir_customize_tilt_sub">کارت‌ها به سمت انگشتت خم می‌شوند</string>
-    <string name="noir_customize_tilt_demo">انگشتت را رویش بکش</string>
-    <string name="noir_customize_rolling">اعداد چرخان</string>
-    <string name="noir_customize_rolling_sub">ارقام هنگام تغییر می‌چرخند</string>
     <string name="noir_customize_blur">محوی</string>
     <string name="noir_customize_blur_sub">شیشهٔ مات پشت داک</string>
     <string name="noir_customize_blur_strength">شدت محوی</string>
