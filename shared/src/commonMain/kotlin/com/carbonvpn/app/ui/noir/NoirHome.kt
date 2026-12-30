@@ -358,6 +358,7 @@ internal fun NoirHome(
                         .padding(horizontal = Gutter),
                 ) {
                     Header(
+                        flagColors = flagColors,
                         onTitle = onTitle,
                         onLogs = onShowLogs,
                         onDetails = openSheet,
@@ -567,6 +568,7 @@ private fun HomeMarkBadge(size: Dp) {
 
 @Composable
 private fun Header(
+    flagColors: List<androidx.compose.ui.graphics.Color> = emptyList(),
     onTitle: () -> Unit,
     onLogs: () -> Unit,
     onDetails: () -> Unit,
@@ -576,12 +578,38 @@ private fun Header(
     val c = Noir.colors
     // Carbon: just the name, in the big title type the Settings tab uses; no mark, no buttons.
     LaunchedEffect(Unit) { com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/HomeName LTR Roya VPN") }
-    Row(modifier.fillMaxWidth().height(HeaderHeight), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        // Wordmark is always LTR (Roya VPN), even in Persian RTL: Roya #111827, VPN #0A84FF, Archivo ExtraBold 44sp/800/-1.5sp.
+    // RoyaVpnTitle exact: Roya blue 30sp Medium, VPN flag colours
+    // animated 4500ms, gap 6, top 4, centred, real exit flag colours.
+    val cycle = flagColors.ifEmpty { listOf(androidx.compose.ui.graphics.Color(0xFF0A84FF)) }
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "roya-title")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = cycle.size.toFloat(),
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(4500, easing = androidx.compose.animation.core.LinearEasing),
+            androidx.compose.animation.core.RepeatMode.Restart,
+        ),
+        label = "roya-title-phase",
+    )
+    Row(
+        modifier.fillMaxWidth().height(HeaderHeight).padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
         CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-            Row(Modifier.padding(start = 4.dp).clickable(interactionSource = null, indication = null, onClick = onTitle)) {
-                Text("Roya ", style = NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = if (c.dark) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)
-                Text("VPN", style = NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
+            Row(
+                Modifier.clickable(interactionSource = null, indication = null, onClick = onTitle),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Roya", style = NoirType.hero(30.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
+                Row {
+                    "VPN".forEachIndexed { i, ch ->
+                        val idx = ((phase + i).toInt()) % cycle.size
+                        val col by androidx.compose.animation.animateColorAsState(cycle[idx], androidx.compose.animation.core.tween(4500 / cycle.size.coerceAtLeast(1)), label = "roya-vpn-$i")
+                        Text(ch.toString(), style = NoirType.hero(30.sp).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = col, maxLines = 1)
+                    }
+                }
             }
         }
     }
