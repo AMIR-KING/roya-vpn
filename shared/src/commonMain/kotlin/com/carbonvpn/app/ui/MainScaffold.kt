@@ -82,6 +82,20 @@ fun MainScaffold(
     appVersion: String = "",
 ) {
     val platform = com.carbonvpn.app.ui.platform.LocalPlatform.current
+    // Vc61 migration: colour/glow cards deleted; fixed defaults.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val n = settings.noir
+        if (n.accent != com.carbonvpn.app.domain.model.NoirAccent.Custom ||
+            n.customAccent != 0xFF0A84FFL || !n.glow || n.glowStrength != 0f || !n.flagGlow
+        ) {
+            onUpdateSettings {
+                it.copy(noir = it.noir.copy(
+                    accent = com.carbonvpn.app.domain.model.NoirAccent.Custom,
+                    customAccent = 0xFF0A84FFL, glow = true, glowStrength = 0f, flagGlow = true,
+                ))
+            }
+        }
+    }
     androidx.compose.runtime.SideEffect {
         com.carbonvpn.app.core.VpnManager.disconnectRequest = {
             if (com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
