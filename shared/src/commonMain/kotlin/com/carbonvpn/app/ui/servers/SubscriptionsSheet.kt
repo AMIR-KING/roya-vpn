@@ -128,6 +128,7 @@ fun SubscriptionsPanel(
     var subSort by remember { mutableStateOf("default") }
     var failReasons by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     val allProfiles by repository.profiles.collectAsStateWithLifecycle()
+    val activeId by repository.activeId.collectAsStateWithLifecycle()
 
     fun update(ids: List<String>) {
         problem = null
@@ -253,9 +254,14 @@ fun SubscriptionsPanel(
             Text(
                 (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آخرین به‌روزرسانی: " else "Last update: ") +
                     if (last > 0) updatedAgo(last) else "—",
-                style = look.body.copy(fontSize = 13.sp), color = look.soft, modifier = Modifier.weight(1f),
+                style = look.body.copy(fontSize = 13.sp), color = look.soft,
+                modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Pill(stringResource(Res.string.subs_update_all), look, strong = false, icon = GlassIcons.Refresh, enabled = busy.isEmpty()) { update(links.map { it.id }) }
+            Pill(
+                stringResource(Res.string.subs_update_all), look, strong = false,
+                icon = GlassIcons.Refresh, enabled = busy.isEmpty(),
+                modifier = Modifier.height(44.dp),
+            ) { update(links.map { it.id }) }
         }
         val shownSubs = subs
             .filter { subQuery.isBlank() || it.name.lowercase().contains(subQuery.trim().lowercase()) || it.url.lowercase().contains(subQuery.trim().lowercase()) }
@@ -276,7 +282,16 @@ fun SubscriptionsPanel(
                 onQr = { qrTarget = sub.name to sub.url },
                 onEdit = { renameTarget = sub },
                 onUp = if (index > 0) ({ repository.moveSubscription(sub.id, shownSubs[index - 1].id) }) else null,
-                servers = allProfiles.filter { it.subscriptionId == sub.id }.map { it.name },
+                servers = allProfiles.filter { it.subscriptionId == sub.id },
+                activeId = activeId,
+                onConnectServer = { profile ->
+                    repository.setActive(profile.id)
+                    platform.toast(
+                        if (androidx.compose.ui.text.intl.Locale.current.language == "fa")
+                            "${profile.name} فعال شد؛ در خانه وصل کنید"
+                        else "${profile.name} is active; connect from Home",
+                    )
+                },
                 failReason = failReasons[sub.id],
                 onRetry = { update(listOf(sub.id)) },
                 onDelete = { deleteTarget = sub },
@@ -409,7 +424,10 @@ private fun SubscriptionCard(
     sub: Subscription, look: AiLook, busy: Boolean, open: Boolean,
     onOpen: () -> Unit, onUpdate: () -> Unit, onAuto: (Boolean) -> Unit, onQr: () -> Unit, onEdit: () -> Unit,
     onUp: (() -> Unit)?, onDelete: () -> Unit, onLink: (String) -> Unit,
-    servers: List<String> = emptyList(), failReason: String? = null, onRetry: () -> Unit = {},
+    servers: List<com.carbonvpn.app.domain.config.VpnProfile> = emptyList(),
+    activeId: String? = null,
+    onConnectServer: (com.carbonvpn.app.domain.config.VpnProfile) -> Unit = {},
+    failReason: String? = null, onRetry: () -> Unit = {},
 ) {
     val link = sub.url.isNotBlank()
     Column(Modifier.fillMaxWidth().seated()) {
@@ -419,7 +437,11 @@ private fun SubscriptionCard(
         ) {
             Icon(if (link) GlassIcons.Cloud else GlassIcons.Folder, null, tint = look.soft, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
-                Text(sub.name, style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    sub.title?.takeIf { it.isNotBlank() } ?: sub.name,
+                    style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
+                    color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
                 val health = run {
                     val nowH = com.carbonvpn.app.platform.currentTimeMillis()
                     val faH = androidx.compose.ui.text.intl.Locale.current.language == "fa"
@@ -469,10 +491,40 @@ private fun SubscriptionCard(
             }
             if (servers.isNotEmpty()) Column(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                servers.take(20).forEach { serverName ->
-                    Text(serverName, style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val faServers = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                servers.take(20).forEach { profile ->
+                    Row(
+                        Modifier.fillMaxWidth().seated().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                profile.name,
+                                style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold),
+                                color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                when {
+                                    profile.id == activeId -> if (faServers) "فعال" else "Active"
+                                    (profile.lastPingMs ?: 0) > 0 -> "${profile.lastPingMs} ms"
+                                    profile.lastPingMs != null -> if (faServers) "بدون پاسخ" else "No reply"
+                                    else -> if (faServers) "پینگ تست نشده" else "Ping not tested"
+                                },
+                                style = look.body.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                color = look.soft, maxLines = 1,
+                            )
+                        }
+                        Pill(
+                            if (profile.id == activeId) {
+                                if (faServers) "فعال" else "Active"
+                            } else if (faServers) "اتصال" else "Connect",
+                            look, strong = profile.id == activeId,
+                            modifier = Modifier.height(40.dp),
+                        ) { onConnectServer(profile) }
+                    }
                 }
                 if (servers.size > 20) Text(
                     "+${servers.size - 20}",
@@ -482,7 +534,10 @@ private fun SubscriptionCard(
             // Vc58: edit / QR / delete icon only, one row, exact
             // Servers server-card tool button (42dp seated circle,
             // #EAF4FF, delete #FDECEA red, icon 18dp, weight cells).
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 SubTool(GlassIcons.Pencil, "ویرایش اشتراک", false, look, Modifier.weight(1f), onEdit)
                 if (link) SubTool(GlassIcons.Qr, "نمایش کد QR اشتراک", false, look, Modifier.weight(1f), onQr)
                 if (onUp != null) SubTool(GlassIcons.Up, "بردن اشتراک به بالا", false, look, Modifier.weight(1f), onUp)
@@ -570,7 +625,7 @@ private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector?
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
-        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
+        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (open != null) Chevron(open, color)
     }
 }
@@ -687,9 +742,16 @@ private fun SubscriptionUsage(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val faUsage = androidx.compose.ui.text.intl.Locale.current.language == "fa"
             val usageText = when {
-                used != null && total != null ->
-                    stringResource(Res.string.subs_usage, ltrIsolate(formatBytes(used)), ltrIsolate(formatBytes(total)))
+                used != null && total != null && total > 0 -> {
+                    val remaining = (total - used).coerceAtLeast(0)
+                    if (faUsage) {
+                        "باقی‌مانده ${ltrIsolate(formatBytes(remaining))} از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
+                    } else {
+                        "${ltrIsolate(formatBytes(remaining))} left of ${ltrIsolate(formatBytes(total))} · ${ltrIsolate(formatBytes(used))} used"
+                    }
+                }
                 used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(formatBytes(used)))
                 else -> null
             }
@@ -719,27 +781,35 @@ private fun SubscriptionUsage(
             }
         }
         if (fraction != null) {
-            androidx.compose.material3.LinearProgressIndicator(
-                progress = { fraction.coerceIn(0f, 1f) },
-                color = stateColor,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.fillMaxWidth().height(4.dp),
-            )
+            // Progress always fills left-to-right with the USED share,
+            // matching the numbers above in both RTL and LTR.
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+            ) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { fraction.coerceIn(0f, 1f) },
+                    color = stateColor,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                )
+            }
         }
         if (sub.supportUrl != null || sub.webPageUrl != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sub.supportUrl?.let { url ->
                     com.carbonvpn.app.ui.components.SeatedChip(
                         selected = false,
                         onClick = { onOpen(url) },
-                        label = { Text(stringResource(Res.string.subs_support)) },
+                        modifier = Modifier.weight(1f),
+                        label = { Text(stringResource(Res.string.subs_support), maxLines = 1) },
                     )
                 }
                 sub.webPageUrl?.let { url ->
                     com.carbonvpn.app.ui.components.SeatedChip(
                         selected = false,
                         onClick = { onOpen(url) },
-                        label = { Text(stringResource(Res.string.subs_website)) },
+                        modifier = Modifier.weight(1f),
+                        label = { Text(stringResource(Res.string.subs_website), maxLines = 1) },
                     )
                 }
             }
