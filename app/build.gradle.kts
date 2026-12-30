@@ -1,4 +1,7 @@
 import java.io.FileInputStream
+import ZipEntry
+import ZipFile
+import ZipOutputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.variant.FilterConfiguration
@@ -164,14 +167,14 @@ val renameUrnetworkLib = tasks.register("renameUrnetworkLib") {
     doLast {
         val out = urnetworkAar.get().asFile
         out.parentFile.mkdirs()
-        java.util.zip.ZipFile(input.asFile).use { zin ->
-            java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zout ->
+        ZipFile(input.asFile).use { zin ->
+            ZipOutputStream(out.outputStream().buffered()).use { zout ->
                 val entries = zin.entries()
                 while (entries.hasMoreElements()) {
                     val e = entries.nextElement()
                     if (e.name.startsWith("jni/") && e.name != "jni/arm64-v8a/libgojni.so" && e.name != "jni/arm64-v8a/liburnetwork.so") continue
                     val name = if (e.name == "jni/arm64-v8a/libgojni.so") "jni/arm64-v8a/liburnetwork.so" else e.name
-                    zout.putNextEntry(java.util.zip.ZipEntry(name))
+                    zout.putNextEntry(ZipEntry(name))
                     zin.getInputStream(e).copyTo(zout)
                     zout.closeEntry()
                 }
