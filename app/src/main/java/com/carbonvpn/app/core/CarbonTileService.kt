@@ -118,16 +118,16 @@ class CarbonTileService : TileService() {
 
     private fun render(state: ConnectionState, serverName: String?) {
         val tile = qsTile ?: return
-        tile.state = if (state.isActive) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (state.isActive || state.isTransitioning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.icon = Icon.createWithResource(
             this,
-            R.drawable.ic_tile_carbon,
+            R.drawable.ic_qs_roya,
         )
         tile.label = getString(R.string.app_name)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
                 isSecure -> null
-                state.isActive -> serverName
+                state.isActive -> serverName?.let { "متصل · $it" } ?: "متصل"
                 else -> getString(R.string.state_idle)
             }
         }
