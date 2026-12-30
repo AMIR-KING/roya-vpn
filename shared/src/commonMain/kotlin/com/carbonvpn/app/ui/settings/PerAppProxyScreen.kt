@@ -122,10 +122,13 @@ fun PerAppProxyScreen(
         else -> PerAppMode.Include
     }
 
-    val visible = remember(apps, query, settings.perAppPackages, showSystem) {
+    // Vc61: selected first from the snapshot taken when apps load;
+    // toggling never re-sorts, so scroll position is preserved.
+    val selectedSnapshot = remember(apps) { settings.perAppPackages }
+    val visible = remember(apps, query, showSystem) {
         val all = apps.orEmpty()
         val known = all.mapTo(HashSet()) { it.packageName }
-        val extra = settings.perAppPackages.filter { it !in known }.map { id ->
+        val extra = selectedSnapshot.filter { it !in known }.map { id ->
             InstalledApp(packageName = id, label = id.substringAfterLast('/').substringAfterLast('\\'), isSystem = false)
         }
         val list = all.filter { showSystem || !it.isSystem } + extra
@@ -134,7 +137,7 @@ fun PerAppProxyScreen(
                 it.packageName.contains(query, ignoreCase = true)
         }
         filtered.sortedWith(
-            compareByDescending<InstalledApp> { it.packageName in settings.perAppPackages }
+            compareByDescending<InstalledApp> { it.packageName in selectedSnapshot }
                 .thenBy { it.label.lowercase() },
         )
     }
@@ -227,26 +230,27 @@ fun PerAppProxyScreen(
                     androidx.compose.material3.OutlinedButton(onClick = { scope.launch { val picked = platform.pickProgram() ?: return@launch; onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) } } }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_add_program), maxLines = 1) }
                 }
             }
-            Text(stringResource(Res.string.per_app_reconnect_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (platform.isComputer) Text(stringResource(Res.string.per_app_computer_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(52.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
-                Text(if (fa) "اعمال و اتصال دوباره" else "Apply & reconnect")
-            }
         }
 
         Spacer(Modifier.height(8.dp))
 
+        val faBottom = androidx.compose.ui.text.intl.Locale.current.language == "fa"
         if (apps == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 ContainedLoadingIndicator()
             }
         } else {
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            val railScope = rememberCoroutineScope()
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyColumn(
-                Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = contentPadding.calculateBottomPadding() + 10.dp),
+                state = listState,
+                modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 44.dp),
+                contentPadding = PaddingValues(top = 10.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(visible, key = { it.packageName }) { app ->
+                    Box(Modifier.animateItem()) {
                     val checked = app.packageName in settings.perAppPackages
                     AppRow(
                         app = app,
@@ -261,8 +265,49 @@ fun PerAppProxyScreen(
                             }
                         },
                     )
+                    }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
+            }
+            // Vc61 alphabet rail: tap a letter, list smooth-scrolls there.
+            val letters = remember(visible) {
+                visible.mapNotNull { it.label.firstOrNull()?.uppercaseChar() }
+                    .filter { it in 'A'..'Z' }.distinct().sorted()
+            }
+            Column(
+                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp)
+                    .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                letters.forEach { letter ->
+                    Text(
+                        letter.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                        modifier = Modifier.clickable {
+                            val index = visible.indexOfFirst {
+                                it.label.firstOrNull()?.uppercaseChar() == letter
+                            }
+                            if (index >= 0) railScope.launch { listState.animateScrollToItem(index) }
+                        }.padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
+            }
+            }
+        }
+        // Vc61 sticky bottom apply bar, seated shadow/border unclipped.
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = contentPadding.calculateBottomPadding() + 12.dp)
+                .seatedCard().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(stringResource(Res.string.per_app_reconnect_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(52.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                Text(if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect")
             }
         }
     }
