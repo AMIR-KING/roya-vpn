@@ -237,8 +237,7 @@ fun carbonMenuShape(fallback: androidx.compose.ui.graphics.Shape): androidx.comp
         else -> fallback
     }
 
-/** Carbon's own dropdown: opens accordion-style inside its own card, compact,
- *  smooth expand/collapse, never floating over the page (Amir 2026-12-29). */
+/** Roya vc54: all dropdowns use the design-system SeatedMenu. */
 @Composable
 fun CarbonDropdownMenu(
     expanded: Boolean,
@@ -246,22 +245,5 @@ fun CarbonDropdownMenu(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    androidx.compose.animation.AnimatedVisibility(
-        visible = expanded,
-        enter = androidx.compose.animation.expandVertically(
-            androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
-        exit = androidx.compose.animation.shrinkVertically(
-            androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
-    ) {
-        Column(
-            modifier
-                .fillMaxWidth()
-                .clip(carbonMenuShape(RoundedCornerShape(24.dp)))
-                .background(carbonMenuContainer())
-                .padding(vertical = 4.dp),
-            content = content,
-        )
-    }
+    com.carbonvpn.app.ui.designsystem.SeatedMenu(expanded, onDismissRequest, modifier, content)
 }
