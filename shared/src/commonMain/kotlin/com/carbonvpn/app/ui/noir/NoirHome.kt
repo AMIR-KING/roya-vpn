@@ -989,6 +989,7 @@ private fun SpeedBlock(
         SpeedCard(
             icon = GlassIcons.Down,
             label = stringResource(Res.string.home_download),
+            sessionLabel = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "دانلود در این اتصال" else "Downloaded this session",
             bps = if (live) ui.downloadBps else 0L,
             total = if (live) ui.totalDownload else 0L,
             history = down,
@@ -999,6 +1000,7 @@ private fun SpeedBlock(
         SpeedCard(
             icon = GlassIcons.Up,
             label = stringResource(Res.string.home_upload),
+            sessionLabel = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آپلود در این اتصال" else "Uploaded this session",
             bps = if (live) ui.uploadBps else 0L,
             total = if (live) ui.totalUpload else 0L,
             history = up,
@@ -1008,7 +1010,8 @@ private fun SpeedBlock(
         )
     }
     Text(
-        stringResource(Res.string.noir_home_session_total, ltrIsolate(NoirHomeFormat.bytes(if (live) ui.totalDownload + ui.totalUpload else 0L))),
+        (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "مجموع در این اتصال: " else "Total this session: ") +
+            ltrIsolate(NoirHomeFormat.bytes(if (live) ui.totalDownload + ui.totalUpload else 0L)),
         style = NoirType.caption(11.5.sp),
         color = c.text3,
         maxLines = 1,
@@ -1020,6 +1023,7 @@ private fun SpeedBlock(
 private fun SpeedCard(
     icon: ImageVector,
     label: String,
+    sessionLabel: String,
     bps: Long,
     total: Long,
     history: List<Float>,
@@ -1059,7 +1063,7 @@ private fun SpeedCard(
         }
         Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(28.dp))
         Text(
-            stringResource(Res.string.noir_home_session_total, ltrIsolate(NoirHomeFormat.bytes(total))),
+            "$sessionLabel: " + ltrIsolate(NoirHomeFormat.bytes(total)),
             style = NoirType.caption(11.5.sp),
             color = c.text3,
             maxLines = 1,
