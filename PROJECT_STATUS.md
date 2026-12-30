@@ -104,3 +104,9 @@
 - Source: vc67 snapshot; URnetwork SDK AAR at app/libs/URnetworkSdk.aar (official v2026.12.30, MPL-2.0), go/ classes stripped locally to avoid duplicate gomobile Seq with zedcore.
 - Local assembleRelease blocked: Gradle daemon dies on start ("first result from the daemon was empty") with JDK21/Gradle9.7.1 and JDK17/Gradle8.10 in this sandbox. No local APK produced; nothing marked verified.
 - Manual publish prep: fix UrnetworkController networkName compile error is in local source; CI build needs that fix pushed (user said do not push, GitHub read-only) or a working local Gradle.
+
+## vc68 URnetwork — built 2026-12-31
+- Status: کد هست ولی تست/اتصال ندارد (phone proof owed: guest account, quota, locations, connect automatic + selected, real traffic/IP, disconnect/reconnect).
+- Official URnetwork SDK v2026.12.30 (MPL-2.0) AAR fetched by CI from urnetwork/build, SHA-256 verified e2977a23…, go/ classes stripped, native lib renamed liburnetwork.so at build time (Gradle renameUrnetworkLib) so it coexists with zedcore libgojni.so; UrnetworkController loads it explicitly. Final APK contains both libs (119,073,808 + 84,849,608 bytes).
+- Local assembleRelease BUILD SUCCESSFUL; GitHub Actions private release v2.5.13.38-vc68 asset 200,419,060 bytes; Drive id 1Vbk7vUMu0FlCtoxgihRhY2PIGH5wJmeh; local APK 200,419,018 bytes SHA-256 94833b47…, zipalign OK, v2+v3 same key 9435e9af, package com.royavpn.android vc68.
+- Honest limit: displayed ms is API response time, not server ping (SDK exposes no server address).
