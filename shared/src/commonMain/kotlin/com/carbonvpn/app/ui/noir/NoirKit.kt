@@ -563,7 +563,7 @@ fun NoirChip(
     Row(
         modifier
             .noirPress(interaction, 0.94f)
-            .height(38.dp)
+            .height(48.dp)
             .seatedCard(fill = bg)
             .combinedClickable(
                 interactionSource = interaction,
@@ -576,14 +576,14 @@ fun NoirChip(
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         if (leading != null) {
             Icon(leading, contentDescription = null, tint = fg, modifier = Modifier.size(15.dp))
         }
-        Text(label, style = NoirType.label(14.sp), color = fg, maxLines = 1, overflow = TextOverflow.Visible, softWrap = false)
+        Text(label, style = NoirType.label(14.5.sp).copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = 1, overflow = TextOverflow.Visible, softWrap = false)
         if (count != null) {
-            Text(count.toString(), style = NoirType.mono(12.sp), color = fg.copy(alpha = 0.6f), maxLines = 1)
+            com.carbonvpn.app.ui.components.ServerCountBadge(count, selected)
         }
     }
 }

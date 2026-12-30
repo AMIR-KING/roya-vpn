@@ -2,6 +2,8 @@ package com.carbonvpn.app.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -55,4 +57,28 @@ fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? =
 @Composable
 fun SeatedCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.seated()) { content() }
+}
+
+/** Exact server-count badge for sublink chips. */
+@Composable
+fun ServerCountBadge(count: Int, selected: Boolean) {
+    Box(
+        Modifier
+            .defaultMinSize(minWidth = 22.1.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Color.White else Color(0xFFD6EAFF))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        androidx.compose.material3.Text(
+            count.toString(),
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 13.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            ),
+            color = Color(0xFF0A84FF),
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
 }

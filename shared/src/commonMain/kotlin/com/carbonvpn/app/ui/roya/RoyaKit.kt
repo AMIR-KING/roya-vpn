@@ -451,7 +451,7 @@ fun RoyaChip(
     val fg = if (selected) c.onLime else c.ink
     Row(
         modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 48.dp)
             .seatedCard(fill = if (selected) bg else null)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -466,18 +466,13 @@ fun RoyaChip(
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Visible, softWrap = false,
         )
         if (trailing != null) {
-            Text(
-                trailing,
-                style = RoyaType.number(13.sp),
-                color = fg.copy(alpha = 0.7f),
-                maxLines = 1,
-            )
+            trailing.toIntOrNull()?.let { com.carbonvpn.app.ui.components.ServerCountBadge(it, selected) }
         }
     }
 }

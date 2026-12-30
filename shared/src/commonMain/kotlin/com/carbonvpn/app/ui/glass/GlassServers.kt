@@ -238,7 +238,7 @@ fun GlassGroupChip(
     val shape = GlassShapes.capsule
     Row(
         modifier
-            .heightIn(min = 36.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
             .then(if (selected) Modifier.background(c.tint) else Modifier.glassModule(c, shape))
             .combinedClickable(
@@ -254,18 +254,13 @@ fun GlassGroupChip(
     ) {
         Text(
             label,
-            style = GlassType.subhead().copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+            style = GlassType.subhead().copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
             color = if (selected) Color.White else c.label,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible, softWrap = false,
         )
         if (count != null) {
-            Text(
-                ltrIsolate(count.toString()),
-                style = GlassType.footnote(),
-                color = if (selected) Color.White.copy(alpha = 0.8f) else c.label2,
-                maxLines = 1,
-            )
+            com.carbonvpn.app.ui.components.ServerCountBadge(count, selected)
         }
     }
 }
