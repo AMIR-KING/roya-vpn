@@ -581,7 +581,7 @@ fun NoirChip(
         if (leading != null) {
             Icon(leading, contentDescription = null, tint = fg, modifier = Modifier.size(15.dp))
         }
-        Text(label, style = NoirType.label(14.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+        Text(label, style = NoirType.label(14.sp), color = fg, maxLines = 1, overflow = TextOverflow.Visible, softWrap = false)
         if (count != null) {
             Text(count.toString(), style = NoirType.mono(12.sp), color = fg.copy(alpha = 0.6f), maxLines = 1)
         }

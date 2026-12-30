@@ -1816,8 +1816,8 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             masqueHeaders(s.transport.headers)?.let { put("headers", it) }
             if (s.isWarp) {
                 putJsonObject("warp") {
-                    put("privateKey", s.secretKey.trim())
-                    if (s.peerPublicKey.isNotBlank()) put("publicKey", s.peerPublicKey.trim())
+                    put("privateKey", warpPrivateKey(s.secretKey))
+                    if (s.peerPublicKey.isNotBlank()) put("publicKey", s.peerPublicKey.lineSequence().map { it.trim() }.filterNot { it.startsWith("-----") }.joinToString("").filterNot { it.isWhitespace() })
                     putJsonArray("address") { s.localAddresses.forEach { add(it.trim()) } }
                 }
             } else {
@@ -1826,6 +1826,29 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             }
         }
         putSockopt(s, options, dialerProxy)
+    }
+
+    /** Xray warp privateKey must be PKCS8/SEC1 DER (base64): convert PEM, SEC1 and raw 32-byte EC keys. */
+    private fun warpPrivateKey(raw: String): String {
+        val body = raw.lineSequence().map { it.trim() }.filterNot { it.startsWith("-----") }
+            .joinToString("").filterNot { it.isWhitespace() }
+        val der = runCatching { kotlin.io.encoding.Base64.decode(body) }.getOrNull()
+            ?: body.takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F' } }
+                ?.let { hex -> ByteArray(32) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
+            ?: return body
+        fun len(n: Int): ByteArray = if (n < 128) byteArrayOf(n.toByte())
+            else byteArrayOf(0x81.toByte(), n.toByte())
+        fun tlv(tag: Int, content: ByteArray) = byteArrayOf(tag.toByte()) + len(content.size) + content
+        val sec1 = when {
+            der.size == 32 -> tlv(0x30, byteArrayOf(0x02, 0x01, 0x01) + tlv(0x04, der) +
+                byteArrayOf(0xA0.toByte(), 0x0A, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07))
+            der.size > 8 && der[0] == 0x30.toByte() && der[2] == 0x02.toByte() && der[4] == 0x01.toByte() -> der
+            else -> return body
+        }
+        val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
+            0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
+        val pkcs8 = tlv(0x30, byteArrayOf(0x02, 0x01, 0x00) + alg + tlv(0x04, sec1))
+        return kotlin.io.encoding.Base64.encode(pkcs8)
     }
 
     fun masqueHeaders(raw: String?): JsonObject? {

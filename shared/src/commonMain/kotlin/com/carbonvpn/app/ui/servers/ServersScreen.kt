@@ -1071,7 +1071,7 @@ fun ServersScreen(
                     if (showAllGroup) {
                         item(key = "group-all") {
                             GroupTab(
-                                modifier = Modifier.width(tabWidth),
+                                modifier = Modifier,
                                 label = stringResource(Res.string.group_all),
                                 count = userServers.size,
                                 selected = groupIndex == 0,
@@ -1100,9 +1100,9 @@ fun ServersScreen(
                         val sub = iv.value
                         // Roya Server Free tab sits right after Manual (Amir 2026-12-29).
                         var menuOpen by remember { mutableStateOf(false) }
-                        Box(Modifier.width(tabWidth)) {
+                        Box {
                             GroupTab(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier,
                                 label = sub.name,
                                 count = counts[sub.id] ?: 0,
                                 selected = groupIndex == index + 2,

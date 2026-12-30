@@ -469,7 +469,7 @@ fun RoyaChip(
             style = MaterialTheme.typography.titleSmall,
             color = fg,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible, softWrap = false,
         )
         if (trailing != null) {
             Text(

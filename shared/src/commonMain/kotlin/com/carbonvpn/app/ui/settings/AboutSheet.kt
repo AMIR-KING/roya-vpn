@@ -138,7 +138,7 @@ private fun AboutHero() {
                     fontSize = 15.sp,
                     letterSpacing = 2.0.sp,
                 ),
-                color = Color(0xFF101828),
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
