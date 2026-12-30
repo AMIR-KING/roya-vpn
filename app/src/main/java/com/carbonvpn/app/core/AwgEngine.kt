@@ -12,6 +12,7 @@ import kotlin.concurrent.thread
 import org.amnezia.awg.backend.GoBackend
 import org.amnezia.awg.backend.NoopTunnelActionHandler
 import org.amnezia.awg.backend.Tunnel
+import org.amnezia.awg.config.BadConfigException
 import org.amnezia.awg.config.Config
 
 /**
@@ -38,6 +39,7 @@ class AwgService : Service() {
             return START_NOT_STICKY
         }
         val remark = intent?.getStringExtra(EXTRA_REMARK).orEmpty()
+        val fullConf = intent?.getStringExtra(EXTRA_CONF).orEmpty()
         val notifications = VpnNotifications(this).also { it.createChannel() }
         runCatching {
             val n = notifications.build(
@@ -53,11 +55,11 @@ class AwgService : Service() {
         }
         if (running) return START_STICKY
         running = true
-        thread(name = "roya-awg") { runTunnel(remark, notifications) }
+        thread(name = "roya-awg") { runTunnel(remark, fullConf, notifications) }
         return START_STICKY
     }
 
-    private fun runTunnel(remark: String, notifications: VpnNotifications) {
+    private fun runTunnel(remark: String, fullConf: String, notifications: VpnNotifications) {
         val state = AwgEngine.stateFile(this)
         fun write(handshake: Long, rx: Long, tx: Long, error: String = "") {
             runCatching {
@@ -66,11 +68,9 @@ class AwgService : Service() {
         }
         write(0, 0, 0)
         try {
-            val confFile = AwgEngine.confFile(this)
-            val confText = confFile.readText()
-            // Full conf, exactly as built from the user profile.
-            val config = Config.parse(confText.byteInputStream())
-            confFile.delete()
+            require(fullConf.isNotBlank()) { "AWG full config Intent extra is empty" }
+            // Full conf via Intent extra, exactly as built from the user profile.
+            val config = Config.parse(fullConf.byteInputStream())
             val tun = object : Tunnel {
                 override fun getName(): String = "royaawg"
                 override fun onStateChange(newState: Tunnel.State) {
@@ -82,7 +82,7 @@ class AwgService : Service() {
             tunnel = tun
             val be = GoBackend(applicationContext, NoopTunnelActionHandler())
             backend = be
-            Log.i(TAG, "AWG GoBackend version=${runCatching { be.version }.getOrNull()} starting")
+            Log.d(TAG, "AWG core version=${runCatching { be.version }.getOrNull()} starting")
             be.setState(tun, Tunnel.State.UP, config)
             var proven = false
             var lastRx = 0L
@@ -98,7 +98,7 @@ class AwgService : Service() {
                 write(handshake, rx, tx)
                 if (!proven && handshake > 0 && rx > 0) {
                     proven = true
-                    Log.i(TAG, "AWG handshake+traffic proven handshake=$handshake rx=$rx tx=$tx")
+                    Log.d(TAG, "AWG handshake+traffic proven handshake=$handshake rx=$rx tx=$tx")
                     // One real request through the tunnel as extra proof.
                     thread(name = "roya-awg-probe") {
                         runCatching {
@@ -135,10 +135,20 @@ class AwgService : Service() {
                 }
                 Thread.sleep(1000)
             }
+        } catch (e: BadConfigException) {
+            val rawText = e.text?.toString().orEmpty()
+            val keyLocation = e.location.name in setOf("PRIVATE_KEY", "PUBLIC_KEY", "PRE_SHARED_KEY", "HEADER_PROTECTION_KEY")
+            val safeText = if (keyLocation || rawText.matches(Regex("[A-Za-z0-9+/]{43}="))) "<redacted>" else rawText
+            val exact = "BadConfigException section=${e.section} location=${e.location} reason=${e.reason} text=$safeText"
+            Log.d(TAG, "AWG $exact")
+            Log.e(TAG, "AWG failed: $exact")
+            write(0, 0, 0, exact.replace("\n", " "))
+            running = false
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
         } catch (e: Exception) {
-            // Exact parser/backend error (unknown field included), never
-            // a fake connected claim.
             val exact = "${e.javaClass.simpleName}: ${e.message}"
+            Log.d(TAG, "AWG exact error: $exact")
             Log.e(TAG, "AWG failed: $exact", e)
             write(0, 0, 0, exact.replace("\n", " "))
             running = false
@@ -168,6 +178,7 @@ class AwgService : Service() {
         private const val TAG = "Roya/AWG"
         const val ACTION_STOP = "com.carbonvpn.app.awg.STOP"
         const val EXTRA_REMARK = "awg.remark"
+        const val EXTRA_CONF = "awg.fullConf"
     }
 }
 
@@ -176,10 +187,10 @@ object AwgEngine {
     fun stateFile(ctx: Context): File = File(ctx.filesDir, "awg-state.properties")
 
     fun start(ctx: Context, fullConf: String, remark: String) {
-        confFile(ctx).writeText(fullConf)
         stateFile(ctx).writeText("handshake=0\nrx=0\ntx=0\nerror=\n")
         val intent = Intent(ctx, AwgService::class.java)
             .putExtra(AwgService.EXTRA_REMARK, remark)
+            .putExtra(AwgService.EXTRA_CONF, fullConf)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ctx.startForegroundService(intent)
         } else {
@@ -213,3 +224,4 @@ object AwgEngine {
         )
     }
 }
+
