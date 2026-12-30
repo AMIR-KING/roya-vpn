@@ -84,7 +84,7 @@ internal fun EngineServerListSection(
     var query by remember(title) { mutableStateOf("") }
     var pinging by remember { mutableStateOf<Set<String>>(emptySet()) }
     var freshPings by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    val turn by animateFloatAsState(if (open) 180f else 0f, label = "engine-list")
+    val turn by animateFloatAsState(if (open) 180f else 0f, com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(), label = "engine-list")
     val shape = RoundedCornerShape(18.dp)
     val needle = query.trim().lowercase()
     val visible = if (needle.isEmpty()) rows else rows.filter {
@@ -129,14 +129,7 @@ internal fun EngineServerListSection(
                 )
             }
         }
-        AnimatedVisibility(
-            open,
-            // Same expand/collapse animation, clipped to its animated
-            // bounds: clip=false drew the regions/search over the mode,
-            // activate button and auto card below while expanding.
-            enter = androidx.compose.animation.expandVertically(clip = true) + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.shrinkVertically(clip = true) + androidx.compose.animation.fadeOut(),
-        ) {
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
             // Shadow room so seated cards inside never overlap the
             // header or clip while the same expand animation runs.
             Column(
