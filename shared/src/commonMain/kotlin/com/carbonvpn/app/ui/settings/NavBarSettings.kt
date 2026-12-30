@@ -171,28 +171,7 @@ fun NavBarSettingsPage(
             }
         }
 
-        if (noir) {
-            SettingsGroup(title = stringResource(Res.string.noir_customize_dock)) {
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.noir_customize_dock_labels),
-                    summary = stringResource(Res.string.noir_customize_dock_labels_sub),
-                    checked = settings.noir.dockLabels,
-                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(dockLabels = v)) } },
-                )
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.noir_customize_dock_autohide),
-                    summary = stringResource(Res.string.noir_customize_dock_autohide_sub),
-                    checked = settings.noir.dockAutoHide,
-                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(dockAutoHide = v)) } },
-                )
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.noir_customize_status_pill),
-                    summary = stringResource(Res.string.noir_customize_status_pill_sub),
-                    checked = settings.noir.statusPill,
-                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(statusPill = v)) } },
-                )
-            }
-        } else SettingsGroup(title = stringResource(Res.string.navbar_style)) {
+        if (!noir) SettingsGroup(title = stringResource(Res.string.navbar_style)) {
             val styles = buildList {
                 if (roya) add(NavBarStyle.Dock to stringResource(Res.string.nav_style_dock))
                 add(NavBarStyle.FloatingPill to stringResource(Res.string.nav_style_floating))
