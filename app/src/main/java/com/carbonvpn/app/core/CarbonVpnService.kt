@@ -1366,7 +1366,7 @@ class CarbonVpnService : VpnService() {
     private fun protocolLabel(): String {
         val label = when (kind) {
             VpnManager.KIND_PSIPHON -> "Psiphon"
-            VpnManager.KIND_CARBON -> "Roya VPN"
+            VpnManager.KIND_CARBON -> engineName.ifBlank { "Xray" } // vc62-engine-name-v1
             VpnManager.KIND_DNS_TUNNEL -> "DNS"
             VpnManager.KIND_MASTERDNS -> "MasterDNS"
             VpnManager.KIND_TOR -> "Tor"
@@ -1386,7 +1386,7 @@ class CarbonVpnService : VpnService() {
 
     private fun engineLabel(k: String?): String = when (k) {
         VpnManager.KIND_PSIPHON -> "Psiphon"
-        VpnManager.KIND_CARBON -> "Roya VPN"
+        VpnManager.KIND_CARBON -> engineName.ifBlank { "Xray" }
         VpnManager.KIND_DNS_TUNNEL -> "DNS"
         VpnManager.KIND_MASTERDNS -> "MasterDNS"
         VpnManager.KIND_TOR -> "Tor"
