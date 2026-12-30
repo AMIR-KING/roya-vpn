@@ -2312,11 +2312,11 @@ fun ServersScreen(
         enter = androidx.compose.animation.slideInHorizontally(
             animationSpec = androidx.compose.animation.core.tween(250),
             initialOffsetX = { it / 4 },
-        ),
+        ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(250)),
         exit = androidx.compose.animation.slideOutHorizontally(
             animationSpec = androidx.compose.animation.core.tween(250),
             targetOffsetX = { -it / 4 },
-        ),
+        ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)),
     ) {
         AddServerSheet(
             onDismiss = { addExitToLeft = false; showAddSheet = false },

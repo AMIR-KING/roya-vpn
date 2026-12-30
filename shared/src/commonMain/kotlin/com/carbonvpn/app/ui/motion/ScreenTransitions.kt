@@ -32,13 +32,14 @@ fun screenTransition(
     direction: Int = 1,
     reduceMotion: Boolean = false,
 ): ContentTransform {
-    // Roya vc54 white-blink fix: NO fade/alpha anywhere. Both pages
-    // slide horizontally together, 250ms, full width, no gap — the
-    // opaque page background is never exposed mid-transition.
+    // Roya vc54: slide+fade 250ms simultaneous, no delay, both pages
+    // together full width so no gap/white blink; shadow/border stay
+    // constant (alpha is per-page graphicsLayer via fade, SizeTransform
+    // clip=false at call sites so shadows are never clipped).
     val sign = (if (forward) 1 else -1) * direction
     val ms = if (reduceMotion) 0 else 250
-    return slideInHorizontally(tween(ms)) { w -> sign * w } togetherWith
-        slideOutHorizontally(tween(ms)) { w -> -sign * w }
+    return (slideInHorizontally(tween(ms)) { w -> sign * w } + fadeIn(tween(ms))) togetherWith
+        (slideOutHorizontally(tween(ms)) { w -> -sign * w } + fadeOut(tween(ms)))
 }
 
 @Composable

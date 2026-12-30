@@ -199,7 +199,7 @@ fun SettingsScreen(
                 forward = pageDepth(targetState) >= pageDepth(initialState),
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
-            ).using(androidx.compose.animation.SizeTransform(clip = true))
+            ).using(androidx.compose.animation.SizeTransform(clip = false))
         },
         label = "settings-page",
     ) { shown ->
