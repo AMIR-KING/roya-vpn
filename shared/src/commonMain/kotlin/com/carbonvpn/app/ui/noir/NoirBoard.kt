@@ -218,6 +218,8 @@ internal fun NoirBoardDisplay(
     }
 }
 
+private object BoardSettledState { var last: String? = null }
+
 @Composable
 private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier) {
     val look = LocalNoirLook.current
@@ -284,11 +286,19 @@ private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier
         ) {
             letters.forEachIndexed { i, ch ->
                 val cycle = listOf(Color(0xFF111111), Color(0xFFDD0000), Color(0xFFFFCC00))
-                val phase = remember { Animatable(0f) }
+                // Vc61: returning Home never replays the flip; only a
+                // real city/country change animates from zero.
+                val alreadySettled = BoardSettledState.last == settled
+                val phase = remember { Animatable(if (alreadySettled) 1f else 0f) }
                 LaunchedEffect(settled) {
+                    if (BoardSettledState.last == settled) {
+                        phase.snapTo(1f)
+                        return@LaunchedEffect
+                    }
                     phase.snapTo(0f)
                     delay((i * 55).toLong())
                     phase.animateTo(1f, tween(420, easing = FlipEase))
+                    BoardSettledState.last = settled
                 }
                 val tileColor by animateColorAsState(
                     cycle[(i + (phase.value * 3).toInt()) % cycle.size],
