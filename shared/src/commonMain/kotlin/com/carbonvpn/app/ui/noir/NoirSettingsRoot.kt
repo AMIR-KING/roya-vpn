@@ -394,11 +394,6 @@ internal fun NoirSettingsRoot(
         var resetTarget by remember { mutableStateOf<Int?>(null) }
         var openSections by remember { mutableStateOf<Set<Int>>(emptySet()) }
         fun openEntry(entry: NoirSettingsEntry) {
-            onUpdate { s ->
-                s.copy(noir = s.noir.copy(
-                    settingsRecent = (listOf(entry.key) + s.noir.settingsRecent.filterNot { it == entry.key }).take(5),
-                ))
-            }
             if (entry.dangerous) dangerTarget = entry else entry.onClick()
         }
         val q = query.trim()
@@ -407,13 +402,6 @@ internal fun NoirSettingsRoot(
                 onClick = onAbout,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).noirSettingsRise(0),
             )
-            val allEntries = extras + sections.flatMap { it.entries }
-            val recent = settings.noir.settingsRecent.mapNotNull { key -> allEntries.firstOrNull { it.key == key } }
-            if (recent.isNotEmpty()) {
-                NoirSettingsGroup(if (fa) "اخیر" else "Recent", lineStart = 68.dp) {
-                    recent.forEach { entry -> NoirSettingsEntryRow(entry) { openEntry(entry) } }
-                }
-            }
             sections.forEachIndexed { i, section ->
                 val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
                 val collapsible = section.entries.size > 5
