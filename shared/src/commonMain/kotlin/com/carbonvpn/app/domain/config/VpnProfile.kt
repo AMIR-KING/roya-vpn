@@ -621,7 +621,7 @@ data class VpnProfile(
             is ProfileSource.Link -> if (SingBoxLinks.handles(src.link)) ENGINE_SINGBOX else ENGINE_XRAY
             is ProfileSource.Tor -> "Tor"
             is ProfileSource.Psiphon -> "Psiphon"
-            is ProfileSource.Carbon -> ENGINE_CARBON
+            is ProfileSource.Carbon -> if (src.settings.protocol == "urnetwork") "URnetwork" else ENGINE_CARBON
             is ProfileSource.DnsTunnel -> if (src.settings.isVaydns) "VayDNS" else "DNSTT"
             is ProfileSource.MasterDns -> "MasterDNS"
             is ProfileSource.Ssh -> "SSH"
