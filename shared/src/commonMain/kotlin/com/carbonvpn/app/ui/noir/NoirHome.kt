@@ -197,7 +197,12 @@ private fun Modifier.rise(index: Int): Modifier = this
 
 // Held outside composition: counts Home entries across tab
 // switches so the log proves entry state is not reset to zero.
-private object HomeEntryState { var entries = 0 }
+private object HomeEntryState {
+    var entries = 0
+    val titleStartMs = com.carbonvpn.app.platform.currentTimeMillis()
+    val down = androidx.compose.runtime.mutableStateListOf<Float>()
+    val up = androidx.compose.runtime.mutableStateListOf<Float>()
+}
 
 @Composable
 internal fun NoirHome(
@@ -267,8 +272,9 @@ internal fun NoirHome(
         }
     }
 
-    val down = remember { mutableStateListOf<Float>() }
-    val up = remember { mutableStateListOf<Float>() }
+    // Vc61: speed history survives tab switches; no rebuild on return.
+    val down = HomeEntryState.down
+    val up = HomeEntryState.up
     LaunchedEffect(ui.sessionId, live) {
         if (!live) {
             down.clear()
@@ -582,8 +588,10 @@ private fun Header(
     // animated 4500ms, gap 6, top 4, centred, real exit flag colours.
     val cycle = flagColors.ifEmpty { listOf(androidx.compose.ui.graphics.Color(0xFF0A84FF)) }
     val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "roya-title")
+    val phaseOffset = ((com.carbonvpn.app.platform.currentTimeMillis() - HomeEntryState.titleStartMs) % 4500L)
+        .toFloat() / 4500f * cycle.size
     val phase by transition.animateFloat(
-        initialValue = 0f,
+        initialValue = phaseOffset,
         targetValue = cycle.size.toFloat(),
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween(4500, easing = androidx.compose.animation.core.LinearEasing),
