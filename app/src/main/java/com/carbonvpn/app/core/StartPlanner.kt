@@ -124,6 +124,7 @@ class StartPlanner(context: Context) {
     fun engineKindOf(profile: VpnProfile): String = when {
         profile.needsDialCore -> VpnManager.KIND_CARBON
         profile.isCrossChain -> VpnManager.KIND_CROSS_CHAIN
+        profile.carbonSettings()?.protocol == "urnetwork" -> VpnManager.KIND_URNETWORK
         profile.carbonSettings() != null -> VpnManager.KIND_CARBON
         profile.psiphonSettings() != null -> VpnManager.KIND_PSIPHON
         profile.dnsTunnelSettings() != null -> VpnManager.KIND_DNS_TUNNEL
