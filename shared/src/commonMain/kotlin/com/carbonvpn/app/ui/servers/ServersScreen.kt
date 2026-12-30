@@ -1288,16 +1288,20 @@ fun ServersScreen(
                             )
                         }
                         SeatedIconButton(
-                            painter = painterResource(Res.drawable.ic_add_link),
+                            icon = com.carbonvpn.app.ui.glass.GlassIcons.Folder,
                             label = stringResource(Res.string.groups_move),
                             onClick = { moveSelectionTo = true },
                             enabled = selected.isNotEmpty() && subscriptions.isNotEmpty(),
+                            fill = androidx.compose.ui.graphics.Color(0xFFFFF4CC),
+                            iconTint = androidx.compose.ui.graphics.Color(0xFFFFC400),
                         )
                         SeatedIconButton(
-                            painter = painterResource(Res.drawable.ic_delete),
+                            icon = com.carbonvpn.app.ui.glass.GlassIcons.Trash,
                             label = stringResource(Res.string.action_delete),
                             onClick = { confirmDeleteSelection = true },
                             enabled = selected.isNotEmpty(),
+                            fill = androidx.compose.ui.graphics.Color(0xFFFDECEA),
+                            iconTint = androidx.compose.ui.graphics.Color(0xFFEF4337),
                         )
                         SeatedIconButton(
                             painter = painterResource(Res.drawable.ic_close),
