@@ -1,0 +1,312 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.carbonvpn.app.ui.servers
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.ui.components.seated
+import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.seatedTextFieldColors
+import com.carbonvpn.app.ui.platform.LocalPlatform
+import com.carbonvpn.app.ui.settings.AiLook
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+private data class UrLoc(val id: String, val name: String, val city: String, val country: String, val cc: String, val providers: Long)
+
+/** URnetwork official SDK page (vc68): instant guest account, real quota,
+ *  real locations, core settings that the SDK actually exposes. */
+@Composable
+internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, onSaved: () -> Unit) {
+    val fa = Locale.current.language == "fa"
+    val platform = LocalPlatform.current
+    val look = AiLook.current()
+    val scope = rememberCoroutineScope()
+    var account by remember { mutableStateOf("") }
+    var hasAccount by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var quota by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var locations by remember { mutableStateOf<List<UrLoc>>(emptyList()) }
+    var apiMs by remember { mutableStateOf<Long?>(null) }
+    var query by remember { mutableStateOf("") }
+    var seedShown by remember { mutableStateOf<String?>(null) }
+    var recoverText by remember { mutableStateOf("") }
+    var showRecover by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(mapOf<String, Boolean>()) }
+
+    fun parseLocations(raw: String) {
+        val root = Json.parseToJsonElement(raw).jsonObject
+        apiMs = root["apiMs"]?.jsonPrimitive?.content?.toLongOrNull()
+        locations = root["locations"]?.jsonArray?.map { el ->
+            val o = el.jsonObject
+            UrLoc(
+                o["id"]?.jsonPrimitive?.content ?: "", o["name"]?.jsonPrimitive?.content ?: "",
+                o["city"]?.jsonPrimitive?.content ?: "", o["country"]?.jsonPrimitive?.content ?: "",
+                o["countryCode"]?.jsonPrimitive?.content ?: "",
+                o["providers"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0,
+            )
+        }?.filter { it.id.isNotBlank() } ?: emptyList()
+    }
+
+    fun refresh() {
+        busy = true; error = null
+        scope.launch {
+            runCatching {
+                val state = Json.parseToJsonElement(platform.urnetwork("state")).jsonObject
+                account = state["account"]?.jsonPrimitive?.content ?: ""
+                hasAccount = state["hasAccount"]?.jsonPrimitive?.content == "true"
+                if (hasAccount) {
+                    val q = Json.parseToJsonElement(platform.urnetwork("quota")).jsonObject
+                    quota = (q["startBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0) to
+                        (q["balanceBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0)
+                    parseLocations(platform.urnetwork("locations", query))
+                    val st = Json.parseToJsonElement(platform.urnetwork("settings")).jsonObject
+                    settings = st.mapValues { it.value.jsonPrimitive.content == "true" }
+                }
+            }.onFailure { error = it.message }
+            busy = false
+        }
+    }
+    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(hasAccount) {
+        while (hasAccount) { delay(60_000); if (!busy) refresh() }
+    }
+    DisposableEffect(Unit) { onDispose { platform.urnetworkSecure(false) } }
+
+    fun act(block: suspend () -> Unit) {
+        busy = true; error = null
+        scope.launch {
+            runCatching { block() }.onFailure { error = it.message }
+            busy = false
+        }
+    }
+
+    EnginePageShell(
+        title = "URnetwork",
+        subtitle = if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده" else "30 GB free daily, distributed network",
+        onDismiss = onDismiss, scrollContent = true,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (fa) "حساب فعال" else "Active account", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
+                if (!hasAccount) {
+                    Text(
+                        if (fa) "حساب مهمان با یک ضربه ساخته می‌شود؛ نام تصادفی می‌گیرد و عبارت بازیابی فقط یک بار از سرور برمی‌گردد و رمزنگاری‌شده روی گوشی می‌ماند."
+                        else "One tap creates a guest account with a random name; the recovery phrase is returned once and kept encrypted on the phone.",
+                        style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                    )
+                    Button(
+                        onClick = { act { platform.urnetwork("create"); refresh() } },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) { Text(if (busy) "…" else if (fa) "ساخت حساب مهمان" else "Create guest account") }
+                    OutlinedButton(onClick = { showRecover = !showRecover }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(if (fa) "ورود با عبارت بازیابی" else "Sign in with recovery phrase")
+                    }
+                    if (showRecover) {
+                        OutlinedTextField(
+                            recoverText, { recoverText = it }, singleLine = false,
+                            label = { Text(if (fa) "عبارت بازیابی" else "Recovery phrase") },
+                            modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                            colors = seatedTextFieldColors(),
+                        )
+                        Button(
+                            onClick = { act { platform.urnetwork("recover", recoverText); recoverText = ""; refresh() } },
+                            enabled = !busy && recoverText.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                        ) { Text(if (fa) "ورود" else "Sign in") }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(account.ifBlank { "URnetwork" }, style = look.body.copy(fontWeight = FontWeight.SemiBold),
+                            color = look.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (fa) "به‌روز" else "Up to date", color = Color(0xFF34C759), style = look.body.copy(fontSize = 12.5.sp), maxLines = 1)
+                    }
+                    quota?.let { (start, balance) ->
+                        val used = (start - balance).coerceAtLeast(0)
+                        Text(
+                            "${fmtBytes(used)} ${if (fa) "از" else "of"} ${fmtBytes(start)}",
+                            style = look.body, color = look.soft,
+                        )
+                        LinearProgressIndicator(
+                            progress = { if (start > 0) (used.toFloat() / start).coerceIn(0f, 1f) else 0f },
+                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                        )
+                        if (balance <= 0) Text(
+                            if (fa) "سهمیه امروز تمام شده؛ تا تازه‌سازی روزانه صبر کن یا موتور دیگری را امتحان کن."
+                            else "Today's allowance is used up; wait for the daily refresh or try another engine.",
+                            color = MaterialTheme.colorScheme.error, style = look.body,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                platform.urnetworkSecure(true)
+                                act { seedShown = platform.urnetwork("reveal") }
+                            },
+                            modifier = Modifier.weight(1f).height(48.dp),
+                        ) { Text(if (fa) "عبارت بازیابی" else "Recovery phrase") }
+                        OutlinedButton(
+                            onClick = { act { platform.urnetwork("reset"); hasAccount = false; locations = emptyList(); quota = null; seedShown = null; platform.urnetworkSecure(false) } },
+                            modifier = Modifier.weight(1f).height(48.dp),
+                        ) { Text(if (fa) "تغییر حساب" else "Change account") }
+                    }
+                    seedShown?.let { seed ->
+                        Text(
+                            if (fa) "هر کسی این عبارت را داشته باشد به حساب تو دسترسی دارد؛ اسکرین‌شات از این صفحه گرفته نمی‌شود."
+                            else "Anyone with this phrase can access your account; screenshots of this page are blocked.",
+                            color = MaterialTheme.colorScheme.error, style = look.body.copy(fontSize = 12.5.sp),
+                        )
+                        Text(seed.ifBlank { if (fa) "عبارتی ذخیره نشده است" else "No phrase stored" }, style = look.body, color = look.text)
+                        if (seed.isNotBlank()) OutlinedButton(
+                            onClick = { platform.copyToClipboard(seed) },
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) { Text(if (fa) "کپی" else "Copy") }
+                    }
+                }
+                if (error != null) {
+                    Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = look.body)
+                    OutlinedButton(onClick = { refresh() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(if (fa) "تلاش دوباره" else "Retry")
+                    }
+                }
+            }
+
+            if (hasAccount) {
+                Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fa) "تنظیمات هسته" else "Core settings", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
+                    listOf(
+                        "postQuantum" to (if (fa) "رمزنگاری پساکوانتومی" else "Post-quantum encryption"),
+                        "allowDirect" to (if (fa) "مسیر مستقیم (IP واقعی دیده می‌شود)" else "Allow direct (real IP visible)"),
+                        "residentialOnly" to (if (fa) "فقط ارائه‌دهنده مسکونی" else "Residential providers only"),
+                        "uniqueIp" to (if (fa) "IP یکتا" else "Unique IP"),
+                        "strictLocation" to (if (fa) "موقعیت دقیق" else "Strict location"),
+                    ).forEach { (key, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(label, style = look.body, color = look.text, modifier = Modifier.weight(1f))
+                            Switch(
+                                checked = settings[key] ?: false,
+                                onCheckedChange = { v ->
+                                    settings = settings + (key to v)
+                                    act { platform.urnetwork("setSetting", "$key=$v") }
+                                },
+                            )
+                        }
+                    }
+                }
+
+                Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            (if (fa) "سرورهای URnetwork" else "URnetwork servers") + " · ${locations.size}",
+                            style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        apiMs?.let { Text("$it ms", color = look.soft, style = look.body.copy(fontSize = 12.5.sp)) }
+                    }
+                    Text(
+                        if (fa) "این موتور شبکه توزیع‌شده است؛ ترافیک از ارائه‌دهندگان شبکه می‌گذرد و IP تو روی مسیرهای رله‌شده به ارائه‌دهنده نمی‌رسد. عدد ms تأخیر پاسخ API است، نه پینگ سرور؛ SDK آدرس مستقیم سرورها را نمی‌دهد."
+                        else "This is a distributed network; traffic passes through network providers and your IP is not given to the provider on relayed paths. The ms figure is API response time, not server ping; the SDK exposes no direct server address.",
+                        style = look.body.copy(fontSize = 12.sp), color = look.soft,
+                    )
+                    OutlinedTextField(
+                        query, { query = it }, singleLine = true,
+                        placeholder = { Text(if (fa) "جستجوی کشور یا شهر" else "Search country or city") },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { refresh() }, enabled = !busy,
+                            modifier = Modifier.weight(1f).height(48.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                        ) { Text(if (busy) "…" else if (fa) "تست و به‌روزرسانی" else "Test & refresh") }
+                        OutlinedButton(
+                            onClick = { locations = emptyList(); refresh() }, enabled = !busy,
+                            modifier = Modifier.weight(1f).height(48.dp),
+                        ) { Text(if (fa) "بازنشانی لیست" else "Reset list") }
+                    }
+                }
+                if (busy && locations.isEmpty()) {
+                    repeat(4) {
+                        Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp)) {
+                            Text("···", color = look.soft, style = look.body)
+                        }
+                    }
+                }
+                UrRow("🌐", if (fa) "خودکار" else "Automatic", "URnetwork · best available", null, look) {
+                    repository.addUrnetwork("best", if (fa) "URnetwork · خودکار" else "URnetwork · Automatic", null)
+                    platform.toast(if (fa) "افزوده و فعال شد؛ دکمه اتصال را بزن" else "Added and activated; tap Connect")
+                    onSaved()
+                }
+                locations.filter {
+                    query.isBlank() || it.name.contains(query, true) || it.city.contains(query, true) ||
+                        it.country.contains(query, true) || it.cc.equals(query.trim(), true)
+                }.forEach { loc ->
+                    UrRow(
+                        urFlag(loc.cc),
+                        loc.name.ifBlank { loc.city.ifBlank { loc.country } },
+                        listOf(loc.city, loc.country, "${loc.providers} providers").filter { it.isNotBlank() }.joinToString(" · "),
+                        null, look,
+                    ) {
+                        repository.addUrnetwork(loc.id, "URnetwork · ${loc.name.ifBlank { loc.country }}", loc.cc.takeIf { it.length == 2 })
+                        platform.toast(if (fa) "افزوده و فعال شد؛ دکمه اتصال را بزن" else "Added and activated; tap Connect")
+                        onSaved()
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun UrRow(flag: String, title: String, subtitle: String, ping: Long?, look: com.carbonvpn.app.ui.settings.AiLook, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(flag, fontSize = 26.sp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = look.body.copy(fontSize = 12.5.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (ping != null) Text("$ping ms", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.soft)
+        }
+        Button(
+            onClick = onClick, modifier = Modifier.fillMaxWidth().height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+        ) { Text("URnetwork") }
+    }
+}
+
+private fun fmtBytes(bytes: Long): String = when {
+    bytes >= 1_000_000_000 -> "${(bytes / 100_000_000) / 10.0} GB"
+    bytes >= 1_000_000 -> "${bytes / 1_000_000} MB"
+    bytes >= 1_000 -> "${bytes / 1_000} KB"
+    else -> "$bytes B"
+}
+
+private fun urFlag(code: String): String {
+    val c = code.uppercase().let { if (it == "UK") "GB" else it }
+    if (c.length != 2 || c.any { it !in 'A'..'Z' }) return "🌐"
+    return c.map { ch -> buildString { append(0xD83C.toChar()); append((0xDDE6 + (ch - 'A')).toChar()) } }.joinToString("")
+}
