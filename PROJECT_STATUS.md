@@ -1,0 +1,81 @@
+# PROJECT_STATUS — Roya VPN
+
+> حافظه فنی دائمی پروژه. بعد از هر تغییر به‌روز می‌شود.
+> وضعیت هر قابلیت فقط یکی از این چهار حالت است:
+> **اعمال شده (تأییدشده)** = روی گوشی کاربر ثابت شده ·
+> **نصفه پیاده شده** = بخشی هست، بخشی نیست ·
+> **اصلاً پیاده نشده** = در کد نیست ·
+> **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
+> «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
+
+- نسخه فعلی: **2.5.13.35/vc65** · پکیج `com.royavpn.android` · arm64-v8a
+- سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
+  (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
+  (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
+- قانون‌ها: تک‌منبع حقیقت، بدون کد قدیمی/تکراری/mock/جعلی؛ پیش‌نمایش با کد و
+  تم واقعی پروژه؛ تغییر UI با جایگزینی کامل Composable/فایل، نه وصله‌پینه روی
+  فایل بزرگ؛ «انجام شد» فقط بعد از BUILD SUCCESSFUL؛ پایان هر کار: فایل‌های
+  تغییر/حذف‌شده، مسیر نهایی رندر/اتصال، خروجی بیلد، بخش به‌روز همین فایل.
+
+## جدول قابلیت‌ها
+
+| قابلیت | وضعیت | فایل / تابع | دلیل / باقی‌مانده |
+|---|---|---|---|
+| Lantern | اعمال شده (تأییدشده) | هسته Carbon (`liblantern.so`)، `CarbonEngineController.kt` | روی گوشی وصل شد و ترافیک رد شد (2026-12-27) |
+| Geph (رایگان) | اعمال شده (تأییدشده) | `libgeph.so`، `CarbonEngineController.kt` | خروجی لیتوانی و ترافیک روی گوشی ثابت شد |
+| Psiphon | اعمال شده (تأییدشده) | `PsiphonController.kt` | آلمان، حدود 39MB ترافیک روی گوشی |
+| WebTunnel | اعمال شده (تأییدشده) | هسته Tor/obfs4، `tor/TorController.kt` | اولین بریج تازه روی گوشی وصل شد (2026-12-28) |
+| MASQUE Turbo/Python/MAX (قدیمی) | اعمال شده (تأییدشده) | `WarpMasque.kt` | قبل از 2.5.10 روی گوشی ثابت شد |
+| تم Noir | اعمال شده (تأییدشده) | تم‌های برنامه | کاربر پسندید («خیلی قشنگ») |
+| تغییر آیکون لانچر | اعمال شده (تأییدشده) | `AppIcons.kt` | روی گوشی عالی کار کرد؛ آیکون اصلی R پیش‌فرض است |
+| نصب vc46 | اعمال شده (تأییدشده) | workflow امضا v2+v3 | «اوکی شده»؛ vc45/vc50 اولیه نصب‌نشدنی بودند، گیت نصب دائمی شد |
+| Windscribe ورود/کپچا/2FA/لیست سرور | کد هست ولی تست/اتصال ندارد | `data/net/Windscribe.kt` (`requestAuth`/`createSession`/`servers`)، `ui/servers/WindscribePage.kt` (`WindscribePage`) | vc61–vc65؛ ورود و لیست روی گوشی vc65 ثابت نشده |
+| Windscribe WireGuard واقعی | کد هست ولی تست/اتصال ندارد | `Windscribe.kt` (`wireguardConfig`: `serverlist/mob-v2` با `wg_pubkey`، `WgConfigs/init`، `WgConfigs/connect`) → `WireGuardConfigBuilder.json` | vc64؛ ترافیک واقعی/تغییر IP روی گوشی ثابت نشده |
+| `WireGuardConfigBuilder` جدا | کد هست ولی تست/اتصال ندارد | `domain/config/WireGuardConfigBuilder.kt` (`build`/`json`/`parseJson`/`parseConf`/`singBoxEndpoint`) | vc65؛ JSON دقیق `type/server/port/local_address/private_key/peer_public_key/mtu/dns`؛ تست گوشی لازم |
+| فایل `.conf` کاربر | کد هست ولی تست/اتصال ندارد | `ConfigParser.parseWireguardConf` → `WireGuardConfigBuilder.parseConf` | vc65 از همان بیلدر؛ وارد کردن و اتصال روی گوشی ثابت نشده |
+| endpoint WireGuard در sing-box | کد هست ولی تست/اتصال ندارد | `SingBoxConvert.outbound` → `WireGuardConfigBuilder.singBoxEndpoint` | آدرس داخلی حدسی حذف شد؛ هندشیک واقعی ثابت نشده |
+| لینک‌های vless/vmess/trojan/ss | کد هست ولی تست/اتصال ندارد | `ConfigParser.kt`، `SingBoxConvert.kt` | مسیر جدا از WireGuard؛ اثبات هر پروتکل روی گوشی جداگانه لازم |
+| MASQUE/WARP فعلی (H2/H3) | نصفه پیاده شده | `WarpMasque.kt`، `SingBoxConvert.kt` (MASQUE) | تونل بالا می‌آید ولی CONNECT-IP timeout و ترافیک صفر روی گوشی دیده شد |
+| AmneziaWG / AWG 3.1 | نصفه پیاده شده | موتور رسمی amneziawg-android، `SingBoxConvert.kt` | `jc`/فیلدهای 3.1 و کانفیگ کاربر روی گوشی ثابت نشده؛ هرگز به sing-box/Xray داده نمی‌شود |
+| Aether | نصفه پیاده شده | `libaether.so`، `CarbonEngineController.kt` | وصل و قطع می‌شود، OFFLINE و 0B روی گوشی |
+| Mozilla/Foxy | نصفه پیاده شده | `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt` | چندحسابی ادعا شد؛ اتصال و ترافیک روی گوشی ثابت نشده |
+| Telegram proxies | نصفه پیاده شده | بخش پروکسی تلگرام در برنامه | دریافت زنده در بعضی مسیرها fallback داخلی دیده شد |
+| AI assistant داخل برنامه | نصفه پیاده شده | کلید Gemini خود کاربر، رمزنگاری روی گوشی | تست مدل موفق، چت واقعی ثابت نشده |
+| عنوان خانه Roya 40 / VPN 20 | کد هست ولی تست/اتصال ندارد | Composable عنوان خانه | vc63 علت ریشه‌ای رفع شد؛ اثبات گوشی لازم |
+| انیمیشن کارت‌های سرورها/تنظیمات | کد هست ولی تست/اتصال ندارد | صفحات سرورها/تنظیمات | vc63 بدون روح/چشمک سایه ادعا شد؛ اثبات گوشی لازم |
+| نوتیفیکیشن موتور واقعی | کد هست ولی تست/اتصال ندارد | `core/VpnNotifications.kt` | vc63؛ موتور واقعی یا خالی، هرگز Roya؛ اثبات گوشی لازم |
+| انتخاب برنامه‌ها (per-app) | کد هست ولی تست/اتصال ندارد | صفحه انتخاب برنامه‌ها | vc62/vc63 جمع‌وجور و مات ادعا شد؛ اثبات گوشی لازم |
+| داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
+| URnetwork SDK رسمی | اصلاً پیاده نشده | — | اجازه دانلود SDK داده شد، AAR بررسی شد؛ TUN/IoLoop و حساب فوری مرحله جدا می‌خواهد |
+| Proton SRP/Stealth | اصلاً پیاده نشده | — | اجازه سورس رسمی داده شد؛ SRP/2FA/گواهی/Stealth مرحله جدا می‌خواهد |
+| armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
+| URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
+
+## مسیرهای نهایی (تک‌منبع)
+
+- Windscribe: `WindscribePage.connect` → `Windscribe.wireguardConfig`
+  (ورود → `serverlist/mob-v2` → ثبت کلید `WgConfigs/init` →
+  `WgConfigs/connect`) → `WireGuardConfigBuilder.json` →
+  `ConfigRepository.importText` → `WireGuardConfigBuilder.parseJson` →
+  پروفایل فعال → `SingBoxConvert.outbound` →
+  `WireGuardConfigBuilder.singBoxEndpoint` → sing-box → `CarbonVpnService`.
+- فایل کاربر: `.conf` → `ConfigParser.parseWireguardConf` →
+  `WireGuardConfigBuilder.parseConf` → همان مسیر پروفایل و sing-box.
+- هیچ مسیر دومی برای ساخت WireGuard نیست؛ پروکسی HTTPS قدیمی Windscribe
+  در vc64 حذف و با WireGuard جایگزین شد.
+
+## آخرین بیلد
+
+- vc65: GitHub Actions ‏52810637765 موفق (BUILD SUCCESSFUL)، کامیت `c431c3f7`،
+  APK ‏174,629,791 بایت، SHA-256 با `c076ff93`، zipalign سالم، v2+v3 همان کلید،
+  نشانگر `WireGuardConfigBuilder` داخل dex نهایی.
+- اثبات گوشی vc65 لازم: ورود Windscribe و اتصال واقعی، وارد کردن `.conf` واقعی.
+
+## باقی‌مانده‌ها (به ترتیب)
+
+1. اثبات گوشی vc65: Windscribe WireGuard (ترافیک/IP) و `.conf` واقعی.
+2. URnetwork با SDK رسمی: حساب فوری، JWT/Recovery امن، موقعیت‌ها، TUN/IoLoop، سهمیه.
+3. Proton رسمی: SRP/2FA/refresh، logicals، گواهی WireGuard، Stealth/خودکار، کانفیگ دستی.
+4. MASQUE/WARP: ترافیک واقعی CONNECT-IP روی گوشی.
+5. AmneziaWG 3.1 با کانفیگ واقعی کاربر روی گوشی.
+6. داک اپل‌موزیک بعد از انتخاب کاربر از پیش‌نمایش.
