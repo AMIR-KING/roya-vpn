@@ -86,12 +86,14 @@ fun MainScaffold(
     androidx.compose.runtime.LaunchedEffect(Unit) {
         val n = settings.noir
         if (n.accent != com.carbonvpn.app.domain.model.NoirAccent.Custom ||
-            n.customAccent != 0xFF0A84FFL || !n.glow || n.glowStrength != 0f || !n.flagGlow
+            n.customAccent != 0xFF0A84FFL || !n.glow || n.glowStrength != 0f || !n.flagGlow ||
+            n.motionSpeed != 1f || !n.blur || n.blurStrength != 1f
         ) {
             onUpdateSettings {
                 it.copy(noir = it.noir.copy(
                     accent = com.carbonvpn.app.domain.model.NoirAccent.Custom,
                     customAccent = 0xFF0A84FFL, glow = true, glowStrength = 0f, flagGlow = true,
+                    motionSpeed = 1f, blur = true, blurStrength = 1f,
                 ))
             }
         }
