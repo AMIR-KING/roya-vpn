@@ -41,6 +41,11 @@ import com.carbonvpn.app.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.carbonvpn.app.ui.platform.mouseDragScrollVertical
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import kotlin.math.roundToInt
 import com.carbonvpn.app.ui.platform.rememberAppSheetState
 
 @Composable
@@ -115,45 +120,69 @@ fun ProxyChainSheet(
                         )
                     
                     
+                        Text(
+                            if (fa) "با نگه‌داشتن و کشیدن ترتیب را عوض کن؛ آخری خروجی نهایی است"
+                            else "Long-press and drag to reorder; the last one is the final exit",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             selected.forEachIndexed { i, id ->
                                 val p = byId[id] ?: return@forEachIndexed
+                                var dragY by remember(id) { mutableStateOf(0f) }
                                 Surface(
                                     color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                                     shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth()
+                                        .offset { IntOffset(0, dragY.roundToInt()) }
+                                        .pointerInput(id, selected.size) {
+                                            val step = 64.dp.toPx()
+                                            detectDragGesturesAfterLongPress(
+                                                onDragEnd = { dragY = 0f },
+                                                onDragCancel = { dragY = 0f },
+                                            ) { change, drag ->
+                                                change.consume()
+                                                dragY += drag.y
+                                                val from = selected.indexOf(id)
+                                                if (dragY > step && from >= 0 && from < selected.lastIndex) {
+                                                    selected.swap(from, from + 1); dragY -= step
+                                                } else if (dragY < -step && from > 0) {
+                                                    selected.swap(from, from - 1); dragY += step
+                                                }
+                                            }
+                                        },
                                 shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                                     Row(
-                                        Modifier.fillMaxWidth().padding(start = 12.dp),
+                                        Modifier.fillMaxWidth().padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Column(Modifier.weight(1f)) {
                                             Text(
-                                                "${i + 1}.  ${p.name}",
+                                                "${i + 1}.  ${chainDisplayName(p.name)}",
                                                 style = MaterialTheme.typography.bodyMedium,
-                                                maxLines = 1,
+                                                maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                             Text(
-                                                if (i == selected.lastIndex) {
-                                                    stringResource(Res.string.proxychain_exit)
+                                                (if (i == selected.lastIndex) {
+                                                    if (fa) "خروجی نهایی" else "final exit"
                                                 } else {
                                                     p.transportLabel
-                                                },
+                                                }) + (p.lastPingMs?.let { "  ·  $it ms" } ?: ""),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
                                         }
-                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Up, label = null, onClick = { if (i > 0) selected.swap(i, i - 1) }, size = 40.dp, iconSize = 18.dp)
-                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Down, label = null, onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }, size = 40.dp, iconSize = 18.dp)
-                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Close, label = null, onClick = { selected.removeAt(i) }, size = 40.dp, iconSize = 18.dp)
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Up, label = null, onClick = { if (i > 0) selected.swap(i, i - 1) }, size = 36.dp, iconSize = 16.dp)
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Down, label = null, onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }, size = 36.dp, iconSize = 16.dp)
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Close, label = null, onClick = { selected.removeAt(i) }, size = 36.dp, iconSize = 16.dp)
                                     }
                                 }
                             }
                         }
                     
-                }
-
                 if (candidates.any { it.id !in selected }) {
                     
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -217,9 +246,19 @@ fun ProxyChainSheet(
                 }
                 if (selected.size < 2) {
                     Text(
-                        stringResource(Res.string.proxychain_min),
+                        if (fa) "ذخیره بعد از انتخاب دست‌کم ۲ سرور فعال می‌شود؛ الان ${selected.size} تا انتخاب شده"
+                        else "Save activates after at least 2 servers are picked; ${selected.size} picked now",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (udpWarning == null) {
+                    Text(
+                        if (fa) "${selected.size} سرور به ترتیب ۱ تا ${selected.size}؛ خروجی نهایی: ${byId[selected.last()]?.let { chainDisplayName(it.name) } ?: ""}"
+                        else "${selected.size} servers in order 1 to ${selected.size}; final exit: ${byId[selected.last()]?.let { chainDisplayName(it.name) } ?: ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Button(
