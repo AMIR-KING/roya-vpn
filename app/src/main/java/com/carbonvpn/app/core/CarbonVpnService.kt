@@ -372,6 +372,7 @@ class CarbonVpnService : VpnService() {
         VpnManager.setActiveKind(kind)
 
         when (kind) {
+            VpnManager.KIND_URNETWORK -> startUrnetwork(configJson, descriptor)
             VpnManager.KIND_PSIPHON -> startPsiphon(configJson, descriptor, tunMtu)
             VpnManager.KIND_CARBON -> startCarbon(configJson, descriptor, tunMtu)
             VpnManager.KIND_DNS_TUNNEL -> startDnsTunnel(configJson, descriptor, tunMtu, settings)
@@ -413,6 +414,20 @@ class CarbonVpnService : VpnService() {
             onTunnelFailed(
                 "AmneziaWG handshake/traffic not proven (handshake=${st.handshake} rx=${st.rx} tx=${st.tx})",
             )
+        }
+    }
+
+    private fun startUrnetwork(configJson: String, descriptor: ParcelFileDescriptor) {
+        advance(VpnNotifications.Stage.Engine)
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val peer = runCatching { JSONObject(configJson).optString("peer") }.getOrDefault("")
+                UrnetworkController.startTunnel(this@CarbonVpnService, descriptor, peer)
+                finishConnected(); startStatsLoop()
+            } catch (e: Exception) {
+                Log.e(TAG, "URnetwork start failed", e)
+                onTunnelFailed("URnetwork: ${e.message ?: "اتصال ناموفق بود"}")
+            }
         }
     }
 
@@ -2065,6 +2080,7 @@ class CarbonVpnService : VpnService() {
         stopNetworkTypeWatch()
         stopUnderlyingWatch()
         stopAutoSelectSession()
+        UrnetworkController.stopTunnel()
         psiphon?.stop(); psiphon = null
         carbon?.stop(); carbon = null
         com.carbonvpn.core.vpn.VpnShare.tunnelAddress = null
