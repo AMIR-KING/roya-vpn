@@ -251,7 +251,7 @@ fun PerAppProxyScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 38.dp),
-                contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 70.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(visible, key = { it.packageName }) { app ->
@@ -301,17 +301,13 @@ fun PerAppProxyScreen(
                     )
                 }
             }
+            // vc63: list scrolls behind full-width matte apply bar.
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 8.dp)) {
+                androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(42.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                    Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size, maxLines = 1)
+                }
             }
-        }
-        // vc63: matte opaque compact apply, list not visible behind.
-        Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 8.dp)) {
-        androidx.compose.material3.Button(
-            onClick = onReconnect,
-            modifier = Modifier.fillMaxWidth().height(42.dp),
-            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White),
-        ) {
-            Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size, maxLines = 1)
-        }
+            }
         }
     }
 }
