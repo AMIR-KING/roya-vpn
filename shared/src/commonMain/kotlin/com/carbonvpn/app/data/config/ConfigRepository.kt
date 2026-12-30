@@ -2189,7 +2189,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_SUBS = "subscriptions"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
-        private const val MASQUE_ENDPOINT_REPAIR_KEY = "masque_endpoint_repair_vc59"
+        private const val MASQUE_ENDPOINT_REPAIR_KEY = "masque_repair_vc61_fresh"
         private const val STAGING = "staging:"
 
         private const val EXTRA = "extra:"
