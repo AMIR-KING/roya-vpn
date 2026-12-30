@@ -224,6 +224,7 @@ internal fun NoirHome(
     modifier: Modifier = Modifier,
     originCode: String? = null,
     onRefreshPing: () -> Unit = {},
+    onRefreshSubscription: (String) -> Unit = {},
     onShowSites: (() -> Unit)? = null,
 ) {
     val look = LocalNoirLook.current
@@ -500,7 +501,7 @@ internal fun NoirHome(
                                     val sub = active?.subscription?.takeIf { it.used != null || it.expireAt != null }
                                     if (sub != null) {
                                         Spacer(Modifier.height(if (!c.dark) 14.dp else 20.dp))
-                                        PlanBlock(sub, onBrowseConfigs, Modifier.rise(order))
+                                        PlanBlock(sub, onBrowseConfigs, { onRefreshSubscription(sub.id) }, Modifier.rise(order))
                                     }
                                 }
                             }
@@ -1202,7 +1203,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
 }
 
 @Composable
-private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier) {
+private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> Unit, modifier: Modifier) {
     val c = Noir.colors
     val motion = Noir.motion
     val now = currentTimeMillis()
@@ -1235,7 +1236,13 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier
         else -> stringResource(Res.string.subs_days_left, daysLeft)
     }
     if (usageText == null && expiryText == null) return
-    val alert = expired || exhausted || (daysLeft != null && daysLeft <= 3) || (fraction != null && fraction >= 0.9f)
+    val remainingFraction = fraction?.let { 1f - it }
+    val alert = expired || exhausted || (daysLeft != null && daysLeft <= 3) || (remainingFraction != null && remainingFraction < 0.2f)
+    val expiryDate = expireAt?.let {
+        runCatching {
+            java.text.SimpleDateFormat("yyyy/MM/dd", java.util.Locale.US).format(java.util.Date(it))
+        }.getOrNull()
+    }
     val updated = royaUpdatedAgo(sub.lastUpdated)
     val filled by animateFloatAsState(fraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
     NoirCard(
@@ -1265,14 +1272,29 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier
             }
             if (expiryText != null) {
                 NoirBadge(
-                    expiryText,
+                    expiryText + (expiryDate?.let { " · " + ltrIsolate(it) } ?: ""),
                     color = if (alert) c.bad else c.text2,
                     container = if (alert) c.bad.copy(alpha = 0.14f) else c.raised2,
                 )
             }
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).background(c.raised2)
+                    .clickable(role = Role.Button, onClick = onRefresh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    GlassIcons.Refresh,
+                    contentDescription = if (faPlan) "به‌روزرسانی سابسکریپشن" else "Refresh subscription",
+                    tint = c.text2, modifier = Modifier.size(16.dp),
+                )
+            }
         }
         if (fraction != null) {
-            val tone = if (fraction >= 0.9f) c.bad else c.chalk
+            val tone = when {
+                remainingFraction != null && remainingFraction < 0.1f -> Color(0xFFEF4337)
+                remainingFraction != null && remainingFraction < 0.2f -> Color(0xFFFF9F0A)
+                else -> c.chalk
+            }
             Box(Modifier.fillMaxWidth().height(6.dp).clip(NoirShapes.pill).background(c.raised3)) {
               CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Box(
@@ -1287,7 +1309,19 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier
             }
         }
         if (usageText != null) {
-            Text(usageText, style = NoirType.body(13.5.sp), color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                usageText,
+                style = NoirType.label(15.sp, FontWeight.SemiBold),
+                color = if (alert) c.bad else c.text,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (alert && !expired && !exhausted) {
+            Text(
+                if (faPlan) "⚠️ سابسکریپشن در حال اتمام است" else "⚠️ Subscription is ending soon",
+                style = NoirType.caption(12.5.sp, FontWeight.SemiBold),
+                color = c.bad, maxLines = 1,
+            )
         }
     }
 }

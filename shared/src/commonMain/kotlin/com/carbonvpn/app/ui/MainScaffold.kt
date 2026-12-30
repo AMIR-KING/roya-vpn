@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui
 
+import kotlinx.coroutines.launch
+
 import androidx.compose.foundation.background
 import com.carbonvpn.app.ui.platform.BackHandler
 import com.carbonvpn.app.ui.home.HomeFabCluster
@@ -389,6 +391,11 @@ fun MainScaffold(
                     onBrowseConfigs = {
                         current = if (activeProfile?.isLocked == true) TopDestination.Vault
                         else TopDestination.Servers
+                    },
+                    onRefreshSubscription = { id ->
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                            configRepository.updateSubscription(id)
+                        }
                     },
                     onSecretUnlocked = { spaceUnlocked = true },
                     royaActive = activeProfile?.let { p ->

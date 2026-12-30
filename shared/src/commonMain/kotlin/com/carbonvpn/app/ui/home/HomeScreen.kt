@@ -193,6 +193,7 @@ fun HomeScreen(
     onPickServer: (String) -> Unit = {},
     onOpenSpeedTest: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onRefreshSubscription: (String) -> Unit = {},
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
@@ -266,6 +267,7 @@ fun HomeScreen(
                     },
                     originCode = originCode,
                     onRefreshPing = { homeVm.refreshPing() },
+                    onRefreshSubscription = onRefreshSubscription,
                 )
             } else {
                 PixelHome(
