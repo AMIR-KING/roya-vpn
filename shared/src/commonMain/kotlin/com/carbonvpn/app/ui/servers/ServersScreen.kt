@@ -2321,8 +2321,12 @@ fun ServersScreen(
         containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
+    // Add Server page stays composed underneath any option page (scroll
+    // preserved); back reveals it instantly, no re-enter jump/blink.
+    // Its own open/close animation from Servers is unchanged.
     androidx.compose.animation.AnimatedVisibility(
-        visible = showAddSheet && !anyAddPageOpen,
+        visible = showAddSheet,
+        modifier = Modifier.zIndex(if (anyAddPageOpen) -1f else 1f),
         // Soft slide-up from the bottom, soft slide-down back (Amir 2026-12-29).
         enter = androidx.compose.animation.slideInHorizontally(
             animationSpec = androidx.compose.animation.core.tween(250),
