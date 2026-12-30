@@ -1456,9 +1456,7 @@ object XrayJsonBuilder {
                         if (wk == "privateKey" && wv is JsonPrimitive && wv.isString) {
                             put(wk, warpPrivateKey(wv.content))
                         } else if (wk == "publicKey" && wv is JsonPrimitive && wv.isString) {
-                            put(wk, wv.content.lineSequence().map { it.trim() }
-                                .filterNot { it.startsWith("-----") }.joinToString("")
-                                .filterNot { it.isWhitespace() })
+                            put(wk, warpPemBody(wv.content))
                         } else put(wk, wv)
                     }
                 }
@@ -1841,7 +1839,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             if (s.isWarp) {
                 putJsonObject("warp") {
                     put("privateKey", warpPrivateKey(s.secretKey))
-                    if (s.peerPublicKey.isNotBlank()) put("publicKey", s.peerPublicKey.lineSequence().map { it.trim() }.filterNot { it.startsWith("-----") }.joinToString("").filterNot { it.isWhitespace() })
+                    if (s.peerPublicKey.isNotBlank()) put("publicKey", warpPemBody(s.peerPublicKey))
                     putJsonArray("address") { s.localAddresses.forEach { add(it.trim()) } }
                 }
             } else {
@@ -1852,29 +1850,80 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         putSockopt(s, options, dialerProxy)
     }
 
-    /** Xray warp privateKey must be PKCS8/SEC1 DER (base64): convert PEM, SEC1 and raw 32-byte EC keys. */
+    /** Xray warp privateKey must be PKCS8/SEC1 DER (base64). Accept PEM,
+     *  PEM with literal \n escapes (as stored inside raw JSON), base64url
+     *  and missing padding; normalize to standard base64 PKCS8. A raw
+     *  32-byte WireGuard key is left untouched for profile rebuilding. */
     private fun warpPrivateKey(raw: String): String {
-        val body = raw.lineSequence().map { it.trim() }.filterNot { it.startsWith("-----") }
-            .joinToString("").filterNot { it.isWhitespace() }
-        val der = runCatching { kotlin.io.encoding.Base64.decode(body) }.getOrNull()
-            ?: body.takeIf { it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F' } }
-                ?.let { hex -> ByteArray(32) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
-            ?: return body
-        fun len(n: Int): ByteArray = if (n < 128) byteArrayOf(n.toByte())
-            else byteArrayOf(0x81.toByte(), n.toByte())
-        fun tlv(tag: Int, content: ByteArray) = byteArrayOf(tag.toByte()) + len(content.size) + content
-        // A raw 32-byte value is a WireGuard key, not an EC key: wrapping
-        // it produced an invalid/unregistered MASQUE key. Leave it; the
-        // profile is rebuilt with a fresh P-256 registration.
-        val sec1 = when {
-            der.size > 8 && der[0] == 0x30.toByte() && der[2] == 0x02.toByte() && der[4] == 0x01.toByte() -> der
-            else -> return body
+        val body = warpPemBody(raw).replace('-', '+').replace('_', '/')
+        val padded = when (body.length % 4) {
+            2 -> "$body=="
+            3 -> "$body="
+            else -> body
         }
-        val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
-            0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
-        val pkcs8 = tlv(0x30, byteArrayOf(0x02, 0x01, 0x00) + alg + tlv(0x04, sec1))
-        return kotlin.io.encoding.Base64.encode(pkcs8)
+        val der = runCatching { kotlin.io.encoding.Base64.decode(padded) }.getOrNull()
+            ?: return padded
+        fun tlv(bytes: ByteArray, offset: Int): Triple<Int, Int, Int>? {
+            if (offset + 2 > bytes.size) return null
+            val tag = bytes[offset].toInt() and 0xff
+            var pos = offset + 1
+            var len = bytes[pos++].toInt() and 0xff
+            if (len and 0x80 != 0) {
+                val count = len and 0x7f
+                if (count == 0 || count > 2 || pos + count > bytes.size) return null
+                len = 0
+                repeat(count) { len = (len shl 8) or (bytes[pos++].toInt() and 0xff) }
+            }
+            if (pos + len > bytes.size) return null
+            return Triple(tag, pos, pos + len)
+        }
+        fun kind(bytes: ByteArray): String? {
+            val outer = tlv(bytes, 0) ?: return null
+            if (outer.first != 0x30 || outer.third != bytes.size) return null
+            val version = tlv(bytes, outer.second) ?: return null
+            if (version.first != 0x02 || version.third - version.second != 1) return null
+            return when (bytes[version.second].toInt()) {
+                1 -> {
+                    val key = tlv(bytes, version.third) ?: return null
+                    if (key.first == 0x04 && key.third - key.second == 32) "sec1" else null
+                }
+                0 -> {
+                    val alg = tlv(bytes, version.third) ?: return null
+                    val key = tlv(bytes, alg.third) ?: return null
+                    val p256Alg = byteArrayOf(
+                        0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
+                        0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07,
+                    )
+                    if (alg.first == 0x30 &&
+                        bytes.copyOfRange(alg.second, alg.third).contentEquals(p256Alg) &&
+                        key.first == 0x04 && kind(bytes.copyOfRange(key.second, key.third)) == "sec1" &&
+                        key.third == outer.third
+                    ) "pkcs8" else null
+                }
+                else -> null
+            }
+        }
+        return when (kind(der)) {
+            "pkcs8" -> kotlin.io.encoding.Base64.encode(der)
+            "sec1" -> {
+                fun len(n: Int): ByteArray = if (n < 128) byteArrayOf(n.toByte())
+                    else byteArrayOf(0x81.toByte(), n.toByte())
+                fun wrap(tag: Int, content: ByteArray) = byteArrayOf(tag.toByte()) + len(content.size) + content
+                val alg = byteArrayOf(0x30, 0x13, 0x06, 0x07, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x02, 0x01,
+                    0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07)
+                kotlin.io.encoding.Base64.encode(
+                    wrap(0x30, byteArrayOf(0x02, 0x01, 0x00) + alg + wrap(0x04, der)),
+                )
+            }
+            else -> padded
+        }
     }
+
+    private fun warpPemBody(raw: String): String =
+        raw.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+            .lineSequence().map { it.trim().trim('"') }
+            .filterNot { it.startsWith("-----") }.joinToString("")
+            .filterNot { it.isWhitespace() }
 
     fun masqueHeaders(raw: String?): JsonObject? {
         val text = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
