@@ -62,7 +62,7 @@ data class NoirPrefs(
     val density: NoirDensity = NoirDensity.Normal,
     val font: NoirFont = NoirFont.System,
     val numbers: NoirNumbers = NoirNumbers.Mono, // tabular numbers by default
-    val haptics: Boolean = true,
+    val haptics: Boolean = false, // Vc61: haptics card deleted; off
     // vc58 Add Server: option usage for frequent/recent/favorites sections.
     val addOptionCounts: Map<String, Int> = emptyMap(),
     val addOptionRecent: List<String> = emptyList(),
