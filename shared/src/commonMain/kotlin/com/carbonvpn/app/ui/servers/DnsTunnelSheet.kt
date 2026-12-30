@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import org.jetbrains.compose.resources.painterResource
+
 import com.carbonvpn.app.ui.components.SeatedIconButton
 
 import com.carbonvpn.app.ui.components.seated

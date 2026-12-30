@@ -1,4 +1,10 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.carbonvpn.app.ui.components
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+
+import androidx.compose.foundation.combinedClickable
 
 import androidx.compose.ui.unit.sp
 
@@ -167,7 +173,7 @@ fun SeatedIconButton(
                 borderWidth = 1.5.dp,
                 borderColor = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
             )
-            .androidx.compose.foundation.combinedClickable(
+            .combinedClickable(
                 interactionSource = interaction,
                 indication = androidx.compose.material3.ripple(color = Color.White),
                 enabled = enabled,

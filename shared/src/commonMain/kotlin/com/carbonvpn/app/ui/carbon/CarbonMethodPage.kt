@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.carbon
 
+import androidx.compose.ui.graphics.graphicsLayer
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.foundation.layout.Arrangement

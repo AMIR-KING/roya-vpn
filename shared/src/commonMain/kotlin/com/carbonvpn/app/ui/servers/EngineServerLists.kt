@@ -219,7 +219,7 @@ internal fun EngineServerListSection(
                         }
                         if (row.active) {
                             Box(
-                                Modifier.size(30.dp).com.carbonvpn.app.ui.components.seated(
+                                Modifier.size(30.dp).seated(
                                     shape = androidx.compose.foundation.shape.CircleShape,
                                     fill = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) androidx.compose.ui.graphics.Color(0xFF1D3A5F) else androidx.compose.ui.graphics.Color(0xFFEAF4FF),
                                 ),
