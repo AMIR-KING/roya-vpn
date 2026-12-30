@@ -105,6 +105,8 @@ android {
         jniLibs {
             // Roya VPN: Tor + bridges (obfs4/Snowflake/Conjure) ship in the APK like ZedSecure.
             excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so")
+            // URnetwork SDK and zedcore both ship libgojni.so; SDK copy wins (vc68).
+            pickFirsts += listOf("**/libgojni.so")
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
