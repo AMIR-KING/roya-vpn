@@ -32,12 +32,12 @@ enum class NoirBlock { Board, Speed, Quick, Plan }
 
 @Serializable
 data class NoirPrefs(
-    val accent: NoirAccent = NoirAccent.Chalk, // Carbon: white by default
-    val customAccent: Long = 0xFFC7F24EL,
+    val accent: NoirAccent = NoirAccent.Custom, // Vc61: main colour card deleted; blue fixed
+    val customAccent: Long = 0xFF0A84FFL,
     @SerialName("groundKind") val ground: NoirGround = NoirGround.Black,
     val corners: Int = 26,
     val glow: Boolean = true,
-    val glowStrength: Float = 0.6f,
+    val glowStrength: Float = 0f, // Vc61: glow card deleted; intensity 0
     val flagGlow: Boolean = true,
     @SerialName("heroKind") val hero: NoirHero = NoirHero.Flag,
     val stars: Boolean = true,
