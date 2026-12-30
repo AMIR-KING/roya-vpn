@@ -45,9 +45,7 @@ fun <T> PickerField(
     val text = c?.text ?: MaterialTheme.colorScheme.onSurface
     val sub = c?.text2 ?: MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(corner))
-            .background(card)
-            .border(1.dp, line, RoundedCornerShape(corner)),
+        modifier.fillMaxWidth().seatedCard(),
     ) {
         Row(
             Modifier.fillMaxWidth()
@@ -63,8 +61,8 @@ fun <T> PickerField(
                 Icon(GlassIcons.UpDown, null, tint = Color(0xFF0A84FF), modifier = Modifier.size(18.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(label, fontSize = 12.sp, color = sub)
-                Text(selectedLabel, fontSize = 16.sp, color = text)
+                Text(label, style = MaterialTheme.typography.labelMedium, color = sub)
+                Text(selectedLabel, style = MaterialTheme.typography.titleMedium, color = text)
             }
             val arrowTurn by androidx.compose.animation.core.animateFloatAsState(
                 if (expanded) -90f else 0f,

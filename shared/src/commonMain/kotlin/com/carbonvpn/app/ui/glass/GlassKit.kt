@@ -137,11 +137,11 @@ fun Modifier.glassHighlight(shape: Shape, color: Color, thickness: Dp = 1.dp): M
 fun Modifier.glassCell(c: GlassColors, shape: Shape = GlassShapes.cell): Modifier =
     seatedCard()
 
+@Composable
 fun Modifier.glassModule(c: GlassColors, shape: Shape = GlassShapes.module): Modifier =
-    clip(shape)
-        .background(c.module)
-        .then(if (c.reduced) Modifier else Modifier.glassHighlight(shape, c.highlight).glassRim(shape, c))
+    seatedCard()
 
+@Composable
 fun Modifier.glassChrome(
     c: GlassColors,
     shape: Shape,
@@ -154,12 +154,7 @@ fun Modifier.glassChrome(
 ): Modifier {
     run { // Roya: light Carbon chrome, no backdrop blur/lens (scroll lag root fix)
         val fill = if (c.reduced) c.chromeSolid else lerp(c.chromeSolid, surface, 0.35f).copy(alpha = maxOf(surface.alpha, 0.9f))
-        return this
-            .then(if (elevated) Modifier.shadow(8.dp, shape, clip = false, ambientColor = c.shadow, spotColor = c.shadow) else Modifier)
-            .clip(shape)
-            .background(fill)
-            .glassHighlight(shape, c.highlight)
-            .glassRim(shape, c)
+        return this.seatedCard(fill = fill)
     }
 }
 

@@ -9,8 +9,8 @@ val CarbonShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
 
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(26.dp),
+    medium = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(28.dp),
 
     largeIncreased = RoundedCornerShape(32.dp),
     extraLarge = RoundedCornerShape(36.dp),

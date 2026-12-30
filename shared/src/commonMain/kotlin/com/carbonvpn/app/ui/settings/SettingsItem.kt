@@ -237,7 +237,7 @@ fun SettingsGroupLabel(title: String, modifier: Modifier = Modifier) {
     }
     Text(
         title,
-        style = MaterialTheme.typography.labelLargeEmphasized,
+        style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp, bottom = 10.dp),
     )
@@ -802,9 +802,7 @@ fun ChoiceChip(label: String, selected: Boolean, enabled: Boolean = true, onClic
         Modifier
             .height(40.dp)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
-            .clip(RoundedCornerShape(corner))
-            .background(container)
-            .border(1.dp, outline, RoundedCornerShape(corner))
+            .seatedCard(fill = if (selected) container else null)
             .selectable(selected, source, LocalIndication.current, enabled, Role.RadioButton, onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

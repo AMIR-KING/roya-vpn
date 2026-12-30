@@ -318,8 +318,8 @@ object NoirType {
     fun hero(size: TextUnit = 31.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 31.sp,
-        lineHeight = 38.75.sp,
+        fontSize = 22.sp,
+        lineHeight = 27.5.sp,
         letterSpacing = track((-0.3).sp),
         lineHeightStyle = centered,
     )
@@ -329,9 +329,8 @@ object NoirType {
     fun title(size: TextUnit = 22.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 27.5.sp,
-        letterSpacing = track((-0.15).sp),
+        fontSize = 17.sp,
+        lineHeight = 21.25.sp,
         lineHeightStyle = centered,
     )
 
@@ -339,7 +338,7 @@ object NoirType {
     @ReadOnlyComposable
     fun headline(size: TextUnit = 15.5.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 15.5.sp,
         lineHeight = 19.38.sp,
         lineHeightStyle = centered,

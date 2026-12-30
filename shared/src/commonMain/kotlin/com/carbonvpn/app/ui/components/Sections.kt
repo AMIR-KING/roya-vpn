@@ -71,10 +71,7 @@ fun PageHeader(
           Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 24.sp, lineHeight = 30.sp,
-                ),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = if (singleLine) 1 else Int.MAX_VALUE,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -137,8 +134,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     }
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier.padding(horizontal = 6.dp, vertical = 4.dp),
     )

@@ -335,7 +335,7 @@ fun NoirCard(
     Column(
         modifier
             .then(if (clickable) Modifier.noirPress(interaction, pressedScale) else Modifier)
-            .then(if (color == Noir.colors.raised) Modifier.seatedCard() else Modifier.clip(shape).background(color))
+            .then(if (color == Noir.colors.raised) Modifier.seatedCard() else Modifier.seatedCard(fill = color))
             .then(
                 if (clickable) {
                     Modifier.combinedClickable(
@@ -564,8 +564,7 @@ fun NoirChip(
         modifier
             .noirPress(interaction, 0.94f)
             .height(38.dp)
-            .clip(NoirShapes.pill)
-            .background(bg).border(noirHair, c.line.copy(alpha = 1f - fill), NoirShapes.pill)
+            .seatedCard(fill = bg)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),
@@ -606,8 +605,7 @@ fun <T> NoirSegmented(
         modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clip(NoirShapes.pill)
-            .background(c.raised2)
+            .seatedCard(fill = c.raised2)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .padding(4.dp),
     ) {
@@ -703,7 +701,7 @@ fun NoirButton(
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
         }
         // The pixel typeface runs wide.
-        Text(text, style = NoirType.label(16.sp, FontWeight.Bold), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = NoirType.headline(), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -793,13 +791,7 @@ fun NoirEyebrow(
         Spacer(Modifier.width(7.dp))
         Text(
             text,
-            style = androidx.compose.ui.text.TextStyle(
-                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
-                fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                letterSpacing = 0.sp,
-                lineHeight = 24.sp,
-            ),
+            style = NoirType.headline(),
             color = if (Noir.colors.dark) Color.White else Color(0xFF0B1220),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -942,9 +934,7 @@ fun NoirSearchField(
                 Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(NoirShapes.pill)
-                    .background(c.raised)
-                    .border(noirHair, c.line, NoirShapes.pill)
+                    .seatedCard()
                     .padding(start = 16.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

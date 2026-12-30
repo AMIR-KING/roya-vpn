@@ -144,10 +144,10 @@ object RoyaMetrics {
 
 object RoyaType {
     @Composable
-    fun display(): TextStyle = MaterialTheme.typography.displayLarge
+    fun display(): TextStyle = MaterialTheme.typography.headlineMedium
 
     @Composable
-    fun title(size: TextUnit, tight: Boolean = true): TextStyle = MaterialTheme.typography.headlineMedium
+    fun title(size: TextUnit, tight: Boolean = true): TextStyle = MaterialTheme.typography.titleLarge
 
     @Composable
     fun caption(): TextStyle = MaterialTheme.typography.labelMedium
@@ -404,8 +404,7 @@ fun RoyaSearchField(
         modifier
             .fillMaxWidth()
             .height(52.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(c.surface)
+            .seatedCard()
             .padding(start = 18.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -453,9 +452,7 @@ fun RoyaChip(
     Row(
         modifier
             .heightIn(min = 40.dp)
-            .clip(shape)
-            .background(bg)
-            .then(if (selected) Modifier else Modifier.border(1.dp, c.line, shape))
+            .seatedCard(fill = if (selected) bg else null)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -469,7 +466,7 @@ fun RoyaChip(
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
+            style = MaterialTheme.typography.titleSmall,
             color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

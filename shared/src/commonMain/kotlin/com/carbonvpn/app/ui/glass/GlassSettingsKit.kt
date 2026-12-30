@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.glass
 
+import com.carbonvpn.app.ui.components.seatedCard
+
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -195,8 +197,7 @@ fun GlassChip(label: String, selected: Boolean, enabled: Boolean = true, onClick
         Modifier
             .heightIn(min = 36.dp)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
-            .clip(shape)
-            .background(if (selected) c.tint else c.fill2)
+            .seatedCard(fill = if (selected) c.tint else null)
             .selectable(selected, remember { MutableInteractionSource() }, glassRowIndication(), enabled, Role.RadioButton, onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

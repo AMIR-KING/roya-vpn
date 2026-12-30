@@ -80,13 +80,9 @@ private fun style(
 )
 
 private fun TextStyle.emphasized(tighten: Boolean): TextStyle {
-    val heavier = when (fontWeight) {
-        FontWeight.Normal -> FontWeight.Medium
-        FontWeight.Medium -> FontWeight.SemiBold
-        FontWeight.SemiBold -> FontWeight.Bold
-        else -> FontWeight.Bold
-    }
-    return copy(fontWeight = heavier, letterSpacing = if (tighten) (letterSpacing.value - 0.2f).sp else letterSpacing)
+    // vc52: emphasized roles stay the same MiSans weight/size as the base
+    // role; titles and single texts on cards must not turn oversized bold.
+    return this
 }
 
 private fun expressiveTypography(
@@ -202,15 +198,15 @@ private fun misansTypography(language: String): Typography {
     val en = language != "fa"
     fun track(v: Float) = if (en) v.sp else 0.sp
     return expressiveTypography(
-        displayLarge = style(f, FontWeight.SemiBold, 31.sp, 38.75.sp, track(-0.3f)),
-        displayMedium = style(f, FontWeight.SemiBold, 28.sp, 35.sp, track(-0.25f)),
-        displaySmall = style(f, FontWeight.SemiBold, 25.sp, 31.25.sp, track(-0.2f)),
-        headlineLarge = style(f, FontWeight.SemiBold, 25.sp, 31.25.sp, track(-0.2f)),
-        headlineMedium = style(f, FontWeight.SemiBold, 22.sp, 27.5.sp, track(-0.15f)),
-        headlineSmall = style(f, FontWeight.SemiBold, 19.sp, 23.75.sp, track(-0.1f)),
-        titleLarge = style(f, FontWeight.SemiBold, 17.sp, 21.25.sp),
-        titleMedium = style(f, FontWeight.SemiBold, 15.5.sp, 19.38.sp),
-        titleSmall = style(f, FontWeight.SemiBold, 15.sp, 18.75.sp),
+        displayLarge = style(f, FontWeight.SemiBold, 22.sp, 27.5.sp, track(-0.15f)),
+        displayMedium = style(f, FontWeight.SemiBold, 19.sp, 23.75.sp, track(-0.1f)),
+        displaySmall = style(f, FontWeight.SemiBold, 17.sp, 21.25.sp),
+        headlineLarge = style(f, FontWeight.SemiBold, 17.sp, 21.25.sp),
+        headlineMedium = style(f, FontWeight.SemiBold, 16.sp, 20.sp),
+        headlineSmall = style(f, FontWeight.Medium, 15.5.sp, 19.38.sp),
+        titleLarge = style(f, FontWeight.Medium, 16.sp, 20.sp),
+        titleMedium = style(f, FontWeight.Medium, 15.5.sp, 19.38.sp),
+        titleSmall = style(f, FontWeight.Medium, 15.sp, 18.75.sp),
         bodyLarge = style(f, FontWeight.Normal, 14.sp, 16.8.sp),
         bodyMedium = style(f, FontWeight.Normal, 12.5.sp, 15.sp),
         bodySmall = style(f, FontWeight.Normal, 11.5.sp, 13.8.sp),

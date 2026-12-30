@@ -427,7 +427,7 @@ internal fun NoirSettingsLine(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = NoirType.label(titleSize).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.text)
+            Text(title, style = NoirType.headline(), color = c.text)
             if (!description.isNullOrEmpty()) {
                 Spacer(Modifier.height(3.dp))
                 Text(description, style = NoirType.body(descriptionSize), color = descriptionColor)
