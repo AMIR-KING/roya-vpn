@@ -56,12 +56,9 @@ fun SeatedMenu(
             Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f))
                 .clickable { onDismissRequest() },
         ) {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.92f, transformOrigin = TransformOrigin(1f, 0f)),
-                exit = fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.92f, transformOrigin = TransformOrigin(1f, 0f)),
-                modifier = Modifier.align(Alignment.TopEnd).padding(40.dp),
-            ) {
+            // Vc56: no fade/scale on the seated container — its shadow
+            // is constant from the first frame, no entry blink/pop.
+            Box(Modifier.align(Alignment.TopEnd).padding(40.dp)) {
                 CompositionLocalProvider(
                     LocalContentColor provides if (dark) Color(0xFFF2F5FA) else Color(0xFF16181D),
                 ) {
