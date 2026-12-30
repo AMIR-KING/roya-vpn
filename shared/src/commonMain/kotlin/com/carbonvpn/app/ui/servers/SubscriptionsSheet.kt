@@ -190,19 +190,28 @@ fun SubscriptionsPanel(
             }
         }
         problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
-        Pill(stringResource(Res.string.subs_more), look, strong = false, open = more) { more = !more }
-        if (more) Column(Modifier.fillMaxWidth().seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-            UserAgentPicker(userAgent) { userAgent = it }
+        // Vc56: more-options (right in RTL) + new-group (left) in one
+        // row, equal weight/height, edges aligned with the cards.
+        var groupOpen by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { more = !more }
+            Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { groupOpen = !groupOpen }
+        }
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = more) {
+            Column(Modifier.fillMaxWidth().seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
+                UserAgentPicker(userAgent) { userAgent = it }
+            }
+        }
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
+            NewGroupForm(look) { repository.addGroup(it); groupOpen = false }
         }
 
         val links = subs.filter { it.url.isNotBlank() }
-        Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.subs_existing), style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text, modifier = Modifier.weight(1f))
-            if (links.size > 1) Pill(stringResource(Res.string.subs_update_all), look, strong = false, icon = GlassIcons.Refresh, enabled = busy.isEmpty()) { update(links.map { it.id }) }
+        if (links.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Pill(stringResource(Res.string.subs_update_all), look, strong = false, icon = GlassIcons.Refresh, enabled = busy.isEmpty()) { update(links.map { it.id }) }
         }
-        if (subs.isEmpty()) Text(stringResource(Res.string.subs_empty), style = look.body, color = look.soft, modifier = Modifier.padding(horizontal = 6.dp))
         subs.forEachIndexed { index, sub ->
             SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
@@ -216,7 +225,6 @@ fun SubscriptionsPanel(
                 onLink = platform::openUri,
             )
         }
-        NewGroup(look) { repository.addGroup(it) }
     }
 
     qrTarget?.let { (qrTitle, qrText) ->
@@ -407,13 +415,11 @@ private fun updatedAgo(at: Long): String {
 }
 
 @Composable
-private fun NewGroup(look: AiLook, onAdd: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
+private fun NewGroupForm(look: AiLook, onAdd: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
-    fun done() { if (name.isNotBlank()) { onAdd(name); name = ""; open = false } }
-    if (!open) { Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus) { open = true }; return }
+    fun done() { if (name.isNotBlank()) { onAdd(name); name = "" } }
     Row(
-        Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CARD).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Field(name, stringResource(Res.string.groups_name), look, Modifier.weight(1f), onDone = ::done) { name = it }
@@ -437,13 +443,12 @@ private fun Field(value: String, hint: String, look: AiLook, modifier: Modifier,
 }
 
 @Composable
-private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector? = null, enabled: Boolean = true, open: Boolean? = null, onClick: () -> Unit) {
+private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector? = null, enabled: Boolean = true, open: Boolean? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val color = if (strong) look.onAccent else look.text
     Row(
-        Modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 40.dp).clip(CircleShape)
-            .then(if (strong) Modifier.background(look.accent) else Modifier.background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape))
+        modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 40.dp).seated(shape = CircleShape, fill = if (strong) look.accent else null)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
         Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1)
