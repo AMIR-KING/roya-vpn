@@ -61,6 +61,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** vc62-perapp-fullheight-v1: while this page is open the dock hides
+ *  completely so the list/apply use the bottom space; back returns it. */
+object PerAppUi {
+    var open by androidx.compose.runtime.mutableStateOf(false)
+}
+
 @Composable
 fun PerAppProxyScreen(
     settings: AppSettings,
@@ -70,6 +76,10 @@ fun PerAppProxyScreen(
     onReconnect: () -> Unit = {},
 ) {
     val platform = LocalPlatform.current
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        PerAppUi.open = true
+        onDispose { PerAppUi.open = false }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var showSystem by rememberSaveable { mutableStateOf(false) }
 
@@ -154,17 +164,17 @@ fun PerAppProxyScreen(
             end = contentPadding.calculateEndPadding(direction),
         ),
     ) {
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SettingsHeader(
             title = stringResource(Res.string.per_app_title),
             subtitle = stringResource(Res.string.per_app_subtitle),
             art = SettingsArts.PerApp,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
 
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).seatedCard().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).seatedCard().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             PickerField(
                 label = stringResource(Res.string.per_app_title),
@@ -189,14 +199,11 @@ fun PerAppProxyScreen(
                 placeholder = { Text(stringResource(Res.string.per_app_search)) },
                 singleLine = true,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().seated(),
+                modifier = Modifier.fillMaxWidth().height(40.dp).seated(),
             colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.per_app_bypass_iran), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (fa) "برنامه‌های ایرانی بدون VPN کار می‌کنند" else "Iranian apps work without the VPN", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(stringResource(Res.string.per_app_bypass_iran), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
                 Switch(
                     checked = settings.bypassIranApps,
                     enabled = settings.perAppProxyEnabled,
@@ -204,10 +211,7 @@ fun PerAppProxyScreen(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.per_app_show_system), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (fa) "برنامه‌های سیستمی هم در فهرست دیده شوند" else "Also show system apps in the list", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(stringResource(Res.string.per_app_show_system), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1)
                 Switch(checked = showSystem, onCheckedChange = { showSystem = it })
             }
             Text(
@@ -216,23 +220,23 @@ fun PerAppProxyScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_select_all), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) }, enabled = settings.perAppProxyEnabled && settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_select_none), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { val shown = visible.map { it.packageName }.toSet(); setSelection((settings.perAppPackages - shown) + shown.filterNot { it in settings.perAppPackages }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_invert), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_select_all), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) }, enabled = settings.perAppProxyEnabled && settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_select_none), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton(onClick = { val shown = visible.map { it.packageName }.toSet(); setSelection((settings.perAppPackages - shown) + shown.filterNot { it in settings.perAppPackages }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_invert), maxLines = 1) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedButton(onClick = {
                     val parsed = platform.readClipboard().orEmpty().split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() && (platform.isComputer || it.none(Char::isWhitespace)) }
                     if (parsed.isEmpty()) platform.toast(importFailMsg) else { setSelection(parsed.toSet()); imported = parsed.size }
-                }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_import), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n")); platform.toast(exportOkMsg) }, enabled = settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_export), maxLines = 1) }
+                }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_import), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton(onClick = { platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n")); platform.toast(exportOkMsg) }, enabled = settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_export), maxLines = 1) }
                 if (platform.isComputer) {
-                    androidx.compose.material3.OutlinedButton(onClick = { scope.launch { val picked = platform.pickProgram() ?: return@launch; onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) } } }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(Res.string.per_app_add_program), maxLines = 1) }
+                    androidx.compose.material3.OutlinedButton(onClick = { scope.launch { val picked = platform.pickProgram() ?: return@launch; onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) } } }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_add_program), maxLines = 1) }
                 }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
         val faBottom = androidx.compose.ui.text.intl.Locale.current.language == "fa"
         if (apps == null) {
@@ -245,9 +249,9 @@ fun PerAppProxyScreen(
             Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 44.dp),
-                contentPadding = PaddingValues(top = 10.dp, bottom = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 38.dp),
+                contentPadding = PaddingValues(top = 6.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 items(visible, key = { it.packageName }) { app ->
                     Box(Modifier.animateItem()) {
@@ -275,9 +279,9 @@ fun PerAppProxyScreen(
                     .filter { it in 'A'..'Z' }.distinct().sorted()
             }
             Column(
-                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp)
+                Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
                     .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                    .padding(vertical = 6.dp, horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
@@ -292,7 +296,7 @@ fun PerAppProxyScreen(
                                 it.label.firstOrNull()?.uppercaseChar() == letter
                             }
                             if (index >= 0) railScope.launch { listState.animateScrollToItem(index) }
-                        }.padding(horizontal = 6.dp, vertical = 1.dp),
+                        }.padding(horizontal = 4.dp, vertical = 1.dp),
                     )
                 }
             }
@@ -301,13 +305,13 @@ fun PerAppProxyScreen(
         // Vc61 sticky bottom apply bar, seated shadow/border unclipped.
         Column(
             Modifier.fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = contentPadding.calculateBottomPadding() + 12.dp)
-                .seatedCard().padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 12.dp)
+                .seatedCard().padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(stringResource(Res.string.per_app_reconnect_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(52.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
-                Text(if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect")
+            androidx.compose.material3.Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth().height(46.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                Text((if (faBottom) "اعمال و اتصال دوباره" else "Apply & reconnect") + " · " + settings.perAppPackages.size)
             }
         }
     }
@@ -334,7 +338,7 @@ private fun AppRow(
             Modifier
                 .fillMaxWidth()
                 .clickable(enabled = enabled, onClick = onToggle)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val platform = LocalPlatform.current
@@ -359,7 +363,13 @@ private fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Checkbox(checked = checked, onCheckedChange = { onToggle() }, enabled = enabled)
+            Checkbox(
+                checked = checked, onCheckedChange = { onToggle() }, enabled = enabled,
+                colors = androidx.compose.material3.CheckboxDefaults.colors(
+                    checkedColor = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                    checkmarkColor = androidx.compose.ui.graphics.Color.White,
+                ),
+            )
         }
     }
 }
@@ -373,13 +383,13 @@ private fun AppIcon(iconPng: ByteArray?, label: String) {
                 ImageRequest.Builder(platformContext).data(iconPng).build()
             },
             contentDescription = null,
-            modifier = Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)),
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)),
         )
     } else {
         Surface(
             shape = RoundedCornerShape(9.dp),
             color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-            modifier = Modifier.size(38.dp),
+            modifier = Modifier.size(34.dp),
         shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Box(contentAlignment = Alignment.Center) {
                 Text(

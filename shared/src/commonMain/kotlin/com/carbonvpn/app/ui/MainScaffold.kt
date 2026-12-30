@@ -701,7 +701,7 @@ fun MainScaffold(
             tabs = tabs,
             current = current,
             onSelect = { current = it },
-            visible = (dockShown || !autoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !hideDockForTour,
+            visible = (dockShown || !autoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
@@ -713,7 +713,7 @@ fun MainScaffold(
             tabs = tabs,
             current = current,
             onSelect = { current = it },
-            dockVisible = (dockShown || !settings.noir.dockAutoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !hideDockForTour,
+            dockVisible = (dockShown || !settings.noir.dockAutoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
             backdrop = noirBackdrop,
             ui = connectionVm.ui,
             info = homeVm.info,
