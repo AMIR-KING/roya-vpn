@@ -218,7 +218,7 @@ fun SettingsScreen(
     // the selected transition animation itself is unchanged.
     androidx.compose.foundation.layout.Box(
         decoration
-            .then(Modifier.zIndex(if (transition.targetState == shown) 1f else 0f))
+            .then(Modifier.zIndex(if (androidx.compose.animation.EnterExitState.Visible == transition.targetState) 1f else 0f))
             .then(Modifier.fillMaxSize())
             .then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background)),
     ) {

@@ -380,7 +380,7 @@ fun MainScaffold(
             // vc62-page-ghost-v1: same opaque full-size entering page.
             Box(
                 decoration
-                    .then(Modifier.zIndex(if (transition.targetState == dest) 1f else 0f))
+                    .then(Modifier.zIndex(if (androidx.compose.animation.EnterExitState.Visible == transition.targetState) 1f else 0f))
                     .then(Modifier.fillMaxSize())
                     .then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background)),
             ) {
