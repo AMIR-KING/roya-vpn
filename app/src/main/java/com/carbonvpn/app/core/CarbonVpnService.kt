@@ -299,6 +299,8 @@ class CarbonVpnService : VpnService() {
 
         if (kind == VpnManager.KIND_SINGBOX) { startSingBox(configJson, settings); return }
 
+        if (kind == VpnManager.KIND_AWG) { startAwg(configJson); return }
+
         val dnsInChain = kind == VpnManager.KIND_DNS_TUNNEL || kind == VpnManager.KIND_MASTERDNS ||
             (kind == VpnManager.KIND_CROSS_CHAIN && crossChainHasDnsTunnel(configJson))
         val isFoxyTunnel = kind == VpnManager.KIND_CARBON &&
@@ -379,6 +381,38 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_SNISPOOF -> startSniSpoof(configJson, socksPort, descriptor, tunMtu)
             VpnManager.KIND_CROSS_CHAIN -> startCrossChain(configJson, descriptor, tunMtu, settings)
             else -> startXray(configJson, socksPort, descriptor, tunMtu)
+        }
+    }
+
+    private fun startAwg(fullConf: String) {
+        // Official GoBackend in :awg process establishes its own TUN;
+        // this service must not establish another one. Connected only
+        // after handshake + real received traffic, else exact error.
+        VpnManager.setActiveKind(VpnManager.KIND_AWG)
+        advance(VpnNotifications.Stage.Engine)
+        AwgEngine.start(this, fullConf, remark)
+        scope.launch {
+            val deadline = System.currentTimeMillis() + 45_000
+            while (System.currentTimeMillis() < deadline) {
+                if (userStop || stopRequests.get() != startMark) return@launch
+                val st = AwgEngine.readState(this@CarbonVpnService)
+                if (st.error.isNotBlank()) {
+                    LogBus.append("E/roya AWG exact error: ${st.error}")
+                    onTunnelFailed("AmneziaWG: ${st.error}")
+                    return@launch
+                }
+                if (st.handshake > 0 && st.rx > 0) {
+                    LogBus.append("I/roya AWG handshake+traffic proven rx=${st.rx} tx=${st.tx}")
+                    finishConnected()
+                    startStatsLoop()
+                    return@launch
+                }
+                kotlinx.coroutines.delay(500)
+            }
+            val st = AwgEngine.readState(this@CarbonVpnService)
+            onTunnelFailed(
+                "AmneziaWG handshake/traffic not proven (handshake=${st.handshake} rx=${st.rx} tx=${st.tx})",
+            )
         }
     }
 
@@ -1339,6 +1373,7 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_SSH -> "SSH"
             VpnManager.KIND_OPENCONNECT -> "OpenConnect"
             VpnManager.KIND_SINGBOX -> "sing-box"
+            VpnManager.KIND_AWG -> "AmneziaWG"
             VpnManager.KIND_IKEV2 -> "IKEv2"
             VpnManager.KIND_SNISPOOF -> "Xray · SNI"
 
@@ -2041,6 +2076,7 @@ class CarbonVpnService : VpnService() {
         sniSpoof?.stop(); sniSpoof = null
         openConnect?.stop(); openConnect = null
         singBox?.stop(); singBox = null
+        AwgEngine.stop(this)
         outerPsiphon?.stop(); outerPsiphon = null
         outerTor?.stop(); outerTor = null
         outerSsh?.stop(); outerSsh = null
