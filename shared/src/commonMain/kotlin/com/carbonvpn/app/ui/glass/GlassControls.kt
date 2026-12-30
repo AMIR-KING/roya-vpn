@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.seated
 
 @Composable
 fun GlassSpinner(color: Color, modifier: Modifier = Modifier, animate: Boolean = true) {
@@ -97,24 +98,13 @@ fun GlassConnectButton(
     val on = phase == GlassZPhase.On
     val busy = phase == GlassZPhase.Busy
     val shape = GlassShapes.capsule
-    val labelColor by animateColorAsState(if (on) c.red else Color.White, label = "glass-btn-label")
+    val labelColor by animateColorAsState(Color.White, label = "glass-btn-label")
     Row(
         modifier
             .glassPress(source)
             .fillMaxWidth()
             .height(56.dp)
-            .then(
-                if (on) {
-                    Modifier.glassChrome(c, shape)
-                } else {
-                    Modifier
-                        .shadow(7.dp, shape)
-                        .clip(shape)
-                        .background(if (busy) c.tint.copy(alpha = 0.72f) else c.tint)
-                        .background(Brush.verticalGradient(0f to Color.White.copy(alpha = if (busy) 0.18f else 0.26f), 0.52f to Color.Transparent))
-                        .glassHighlight(shape, Color.White.copy(alpha = 0.55f))
-                },
-            )
+            .seated(shape = shape, fill = Color(0xFF0A84FF))
             .clickable(source, null, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

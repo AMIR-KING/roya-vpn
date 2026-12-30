@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -398,11 +400,10 @@ private fun MonitorCard(modifier: Modifier = Modifier, content: @Composable Colu
     // Roya/Vc43: each monitor section is its own visible card like the
     // rest of the app (opaque surface + thin border), numbers unchanged.
     Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 1.dp,
-        modifier = modifier,
+        shape = RoundedCornerShape(28.dp),
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        shadowElevation = 0.dp,
+        modifier = modifier.seated(),
     ) {
         Column(Modifier.padding(18.dp), content = content)
     }

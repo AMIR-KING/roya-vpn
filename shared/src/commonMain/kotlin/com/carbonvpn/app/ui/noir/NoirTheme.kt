@@ -123,17 +123,20 @@ object NoirPalette {
         // Cards like Amir's reference shots (2026-12-29): soft-black page,
         // dark-grey/soft-black cards, thin blue border; strong blue only
         // on buttons, selection and emphasis. No heavy-blue card remains.
-        val raised = Color(0xFF000000)
+        // vc54 dark seated palette (light/byDay untouched):
+        // page #0B0F17, card #182131, border #3D7BD9,
+        // text #F2F5FA, muted #A3AEC2.
+        val raised = Color(0xFF182131)
         return NoirColors(
-            ground = Color(0xFF000000),
+            ground = Color(0xFF0B0F17),
             raised = raised,
-            raised2 = Color(0xFF1D2126),
-            raised3 = Color(0xFF242A31),
-            line = Color(0xFF0A84FF).copy(alpha = 0.45f),
-            line2 = Color(0xFF0A84FF).copy(alpha = 0.70f),
-            text = Color(0xFFFFFFFF),
-            text2 = Color(0xFFA7ADB5),
-            text3 = Color(0xFF7C848E),
+            raised2 = Color(0xFF182131),
+            raised3 = Color(0xFF1F2A3D),
+            line = Color(0xFF3D7BD9),
+            line2 = Color(0xFF6FB6FF),
+            text = Color(0xFFF2F5FA),
+            text2 = Color(0xFFA3AEC2),
+            text3 = Color(0xFFA3AEC2),
             accent = Color(0xFF0A84FF),
             onAccent = Color.White,
             chalk = Color(0xFF0A84FF),
@@ -143,8 +146,8 @@ object NoirPalette {
             good = Color(0xFF8BDB7F),
             warn = Color(0xFFF2B84B),
             bad = Color(0xFFFF6B5E),
-            sheet = Color(0xFF101216),
-            menu = Color(0xFF16181B),
+            sheet = Color(0xFF0B0F17),
+            menu = Color(0xFF182131),
             scrim = Color.Black.copy(alpha = 0.62f),
         )
     }

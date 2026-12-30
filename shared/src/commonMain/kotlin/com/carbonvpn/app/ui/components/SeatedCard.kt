@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,20 +30,48 @@ import com.carbonvpn.app.ui.theme.RoundedCornerShape
  * Blue primary buttons pass fill = Color(0xFF0A84FF) with the same shadow.
  */
 @Composable
-fun Modifier.seated(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+fun Modifier.seated(
+    shape: Shape = RoundedCornerShape(28.dp),
+    fill: Color? = null,
+    borderWidth: androidx.compose.ui.unit.Dp? = null,
+    borderColor: Color? = null,
+    brush: androidx.compose.ui.graphics.Brush? = null,
+): Modifier {
+    // App theme, not phone theme / surface guess (White-theme fix).
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    val strokeWidth = borderWidth ?: if (dark) 1.5.dp else 1.4.dp
+    val strokeColor = borderColor ?: if (dark) Color(0xFF3D7BD9) else Color(0xFF0A84FF).copy(alpha = 0.40f)
     return this
-        .shadow(elevation = 7.dp, shape = shape)
+        // Shadow first, clip after: the shadow itself is never clipped
+        // by this modifier. Dark: blue shadow #0A84FF alpha .22
+        // (radius ~24 / offsetY ~6 via elevation 18); light unchanged.
+        .then(
+            if (dark) {
+                Modifier.shadow(
+                    elevation = 18.dp,
+                    shape = shape,
+                    ambientColor = Color(0xFF0A84FF).copy(alpha = 0.22f),
+                    spotColor = Color(0xFF0A84FF).copy(alpha = 0.22f),
+                )
+            } else {
+                Modifier.shadow(elevation = 7.dp, shape = shape)
+            },
+        )
         .clip(shape)
-        .background(fill ?: if (dark) Color.Black else Color.White)
+        .then(
+            // Gradient/map fills keep their exact colours; shadow is
+            // already applied above, before this clip/background.
+            if (brush != null) Modifier.background(brush)
+            else Modifier.background(fill ?: if (dark) Color(0xFF182131) else Color.White),
+        )
         // Border drawn after content so opaque rows inside a group card
         // cannot paint over it.
         .drawWithContent {
             drawContent()
-            val stroke = 1.4.dp.toPx()
+            val stroke = strokeWidth.toPx()
             val r = minOf(28.dp.toPx(), size.minDimension / 2f)
             drawRoundRect(
-                color = Color(0xFF0A84FF).copy(alpha = 0.40f),
+                color = strokeColor,
                 topLeft = Offset(stroke / 2f, stroke / 2f),
                 size = Size(size.width - stroke, size.height - stroke),
                 cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
@@ -53,12 +82,135 @@ fun Modifier.seated(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = nul
 
 /** Previous name kept so every existing call site uses the same seated code. */
 @Composable
-fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier =
-    seated(shape, fill)
+fun Modifier.seatedCard(
+    shape: Shape = RoundedCornerShape(28.dp),
+    fill: Color? = null,
+    brush: androidx.compose.ui.graphics.Brush? = null,
+): Modifier = seated(shape, fill, brush = brush)
+
+/**
+ * Roya vc54: every text input sits on the exact seated card above
+ * (Modifier.seated() on the field itself). The Material field inside is
+ * fully transparent — no second container, no inner border — so only the
+ * seated white/black fill, shadow 7 and 1.4dp blue border show. Text,
+ * placeholder, label and cursor stay clearly visible in light and dark.
+ */
+@Composable
+fun seatedTextFieldColors(): androidx.compose.material3.TextFieldColors {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    val text = if (dark) Color(0xFFF2F5FA) else Color(0xFF111827)
+    val hint = if (dark) Color(0xFFA3AEC2) else Color(0xFF6B7280)
+    return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
+        errorContainerColor = Color.Transparent,
+        focusedBorderColor = Color.Transparent,
+        unfocusedBorderColor = Color.Transparent,
+        disabledBorderColor = Color.Transparent,
+        errorBorderColor = Color.Transparent,
+        focusedTextColor = text,
+        unfocusedTextColor = text,
+        disabledTextColor = hint,
+        errorTextColor = text,
+        cursorColor = Color(0xFF0A84FF),
+        errorCursorColor = Color(0xFF0A84FF),
+        focusedPlaceholderColor = hint,
+        unfocusedPlaceholderColor = hint,
+        disabledPlaceholderColor = hint,
+        focusedLabelColor = hint,
+        unfocusedLabelColor = hint,
+        disabledLabelColor = hint,
+        focusedLeadingIconColor = Color(0xFF0A84FF),
+        unfocusedLeadingIconColor = Color(0xFF0A84FF),
+        focusedTrailingIconColor = Color(0xFF0A84FF),
+        unfocusedTrailingIconColor = Color(0xFF0A84FF),
+    )
+}
 
 @Composable
 fun SeatedCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.seated()) { content() }
+}
+
+/**
+ * Roya vc54: the ONE round blue icon button of the whole app — lightning,
+ * dots, plus, back, stop, info, arrows, close, sync and every other round
+ * icon button render through this. Blue #0A84FF fill, white icon,
+ * light-blue border 1.5dp, the same seated shadow 7, CircleShape.
+ * Callers keep their exact size and position; only the old separate
+ * IconButton/FAB shadow styles are deleted. The info "i" is white on
+ * blue here, never a white blob on a white card.
+ */
+@Composable
+fun SeatedIconButton(
+    painter: androidx.compose.ui.graphics.painter.Painter,
+    label: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 48.dp,
+    iconSize: androidx.compose.ui.unit.Dp = 22.dp,
+    enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    iconModifier: Modifier = Modifier,
+) {
+    val interaction = androidx.compose.runtime.remember {
+        androidx.compose.foundation.interaction.MutableInteractionSource()
+    }
+    Box(
+        modifier
+            .size(size)
+            .seated(
+                shape = androidx.compose.foundation.shape.CircleShape,
+                fill = Color(0xFF0A84FF),
+                borderWidth = 1.5.dp,
+                borderColor = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
+            )
+            .androidx.compose.foundation.combinedClickable(
+                interactionSource = interaction,
+                indication = androidx.compose.material3.ripple(color = Color.White),
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClickLabel = label,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
+            .androidx.compose.ui.draw.alpha(if (enabled) 1f else 0.38f),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(
+            painter = painter,
+            contentDescription = label,
+            tint = Color.White,
+            modifier = iconModifier.size(iconSize),
+        )
+    }
+}
+
+/** ImageVector twin of [SeatedIconButton] (GlassIcons / Noir icons). */
+@Composable
+fun SeatedIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 48.dp,
+    iconSize: androidx.compose.ui.unit.Dp = 22.dp,
+    enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    iconModifier: Modifier = Modifier,
+) {
+    SeatedIconButton(
+        painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(icon),
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        enabled = enabled,
+        onLongClick = onLongClick,
+        iconModifier = iconModifier,
+    )
 }
 
 /** Exact server-count badge for sublink chips. */

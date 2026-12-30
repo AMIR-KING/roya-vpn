@@ -6,6 +6,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seated
+
 import com.carbonvpn.app.ui.components.seatedCard
 
 import androidx.compose.animation.AnimatedVisibility
@@ -142,7 +144,7 @@ private val PressedRadius = 22.dp
 private val HoveredRadius = 12.dp
 
 @Composable
-fun segmentColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White // Roya vc49 seated card
+fun segmentColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF182131) else Color.White // Roya vc49 seated card
 
 @Composable
 private fun choiceIdleColor(): Color {
@@ -658,7 +660,7 @@ fun SettingsEditRow(
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
                     placeholder = placeholder?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text,
@@ -686,8 +688,8 @@ fun SettingsEditRow(
                     } else {
                         null
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                    modifier = Modifier.fillMaxWidth().seated(),
+                colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             },
             confirmButton = {
                 Button(onClick = save, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_save)) }

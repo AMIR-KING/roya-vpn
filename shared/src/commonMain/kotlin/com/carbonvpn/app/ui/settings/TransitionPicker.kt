@@ -115,7 +115,7 @@ private fun TransitionPreview(style: ScreenTransition, reduceMotion: Boolean) {
     val sign = layoutSign()
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth().height(132.dp),
     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(Modifier.padding(10.dp)) {

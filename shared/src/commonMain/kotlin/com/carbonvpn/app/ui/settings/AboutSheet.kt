@@ -52,6 +52,7 @@ import com.carbonvpn.app.ui.glass.glassHighlight
 import com.carbonvpn.app.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seated
 
 
 @Composable
@@ -84,7 +85,7 @@ private fun AboutHero() {
     val shape = RoundedCornerShape(34.dp) // Roya/Vc44 picked card
     Column(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(shape).background(c.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .seated(shape = shape, fill = c.raised)
             .padding(horizontal = 22.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

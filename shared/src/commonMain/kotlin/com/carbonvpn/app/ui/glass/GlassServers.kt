@@ -216,10 +216,10 @@ private fun MoreCircle(label: String, onClick: () -> Unit) {
     GlassToolIcon(icon = null, label = label, onClick = onClick) {
         Canvas(Modifier.size(22.dp)) {
             val stroke = 1.6.dp.toPx()
-            drawCircle(c.tint, radius = (size.minDimension - stroke) / 2f, style = Stroke(stroke))
+            drawCircle(androidx.compose.ui.graphics.Color.White, radius = (size.minDimension - stroke) / 2f, style = Stroke(stroke))
             val r = 1.5.dp.toPx()
             val gap = 4.5.dp.toPx()
-            for (i in -1..1) drawCircle(c.tint, radius = r, center = Offset(center.x + gap * i, center.y))
+            for (i in -1..1) drawCircle(androidx.compose.ui.graphics.Color.White, radius = r, center = Offset(center.x + gap * i, center.y))
         }
     }
 }

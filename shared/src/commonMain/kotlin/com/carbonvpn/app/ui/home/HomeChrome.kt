@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.animation.animateColorAsState
@@ -124,13 +126,11 @@ internal fun PortalTopBar(
                 }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         )
-        IconButton(onClick = onShowLogs, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-            Icon(
-                painterResource(Res.drawable.ic_description),
-                contentDescription = stringResource(Res.string.logs_title),
-                tint = cs.onSurfaceVariant,
-            )
-        }
+        SeatedIconButton(
+            painter = painterResource(Res.drawable.ic_description),
+            label = stringResource(Res.string.logs_title),
+            onClick = onShowLogs,
+        )
     }
 }
 
@@ -170,7 +170,7 @@ private fun StatusPill(state: ConnectionState, animate: Boolean) {
     } else {
         remember { mutableFloatStateOf(1f) }
     }
-    Surface(shape = CircleShape, color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    Surface(shape = CircleShape, color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

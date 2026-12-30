@@ -318,24 +318,16 @@ fun RoyaIconButton(
     content: Color = Color.White,
     size: Dp = 46.dp,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val squash by animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.55f), label = "icon-squash")
-    Box(
-        modifier
-            .size(size)
-            .graphicsLayer {
-                scaleX = squash
-                scaleY = squash
-                alpha = if (enabled) 1f else 0.45f
-            }
-            .seatedCard(fill = container)
-            .semantics { contentDescription = label }
-            .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(size * 0.48f))
-    }
+    // vc54: one shared round blue icon button everywhere.
+    com.carbonvpn.app.ui.components.SeatedIconButton(
+        painter = painterResource(icon),
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        iconSize = size * 0.48f,
+        enabled = enabled,
+    )
 }
 
 @Composable

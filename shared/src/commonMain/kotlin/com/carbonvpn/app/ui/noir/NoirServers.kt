@@ -7,6 +7,7 @@
 package com.carbonvpn.app.ui.noir
 
 import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -747,9 +748,7 @@ fun NoirServersAutoCard(
         modifier
             .fillMaxWidth()
             .noirPress(interaction, 0.975f)
-            .clip(shape)
-            .background(fill)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .seated()
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button) {
                 haptics.confirm()
                 onSelect()

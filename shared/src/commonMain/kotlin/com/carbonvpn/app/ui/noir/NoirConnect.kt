@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -234,9 +236,7 @@ private fun PillControl(
                 .width(width)
                 .height(PillHeight)
                 .noirPress(interaction, 0.97f)
-                .clip(NoirShapes.pill)
-                .background(bg)
-                .pixelBevel()
+                .seated(shape = NoirShapes.pill, fill = bg)
                 .clickable(
                     interactionSource = interaction,
                     indication = noirHighlight(Color.Black.copy(alpha = 0.1f)),
@@ -384,7 +384,7 @@ private fun RingControl(
                 }
             }
             Box(
-                Modifier.size(RingInner).clip(CircleShape).background(fill),
+                Modifier.size(RingInner).seated(shape = CircleShape, fill = fill),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(GlassIcons.Power, contentDescription = null, tint = tint, modifier = Modifier.size(38.dp))
@@ -511,9 +511,7 @@ private fun SlideControl(
             Modifier
                 .fillMaxWidth()
                 .height(PillHeight)
-                .clip(NoirShapes.pill)
-                .background(c.raised2)
-                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
+                .seated(shape = NoirShapes.pill)
                 .clearAndSetSemantics {
                     role = Role.Button
                     contentDescription = action
@@ -637,8 +635,12 @@ private fun SlideControl(
                         .align(Alignment.CenterStart)
                         .offset { IntOffset((insetPx + position * range).roundToInt(), 0) }
                         .size(SlideKnob)
-                        .clip(CircleShape)
-                        .background(chalk),
+                        .seated(
+                            shape = CircleShape,
+                            fill = chalk,
+                            borderWidth = 1.5.dp,
+                            borderColor = if (c.dark) androidx.compose.ui.graphics.Color(0xFF6FB6FF) else androidx.compose.ui.graphics.Color(0xFF8ECBFF),
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (phase.busy) {

@@ -339,7 +339,7 @@ fun MapScreen(
 
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
                 tonalElevation = 3.dp,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
             shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
@@ -396,7 +396,7 @@ fun MapScreen(
 private fun VpnOffWarning() {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(

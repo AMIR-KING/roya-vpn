@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.animation.AnimatedVisibility
@@ -200,7 +202,7 @@ fun AutoSelectCard(
     Surface(
         onClick = onSelect,
         shape = RoundedCornerShape(28.dp),
-        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White,
+        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF182131) else Color.White,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 7.dp,
         border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)),
@@ -254,13 +256,11 @@ fun AutoSelectCard(
                     modifier = Modifier.size(20.dp),
                 )
             }
-            IconButton(onClick = onDetails, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                Icon(
-                    painterResource(Res.drawable.ic_info),
-                    contentDescription = stringResource(Res.string.auto_details),
-                    tint = Color(0xFF0A84FF),
-                )
-            }
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_info),
+                label = stringResource(Res.string.auto_details),
+                onClick = onDetails,
+            )
         }
     }
 }
@@ -282,7 +282,7 @@ fun AutoSelectSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Expanded, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -324,7 +324,7 @@ fun AutoSelectSheet(
                 if (selectedName != null) {
                     Surface(
                         shape = MaterialTheme.shapes.largeIncreased,
-                        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                         modifier = Modifier.fillMaxWidth(),
                     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                         Column(Modifier.padding(16.dp)) {
@@ -399,7 +399,7 @@ fun AutoSelectSheet(
 
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                 modifier = Modifier.fillMaxWidth(),
             shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -494,12 +494,11 @@ private fun LiveMemberRow(
                     }
                 }
                 if (onPin != null && !pinned) {
-                    IconButton(onClick = onPin, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                        Icon(
-                            painterResource(Res.drawable.ic_push_pin),
-                            contentDescription = stringResource(Res.string.auto_pin),
-                        )
-                    }
+                    SeatedIconButton(
+                        painter = painterResource(Res.drawable.ic_push_pin),
+                        label = stringResource(Res.string.auto_pin),
+                        onClick = onPin,
+                    )
                 }
             }
             val error = member?.lastError?.takeIf {
@@ -524,7 +523,7 @@ private fun LiveMemberRow(
 private fun StoredMemberRow(p: VpnProfile) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(

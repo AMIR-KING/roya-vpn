@@ -213,11 +213,8 @@ private fun RefreshButton(onRefresh: () -> Unit) {
             .glassPress(source)
             .fillMaxWidth()
             .height(54.dp)
-            .shadow(7.dp, shape)
-            .clip(shape)
-            .background(c.tint)
+            .seated(shape = shape, fill = c.tint)
             .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.24f), 0.52f to Color.Transparent))
-            .glassHighlight(shape, Color.White.copy(alpha = 0.55f))
             .clickable(source, null, role = Role.Button, onClick = onRefresh),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

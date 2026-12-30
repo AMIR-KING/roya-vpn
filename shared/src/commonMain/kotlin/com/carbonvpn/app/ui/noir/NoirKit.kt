@@ -145,6 +145,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.SeatedIconButton
 
 object NoirShapes {
     val pill: Shape get() = RoundedCornerShape(percent = 50)
@@ -671,9 +672,13 @@ fun NoirButton(
 ) {
 
     val c = Noir.colors
-    val fg = when (kind) {
-        NoirButtonKind.Danger -> c.bad
-        NoirButtonKind.Accent -> c.accent
+    // vc54: Primary/Accent (save, use) = blue seated, white text;
+    // Secondary/Ghost = white/black seated; Danger keeps red text.
+    // Disabled keeps the same seated card at reduced alpha.
+    val blue = kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent
+    val fg = when {
+        blue -> Color.White
+        kind == NoirButtonKind.Danger -> c.bad
         else -> c.text
     }
     val interaction = remember { MutableInteractionSource() }
@@ -681,7 +686,7 @@ fun NoirButton(
         modifier
             .noirPress(interaction, 0.96f)
             .height(height)
-            .seatedCard()
+            .then(if (blue) Modifier.seatedCard(fill = Color(0xFF0A84FF)) else Modifier.seatedCard())
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(c.text.copy(alpha = 0.07f)),
@@ -753,26 +758,21 @@ private fun NoirIconButtonImpl(
     enabled: Boolean,
     onLongClick: (() -> Unit)?,
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            .noirPress(interaction, 0.9f)
-            .size(size)
-            .seatedCard(fill = container)
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = noirHighlight(),
-                enabled = enabled,
-                role = Role.Button,
-                onClickLabel = label,
-                onLongClick = onLongClick,
-                onClick = onClick,
-            )
-            .graphicsLayer { alpha = if (enabled) 1f else 0.38f },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painter, contentDescription = label, tint = Color.White, modifier = Modifier.size(22.dp))
-    }
+    // vc54 root fix: the old impl hardcoded a white icon and ignored
+    // tint/container, so info/up/down/folder/close on transparent or
+    // pale raised circles were white-on-white in light mode. Every
+    // round icon button now renders through the one shared
+    // SeatedIconButton (blue circle, white icon); size/position kept.
+    SeatedIconButton(
+        painter = painter,
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        size = size,
+        iconSize = 22.dp,
+        enabled = enabled,
+        onLongClick = onLongClick,
+    )
 }
 
 @Composable

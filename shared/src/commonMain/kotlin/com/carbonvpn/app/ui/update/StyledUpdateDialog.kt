@@ -118,6 +118,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.carbonvpn.app.ui.components.seated
 
 /** What every design's update message shares: the words, and what its two buttons do. */
 @Stable
@@ -236,7 +237,7 @@ private fun NoirUpdate(o: UpdateOffer) {
     val shape = NoirShapes.card()
     val time = rememberSeconds()
     val done by animateFloatAsState(o.progress ?: 0f, tween(300), label = "done")
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.sheet).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)) {
+    Column(Modifier.fillMaxWidth().seated(shape = shape, fill = c.sheet)) {
         Canvas(Modifier.fillMaxWidth().height(168.dp).background(c.ground)) {
             val (dots, wide) = spell(o.info.versionName)
             val cols = maxOf(29, wide + 6)

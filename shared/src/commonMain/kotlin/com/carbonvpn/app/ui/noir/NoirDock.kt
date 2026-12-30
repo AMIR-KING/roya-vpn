@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -161,34 +163,16 @@ internal fun NoirDockChrome(
     }
 }
 
+@Composable
 private fun Modifier.noirDockSurface(
     backdrop: Backdrop?,
     shape: Shape,
     colors: NoirColors,
     blurStrength: Float,
 ): Modifier {
-    val line = colors.line2
-    val shade = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.16f)
-    return if (backdrop != null) {
-        val radius = (6f + 26f * blurStrength.coerceIn(0f, 1f)).dp
-        val surface = colors.raised.copy(alpha = if (colors.dark) 0.76f else 0.84f)
-        this
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { shape },
-                effects = { blur(radius.toPx()) },
-                highlight = null,
-                shadow = { Shadow(radius = 28.dp, color = shade) },
-                onDrawSurface = { drawRect(surface) },
-            )
-            .clip(shape)
-            .border(noirHair, line, shape)
-    } else {
-        this
-            .shadow(16.dp, shape, ambientColor = shade, spotColor = shade)
-            .background(colors.raised.copy(alpha = 0.97f), shape)
-            .border(noirHair, line, shape)
-    }
+    // vc54: dock + status pill sit on the exact seated card
+    // (white/#182131, seated border + shadow, dark blue shadow).
+    return this.seated(shape = shape)
 }
 
 @Composable

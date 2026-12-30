@@ -85,6 +85,7 @@ import com.carbonvpn.app.ui.components.MorphingBlob
 import com.carbonvpn.app.ui.platform.appVerticalScroll
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.carbonvpn.app.ui.components.seated
 
 const val ONBOARDING_VERSION = 2
 
@@ -498,7 +499,7 @@ private fun WishTile(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
     val fill by animateColorAsState(if (on) c.lime else c.surface, label = "wish")
     val ink by animateColorAsState(if (on) c.onLime else c.ink, label = "wish-ink")
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape).semantics { selected = on }
+        Modifier.fillMaxWidth().seated(shape = shape, fill = fill).semantics { selected = on }
             .clickable(role = Role.RadioButton, onClick = onClick).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -683,7 +684,7 @@ private fun RuleSwitch(
     if (Noir.active) {
         val shape = RoundedCornerShape(Noir.corner * 0.7f)
         Row(
-            Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            Modifier.fillMaxWidth().seated(shape = shape, fill = c.surface)
                 .clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,6 +1,8 @@
 package com.carbonvpn.app.ui.glass
 
 import com.carbonvpn.app.ui.components.seatedCard
+import com.carbonvpn.app.ui.components.SeatedIconButton
+import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -272,21 +274,28 @@ fun GlassToolIcon(
     tint: Color = Glass.colors.label,
     content: (@Composable () -> Unit)? = null,
 ) {
+    // vc54: one shared round blue icon button everywhere.
+    if (content == null && icon != null) {
+        SeatedIconButton(icon, label, onClick, modifier, size = 44.dp, iconSize = 21.dp, enabled = enabled)
+        return
+    }
     val source = remember { MutableInteractionSource() }
     Box(
         modifier
             .glassPress(source)
             .size(44.dp)
-            .seatedCard(shape = androidx.compose.foundation.shape.CircleShape)
+            .seated(
+                shape = androidx.compose.foundation.shape.CircleShape,
+                fill = Color(0xFF0A84FF),
+                borderWidth = 1.5.dp,
+                borderColor = Color(0xFF8ECBFF),
+            )
             .semantics { contentDescription = label }
             .clickable(source, null, enabled = enabled, role = Role.Button, onClick = onClick)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
         contentAlignment = Alignment.Center,
     ) {
-        when {
-            content != null -> content()
-            icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
-        }
+        content?.invoke()
     }
 }
 

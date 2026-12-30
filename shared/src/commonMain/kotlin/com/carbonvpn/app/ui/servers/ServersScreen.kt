@@ -6,6 +6,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import androidx.compose.ui.unit.sp
 
 import com.carbonvpn.app.ui.components.seated
@@ -680,7 +682,7 @@ fun ServersScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     // Carbon: the ping button runs the real delay test at once (no TCP option, no menu).
@@ -957,16 +959,13 @@ fun ServersScreen(
                     )
                 }
                 Box {
-                    IconButton(
-                        enabled = !testing,
+                    SeatedIconButton(
+                        painter = painterResource(Res.drawable.ic_speed),
+                        label = stringResource(Res.string.ping_test),
                         onClick = { if (testing) PingCoordinator.cancel() else startRealPing() },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_PING),
-                    ) {
-                        Icon(
-                            painterResource(Res.drawable.ic_speed),
-                            contentDescription = stringResource(Res.string.ping_test),
-                        )
-                    }
+                        enabled = !testing,
+                    )
                     com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
                         expanded = pingMenu,
                         onDismissRequest = { pingMenu = false },
@@ -976,13 +975,11 @@ fun ServersScreen(
                 }
 
                 if (testing) {
-                    IconButton(onClick = { PingCoordinator.cancel() }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                        Icon(
-                            painterResource(Res.drawable.ic_close),
-                            contentDescription = stringResource(Res.string.ping_stop),
-                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                        )
-                    }
+                    SeatedIconButton(
+                        painter = painterResource(Res.drawable.ic_close),
+                        label = stringResource(Res.string.ping_stop),
+                        onClick = { PingCoordinator.cancel() },
+                    )
                 }
 
                 if (openSubscription != null) {
@@ -991,42 +988,33 @@ fun ServersScreen(
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         }
                     } else {
-                        IconButton(onClick = { updateSubscription(openSubscription) }, enabled = updatingSubId == null, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                            Icon(
-                                painterResource(Res.drawable.ic_sync),
-                                contentDescription = stringResource(Res.string.subs_update),
-                                tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                            )
-                        }
+                        SeatedIconButton(
+                            painter = painterResource(Res.drawable.ic_sync),
+                            label = stringResource(Res.string.subs_update),
+                            onClick = { updateSubscription(openSubscription) },
+                            enabled = updatingSubId == null,
+                        )
                     }
                 } else {
-                    IconButton(onClick = { showRealDelayNote = true }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                        Icon(
-                            painterResource(Res.drawable.ic_info),
-                            contentDescription = stringResource(Res.string.real_delay_note_title),
-                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                        )
-                    }
-                }
-                if (false) IconButton(
-                    onClick = { showSubs = true },
-                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
-                ) {
-                    Icon(
-                        painterResource(Res.drawable.ic_add_link),
-                        contentDescription = stringResource(Res.string.subs_title),
+                    SeatedIconButton(
+                        painter = painterResource(Res.drawable.ic_info),
+                        label = stringResource(Res.string.real_delay_note_title),
+                        onClick = { showRealDelayNote = true },
                     )
                 }
+                if (false) SeatedIconButton(
+                    painter = painterResource(Res.drawable.ic_add_link),
+                    label = stringResource(Res.string.subs_title),
+                    onClick = { showSubs = true },
+                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                )
                 Box {
-                    IconButton(
+                    SeatedIconButton(
+                        painter = painterResource(Res.drawable.ic_more_vert),
+                        label = stringResource(Res.string.servers_actions),
                         onClick = { overflowOpen = true },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
-                    ) {
-                        Icon(
-                            painterResource(Res.drawable.ic_more_vert),
-                            contentDescription = stringResource(Res.string.servers_actions),
-                        )
-                    }
+                    )
                 }
             }
 
@@ -1160,7 +1148,7 @@ fun ServersScreen(
                 },
             ) else androidx.compose.animation.AnimatedVisibility(visible = selecting) {
                 Surface(
-                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
@@ -1187,31 +1175,23 @@ fun ServersScreen(
                                 ),
                             )
                         }
-                        IconButton(
+                        SeatedIconButton(
+                            painter = painterResource(Res.drawable.ic_add_link),
+                            label = stringResource(Res.string.groups_move),
                             onClick = { moveSelectionTo = true },
                             enabled = selected.isNotEmpty() && subscriptions.isNotEmpty(),
-                        modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                            Icon(
-                                painterResource(Res.drawable.ic_add_link),
-                                contentDescription = stringResource(Res.string.groups_move),
-                            )
-                        }
-                        IconButton(
+                        )
+                        SeatedIconButton(
+                            painter = painterResource(Res.drawable.ic_delete),
+                            label = stringResource(Res.string.action_delete),
                             onClick = { confirmDeleteSelection = true },
                             enabled = selected.isNotEmpty(),
-                        modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                            Icon(
-                                painterResource(Res.drawable.ic_delete),
-                                contentDescription = stringResource(Res.string.action_delete),
-                            )
-                        }
-                        IconButton(onClick = { selecting = false; selected = emptySet() }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                            Icon(
-                                painterResource(Res.drawable.ic_close),
-                                contentDescription = stringResource(Res.string.action_cancel),
-                                tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                            )
-                        }
+                        )
+                        SeatedIconButton(
+                            painter = painterResource(Res.drawable.ic_close),
+                            label = stringResource(Res.string.action_cancel),
+                            onClick = { selecting = false; selected = emptySet() },
+                        )
                     }
                 }
             }
@@ -1670,7 +1650,7 @@ fun ServersScreen(
             )
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 shadowElevation = 6.dp,
                 modifier = Modifier
@@ -1715,7 +1695,7 @@ fun ServersScreen(
             },
             confirmButton = {},
             dismissButton = { TextButton(onClick = { archivePick = null }) { Text(stringResource(Res.string.action_cancel)) } },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     ovpnPrompt?.let { prompt ->
@@ -1950,17 +1930,17 @@ fun ServersScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(value = gephSecret, onValueChange = { gephSecret = it }, singleLine = true,
-                        placeholder = { Text(if (fa) "کلید محرمانه اکانت Geph" else "Geph account secret") }, modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                        placeholder = { Text(if (fa) "کلید محرمانه اکانت Geph" else "Geph account secret") }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     Spacer(Modifier.height(12.dp))
                     Text(if (fa) "اکانت قدیمی دارید؟ نام کاربری و رمز:" else "Old account? Username and password:")
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(value = gephUser, onValueChange = { gephUser = it }, singleLine = true,
-                        placeholder = { Text(if (fa) "نام کاربری Geph" else "Geph username") }, modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                        placeholder = { Text(if (fa) "نام کاربری Geph" else "Geph username") }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = gephPass, onValueChange = { gephPass = it }, singleLine = true,
                         placeholder = { Text(if (fa) "رمز Geph" else "Geph password") },
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                        modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     val gephProfiles = profiles.filter { it.carbonSettings()?.protocol == "geph" }
                     EngineServerListSection(
                         title = if (fa) "سرور گف (Geph)" else "Geph server",
@@ -2123,7 +2103,7 @@ fun ServersScreen(
                     if (true) {
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(value = configText, onValueChange = { configText = it }, minLines = if (engine == "outline" || engine == "webtunnel") 2 else 4, maxLines = 8,
-                            placeholder = { Text(fieldLabel) }, modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                            placeholder = { Text(fieldLabel) }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                         Row {
                             TextButton(onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { configText = it } }) {
                                 Text(if (fa) "چسباندن" else "Paste")
@@ -2308,7 +2288,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.wg_obfuscate_keep))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     androidx.compose.animation.AnimatedVisibility(
@@ -2449,8 +2429,8 @@ fun ServersScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { save() }),
-                    modifier = Modifier.fillMaxWidth(),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                    modifier = Modifier.fillMaxWidth().seated(),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             },
             confirmButton = {
                 TextButton(onClick = save) { Text(stringResource(Res.string.action_save)) }
@@ -2460,7 +2440,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     confirmDeleteInvalid?.let { count ->
@@ -2488,7 +2468,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     if (confirmDeleteAll) {
@@ -2511,7 +2491,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     if (moveSelectionTo) {
@@ -2544,7 +2524,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     if (confirmDeleteSelection) {
@@ -2567,7 +2547,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     moveTarget?.let { target ->
@@ -2598,7 +2578,7 @@ fun ServersScreen(
             confirmButton = {
                 TextButton(onClick = { moveTarget = null }) { Text(stringResource(Res.string.action_cancel)) }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     deleteTarget?.let { target ->
@@ -2618,7 +2598,7 @@ fun ServersScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 }
 
@@ -2746,7 +2726,7 @@ private fun ServerCard(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(28.dp),
-        color = if (selecting && isSelected) MaterialTheme.colorScheme.secondaryContainer else if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White,
+        color = if (selecting && isSelected) MaterialTheme.colorScheme.secondaryContainer else if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF182131) else Color.White,
         contentColor = if (selecting && isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
         shadowElevation = 7.dp,
 
@@ -2831,13 +2811,11 @@ private fun ServerCard(
                 )
             }
             Box {
-                IconButton(onClick = { menuOpen = true }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                    Icon(
-                        painterResource(Res.drawable.ic_more_vert),
-                        contentDescription = stringResource(Res.string.servers_actions),
-                        tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                    )
-                }
+                SeatedIconButton(
+                    painter = painterResource(Res.drawable.ic_more_vert),
+                    label = stringResource(Res.string.servers_actions),
+                    onClick = { menuOpen = true },
+                )
                 com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
@@ -2886,7 +2864,7 @@ private fun SpeedDialAction(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                 shadowElevation = 2.dp,
             border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Text(
@@ -2897,7 +2875,7 @@ private fun SpeedDialAction(
             }
             Surface(
                 shape = CircleShape,
-                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shadowElevation = 4.dp,
                 modifier = Modifier.size(44.dp).clickable(onClick = onClick),
@@ -3067,8 +3045,8 @@ private fun RawJsonSheet(
                         )
                     }
                 } else null,
-                modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 180.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 180.dp).seated(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 
             Button(
                 onClick = { saveError = onSave(text.trim()) },

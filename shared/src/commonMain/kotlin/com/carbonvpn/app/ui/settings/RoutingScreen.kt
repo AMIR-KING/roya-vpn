@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 import com.carbonvpn.app.ui.components.seatedCard
 
@@ -155,7 +157,7 @@ fun RoutingScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     unlocking?.let { rule ->
@@ -174,7 +176,7 @@ fun RoutingScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     fun requestDelete(rule: RulesetItem) {
@@ -264,7 +266,7 @@ fun RoutingScreen(
                         OutlinedButton(
                             onClick = { presetOpen = true },
                             modifier = Modifier.fillMaxWidth().height(56.dp),
-                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)) {
                             Text(stringResource(Res.string.routing_add_preset), maxLines = 1)
                         }
                         com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = presetOpen, onDismissRequest = { presetOpen = false }) {
@@ -288,7 +290,7 @@ fun RoutingScreen(
                     OutlinedButton(
                         onClick = { editing = RulesetItem(id = RulesetItem.newId()) },
                         modifier = Modifier.weight(1f).height(56.dp),
-                    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
+                    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)) {
                         Icon(painterResource(Res.drawable.ic_add), contentDescription = null,
                             modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -452,28 +454,25 @@ private fun RuleRow(
                     maxLines = 2,
                 )
             }
-            IconButton(onClick = onMoveUp, enabled = !isFirst, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                Icon(
-                    painterResource(Res.drawable.ic_keyboard_arrow_down),
-                    contentDescription = stringResource(Res.string.rule_move_up),
-                    modifier = Modifier.graphicsLayer(rotationZ = 180f),
-                )
-            }
-            IconButton(onClick = onMoveDown, enabled = !isLast, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                Icon(
-                    painterResource(Res.drawable.ic_keyboard_arrow_down),
-                    contentDescription = stringResource(Res.string.rule_move_down),
-                    tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                )
-            }
-            IconButton(onClick = onDelete, enabled = !rule.locked, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                Icon(
-                    painterResource(Res.drawable.ic_delete),
-                    contentDescription = stringResource(Res.string.action_delete),
-                    tint = if (rule.locked) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.error,
-                )
-            }
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_keyboard_arrow_down),
+                label = stringResource(Res.string.rule_move_up),
+                onClick = onMoveUp,
+                enabled = !isFirst,
+                iconModifier = Modifier.graphicsLayer(rotationZ = 180f),
+            )
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_keyboard_arrow_down),
+                label = stringResource(Res.string.rule_move_down),
+                onClick = onMoveDown,
+                enabled = !isLast,
+            )
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_delete),
+                label = stringResource(Res.string.action_delete),
+                onClick = onDelete,
+                enabled = !rule.locked,
+            )
             Switch(checked = rule.enabled, onCheckedChange = onToggle)
         }
     }
@@ -528,7 +527,7 @@ private fun GeoFilesBanner(geo: com.carbonvpn.app.data.assets.GeoAssets, setting
     if (present || !settings.usesGeoFiles()) return
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
     shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

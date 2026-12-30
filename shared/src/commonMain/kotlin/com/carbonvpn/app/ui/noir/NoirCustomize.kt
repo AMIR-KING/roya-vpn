@@ -94,6 +94,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.carbonvpn.app.ui.format.ltrIsolate
+import com.carbonvpn.app.ui.components.seated
 
 private typealias NoirCustomizeSet = ((NoirPrefs) -> NoirPrefs) -> Unit
 
@@ -350,9 +351,7 @@ private fun NoirCustomizePanel(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .seated(shape = shape, fill = c.raised)
             .padding(padding),
         content = content,
     )

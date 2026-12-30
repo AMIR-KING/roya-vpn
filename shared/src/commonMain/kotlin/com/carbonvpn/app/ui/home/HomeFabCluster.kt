@@ -154,7 +154,7 @@ private fun FabButton(icon: DrawableResource, description: String, onClick: () -
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 6.dp,
         shadowElevation = 6.dp,

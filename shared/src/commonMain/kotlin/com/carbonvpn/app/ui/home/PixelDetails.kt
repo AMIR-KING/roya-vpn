@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.animation.AnimatedContent
@@ -128,13 +130,11 @@ internal fun PixelDetailsPanel(
             }
             Spacer(Modifier.width(8.dp))
             RefreshAllButton(busy = busy, label = refreshLabel, onClick = onRefreshAll)
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes(), modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                Icon(
-                    painterResource(Res.drawable.ic_close),
-                    contentDescription = stringResource(Res.string.action_close),
-                    tint = cs.onPrimaryContainer,
-                )
-            }
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_close),
+                label = stringResource(Res.string.action_close),
+                onClick = onClose,
+            )
         }
         Spacer(Modifier.height(10.dp))
         Row(
@@ -161,13 +161,15 @@ private fun RefreshAllButton(busy: Boolean, label: String, onClick: () -> Unit) 
     } else {
         0f
     }
-    FilledTonalIconButton(onClick = onClick, enabled = !busy, shapes = IconButtonDefaults.shapes(), colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
-        Icon(
-            painterResource(Res.drawable.ic_fill_sync),
-            contentDescription = label,
-            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = turn },
-        )
-    }
+    SeatedIconButton(
+        painter = painterResource(Res.drawable.ic_fill_sync),
+        label = label,
+        onClick = onClick,
+        size = 40.dp,
+        iconSize = 20.dp,
+        enabled = !busy,
+        iconModifier = Modifier.graphicsLayer { rotationZ = turn },
+    )
 }
 
 @Composable
@@ -267,22 +269,19 @@ private fun AddressTile(info: NetworkInfo, refreshLabel: String, onRefresh: () -
         vertical = false,
         modifier = modifier,
         trailing = {
-            FilledTonalIconButton(
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_fill_content_copy),
+                label = stringResource(Res.string.action_copy),
                 onClick = {
                     if (shown != null) {
                         platform.copyToClipboard(shown)
                         platform.toast(copiedText)
                     }
                 },
+                size = 40.dp,
+                iconSize = 18.dp,
                 enabled = shown != null,
-                shapes = IconButtonDefaults.shapes(),
-            colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
-                Icon(
-                    painterResource(Res.drawable.ic_fill_content_copy),
-                    contentDescription = stringResource(Res.string.action_copy),
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            )
         },
     ) {
         Text(

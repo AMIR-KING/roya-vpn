@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.vault
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.ui.text.input.ImeAction
@@ -117,19 +119,19 @@ internal fun VaultUnlockDialog(
                         visualTransformation = if (visible) VisualTransformation.None
                         else PasswordVisualTransformation(),
                         trailingIcon = {
-                            IconButton(onClick = { visible = !visible }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                                Icon(
-                                    painterResource(
-                                        if (visible) Res.drawable.ic_visibility_off
-                                        else Res.drawable.ic_visibility,
-                                    ),
-                                    contentDescription = stringResource(Res.string.vault_toggle_password),
-                                    tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                                )
-                            }
+                            SeatedIconButton(
+                                painter = painterResource(
+                                    if (visible) Res.drawable.ic_visibility_off
+                                    else Res.drawable.ic_visibility,
+                                ),
+                                label = stringResource(Res.string.vault_toggle_password),
+                                onClick = { visible = !visible },
+                                size = 40.dp,
+                                iconSize = 20.dp,
+                            )
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                        modifier = Modifier.fillMaxWidth().seated(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                 } else {
                     Text(
                         stringResource(Res.string.vault_no_password_needed),
@@ -150,5 +152,5 @@ internal fun VaultUnlockDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
-    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
 }

@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -136,9 +138,9 @@ private fun MapStageCard(
         Modifier
             .fillMaxWidth()
             .height(320.dp)
-            .clip(shape)
-            .background(c.ground)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
+            // Shadow before clip: map content is rounded-clipped
+            // by seated, the shadow itself is not.
+            .seated(shape = shape, fill = c.ground),
     ) {
         WorldMapCanvas(
             countries = countries,
@@ -210,10 +212,8 @@ private fun MapExitPanel(info: NetworkInfo, exitCode: String, exitLabel: String,
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.raised)
+            .seated(shape = shape)
             .then(if (p.glow) Modifier.noirGlow(glowColors, p.glowStrength * 0.55f) else Modifier)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             // Rows come in as they are found; the page below slides instead of jumping.
             .animateContentSize(Noir.motion.settle())
             .padding(18.dp),
@@ -369,10 +369,8 @@ private fun IpHero(details: IpDetails) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.raised)
+            .seated(shape = shape, fill = c.raised)
             .then(if (lit) Modifier.noirGlow(listOf(c.accent), p.glowStrength * 0.5f) else Modifier)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.vault
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.foundation.background
@@ -322,13 +324,12 @@ private fun VaultRowTrailing(active: Boolean, onDelete: () -> Unit) {
                 Icon(painterResource(Res.drawable.ic_check_circle), contentDescription = stringResource(Res.string.config_active), tint = accent, modifier = Modifier.size(20.dp))
             }
         }
-        IconButton(onClick = onDelete, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-            if (Glass.active || noir) {
-                Icon(GlassIcons.Trash, contentDescription = stringResource(Res.string.action_delete), tint = danger, modifier = Modifier.size(20.dp))
-            } else {
-                Icon(painterResource(Res.drawable.ic_delete), contentDescription = stringResource(Res.string.action_delete), tint = danger.copy(alpha = 0.85f))
-            }
-        }
+        SeatedIconButton(
+            painter = painterResource(Res.drawable.ic_delete),
+            label = stringResource(Res.string.action_delete),
+            onClick = onDelete,
+            iconSize = 20.dp,
+        )
     }
 }
 
@@ -508,8 +509,8 @@ private fun CreateLockedSheet(
                     if (selected.size > 1 && !combine) Text(stringResource(Res.string.vault_name_numbered))
                 },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                modifier = Modifier.fillMaxWidth().seated(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 
             OutlinedTextField(
                 value = note,
@@ -518,8 +519,8 @@ private fun CreateLockedSheet(
                 supportingText = { Text("${note.length} / $NOTE_MAX_LEN") },
                 minLines = 2,
                 maxLines = 6,
-                modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                modifier = Modifier.fillMaxWidth().seated(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
@@ -528,27 +529,27 @@ private fun CreateLockedSheet(
                 visualTransformation = if (passwordVisible) VisualTransformation.None
                 else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
-                        Icon(
-                            painterResource(
-                                if (passwordVisible) Res.drawable.ic_visibility_off
-                                else Res.drawable.ic_key,
-                            ),
-                            contentDescription = stringResource(Res.string.vault_toggle_password),
-                            tint = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                        )
-                    }
+                    SeatedIconButton(
+                        painter = painterResource(
+                            if (passwordVisible) Res.drawable.ic_visibility_off
+                            else Res.drawable.ic_key,
+                        ),
+                        label = stringResource(Res.string.vault_toggle_password),
+                        onClick = { passwordVisible = !passwordVisible },
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                    )
                 },
-                modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                modifier = Modifier.fillMaxWidth().seated(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             OutlinedTextField(
                 value = expiryDays,
                 onValueChange = { expiryDays = it.filter(Char::isDigit).take(4) },
                 placeholder = { Text(stringResource(Res.string.vault_form_expiry_days)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                modifier = Modifier.fillMaxWidth().seated(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 
             Button(
                 onClick = {
@@ -594,7 +595,7 @@ private fun VaultSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
             content()
         }
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
+        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
             content()
         }
     }

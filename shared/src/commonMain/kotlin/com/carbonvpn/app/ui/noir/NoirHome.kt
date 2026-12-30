@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -875,9 +877,7 @@ private fun ProxyChip(address: String, modifier: Modifier) {
     val copied = stringResource(Res.string.copied)
     Row(
         modifier
-            .clip(NoirShapes.pill)
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
+            .seated(shape = NoirShapes.pill, fill = c.raised)
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(Res.string.tray_copy_proxy),
@@ -907,9 +907,7 @@ private fun LockedNote(note: String) {
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(NoirShapes.small())
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.small()),
+            .seated(shape = NoirShapes.small(), fill = c.raised),
     ) {
         NoteText(
             text = note,
@@ -1094,9 +1092,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
             .fillMaxWidth()
             .height(height)
             .noirPress(interaction, 0.98f)
-            .clip(shape)
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .seated(shape = shape, fill = c.raised)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1441,9 +1437,7 @@ private fun PassCard(
                 .fillMaxWidth()
                 .height(206.dp)
                 .noirTilt(6f)
-                .clip(shape)
-                .background(Brush.linearGradient(listOf(top, bottom)))
-                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+                .seated(shape = shape, brush = Brush.linearGradient(listOf(top, bottom)))
                 .drawWithContent {
                     drawContent()
                     val p = sheen.value

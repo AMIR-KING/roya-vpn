@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -195,7 +197,7 @@ private fun SimpleLogSummary(entries: List<LogEntry>, onCopy: () -> Unit, onClea
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text("کپی لاگ", maxLines = 1, softWrap = false) }
-            OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f).heightIn(min = 48.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Text("پاک کردن", maxLines = 1, softWrap = false) }
+            OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f).heightIn(min = 48.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)) { Text("پاک کردن", maxLines = 1, softWrap = false) }
         }
         Text("رمز، کلید و آی‌پی شخصی در لاگ نوشته نمی‌شود.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
@@ -209,7 +211,7 @@ fun LogSheet(onDismiss: () -> Unit, startOnSites: Boolean = false) {
         }
         return
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
         LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false, startOnSites = startOnSites)
     }
 }
@@ -325,9 +327,9 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                     ),
                 )
             } else {
-                FilledTonalIconButton(onClick = onCopy, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_content_paste), copyLabel, Modifier.size(18.dp)) }
-                FilledTonalIconButton(onClick = onShare, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_ios_share), shareLabel, Modifier.size(18.dp)) }
-                FilledTonalIconButton(onClick = onClear, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_delete), clearLabel, Modifier.size(18.dp)) }
+                SeatedIconButton(painter = painterResource(Res.drawable.ic_content_paste), label = copyLabel, onClick = onCopy, size = 40.dp, iconSize = 18.dp)
+                SeatedIconButton(painter = painterResource(Res.drawable.ic_ios_share), label = shareLabel, onClick = onShare, size = 40.dp, iconSize = 18.dp)
+                SeatedIconButton(painter = painterResource(Res.drawable.ic_delete), label = clearLabel, onClick = onClear, size = 40.dp, iconSize = 18.dp)
             }
         }
 
@@ -418,13 +420,7 @@ private fun SearchBox(query: String, onQuery: (String) -> Unit, glass: Boolean, 
         Modifier
             .fillMaxWidth()
             .heightIn(min = 42.dp)
-            .then(
-                if (glass) {
-                    Modifier.glassModule(Glass.colors, GlassShapes.capsule)
-                } else {
-                    Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                },
-            )
+            .seated(shape = RoundedCornerShape(50))
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -621,9 +617,7 @@ private fun NoirLogBody(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .clip(shape)
-                        .background(c.raised)
-                        .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
+                        .seated(shape = shape, fill = c.raised),
                 ) {
                     if (shown.isEmpty()) {
                         Text(

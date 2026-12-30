@@ -291,7 +291,13 @@ private fun NavPill(
     ) { isSelected ->
         val sizeMod = if (compact) Modifier.size(38.dp) else Modifier
         if (isSelected) {
-            FilledIconButton(onClick = onClick, modifier = sizeMod) { icon() }
+            com.carbonvpn.app.ui.components.SeatedIconButton(
+                painter = painterResource(destination.icon),
+                label = stringResource(destination.labelRes),
+                onClick = onClick,
+                size = if (compact) 38.dp else 40.dp,
+                iconSize = iconSize,
+            )
         } else {
             IconButton(onClick = onClick, modifier = sizeMod) { icon() }
         }

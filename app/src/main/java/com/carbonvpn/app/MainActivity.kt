@@ -415,7 +415,7 @@ class MainActivity : ComponentActivity() {
                         appVersion = com.carbonvpn.app.BuildConfig.VERSION_NAME,
                     )
 
-                    if (coldStart) RoyaSplash()
+                    if (coldStart) RoyaSplash(dark)
                     com.carbonvpn.app.ui.OpenConnectAuthDialog()
                     com.carbonvpn.app.ui.OpenConnectCertTrustDialog(
                         onRemember = { hash ->
@@ -603,7 +603,7 @@ private fun rememberMotionBudget(): com.carbonvpn.app.ui.theme.MotionBudget {
  * so launcher → app is one movement with no jump. One splash, one icon.
  */
 @androidx.compose.runtime.Composable
-private fun RoyaSplash() {
+private fun RoyaSplash(dark: Boolean) {
     var visible by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
     if (!visible) return
     val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
@@ -622,7 +622,7 @@ private fun RoyaSplash() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.foundation.layout.Box(
         androidx.compose.ui.Modifier.fillMaxSize()
-            .background(if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White),
+            .background(if (dark) androidx.compose.ui.graphics.Color(0xFF0B0F17) else androidx.compose.ui.graphics.Color.White),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Column(
@@ -650,7 +650,7 @@ private fun RoyaSplash() {
                         fontSize = 34.sp,
                         letterSpacing = (-1.5).sp,
                     )
-                    androidx.compose.material3.Text("Roya ", style = splashNameStyle, color = if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)
+                    androidx.compose.material3.Text("Roya ", style = splashNameStyle, color = if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)
                     androidx.compose.material3.Text("VPN", style = splashNameStyle, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1)
                 }
             }

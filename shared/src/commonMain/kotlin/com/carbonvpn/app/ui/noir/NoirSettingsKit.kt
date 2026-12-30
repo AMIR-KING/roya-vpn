@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -262,7 +264,7 @@ private class NoirSettingsLines {
 internal fun NoirSettingsStack(
     modifier: Modifier = Modifier,
     lineStart: Dp = 18.dp,
-    cornerOverride: Dp? = 30.dp,
+    cornerOverride: Dp? = 28.dp,
     borderWidth: Dp = 1.4.dp,
     content: @Composable () -> Unit,
 ) {
@@ -275,13 +277,23 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .shadow(7.dp, RoundedCornerShape(corner))
+                .then(
+                    if (c.dark) {
+                        Modifier.shadow(
+                            18.dp, RoundedCornerShape(corner),
+                            ambientColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.22f),
+                            spotColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.22f),
+                        )
+                    } else {
+                        Modifier.shadow(7.dp, RoundedCornerShape(corner))
+                    },
+                )
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
-                    drawRect(if (c.raised.luminance() < 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)
+                    drawRect(if (c.dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)
                     drawContent()
-                    val stroke = borderWidth.toPx()
+                    val stroke = (if (c.dark) maxOf(borderWidth, 1.5.dp) else borderWidth).toPx()
                     val start = lineStart.toPx()
                     val end = 18.dp.toPx()
                     val width = (size.width - start - end).coerceAtLeast(0f)
@@ -294,7 +306,7 @@ internal fun NoirSettingsStack(
                         topLeft = Offset(stroke / 2f, stroke / 2f),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
-                        color = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f),
+                        color = if (c.dark) androidx.compose.ui.graphics.Color(0xFF3D7BD9) else androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f),
                         style = Stroke(stroke),
                     )
                 },
@@ -629,9 +641,7 @@ private fun NoirSettingsEditDialog(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
-                            .clip(shape)
-                            .background(c.raised)
-                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+                            .seated()
                             .padding(start = 16.dp, end = if (isPassword) 4.dp else 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -757,7 +767,7 @@ internal fun <T> NoirSettingsChoiceRow(
         if (flush) {
             val shape = NoirShapes.card()
             Box(
-                Modifier.fillMaxWidth().clip(shape).background(c.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
+                Modifier.fillMaxWidth().seated(shape = shape, fill = c.raised),
             ) { content() }
         } else NoirSettingsCell { content() }
     }

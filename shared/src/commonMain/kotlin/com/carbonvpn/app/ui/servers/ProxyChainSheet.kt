@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import com.carbonvpn.app.ui.components.seated
 
 import androidx.compose.foundation.layout.Arrangement
@@ -90,8 +92,8 @@ fun ProxyChainSheet(
                         onValueChange = { name = it },
                         placeholder = { Text(stringResource(Res.string.manual_remark)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+                        modifier = Modifier.fillMaxWidth().seated(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                 
 
                 if (candidates.isEmpty()) {
@@ -117,7 +119,7 @@ fun ProxyChainSheet(
                             selected.forEachIndexed { i, id ->
                                 val p = byId[id] ?: return@forEachIndexed
                                 Surface(
-                                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.fillMaxWidth(),
                                 shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
@@ -142,9 +144,9 @@ fun ProxyChainSheet(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                        IconButton(onClick = { if (i > 0) selected.swap(i, i - 1) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("▲") }
-                                        IconButton(onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("▼") }
-                                        IconButton(onClick = { selected.removeAt(i) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("✕") }
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Up, label = null, onClick = { if (i > 0) selected.swap(i, i - 1) }, size = 40.dp, iconSize = 18.dp)
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Down, label = null, onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }, size = 40.dp, iconSize = 18.dp)
+                                        SeatedIconButton(icon = com.carbonvpn.app.ui.glass.GlassIcons.Close, label = null, onClick = { selected.removeAt(i) }, size = 40.dp, iconSize = 18.dp)
                                     }
                                 }
                             }

@@ -26,6 +26,7 @@ import com.carbonvpn.app.shared.resources.Res
 import com.carbonvpn.app.shared.resources.ic_carbon_mark
 import com.carbonvpn.app.ui.glass.GlassIcons
 import org.jetbrains.compose.resources.painterResource
+import com.carbonvpn.app.ui.components.seated
 
 @Composable
 internal fun NoirToolsVaultActions(
@@ -92,10 +93,8 @@ internal fun NoirToolsAboutHero(name: String, version: String, builtOn: String) 
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .fillMaxWidth()
             .noirTilt(4f)
-            .clip(shape)
-            .background(c.raised)
+            .seated(shape = shape, fill = c.raised)
             .then(if (p.glow) Modifier.noirGlow(listOf(c.accent), p.glowStrength * 0.8f) else Modifier)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(horizontal = 22.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

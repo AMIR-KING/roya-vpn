@@ -193,9 +193,7 @@ fun NoirSitesBody(sites: List<ConnSite>, anySites: Boolean, modifier: Modifier) 
     Box(
         modifier
             .fillMaxSize()
-            .clip(shape)
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
+            .seated(shape = shape, fill = c.raised),
     ) {
         if (sites.isEmpty()) {
             Text(

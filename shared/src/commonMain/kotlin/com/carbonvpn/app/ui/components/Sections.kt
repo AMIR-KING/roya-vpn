@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.components
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,13 +114,13 @@ fun PageBackButton(modifier: Modifier = Modifier) {
         )
         return
     }
-    IconButton(onClick = back, modifier = modifier.offset(x = (-12).dp)) {
-        Icon(
-            painterResource(Res.drawable.ic_arrow_back),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    SeatedIconButton(
+        painter = painterResource(Res.drawable.ic_arrow_back),
+        label = stringResource(Res.string.action_back),
+        onClick = back,
+        modifier = modifier.offset(x = (-12).dp),
+        size = 42.dp,
+    )
 }
 
 @Composable

@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.carbon
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.Icon
 import com.carbonvpn.app.ui.onboarding.tourTarget
@@ -352,7 +354,7 @@ private fun TrafficCard(label: String, bytes: Long, down: Boolean, modifier: Mod
     val content = if (down) CarbonColors.onDownCard else CarbonColors.onUpCard
     val shape = if (down) RoundedCornerShape(30.dp, 30.dp, 30.dp, 10.dp) else RoundedCornerShape(30.dp, 10.dp, 30.dp, 30.dp)
     val (value, unit) = formatBytes(bytes).let { it.substringBefore(' ') to it.substringAfter(' ') }
-    Box(modifier.clip(shape).background(container).padding(14.dp)) {
+    Box(modifier.seated(shape = shape, fill = container).padding(14.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(content.copy(alpha = 0.14f)),

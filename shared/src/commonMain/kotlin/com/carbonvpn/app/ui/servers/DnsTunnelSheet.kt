@@ -2,6 +2,10 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
+import com.carbonvpn.app.ui.components.seated
+
 import org.jetbrains.compose.resources.StringResource
 
 import androidx.compose.animation.AnimatedVisibility
@@ -172,7 +176,7 @@ fun DnsTunnelSheet(
                         selected = transport == value,
                         onClick = { transport = value },
                         shape = SegmentedButtonDefaults.itemShape(i, DnsTunnelProfile.TRANSPORTS.size),
-                    colors = androidx.compose.material3.SegmentedButtonDefaults.colors(activeContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), activeContentColor = androidx.compose.ui.graphics.Color.White, inactiveContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) { Text(display) }
+                    colors = androidx.compose.material3.SegmentedButtonDefaults.colors(activeContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), activeContentColor = androidx.compose.ui.graphics.Color.White, inactiveContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) { Text(display) }
                 }
             }
 
@@ -255,7 +259,7 @@ fun DnsTunnelSheet(
 
                 Surface(
                     onClick = { advancedOpen = !advancedOpen },
-                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                 shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
@@ -365,8 +369,8 @@ private fun Field(
         placeholder = { Text(placeholder ?: stringResource(labelRes)) },
         singleLine = minLines == 1,
         minLines = minLines,
-        modifier = Modifier.fillMaxWidth(),
-    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
+        modifier = Modifier.fillMaxWidth().seated(),
+    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
 
 @Composable
@@ -399,14 +403,22 @@ private fun Warn(res: StringResource) {
 private fun Stepper(labelRes: StringResource, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        androidx.compose.material3.IconButton(
+        SeatedIconButton(
+            painter = painterResource(Res.drawable.ic_remove),
+            label = null,
             onClick = { if (value > min) onChange(value - 1) },
+            size = 40.dp,
+            iconSize = 16.dp,
             enabled = value > min,
-        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+        )
         Text("$value", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        androidx.compose.material3.IconButton(
+        SeatedIconButton(
+            icon = com.carbonvpn.app.ui.glass.GlassIcons.Plus,
+            label = null,
             onClick = { if (value < max) onChange(value + 1) },
+            size = 40.dp,
+            iconSize = 16.dp,
             enabled = value < max,
-        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        )
     }
 }

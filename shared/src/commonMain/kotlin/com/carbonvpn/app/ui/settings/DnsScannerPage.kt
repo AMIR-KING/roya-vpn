@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -980,7 +982,7 @@ private fun SearchBox(query: String, onQuery: (String) -> Unit) {
     val text = if (glass) Glass.colors.label else MaterialTheme.colorScheme.onSurface
     val hint = if (glass) Glass.colors.label3 else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(fill).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(40.dp).seated(shape = RoundedCornerShape(20.dp)).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -1067,9 +1069,9 @@ private fun ScanStatus(state: ScanState) {
         else -> MaterialTheme.colorScheme.error
     }
     val surface = when {
-        noir -> Modifier.clip(shape).background(n.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+        noir -> Modifier.seated(shape = shape, fill = n.raised)
         glass -> Modifier.glassCell(Glass.colors, shape)
-        else -> Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        else -> Modifier.seated(shape = shape, fill = MaterialTheme.colorScheme.surfaceContainerHigh)
     }
     val p = state.progress
     Column(
@@ -1376,5 +1378,5 @@ private fun UseInConfigDialog(profiles: List<VpnProfile>, onDismiss: () -> Unit,
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.action_cancel)) } },
-    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
 }

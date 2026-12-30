@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.carbon
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -332,7 +334,7 @@ private fun badColor(): Color = if (Noir.active) Noir.colors.bad else MaterialTh
 private fun MethodButton(text: String, primary: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     when {
         Noir.active -> NoirButton(text, onClick, modifier, kind = if (primary) NoirButtonKind.Primary else NoirButtonKind.Secondary, enabled = enabled)
-        primary -> Button(onClick, modifier.height(52.dp), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(30.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White), border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 15.dp)) { Text(text, maxLines = 1) }
-        else -> FilledTonalButton(onClick, modifier.height(52.dp), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(30.dp), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.Black else Color.White, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), border = androidx.compose.foundation.BorderStroke(1.4.dp, Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 15.dp)) { Text(text, maxLines = 1) }
+        primary -> Button(onClick, modifier.height(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.seated(fill = Color(0xFF0A84FF)), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(28.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.White, disabledContainerColor = Color.Transparent, disabledContentColor = Color.White), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp, disabledElevation = 0.dp)) { Text(text, maxLines = 1) }
+        else -> FilledTonalButton(onClick, modifier.height(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.seated(), enabled = enabled, shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(28.dp), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, disabledContainerColor = Color.Transparent, disabledContentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp, disabledElevation = 0.dp)) { Text(text, maxLines = 1) }
     }
 }

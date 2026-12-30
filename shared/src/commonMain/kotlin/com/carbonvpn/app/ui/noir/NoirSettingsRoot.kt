@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -470,9 +472,7 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
         modifier
             .fillMaxWidth()
             .noirPress(interaction, 0.98f)
-            .clip(shape)
-            .background(c.raised)
-            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+            .seated(shape = shape)
             .clickable(interaction, noirHighlight(), onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

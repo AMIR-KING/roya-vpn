@@ -5,6 +5,10 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.seated
+
+import com.carbonvpn.app.ui.components.SeatedIconButton
+
 import org.jetbrains.compose.resources.DrawableResource
 
 import org.jetbrains.compose.resources.StringResource
@@ -472,7 +476,7 @@ fun HomeScreen(
                                 platform.toast(copied)
                             },
                             shape = MaterialTheme.shapes.extraLarge,
-                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                         shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                             Text(
                                 text = stringResource(Res.string.home_local_proxy, localProxyAddress),
@@ -489,7 +493,7 @@ fun HomeScreen(
                         Spacer(Modifier.height(16.dp))
                         Surface(
                             shape = MaterialTheme.shapes.large,
-                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                             modifier = Modifier.fillMaxWidth(),
                         shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                             NoteText(
@@ -800,14 +804,11 @@ private fun BrandHeader(
             Box(Modifier.weight(1f, fill = false)) { StatusChip(state) }
             Spacer(Modifier.width(4.dp))
 
-            androidx.compose.material3.IconButton(onClick = onShowLogs) {
-                Icon(
-                    painterResource(Res.drawable.ic_description),
-                    contentDescription = stringResource(Res.string.logs_title),
-                    tint = if (state.isActive || state == ConnectionState.Disconnecting) Color.White
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            SeatedIconButton(
+                painter = painterResource(Res.drawable.ic_description),
+                label = stringResource(Res.string.logs_title),
+                onClick = onShowLogs,
+            )
         }
         Text(
             text = stringResource(Res.string.app_name),
@@ -850,7 +851,7 @@ internal fun FaultBanner(
     var expanded by remember(fault.raw) { mutableStateOf(false) }
     val known = fault.cause != com.carbonvpn.app.core.ConnectionFault.Cause.Unknown
     Surface(
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -970,7 +971,7 @@ private fun StatusChip(state: ConnectionState) {
 
     Surface(
         shape = CircleShape,
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier
             .graphicsLayer {
                 translationX = dragX.value
@@ -1118,10 +1119,10 @@ private fun TrafficTile(
     )
 
     Surface(
-        color = container,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+        color = Color.Transparent,
+        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.seated(fill = containerOverride),
+    shadowElevation = 0.dp) {
         Column(Modifier.padding(horizontal = size.paddingDp.dp, vertical = (size.paddingDp - 2).dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -1263,10 +1264,10 @@ private fun DuoTrafficCard(
 ) {
     val pad = personalization.trafficTileSize.paddingDp.dp
     Surface(
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+        color = Color.Transparent,
+        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.fillMaxWidth().seated(),
+    shadowElevation = 0.dp) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = pad, vertical = pad),
             verticalAlignment = Alignment.CenterVertically,
@@ -1355,10 +1356,10 @@ private fun TrafficRing(
     val (value, unit) = formatRate(bytesPerSecond)
     val onContainer = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+        color = Color.Transparent,
+        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.seated(),
+    shadowElevation = 0.dp) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1507,10 +1508,10 @@ private fun GraphTile(
     val onContainer = MaterialTheme.colorScheme.onSurfaceVariant
     val pad = personalization.trafficTileSize.paddingDp.dp
     Surface(
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+        color = Color.Transparent,
+        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.seated(),
+    shadowElevation = 0.dp) {
         Column(Modifier.padding(horizontal = pad, vertical = pad)) {
             DirectionReading(icon, label, bytesPerSecond, accent, live, onContainer)
             Spacer(Modifier.height(8.dp))
@@ -1669,8 +1670,8 @@ private fun ConnectButton(
         label = "connect-scale",
     )
 
-    val idleContainer = customColor ?: MaterialTheme.colorScheme.primary
-    val activeContainer = customActiveColor ?: MaterialTheme.colorScheme.secondaryContainer
+    val idleContainer = customColor ?: Color(0xFF0A84FF)
+    val activeContainer = customActiveColor ?: Color(0xFF0A84FF)
     val container by animateColorAsState(
         targetValue = when {
             state == ConnectionState.Error -> MaterialTheme.colorScheme.errorContainer
@@ -1681,9 +1682,9 @@ private fun ConnectButton(
         label = "connect-container",
     )
 
-    val idleContent = if (customColor == null) MaterialTheme.colorScheme.onPrimary
+    val idleContent = if (customColor == null) Color.White
     else if (customColor.luminance() > 0.5f) Color(0xFF10131A) else Color.White
-    val activeContent = if (customActiveColor == null) MaterialTheme.colorScheme.onSecondaryContainer
+    val activeContent = if (customActiveColor == null) Color.White
     else if (customActiveColor.luminance() > 0.5f) Color(0xFF10131A) else Color.White
     val content = when {
         state == ConnectionState.Error -> MaterialTheme.colorScheme.onErrorContainer
@@ -1696,14 +1697,15 @@ private fun ConnectButton(
 
         enabled = state != ConnectionState.Disconnecting,
         shape = RoundedCornerShape(radius),
-        color = container,
+        color = Color.Transparent,
         contentColor = content,
         interactionSource = interaction,
         modifier = Modifier
             .fillMaxWidth()
             .height(if (compact) 56.dp else 72.dp)
-            .scale(scale),
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+            .scale(scale)
+            .seated(shape = RoundedCornerShape(radius), fill = container),
+    shadowElevation = 0.dp) {
         Box(contentAlignment = Alignment.Center) {
             AnimatedContent(
                 targetState = state.isTransitioning,

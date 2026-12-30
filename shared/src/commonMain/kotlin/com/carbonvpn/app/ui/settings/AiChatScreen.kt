@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -111,7 +113,7 @@ fun AiChatScreen(section: AiSection, onSetup: () -> Unit, vpnOn: () -> Boolean, 
             text = { Text(if (deletes) stringResource(Res.string.ai_confirm_delete_text, asked.server.orEmpty()) else stringResource(Res.string.ai_confirm_disconnect_text)) },
             confirmButton = { TextButton(onClick = { asked.reply(true) }) { Text(stringResource(if (deletes) Res.string.action_delete else Res.string.action_disconnect)) } },
             dismissButton = { TextButton(onClick = { asked.reply(false) }) { Text(stringResource(Res.string.action_cancel)) } },
-        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     // The end stays in view while the answer grows, unless the person has scrolled up to read.
@@ -177,7 +179,7 @@ fun AiChatScreen(section: AiSection, onSetup: () -> Unit, vpnOn: () -> Boolean, 
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)
-                .clip(RoundedCornerShape(26.dp)).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(26.dp))
+                .seated()
                 .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

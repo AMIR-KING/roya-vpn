@@ -85,6 +85,20 @@ fun CarbonTheme(
         AppDesign.Noir -> remember(noirColors) { com.carbonvpn.app.ui.noir.noirColorScheme(noirColors) }
         else -> (system ?: rememberZedColorScheme(darkTheme, accentColor, colorStyle, colorContrast))
             .let { if (amoledBlack) it.amoled(darkTheme) else it }
+            .let {
+                // vc54 dark seated palette (light untouched).
+                if (!darkTheme) it else it.copy(
+                    background = Color(0xFF0B0F17), onBackground = Color(0xFFF2F5FA),
+                    surface = Color(0xFF0B0F17), onSurface = Color(0xFFF2F5FA),
+                    surfaceVariant = Color(0xFF182131), onSurfaceVariant = Color(0xFFA3AEC2),
+                    surfaceContainerLowest = Color(0xFF0B0F17),
+                    surfaceContainerLow = Color(0xFF182131),
+                    surfaceContainer = Color(0xFF182131),
+                    surfaceContainerHigh = Color(0xFF182131),
+                    surfaceContainerHighest = Color(0xFF1F2A3D),
+                    outline = Color(0xFF3D7BD9), outlineVariant = Color(0xFF3D7BD9),
+                )
+            }
     }
     val royaStyle = remember(royaColors, roya, languageTag) { RoyaStyle(royaColors, roya, latin = languageTag != "fa") }
     val glassLook = remember(glassColors, glass, languageTag) { GlassLook(glassColors, glass, latin = languageTag != "fa") }
@@ -127,6 +141,7 @@ fun CarbonTheme(
             androidx.compose.material3.LocalTextStyle provides typography.bodyLarge,
             LocalIndication provides NoIndication,
             LocalAppDesign provides design,
+            LocalAppDarkTheme provides darkTheme,
             LocalRoyaStyle provides royaStyle,
             LocalGlassLook provides glassLook,
             com.carbonvpn.app.ui.noir.LocalNoirLook provides noirLook,
@@ -185,6 +200,14 @@ val ColorStyle.palette: PaletteStyle
 private const val PIXEL_DP = 2.6f
 
 val LocalAppDesign = staticCompositionLocalOf { AppDesign.Noir }
+
+/**
+ * vc54: the APP theme (ThemeMode System/Light="White"/Dark resolved in
+ * MainActivity), never the phone theme and never guessed from a surface
+ * colour. Seated cards/fields read this, so the White theme stays light
+ * even on a dark phone and vice versa.
+ */
+val LocalAppDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
 expect fun dynamicColorSchemeOrNull(darkTheme: Boolean): ColorScheme?
