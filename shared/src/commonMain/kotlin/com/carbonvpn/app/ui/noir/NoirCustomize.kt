@@ -645,12 +645,6 @@ private fun NoirWidgetPreview(kind: String, onClick: () -> Unit) {
     }
 }
 
-            p.haptics,
-            true,
-        ) { v -> set { it.copy(haptics = v) } }
-    }
-}
-
 private fun noirCustomizeGroundName(ground: NoirGround): StringResource = when (ground) {
     NoirGround.Carbon -> Res.string.noir_customize_ground_carbon
     NoirGround.Black -> Res.string.noir_customize_ground_black
@@ -678,11 +672,3 @@ private fun noirCustomizeBlockSub(block: NoirBlock): StringResource = when (bloc
     NoirBlock.Plan -> Res.string.noir_customize_block_plan_sub
 }
 
-private val ZedSecureZPath: androidx.compose.ui.graphics.Path by lazy {
-    androidx.compose.ui.graphics.vector.PathParser()
-        .parsePathString("M161 111 L413.5 111 L174.75 331 L351 331 L413.5 401 L98.5 401 L98.5 298.5 L226 181 L98.5 181 Z")
-        .toPath()
-}
-
-/** ZedSecure's Z mark (their logo), drawn on the swatch of their lime. */
-@Composable
