@@ -34,25 +34,25 @@ fun screenTransition(
 
     reduceMotion: Boolean = false,
 ): ContentTransform {
-    if (reduceMotion) return fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+    if (reduceMotion) return fadeIn(tween(1)) togetherWith fadeOut(tween(1))
     val sign = (if (forward) 1 else -1) * direction
     return when (style) {
-        ScreenTransition.Fade -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+        ScreenTransition.Fade -> fadeIn(tween(1)) togetherWith fadeOut(tween(1))
 
         ScreenTransition.Slide ->
-            (slideInHorizontally(tween(220)) { w -> sign * w / 3 } + fadeIn(tween(180))) togetherWith
-                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
+            (slideInHorizontally(tween(220)) { w -> sign * w / 3 }) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 })
 
         ScreenTransition.Push ->
-            (slideInHorizontally(tween(220)) { w -> sign * w } + fadeIn(tween(180))) togetherWith
-                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 } + fadeOut(tween(90)))
+            (slideInHorizontally(tween(220)) { w -> sign * w }) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 })
 
         ScreenTransition.Depth -> if (forward) {
-            (scaleIn(tween(220), initialScale = 0.88f) + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 1.12f) + fadeOut(tween(90)))
+            (scaleIn(tween(220), initialScale = 0.88f)) togetherWith
+                (scaleOut(tween(220), targetScale = 1.12f))
         } else {
-            (scaleIn(tween(220), initialScale = 1.12f) + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 0.88f) + fadeOut(tween(90)))
+            (scaleIn(tween(220), initialScale = 1.12f)) togetherWith
+                (scaleOut(tween(220), targetScale = 0.88f))
         }
 
         ScreenTransition.Elastic ->
@@ -63,19 +63,19 @@ fun screenTransition(
                     scaleIn(
                         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
                         initialScale = 0.9f,
-                    ) + fadeIn(tween(180))
+                    )
                 ) togetherWith
-                (scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(160)))
+                (scaleOut(tween(220), targetScale = 0.96f))
 
         ScreenTransition.Curtain -> if (forward) {
-            (slideInVertically(tween(220)) { h -> h / 2 } + fadeIn(tween(180))) togetherWith
-                (scaleOut(tween(220), targetScale = 0.94f) + fadeOut(tween(90)))
+            (slideInVertically(tween(220)) { h -> h / 2 }) togetherWith
+                (scaleOut(tween(220), targetScale = 0.94f))
         } else {
-            (scaleIn(tween(220), initialScale = 0.94f) + fadeIn(tween(180))) togetherWith
-                (slideOutVertically(tween(220)) { h -> h / 2 } + fadeOut(tween(90)))
+            (scaleIn(tween(220), initialScale = 0.94f)) togetherWith
+                (slideOutVertically(tween(220)) { h -> h / 2 })
         }
 
-        ScreenTransition.Flip -> fadeIn(tween(180)) togetherWith fadeOut(tween(90))
+        ScreenTransition.Flip -> fadeIn(tween(1)) togetherWith fadeOut(tween(1))
     }
 }
 
@@ -104,7 +104,7 @@ fun AnimatedVisibilityScope.transitionDecoration(
         cameraDistance = 14f * density
         transformOrigin = TransformOrigin(if (sign > 0) 0.15f else 0.85f, 0.5f)
 
-        alpha = 1f - (abs(angle) / 110f)
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
 }
 
