@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.sp
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -168,7 +170,7 @@ fun SeatedIconButton(
                 borderWidth = 1.5.dp,
                 borderColor = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF6FB6FF) else Color(0xFF8ECBFF),
             )
-            .androidx.compose.foundation.combinedClickable(
+            .combinedClickable(
                 interactionSource = interaction,
                 indication = androidx.compose.material3.ripple(color = Color.White),
                 enabled = enabled,
@@ -177,7 +179,7 @@ fun SeatedIconButton(
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
-            .androidx.compose.ui.draw.alpha(if (enabled) 1f else 0.38f),
+            .alpha(if (enabled) 1f else 0.38f),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Icon(
