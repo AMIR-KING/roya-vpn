@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.noir
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -229,7 +231,7 @@ internal fun NoirTunnelHero(
     val third = colors.getOrElse(2) { lerp(first, Color.White, 0.55f) }
     val ink = c.text
     // The dots sink into the edges: into black by night, into the picture's own grey by day.
-    val edgeShade = if (c.dark) Color.Black else c.pit
+    val edgeShade = if (c.dark) Color(0xFF182131) else Color.White
     val ground = if (art) c.pit else c.raised
 
     Box(
@@ -260,9 +262,10 @@ internal fun NoirTunnelHero(
                     )
                 }
             }
-            .clip(shape)
-            .background(ground)
-            .then(if (art) Modifier else Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape))
+            // Vc56: same seated card as download/upload — matte
+            // white/dark fill, blue border, same corners/shadow; gray
+            // flag background deleted, dots clipped inside, no leak.
+            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
             .clickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),
