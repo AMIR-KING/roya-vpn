@@ -128,7 +128,6 @@ internal fun NoirCustomizePage(
     val set: NoirCustomizeSet = { change -> onUpdate { it.copy(noir = change(it.noir)) } }
     val haptics = rememberNoirHaptics()
     var query by rememberSaveable { mutableStateOf("") }
-    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val perApp = LocalPlatform.current.supportsPerAppProxy
     val tabs = remember(settings.navTabs, perApp) {
         NavTabs.parse(settings.navTabs, availableNavTabs(perApp)).map { TopDestination.of(it) }
@@ -174,11 +173,6 @@ internal fun NoirCustomizePage(
                 stringResource(Res.string.noir_customize_widget_flag),
             ),
         ) { NoirCustomizeWidgets() },
-        NoirCustomizeSection(
-            key = "feel",
-            title = stringResource(Res.string.noir_customize_feel),
-            words = listOf(stringResource(Res.string.noir_customize_haptics)),
-        ) { NoirCustomizeFeel(p, set) },
     )
     val q = query.trim()
     val shown = sections.filter { section ->
@@ -224,62 +218,7 @@ internal fun NoirCustomizePage(
                 )
             }
         }
-        if (q.isEmpty()) {
-            Column(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 34.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                NoirButton(
-                    text = stringResource(Res.string.noir_customize_reset),
-                    onClick = { confirmReset = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    kind = NoirButtonKind.Secondary,
-                    icon = GlassIcons.Refresh,
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    stringResource(Res.string.noir_customize_reset_sub),
-                    style = NoirType.caption(12.sp),
-                    color = c.text3,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
-            }
-        }
         Spacer(Modifier.height(32.dp))
-    }
-    if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            containerColor = c.sheet,
-            shape = RoundedCornerShape(Noir.corner + 4.dp),
-            title = {
-                Text(stringResource(Res.string.noir_customize_reset_confirm), style = NoirType.title(22.sp), color = c.text)
-            },
-            text = {
-                Text(stringResource(Res.string.noir_customize_reset_sub), style = NoirType.body(14.sp), color = c.text2)
-            },
-            confirmButton = {
-                NoirButton(
-                    text = stringResource(Res.string.personalize_reset),
-                    onClick = {
-                        confirmReset = false
-                        haptics.confirm()
-                        onUpdate { it.copy(noir = NoirPrefs()) }
-                    },
-                    kind = NoirButtonKind.Danger,
-                    height = 44.dp,
-                )
-            },
-            dismissButton = {
-                NoirButton(
-                    text = stringResource(Res.string.action_cancel),
-                    onClick = { confirmReset = false },
-                    kind = NoirButtonKind.Ghost,
-                    height = 44.dp,
-                )
-            },
-        tonalElevation = 7.dp)
     }
 }
 
@@ -601,65 +540,6 @@ private fun NoirCustomizeDock(p: NoirPrefs, set: NoirCustomizeSet, tabs: List<To
     }
 }
 
-@Composable
-private fun NoirCustomizeFeel(p: NoirPrefs, set: NoirCustomizeSet) {
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(
-            stringResource(Res.string.noir_customize_haptics),
-            stringResource(Res.string.noir_customize_haptics_sub),
-            p.haptics,
-            true,
-        ) { v -> set { it.copy(haptics = v) } }
-    }
-}
-
-private fun noirCustomizeGroundName(ground: NoirGround): StringResource = when (ground) {
-    NoirGround.Carbon -> Res.string.noir_customize_ground_carbon
-    NoirGround.Black -> Res.string.noir_customize_ground_black
-    NoirGround.Ink -> Res.string.noir_customize_ground_ink
-}
-
-
-private fun noirCustomizeConnectName(connect: NoirConnect): StringResource = when (connect) {
-    NoirConnect.Pill -> Res.string.noir_customize_connect_pill
-    NoirConnect.Ring -> Res.string.noir_customize_connect_ring
-    NoirConnect.Slide -> Res.string.noir_customize_connect_slide
-}
-
-private fun noirCustomizeBlockName(block: NoirBlock): StringResource = when (block) {
-    NoirBlock.Board -> Res.string.noir_customize_board
-    NoirBlock.Speed -> Res.string.noir_customize_block_speed
-    NoirBlock.Quick -> Res.string.noir_customize_block_quick
-    NoirBlock.Plan -> Res.string.noir_customize_block_plan
-}
-
-private fun noirCustomizeBlockSub(block: NoirBlock): StringResource = when (block) {
-    NoirBlock.Board -> Res.string.noir_customize_block_board_sub
-    NoirBlock.Speed -> Res.string.noir_customize_block_speed_sub
-    NoirBlock.Quick -> Res.string.noir_customize_block_quick_sub
-    NoirBlock.Plan -> Res.string.noir_customize_block_plan_sub
-}
-
-private val ZedSecureZPath: androidx.compose.ui.graphics.Path by lazy {
-    androidx.compose.ui.graphics.vector.PathParser()
-        .parsePathString("M161 111 L413.5 111 L174.75 331 L351 331 L413.5 401 L98.5 401 L98.5 298.5 L226 181 L98.5 181 Z")
-        .toPath()
-}
-
-/** ZedSecure's Z mark (their logo), drawn on the swatch of their lime. */
-@Composable
-private fun ZedSecureZ(color: Color, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.Canvas(modifier) {
-        val scale = size.minDimension / 512f
-        drawContext.transform.scale(scale, scale, androidx.compose.ui.geometry.Offset.Zero)
-        drawPath(ZedSecureZPath, color)
-    }
-}
-
-
-/** Widgets as in the video: one horizontally scrolling row — map, flag,
- *  speed graph, servers. Colours and pictures follow the app's design,
- *  and a tap asks the home screen to add the widget. */
 @Composable
 private fun NoirCustomizeWidgets() {
     val c = Noir.colors
