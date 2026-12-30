@@ -196,6 +196,8 @@ internal fun NoirBoardDisplay(
     modifier: Modifier = Modifier,
     replay: Int = 0,
     onClick: (() -> Unit)? = null,
+    flagColors: List<Color> = emptyList(),
+    flagActive: Boolean = false,
 ) {
     val look = LocalNoirLook.current
     val shown by animateColorAsState(tone, look.motion.tween(600), label = "noir-board-tone")
@@ -212,7 +214,7 @@ internal fun NoirBoardDisplay(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // A split-flap board belongs to Noir; the other two say the city in their own way.
         when (look.prefs.board) {
-            NoirBoard.Flap -> FlapBoard(text, shown, replay, base)
+            NoirBoard.Flap -> FlapBoard(text, shown, replay, base, flagColors, flagActive)
             NoirBoard.Plain -> PlainBoard(text, shown, base)
         }
     }
@@ -221,7 +223,7 @@ internal fun NoirBoardDisplay(
 private object BoardSettledState { var last: String? = null }
 
 @Composable
-private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier) {
+private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier, flagColors: List<Color> = emptyList(), flagActive: Boolean = false) {
     val look = LocalNoirLook.current
     val c = look.colors
     val motion = look.motion
@@ -285,7 +287,11 @@ private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier
             verticalAlignment = Alignment.CenterVertically,
         ) {
             letters.forEachIndexed { i, ch ->
-                val cycle = listOf(Color(0xFF111111), Color(0xFFDD0000), Color(0xFFFFCC00))
+                // Vc61: OFFLINE = gray readable tiles, no flag colours.
+                // Flag colours only while connected/connecting.
+                val cycle = if (flagActive && flagColors.isNotEmpty()) flagColors
+                    else if (c.dark) listOf(Color(0xFF3A3F47), Color(0xFF2E333B), Color(0xFF454B54))
+                    else listOf(Color(0xFFD8DCE2), Color(0xFFC9CED6), Color(0xFFE3E7ED))
                 // Vc61: returning Home never replays the flip; only a
                 // real city/country change animates from zero.
                 val alreadySettled = BoardSettledState.last == settled
