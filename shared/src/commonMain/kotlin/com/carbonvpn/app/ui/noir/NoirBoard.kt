@@ -306,7 +306,7 @@ private fun FlapBoard(text: String, tone: Color, replay: Int, modifier: Modifier
                         .padding(horizontal = 8.dp)
                         .graphicsLayer {
                             rotationX = (1f - phase.value) * -84f
-                            cameraDistance = 8f * density
+                            cameraDistance = 12f
                         },
                     contentAlignment = Alignment.Center,
                 ) {
