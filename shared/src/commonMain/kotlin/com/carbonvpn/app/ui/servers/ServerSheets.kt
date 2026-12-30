@@ -185,7 +185,7 @@ internal fun AddServerSheet(
     val categories = listOf(
         AddCategory("import", t.importTitle, if (fa) "لینک، فایل، QR و فرم دستی" else "Link, file, QR and manual form", Color(0xFF0A84FF), GlassIcons.Clipboard),
         AddCategory("engines", t.enginesTitle, if (fa) "موتورهای آماده و رایگان" else "Ready and free engines", Color(0xFFFF9F0A), GlassIcons.Bolt),
-        AddCategory("tunnels", t.tunnelsTitle, if (fa) "سایفون، تور و SSH" else "Psiphon, Tor and SSH", Color(0xFFBF5AF2), GlassIcons.Routing),
+        AddCategory("tunnels", t.tunnelsTitle, if (fa) "سایفون، تور، SSH، SOCKS5 و HTTP" else "Psiphon, Tor, SSH, SOCKS5 and HTTP", Color(0xFFBF5AF2), GlassIcons.Routing),
         AddCategory("dns", t.dnsTitle, if (fa) "وقتی فقط DNS باز است" else "When only DNS gets out", Color(0xFF30B0C7), GlassIcons.Antenna),
         AddCategory("protocols", t.protocolsTitle, if (fa) "OpenConnect و IKEv2" else "OpenConnect and IKEv2", Color(0xFF34C759), GlassIcons.Shield),
         AddCategory("chains", t.chainsTitle, if (fa) "دو مسیر پشت سر هم" else "Two paths, one after another", Color(0xFFFF2D78), GlassIcons.Link),
@@ -205,7 +205,6 @@ internal fun AddServerSheet(
         add(AddOption("lantern", "engines", Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern", if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page", onLantern))
         add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
         add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
-        add(AddOption("proxy-system", "engines", Color(0xFF30B0C7), GlassIcons.Globe, if (fa) "پروکسی SOCKS5 و HTTP" else "SOCKS5 & HTTP Proxy", if (fa) "افزودن، واردکردن، دریافت و تست؛ اتصال کل گوشی از راه VPN" else "Add, import, fetch and test; whole-phone VPN", onProxySystem))
         add(AddOption("windscribe", "engines", Color(0xFF1B4F9C), GlassIcons.Shield, "Windscribe", if (fa) "حساب خودت؛ ورود با 2FA و کپچا، سرورها با پرچم و پینگ، اتصال sing-box؛ UDP ندارد" else "Your own account; 2FA + captcha sign-in, servers with flags and ping, sing-box tunnel; no UDP", onWindscribe))
         add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))
         add(AddOption("webtunnel", "engines", Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel", if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page", onWebTunnel))
@@ -216,6 +215,8 @@ internal fun AddServerSheet(
         add(AddOption("psiphon", "tunnels", Color(0xFF0A84FF), GlassIcons.Bolt, t.psiphon, t.psiphonWhy, onPsiphon))
         add(AddOption("tor", "tunnels", Color(0xFF7D4698), GlassIcons.Layers, t.tor, t.torWhy, onTor))
         add(AddOption("ssh", "tunnels", Color(0xFF3A3A3C), GlassIcons.Code, if (fa) "تونل SSH" else "SSH tunnel", t.ssh, onSsh))
+        add(AddOption("socks5", "tunnels", Color(0xFF30B0C7), GlassIcons.Globe, if (fa) "پروکسی SOCKS5" else "SOCKS5 Proxy", if (fa) "افزودن، واردکردن، دریافت و تست؛ کشور و پینگ؛ اتصال کل گوشی از راه VPN" else "Add, import, fetch and test; country and ping; whole-phone VPN", onProxySystem))
+        add(AddOption("http-proxy", "tunnels", Color(0xFF32ADE6), GlassIcons.Routing, if (fa) "پروکسی HTTP" else "HTTP Proxy", if (fa) "افزودن، واردکردن، دریافت و تست؛ کشور و پینگ؛ اتصال کل گوشی از راه VPN" else "Add, import, fetch and test; country and ping; whole-phone VPN", onProxySystem))
         add(AddOption("dns", "dns", Color(0xFF64D2FF), GlassIcons.Antenna, stringResource(Res.string.add_group_dns), t.dns, onDnsTunnel))
         add(AddOption("masterdns", "dns", Color(0xFF30B0C7), GlassIcons.Routing, "MasterDNS", t.masterDns, onMasterDns))
         add(AddOption("openconnect", "protocols", Color(0xFF0047BB), GlassIcons.Shield, "OpenConnect", t.openConnect, onOpenConnect))
