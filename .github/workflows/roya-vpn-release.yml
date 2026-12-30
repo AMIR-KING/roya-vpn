@@ -50,6 +50,13 @@ jobs:
           test -s app/geo/geoip.dat
           test -s app/geo/geosite.dat
 
+      - name: Fetch official URnetwork SDK AAR
+        run: |
+          set -euo pipefail
+          mkdir -p app/libs
+          curl -fL -o app/libs/URnetworkSdk.aar https://github.com/urnetwork/build/releases/download/v2026.12.30-1138333630/URnetworkSdk-2026.12.30-1138333630.aar
+          echo "e2977a23ae006db1cce2bc42ea13a18bd9757f8050d348ce6fb8c7c7dda2de75  app/libs/URnetworkSdk.aar" | sha256sum -c -
+
       - name: Unlock signing from encrypted secrets
         env:
           ROYA_KEYSTORE_BASE64: ${{ secrets.ROYA_KEYSTORE_BASE64 }}
