@@ -124,6 +124,10 @@ fun SubscriptionsPanel(
     var deleteTarget by remember { mutableStateOf<Subscription?>(null) }
     var qrTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var busyId by remember { mutableStateOf<String?>(null) }
+    var subQuery by remember { mutableStateOf("") }
+    var subSort by remember { mutableStateOf("default") }
+    var failReasons by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val allProfiles by repository.profiles.collectAsStateWithLifecycle()
 
     fun update(ids: List<String>) {
         problem = null
@@ -131,7 +135,15 @@ fun SubscriptionsPanel(
         scope.launch {
             var failed = 0
             ids.forEach { id ->
-                if (repository.updateSubscription(id).isFailure) failed++
+                val result = repository.updateSubscription(id)
+                if (result.isFailure) {
+                    failed++
+                    // Keep the real failure reason for the card + retry.
+                    val reason = result.exceptionOrNull()?.message?.take(160).orEmpty()
+                    if (reason.isNotBlank()) failReasons = failReasons + (id to reason)
+                } else {
+                    failReasons = failReasons - id
+                }
                 busy = busy - id
             }
             if (failed > 0) problem = getString(Res.string.subs_failed)
@@ -144,12 +156,20 @@ fun SubscriptionsPanel(
             scope.launch { problem = getString(Res.string.subs_not_link) }
             return
         }
+        val existing = repository.subscriptions.value.firstOrNull { it.url.equals(clean, ignoreCase = true) }
+        if (existing != null) {
+            // Duplicate link: warn only, never re-add.
+            scope.launch {
+                problem = if (androidx.compose.ui.text.intl.Locale.current.language == "fa")
+                    "این لینک قبلاً اضافه شده: ${existing.name}" else "This link is already added: ${existing.name}"
+            }
+            return
+        }
         problem = null
         adding = true
         scope.launch {
-            val before = repository.subscriptions.value.any { it.url.equals(clean, ignoreCase = true) }
-            val sub = repository.subscriptions.value.firstOrNull { it.url.equals(clean, ignoreCase = true) }
-                ?: repository.addSubscription(name, clean, userAgent)
+            val before = false
+            val sub = repository.addSubscription(name, clean, userAgent)
             repository.updateSubscription(sub.id)
                 .onSuccess {
                     platform.toast(getString(Res.string.servers_imported, it))
@@ -209,10 +229,45 @@ fun SubscriptionsPanel(
         }
 
         val links = subs.filter { it.url.isNotBlank() }
-        if (links.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        if (subs.size > 1) {
+            Row(
+                Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Field(subQuery, if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جستجوی اشتراک…" else "Search subscriptions…", look, Modifier.weight(1f)) { subQuery = it }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val faS = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                Pill(if (faS) "حجم باقی" else "Remaining", look, strong = subSort == "remaining", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "remaining") "default" else "remaining" }
+                Pill(if (faS) "انقضا" else "Expiry", look, strong = subSort == "expiry", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "expiry") "default" else "expiry" }
+                Pill(if (faS) "آخرین به‌روزرسانی" else "Last update", look, strong = subSort == "updated", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "updated") "default" else "updated" }
+            }
+        }
+        if (links.isNotEmpty()) Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val last = links.maxOf { it.lastUpdated }
+            Text(
+                (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آخرین به‌روزرسانی: " else "Last update: ") +
+                    if (last > 0) updatedAgo(last) else "—",
+                style = look.body.copy(fontSize = 13.sp), color = look.soft, modifier = Modifier.weight(1f),
+            )
             Pill(stringResource(Res.string.subs_update_all), look, strong = false, icon = GlassIcons.Refresh, enabled = busy.isEmpty()) { update(links.map { it.id }) }
         }
-        subs.forEachIndexed { index, sub ->
+        val shownSubs = subs
+            .filter { subQuery.isBlank() || it.name.lowercase().contains(subQuery.trim().lowercase()) || it.url.lowercase().contains(subQuery.trim().lowercase()) }
+            .let { list ->
+                when (subSort) {
+                    "remaining" -> list.sortedBy { val t = it.total; val u = it.used; if (t != null && u != null && t > 0) (t - u).toDouble() / t else 2.0 }
+                    "expiry" -> list.sortedBy { it.expireAt ?: Long.MAX_VALUE }
+                    "updated" -> list.sortedByDescending { it.lastUpdated }
+                    else -> list
+                }
+            }
+        shownSubs.forEachIndexed { index, sub ->
             SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
                 onOpen = { open = if (open == sub.id) null else sub.id },
@@ -220,7 +275,10 @@ fun SubscriptionsPanel(
                 onAuto = { repository.setSubscriptionEnabled(sub.id, it) },
                 onQr = { qrTarget = sub.name to sub.url },
                 onEdit = { renameTarget = sub },
-                onUp = if (index > 0) ({ repository.moveSubscription(sub.id, subs[index - 1].id) }) else null,
+                onUp = if (index > 0) ({ repository.moveSubscription(sub.id, shownSubs[index - 1].id) }) else null,
+                servers = allProfiles.filter { it.subscriptionId == sub.id }.map { it.name },
+                failReason = failReasons[sub.id],
+                onRetry = { update(listOf(sub.id)) },
                 onDelete = { deleteTarget = sub },
                 onLink = platform::openUri,
             )
@@ -351,6 +409,7 @@ private fun SubscriptionCard(
     sub: Subscription, look: AiLook, busy: Boolean, open: Boolean,
     onOpen: () -> Unit, onUpdate: () -> Unit, onAuto: (Boolean) -> Unit, onQr: () -> Unit, onEdit: () -> Unit,
     onUp: (() -> Unit)?, onDelete: () -> Unit, onLink: (String) -> Unit,
+    servers: List<String> = emptyList(), failReason: String? = null, onRetry: () -> Unit = {},
 ) {
     val link = sub.url.isNotBlank()
     Column(Modifier.fillMaxWidth().seated()) {
@@ -361,8 +420,19 @@ private fun SubscriptionCard(
             Icon(if (link) GlassIcons.Cloud else GlassIcons.Folder, null, tint = look.soft, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
                 Text(sub.name, style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val health = run {
+                    val nowH = com.carbonvpn.app.platform.currentTimeMillis()
+                    val faH = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                    val frac = if (sub.used != null && sub.total != null && sub.total > 0) sub.used!!.toDouble() / sub.total!! else null
+                    val days = sub.expireAt?.let { ((it - nowH) / 86_400_000L).toInt() }
+                    when {
+                        (sub.expireAt != null && sub.expireAt <= nowH) || (frac != null && frac >= 1.0) -> if (faH) "منقضی" else "Expired"
+                        (frac != null && frac > 0.8) || (days != null && days < 3) -> if (faH) "در حال تمام شدن" else "Ending"
+                        else -> if (faH) "فعال" else "Active"
+                    }
+                }
                 Text(
-                    listOfNotNull(stringResource(Res.string.servers_count, sub.serverCount), if (link) updatedAgo(sub.lastUpdated) else null).joinToString(" · "),
+                    listOfNotNull(health, stringResource(Res.string.servers_count, sub.serverCount), if (link) updatedAgo(sub.lastUpdated) else null).joinToString(" · "),
                     style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -388,6 +458,26 @@ private fun SubscriptionCard(
                 Text(stringResource(Res.string.subs_auto), style = look.body, color = look.text, modifier = Modifier.weight(1f))
                 if (com.carbonvpn.app.ui.noir.Noir.active) com.carbonvpn.app.ui.noir.NoirSwitch(checked = sub.enabled, onCheckedChange = onAuto)
                 else Switch(checked = sub.enabled, onCheckedChange = onAuto)
+            }
+            if (failReason != null) Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(failReason, style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = look.bad, modifier = Modifier.weight(1f))
+                Pill(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تلاش دوباره" else "Retry", look, strong = false, icon = GlassIcons.Refresh, enabled = !busy) { onRetry() }
+            }
+            if (servers.isNotEmpty()) Column(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                servers.take(20).forEach { serverName ->
+                    Text(serverName, style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (servers.size > 20) Text(
+                    "+${servers.size - 20}",
+                    style = look.body.copy(fontSize = 13.sp), color = look.soft,
+                )
             }
             // Vc58: edit / QR / delete icon only, one row, exact
             // Servers server-card tool button (42dp seated circle,
@@ -584,7 +674,7 @@ private fun SubscriptionUsage(
     val expired = expireAt != null && expireAt <= now
     val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
     val exhausted = fraction != null && fraction >= 1f
-    val warning = !expired && !exhausted && ((fraction != null && fraction >= 0.8f) || (daysLeft != null && daysLeft <= 3))
+    val warning = !expired && !exhausted && ((fraction != null && fraction > 0.8f) || (daysLeft != null && daysLeft < 3))
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val stateColor = when {
         expired || exhausted -> MaterialTheme.colorScheme.error

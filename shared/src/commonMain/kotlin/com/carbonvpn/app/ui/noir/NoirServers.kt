@@ -510,7 +510,7 @@ fun NoirServersRow(
                             displayName,
                             style = NoirType.headline(metrics.name),
                             color = c.text,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (profile.pinned) {
@@ -606,7 +606,7 @@ fun NoirServersProviderCard(
     val expired = expireAt != null && expireAt <= now
     val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
     val exhausted = fraction != null && fraction >= 1f
-    val warning = !expired && !exhausted && ((fraction != null && fraction >= 0.8f) || (daysLeft != null && daysLeft <= 3))
+    val warning = !expired && !exhausted && ((fraction != null && fraction > 0.8f) || (daysLeft != null && daysLeft < 3))
     val state = when {
         expired || exhausted -> c.bad
         warning -> c.warn

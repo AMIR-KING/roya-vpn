@@ -180,6 +180,9 @@ fun ServersScreen(
     val modern = roya || glass || noir
     val springIn = !reduceMotion && (design == com.carbonvpn.app.domain.model.AppDesign.Noir || modern)
     var query by rememberSaveable { mutableStateOf("") }
+    // Vc58 quick filters: all / fastest / connected / country / protocol.
+    var quickFilter by rememberSaveable { mutableStateOf("all") }
+    var filterProtocol by rememberSaveable { mutableStateOf("") }
     var noirOpenId by rememberSaveable { mutableStateOf<String?>(null) }
     val noirConnection = if (noir) com.carbonvpn.app.ui.noir.rememberNoirServersConnection()
     else com.carbonvpn.app.domain.model.ConnectionState.Idle
@@ -614,13 +617,19 @@ fun ServersScreen(
             id == prefix + com.carbonvpn.app.domain.config.CarbonBuiltIns.MOZILLA_MASQUE
     }
     val userServers = servers.filter { !com.carbonvpn.app.domain.config.CarbonBuiltIns.isBuiltIn(it) || isMozillaOrLantern(it) }
-    val shown = com.carbonvpn.app.domain.config.CarbonBuiltIns.listOrder(when {
+    val shownOrdered = com.carbonvpn.app.domain.config.CarbonBuiltIns.listOrder(when {
         subscriptions.isEmpty() || groupIndex == 0 -> userServers
         groupIndex == 1 -> userServers.filter { it.subscriptionId.isEmpty() && !com.carbonvpn.app.domain.config.CarbonBuiltIns.isBuiltIn(it) }
         else -> subscriptions.getOrNull(groupIndex - 2)?.let { sub ->
             userServers.filter { it.subscriptionId == sub.id }
         } ?: userServers
     })
+    // Connected server first, then auto/pinned order from listOrder.
+    val shown = if (noirConnection == com.carbonvpn.app.domain.model.ConnectionState.Connected) {
+        shownOrdered.sortedBy { if (it.id == activeId) 0 else 1 }
+    } else shownOrdered
+    val duplicateIds = remember(profiles) { repository.duplicateIds() }
+    val invalidIds = remember(profiles) { repository.invalidIds() }
 
     val headerCount = shown.size
 
@@ -882,6 +891,39 @@ fun ServersScreen(
                         clearLabel = stringResource(Res.string.action_clear),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                     )
+                    val faF = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                    val protocols = remember(shown) { shown.map { it.engineLabel }.filter { it.isNotBlank() }.distinct() }
+                    androidx.compose.foundation.lazy.LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        item(key = "qf-all") {
+                            com.carbonvpn.app.ui.noir.NoirChip(if (faF) "همه" else "All", quickFilter == "all", { quickFilter = "all" })
+                        }
+                        item(key = "qf-fast") {
+                            com.carbonvpn.app.ui.noir.NoirChip(if (faF) "سریع‌ترین" else "Fastest", quickFilter == "fastest", { quickFilter = "fastest" })
+                        }
+                        item(key = "qf-conn") {
+                            com.carbonvpn.app.ui.noir.NoirChip(if (faF) "متصل" else "Connected", quickFilter == "connected", { quickFilter = "connected" })
+                        }
+                        item(key = "qf-country") {
+                            com.carbonvpn.app.ui.noir.NoirChip(if (faF) "کشور" else "Country", quickFilter == "country", { quickFilter = "country" })
+                        }
+                        item(key = "qf-proto") {
+                            com.carbonvpn.app.ui.noir.NoirChip(
+                                if (quickFilter == "protocol" && filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol",
+                                quickFilter == "protocol",
+                                {
+                                    if (protocols.isNotEmpty()) {
+                                        val i = protocols.indexOf(filterProtocol)
+                                        filterProtocol = protocols[(i + 1) % protocols.size]
+                                        quickFilter = "protocol"
+                                    }
+                                },
+                            )
+                        }
+                    }
                 }
             } else if (glass) {
                 val gc = com.carbonvpn.app.ui.glass.Glass.colors
@@ -1335,12 +1377,10 @@ fun ServersScreen(
                         com.carbonvpn.app.ui.noir.NoirServersRow(
                             profile = profile,
                             displayName = shownName,
-                            detail = if (groupIndex == 0 && subscriptionName != null) {
-                                typeLabel.removeSuffix(" · sing-box") + " · " + subscriptionName +
-                                    if (typeLabel.endsWith(" · sing-box")) " · sing-box" else ""
-                            } else {
-                                typeLabel
-                            },
+                            detail = listOfNotNull(
+                                com.carbonvpn.app.domain.config.ProfileCountry.of(profile)?.uppercase(),
+                                typeLabel.takeIf { it.isNotBlank() },
+                            ).joinToString(" · "),
                             country = com.carbonvpn.app.domain.config.ProfileCountry.of(profile), // Amir 2026-12-29: flag always
                             subscription = subscriptionName,
                             active = profile.id == activeId,
@@ -1359,7 +1399,11 @@ fun ServersScreen(
                             onRename = onRename,
                             onMoveGroup = moveGroup,
                             onDelete = onDelete,
-                            tag = if (com.carbonvpn.app.domain.config.CarbonBuiltIns.keepsIp(profile)) stringResource(Res.string.carbon_same_ip) else null,
+                            tag = listOfNotNull(
+                                if (com.carbonvpn.app.domain.config.CarbonBuiltIns.keepsIp(profile)) stringResource(Res.string.carbon_same_ip) else null,
+                                if (profile.id in duplicateIds) (if (isFaLocale) "تکراری" else "Duplicate") else null,
+                                if (profile.id in invalidIds) (if (isFaLocale) "نامعتبر" else "Invalid") else null,
+                            ).joinToString(" · ").takeIf { it.isNotBlank() },
                             onTogglePin = { repository.togglePin(profile.id) },
                             onToggleCdnDecoy = { repository.toggleCdnDecoy(profile.id) },
                         ) { close ->
@@ -1577,9 +1621,20 @@ fun ServersScreen(
                             }
                         }
                         val needle = query.trim().lowercase()
-                        val visibleOrder = if (needle.isEmpty()) order else order.filter { p ->
-                            p.name.lowercase().contains(needle) || (!p.isCarbon && p.address.lowercase().contains(needle)) ||
-                                p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle)
+                        val searched = if (needle.isEmpty()) order else order.filter { p ->
+                            p.name.lowercase().contains(needle) || p.address.lowercase().contains(needle) ||
+                                p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle) ||
+                                p.engineLabel.lowercase().contains(needle) ||
+                                (p.countryCode?.lowercase()?.contains(needle) == true) ||
+                                (p.countryCode?.let { countryName(it).lowercase().contains(needle) } == true) ||
+                                p.port.toString() == needle
+                        }
+                        val visibleOrder = when (quickFilter) {
+                            "fastest" -> searched.filter { (it.lastPingMs ?: 0) > 0 && it.failStreak < 3 }
+                            "connected" -> searched.filter { it.id == activeId }
+                            "country" -> searched.filter { !it.countryCode.isNullOrBlank() }
+                            "protocol" -> searched.filter { it.engineLabel == filterProtocol }
+                            else -> searched
                         }
                         if (noir && needle.isNotEmpty() && visibleOrder.isEmpty()) {
                             item(key = "noir-no-match", span = { GridItemSpan(maxLineSpan) }) {

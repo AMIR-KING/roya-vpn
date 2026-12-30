@@ -1312,6 +1312,15 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     fun duplicateCount(): Int = _profiles.value.size - withoutDuplicates().size
 
+    /** Ids that are duplicates of another profile (badge use). */
+    fun duplicateIds(): Set<String> {
+        val kept = withoutDuplicates().map { it.id }.toSet()
+        return _profiles.value.map { it.id }.filterNot { it in kept }.toSet()
+    }
+
+    /** Ids failing the validity check (badge use). */
+    fun invalidIds(): Set<String> = _profiles.value.filterNot { keepAsValid(it) }.map { it.id }.toSet()
+
     private fun withoutDuplicates(): List<VpnProfile> {
         val list = _profiles.value
         val keys = list.map { ServerIdentity.of(it) ?: "id:${it.id}" }
@@ -1371,8 +1380,9 @@ class ConfigRepository(private val store: KeyValueStore) {
         _profiles.value = _profiles.value.sortedWith(
             compareBy(
                 { it.isLocked },
-
+                { if (it.failStreak >= 3) 1 else 0 },
                 { it.lastPingMs?.takeIf { ms -> ms > 0 } ?: Int.MAX_VALUE },
+                { -it.lastSuccessAt },
             ),
         )
         persistProfiles()

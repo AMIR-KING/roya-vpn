@@ -141,8 +141,12 @@ object CarbonBuiltIns {
     fun listOrder(profiles: List<VpnProfile>): List<VpnProfile> = profiles.withIndex().sortedWith(
         compareBy<IndexedValue<VpnProfile>>(
             { if (isAuto(it.value)) 0 else if (it.value.pinned) 1 else 2 },
+            // Repeated failures sink below healthy servers.
+            { if (it.value.failStreak >= 3) 1 else 0 },
             { when { (it.value.lastPingMs ?: 0) > 0 -> 0; it.value.lastPingMs == null -> 1; else -> 2 } },
             { it.value.lastPingMs?.takeIf { ms -> ms > 0 } ?: Int.MAX_VALUE },
+            // Recent success breaks ping ties.
+            { -it.value.lastSuccessAt },
             { it.index },
         )
     ).map { it.value }
