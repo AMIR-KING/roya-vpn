@@ -166,17 +166,6 @@ internal fun NoirCustomizePage(
             ),
         ) { NoirCustomizeDock(p, set, tabs) },
         NoirCustomizeSection(
-            key = "rows",
-            title = stringResource(Res.string.noir_customize_rows),
-            words = listOf(
-                stringResource(Res.string.noir_customize_row_flag),
-                stringResource(Res.string.noir_customize_row_signal),
-                stringResource(Res.string.noir_customize_row_ping),
-                stringResource(Res.string.noir_customize_row_protocol),
-                stringResource(Res.string.noir_customize_density),
-            ),
-        ) { NoirCustomizeRows(p, set) },
-        NoirCustomizeSection(
             key = "widgets",
             title = stringResource(Res.string.noir_customize_widgets),
             words = listOf(
@@ -609,39 +598,6 @@ private fun NoirCustomizeDock(p: NoirPrefs, set: NoirCustomizeSet, tabs: List<To
             p.statusPill,
             true,
         ) { v -> set { it.copy(statusPill = v) } }
-    }
-}
-
-@Composable
-private fun NoirCustomizeRows(p: NoirPrefs, set: NoirCustomizeSet) {
-    NoirCustomizePanel(padding = 12.dp) {
-        NoirCustomizeRowSample(p)
-    }
-    NoirSettingsStack {
-        NoirSettingsSwitchRow(stringResource(Res.string.noir_customize_row_flag), stringResource(Res.string.noir_customize_row_flag_sub), p.rowFlag, true) { v ->
-            set { it.copy(rowFlag = v) }
-        }
-        NoirSettingsSwitchRow(stringResource(Res.string.noir_customize_row_signal), null, p.rowSignal, true) { v ->
-            set { it.copy(rowSignal = v) }
-        }
-        NoirSettingsSwitchRow(stringResource(Res.string.noir_customize_row_ping), null, p.rowPing, true) { v ->
-            set { it.copy(rowPing = v) }
-        }
-        NoirSettingsSwitchRow(stringResource(Res.string.noir_customize_row_protocol), null, p.rowProtocol, true) { v ->
-            set { it.copy(rowProtocol = v) }
-        }
-        NoirSettingsChoiceRow(
-            title = stringResource(Res.string.noir_customize_density),
-            summary = null,
-            options = listOf(
-                NoirDensity.Compact to stringResource(Res.string.noir_customize_density_compact),
-                NoirDensity.Normal to stringResource(Res.string.noir_customize_density_normal),
-                NoirDensity.Roomy to stringResource(Res.string.noir_customize_density_roomy),
-            ),
-            selected = p.density,
-            enabled = true,
-            onSelected = { d -> set { it.copy(density = d) } },
-        )
     }
 }
 
