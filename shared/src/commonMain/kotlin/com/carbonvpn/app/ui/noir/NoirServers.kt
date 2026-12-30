@@ -385,22 +385,25 @@ fun NoirServersSelectionBar(
                 kind = NoirButtonKind.Ghost,
                 height = 40.dp,
             )
+            // vc62-multiselect-solid-v1: solid yellow folder / solid red
+            // trash stay fully visible even with 0 selected (clicks are
+            // guarded no-ops instead of the pale disabled alpha).
             NoirIconButton(
                 icon = GlassIcons.Folder,
                 label = stringResource(Res.string.groups_move),
-                onClick = onMove,
-                enabled = canMove && count > 0,
+                onClick = { if (canMove && count > 0) onMove() },
                 size = 40.dp,
-                tint = Color(0xFFFFC400),
-                container = Color(0xFFFFF4CC),
+                iconSize = 22.dp,
+                tint = Color(0xFFFFB300),
+                container = Color(0xFFFFF0B3),
                 outline = null,
             )
             NoirIconButton(
                 icon = GlassIcons.Trash,
                 label = stringResource(Res.string.action_delete),
-                onClick = onDelete,
-                enabled = count > 0,
+                onClick = { if (count > 0) onDelete() },
                 size = 40.dp,
+                iconSize = 22.dp,
                 tint = Color(0xFFEF4337),
                 container = Color(0xFFFDECEA),
                 outline = null,
@@ -410,6 +413,8 @@ fun NoirServersSelectionBar(
                 label = stringResource(Res.string.action_cancel),
                 onClick = onClose,
                 size = 40.dp,
+                iconSize = 20.dp,
+                tint = c.text,
                 container = c.raised3,
                 outline = null,
             )
@@ -833,13 +838,16 @@ fun NoirServersAutoCard(
             }
             Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        // vc62-info-blue-v1: blue seated circle, white i, same 44dp size
+        // and shadow as the lightning circle; never gray/clipped.
         NoirIconButton(
             icon = GlassIcons.Info,
             label = stringResource(Res.string.auto_details),
             onClick = onDetails,
-            size = 40.dp,
-            tint = c.text2,
-            container = Color.Transparent,
+            size = 44.dp,
+            iconSize = 20.dp,
+            tint = Color.White,
+            container = Color(0xFF0A84FF),
             outline = null,
         )
     }
@@ -1179,37 +1187,35 @@ private fun ServersDetails(
         profile.transportLabel.removeSuffix(NoirServersSingBox)
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FlowRow(
+        // vc62-expanded-one-row-v1: address (tap copies, readable) and
+        // last-connection share one row; duplicate ping chip removed
+        // (ping already shows on the collapsed row).
+        Row(
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             serversEndpoint(profile)?.let { endpoint ->
-                Box(Modifier.clickable(role = Role.Button) { platform.copyToClipboard(endpoint) }) {
+                Box(
+                    Modifier.weight(1f, fill = false)
+                        .clickable(role = Role.Button) { platform.copyToClipboard(endpoint) },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
                     ServersInfo(ltrIsolate(endpoint), GlassIcons.Copy)
                 }
             }
             if (subscription != null) {
                 ServersInfo(subscription, GlassIcons.Subscriptions, mono = false)
             }
-            if (ping != null) {
-                ServersInfo(
-                    text = if (ping > 0) ltrIsolate("$ping ms") else stringResource(Res.string.glass_timeout),
-                    icon = GlassIcons.Bolt,
-                    color = noirPingColor(if (ping > 0) ping else -1),
-                    mono = ping > 0,
-                )
-            }
             if (profile.bytesDown > 0 || profile.bytesUp > 0) {
-                Box(Modifier.fillMaxWidth()) {
                 ServersInfo(
                     text = (if (faDetails) "آخرین اتصال · " else "Last connect · ") +
                         ltrIsolate(formatBytes(profile.bytesDown + profile.bytesUp)),
                     icon = GlassIcons.Check, mono = false,
                 )
-                }
             }
         }
         ServersUse(active, connection) {
@@ -1266,7 +1272,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
     if (active && connection.isActive) {
         // Vc61: active server labeled once; this is the disconnect button.
         Row(
-            Modifier.fillMaxWidth().height(40.dp)
+            Modifier.fillMaxWidth().height(36.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
                 .clickable(role = Role.Button, onClick = onUse),
             verticalAlignment = Alignment.CenterVertically,
@@ -1282,7 +1288,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
         }
     } else if (active) {
         Row(
-            Modifier.fillMaxWidth().height(40.dp)
+            Modifier.fillMaxWidth().height(36.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1300,7 +1306,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
             text = stringResource(if (connection.isActive) Res.string.noir_servers_switch else Res.string.noir_servers_use),
             onClick = onUse,
             kind = NoirButtonKind.Accent,
-            height = 40.dp,
+            height = 36.dp,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -1333,9 +1339,9 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
                 haptics.tick()
                 tool.onClick()
             }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(
             Modifier
@@ -1355,7 +1361,8 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
             stringResource(tool.label),
             style = NoirType.caption(11.sp, FontWeight.SemiBold),
             color = if (tool.danger) c.bad else c.text2,
-            maxLines = 2,
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 2.dp),
