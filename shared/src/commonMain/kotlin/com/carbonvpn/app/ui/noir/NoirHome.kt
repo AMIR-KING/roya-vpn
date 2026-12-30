@@ -368,9 +368,9 @@ internal fun NoirHome(
                         connecting = connecting,
                         glowColors = glowColors,
                         exitCode = exitCode,
-                        originCode = originCode?.takeIf { it.isNotBlank() }
+                        originCode = (originCode?.takeIf { it.isNotBlank() }
                             ?: info.countryCode?.takeIf { !live && !connecting && !info.underVpn && !info.loading }
-                            ?: homeCountry,
+                            ?: homeCountry)?.uppercase()?.takeUnless { it == "IR" },
                         flashKey = flashKey,
                         animate = animate,
                         height = heroHeight,
@@ -616,6 +616,17 @@ private fun BoxScope.HeroOverlay(
             .padding(start = 14.dp, end = 14.dp, top = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        HeroChip {
+            Spacer(Modifier.width(10.dp))
+            NoirDot(dot, pulsing = (live || connecting) && animate, size = 8.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                statusTitle + if (live) " · " + NoirHomeFormat.elapsed(elapsedSeconds) else "",
+                style = NoirType.caption(11.sp, FontWeight.SemiBold),
+                color = c.text, maxLines = 1,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+        }
         Spacer(Modifier.weight(1f))
         val ping = info.pingMs
         if (showInfo && info.fault == null && (ping != null || info.pingLoading)) {
@@ -947,7 +958,7 @@ private fun SpeedBlock(
             icon = GlassIcons.Down,
             label = stringResource(Res.string.home_download),
             bps = if (live) ui.downloadBps else 0L,
-            total = ui.totalDownload,
+            total = if (live) ui.totalDownload else 0L,
             history = down,
             tone = c.accent,
             live = live,
@@ -957,7 +968,7 @@ private fun SpeedBlock(
             icon = GlassIcons.Up,
             label = stringResource(Res.string.home_upload),
             bps = if (live) ui.uploadBps else 0L,
-            total = ui.totalUpload,
+            total = if (live) ui.totalUpload else 0L,
             history = up,
             tone = c.chalk,
             live = live,
@@ -1100,7 +1111,7 @@ private fun QuickBlock(
                 },
             )
         }
-        picks.forEach { pick ->
+        picks.filter { !it.connected }.forEach { pick ->
             QuickRow(pick, showLocation) {
                 haptics.tick()
                 onPick(pick.id)
@@ -1206,12 +1217,12 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier
     val expired = expireAt != null && expireAt <= now
     val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
     val exhausted = fraction != null && fraction >= 1f
+    val faPlan = androidx.compose.ui.text.intl.Locale.current.language == "fa"
     val usageText = when {
-        used != null && total != null -> stringResource(
-            Res.string.subs_usage,
-            ltrIsolate(NoirHomeFormat.bytes(used)),
-            ltrIsolate(NoirHomeFormat.bytes(total)),
-        )
+        used != null && total != null -> (if (faPlan) "باقی‌مانده " else "Remaining ") +
+            ltrIsolate(NoirHomeFormat.bytes((total - used).coerceAtLeast(0))) +
+            (if (faPlan) " از " else " of ") + ltrIsolate(NoirHomeFormat.bytes(total)) +
+            (if (faPlan) " · مصرف‌شده " else " · Used ") + ltrIsolate(NoirHomeFormat.bytes(used))
         used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(NoirHomeFormat.bytes(used)))
         else -> null
     }
@@ -1263,13 +1274,16 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, modifier: Modifier
         if (fraction != null) {
             val tone = if (fraction >= 0.9f) c.bad else c.chalk
             Box(Modifier.fillMaxWidth().height(6.dp).clip(NoirShapes.pill).background(c.raised3)) {
+              CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Box(
                     Modifier
+                        .align(Alignment.CenterStart)
                         .fillMaxWidth(max(filled, 0.02f))
                         .fillMaxHeight()
                         .clip(NoirShapes.pill)
                         .background(tone),
                 )
+              }
             }
         }
         if (usageText != null) {
