@@ -47,13 +47,7 @@ fun <T> ExpandableSelectCard(
         header(expanded) {
             ExpandableSelectState.openKey = if (expanded) null else key
         }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(tween(250, easing = FastOutSlowInEasing), clip = true) +
-                fadeIn(tween(250)),
-            exit = shrinkVertically(tween(250, easing = FastOutSlowInEasing), clip = true) +
-                fadeOut(tween(250)),
-        ) {
+        ExpandableCardContent(visible = expanded) {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 320.dp)
                     .verticalScroll(rememberScrollState())
