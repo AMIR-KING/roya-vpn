@@ -73,7 +73,7 @@ fun <T> PickerField(
             }
             val arrowTurn by androidx.compose.animation.core.animateFloatAsState(
                 if (expanded) -90f else 0f,
-                androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                ExpandableCardMotion.chevronSpec(),
                 label = "picker-arrow",
             )
             Icon(GlassIcons.ChevronRight, null, tint = sub, modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = arrowTurn })
