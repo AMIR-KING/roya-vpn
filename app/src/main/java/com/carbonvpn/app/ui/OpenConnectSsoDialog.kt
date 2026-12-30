@@ -51,6 +51,9 @@ fun OpenConnectSsoDialog() {
                                     url?.let { report(it) }
                                 }
 
+                                override fun onRenderProcessGone(v: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                                    v?.destroy(); return true // vc63 renderer crash recovery, no app crash
+                                }
                                 override fun shouldOverrideUrlLoading(
                                     v: WebView?,
                                     req: WebResourceRequest?,
@@ -89,3 +92,4 @@ private fun report(url: String) {
         .toTypedArray()
     SsoBus.report(url, cookies, emptyArray())
 }
+

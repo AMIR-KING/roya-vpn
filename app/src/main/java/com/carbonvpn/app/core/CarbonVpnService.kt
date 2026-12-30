@@ -1381,7 +1381,8 @@ class CarbonVpnService : VpnService() {
                 "${engineLabel(crossInnerKind)} → ${engineLabel(crossOuterKind)}"
             else -> engineName
         }
-        return if (proxyOnly) "$label · Proxy" else label
+        val clean = label.trim().takeUnless { it.equals("Roya", true) || it.equals("Roya VPN", true) || it.equals("Carbon", true) }.orEmpty() // vc63 manual/no-engine blank
+        return if (proxyOnly && clean.isNotEmpty()) "$clean · Proxy" else clean
     }
 
     private fun engineLabel(k: String?): String = when (k) {
@@ -1391,7 +1392,7 @@ class CarbonVpnService : VpnService() {
         VpnManager.KIND_MASTERDNS -> "MasterDNS"
         VpnManager.KIND_TOR -> "Tor"
         VpnManager.KIND_SSH -> "SSH"
-        else -> "Xray"
+        else -> ""
     }
 
     private fun finishConnected() {
@@ -2750,3 +2751,4 @@ class CarbonVpnService : VpnService() {
         )
     }
 }
+

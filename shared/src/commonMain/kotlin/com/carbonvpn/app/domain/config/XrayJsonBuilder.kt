@@ -676,6 +676,15 @@ object XrayJsonBuilder {
                 putJsonArray("rules") {
                     if (forSpeedtest) return@putJsonArray
 
+                    // vc63: MIUI connectivity + DoH hosts direct first: never block, never loop through MASQUE.
+                    addJsonObject {
+                        put("type", "field")
+                        put("outboundTag", "direct")
+                        putJsonArray("domain") {
+                            add("domain:miui.com"); add("domain:xiaomi.com")
+                            add("domain:cloudflare-dns.com"); add("domain:dns.google")
+                        }
+                    }
                     if (options.tunTraffic && !options.carrier) tunNoiseRules(TAG_SOCKS_IN).forEach { add(it) }
 
                     if (localDnsActive(options)) {
@@ -1110,7 +1119,7 @@ object XrayJsonBuilder {
             add(
                 buildJsonObject {
                     put("type", "field")
-                    put("outboundTag", "proxy")
+                    put("outboundTag", "direct") // vc63 DoH direct, no MASQUE loop
                     putJsonArray("inboundTag") { add(TAG_DNS_MODULE) }
                 },
             )
@@ -2263,3 +2272,4 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         }
     }
 }
+

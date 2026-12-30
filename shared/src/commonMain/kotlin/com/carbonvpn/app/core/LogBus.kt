@@ -18,7 +18,7 @@ data class LogEntry(
 )
 
 object LogBus {
-    private const val CAPACITY = 3_000
+    private const val CAPACITY = 1_500 // vc63 bounded buffer
 
     private const val SLACK = 256
 
@@ -88,7 +88,7 @@ object LogBus {
         // Dedupe repeated engine notices (Xray migration/params every ping).
         val newEntries = newEntriesIn.filter { e ->
             val notice = e.source == LogSource.Xray &&
-                ("migration" in e.text.lowercase() || "NetworkLatencyMultiplier" in e.text || "applied" in e.text.lowercase() || "closed pipe" in e.text.lowercase() || "use of closed network connection" in e.text.lowercase())
+                ("migration" in e.text.lowercase() || "NetworkLatencyMultiplier" in e.text || "applied" in e.text.lowercase() || "closed pipe" in e.text.lowercase() || "use of closed network connection" in e.text.lowercase() || "core: Xray" in e.text || "CONNECT-IP" in e.text || "no recent network activity" in e.text)
             if (!notice) true else seenNotices.add(clean(e.text).lowercase().replace(Regex("[0-9]+"),"#"))
         }
         if (newEntries.isEmpty()) return
@@ -134,7 +134,7 @@ object LogBus {
 
     /** Never log secrets: keys/passwords/tokens/links are redacted centrally. */
     fun clean(text: String): String {
-        var out = ansi.replace(text, "").trimEnd()
+        var out = ansi.replace(text, "").trimEnd().take(600)
         out = secretPatterns[0].replace(out) { "${it.groupValues[1]}${it.groupValues[2]}[redacted]" }
         out = secretPatterns[1].replace(out) { "${it.groupValues[1]}://[redacted]" }
         out = secretPatterns[2].replace(out) { "[redacted]" }
@@ -204,3 +204,4 @@ object LogBus {
 
     fun recent(count: Int): List<String> = _entries.value.takeLast(count).map { render(it) }
 }
+
