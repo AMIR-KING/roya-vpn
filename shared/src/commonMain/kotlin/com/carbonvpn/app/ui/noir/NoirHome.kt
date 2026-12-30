@@ -394,8 +394,8 @@ internal fun NoirHome(
                     val shownFault = fault ?: faultKeep[0]
                     AnimatedVisibility(
                         visible = fault != null,
-                        enter = expandVertically(motion.spring(0.8f, 380f)) + fadeIn(motion.tween(240)),
-                        exit = shrinkVertically(motion.tween(220)) + fadeOut(motion.tween(160)),
+                        enter = expandVertically(motion.spring(0.8f, 380f), clip = false) + fadeIn(motion.tween(240)),
+                        exit = shrinkVertically(motion.tween(220), clip = false) + fadeOut(motion.tween(160)),
                     ) {
                         Column {
                             Spacer(Modifier.height(12.dp))

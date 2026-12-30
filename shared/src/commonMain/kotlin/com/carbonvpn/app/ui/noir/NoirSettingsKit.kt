@@ -1023,8 +1023,8 @@ internal fun NoirSettingsDockPreview(
     ) {
         AnimatedVisibility(
             visible = statusPill,
-            enter = fadeIn(m.tween(220)) + expandVertically(m.tween(260)),
-            exit = fadeOut(m.tween(160)) + shrinkVertically(m.tween(220)),
+            enter = fadeIn(m.tween(220)) + expandVertically(m.tween(260), clip = false),
+            exit = fadeOut(m.tween(160)) + shrinkVertically(m.tween(220), clip = false),
         ) {
             Row(
                 Modifier

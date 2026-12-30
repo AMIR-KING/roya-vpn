@@ -320,8 +320,8 @@ fun NoirServersSelectionBar(
     AnimatedVisibility(
         visible = visible,
         modifier = modifier.fillMaxWidth(),
-        enter = expandVertically(m.spring(0.8f, 420f, IntSize.VisibilityThreshold)) + fadeIn(m.tween(220)),
-        exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold)) + fadeOut(m.tween(140)),
+        enter = expandVertically(m.spring(0.8f, 420f, IntSize.VisibilityThreshold), clip = false) + fadeIn(m.tween(220)),
+        exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold), clip = false) + fadeOut(m.tween(140)),
     ) {
         Row(
             Modifier
@@ -550,9 +550,9 @@ fun NoirServersRow(
             }
             AnimatedVisibility(
                 visible = open,
-                enter = expandVertically(m.spring(0.74f, 360f, IntSize.VisibilityThreshold), expandFrom = Alignment.Top) +
+                enter = expandVertically(m.spring(0.74f, 360f, IntSize.VisibilityThreshold), expandFrom = Alignment.Top, clip = false) +
                     fadeIn(m.tween(320, delay = 110)),
-                exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold), shrinkTowards = Alignment.Top) +
+                exit = shrinkVertically(m.spring(0.9f, 520f, IntSize.VisibilityThreshold), shrinkTowards = Alignment.Top, clip = false) +
                     fadeOut(m.tween(120)),
             ) {
                 ServersDetails(

@@ -115,8 +115,8 @@ fun ConnectionInfoPill(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeIn(),
-                exit = shrinkVertically(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeOut(),
+                enter = expandVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing), clip = false) + fadeIn(),
+                exit = shrinkVertically(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing), clip = false) + fadeOut(),
             ) {
                 Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     HorizontalDivider()

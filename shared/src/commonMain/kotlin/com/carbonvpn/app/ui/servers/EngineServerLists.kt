@@ -131,10 +131,15 @@ internal fun EngineServerListSection(
         }
         AnimatedVisibility(
             open,
-            enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut(),
+            enter = androidx.compose.animation.expandVertically(clip = false) + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.shrinkVertically(clip = false) + androidx.compose.animation.fadeOut(),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Shadow room so seated cards inside never overlap the
+            // header or clip while the same expand animation runs.
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
                 if (rows.size > 8) {
                     OutlinedTextField(
                         value = query,
@@ -219,7 +224,7 @@ internal fun EngineServerListSection(
                         }
                         if (row.active) {
                             Box(
-                                Modifier.size(30.dp).seated(
+                                Modifier.size(30.dp).com.carbonvpn.app.ui.components.seated(
                                     shape = androidx.compose.foundation.shape.CircleShape,
                                     fill = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) androidx.compose.ui.graphics.Color(0xFF1D3A5F) else androidx.compose.ui.graphics.Color(0xFFEAF4FF),
                                 ),

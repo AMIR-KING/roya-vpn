@@ -756,8 +756,8 @@ fun <T> SettingsListRow(
         }
         AnimatedVisibility(
             visible = open && enabled,
-            enter = expandVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = shrinkVertically(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            enter = expandVertically(androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing), clip = false) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = shrinkVertically(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing), clip = false) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             FlowRow(
                 Modifier

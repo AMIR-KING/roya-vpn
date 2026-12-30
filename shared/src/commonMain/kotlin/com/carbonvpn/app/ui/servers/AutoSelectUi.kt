@@ -839,8 +839,8 @@ private fun NoirAutoLiveRow(
         }
         AnimatedVisibility(
             visible = error != null,
-            enter = expandVertically(m.spring(0.86f, 500f, IntSize.VisibilityThreshold)) + fadeIn(m.tween(180)),
-            exit = shrinkVertically(m.spring(0.9f, 600f, IntSize.VisibilityThreshold)) + fadeOut(m.tween(120)),
+            enter = expandVertically(m.spring(0.86f, 500f, IntSize.VisibilityThreshold), clip = false) + fadeIn(m.tween(180)),
+            exit = shrinkVertically(m.spring(0.9f, 600f, IntSize.VisibilityThreshold), clip = false) + fadeOut(m.tween(120)),
         ) {
             Text(
                 error.orEmpty(),

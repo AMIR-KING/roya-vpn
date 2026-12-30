@@ -312,12 +312,14 @@ internal fun ServerListSheet(
                 initialOffsetY = { it / 5 },
             ) + androidx.compose.animation.expandVertically(
                 androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = false,
             ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
             exit = androidx.compose.animation.slideOutVertically(
                 animationSpec = androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 targetOffsetY = { it / 5 },
             ) + androidx.compose.animation.shrinkVertically(
                 androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                clip = false,
             ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
         ) {
             Column(

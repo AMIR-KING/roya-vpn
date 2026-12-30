@@ -727,8 +727,8 @@ internal fun NoirCustomizeRowSample(prefs: NoirPrefs, modifier: Modifier = Modif
                 )
                 AnimatedVisibility(
                     visible = prefs.rowProtocol,
-                    enter = fadeIn(m.tween(200)) + expandVertically(m.tween(240)),
-                    exit = fadeOut(m.tween(160)) + shrinkVertically(m.tween(200)),
+                    enter = fadeIn(m.tween(200)) + expandVertically(m.tween(240), clip = false),
+                    exit = fadeOut(m.tween(160)) + shrinkVertically(m.tween(200), clip = false),
                 ) {
                     Text(
                         "VLESS · REALITY",
