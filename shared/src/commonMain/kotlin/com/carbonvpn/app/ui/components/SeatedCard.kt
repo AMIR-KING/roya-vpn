@@ -70,7 +70,7 @@ fun Modifier.seated(
         .drawWithContent {
             drawContent()
             val stroke = strokeWidth.toPx()
-            val shapeRadius = (shape as? RoundedCornerShape)?.topStart?.toPx(size, this) ?: 28.dp.toPx()
+            val shapeRadius = (shape as? androidx.compose.foundation.shape.CornerBasedShape)?.topStart?.toPx(size, this) ?: 28.dp.toPx()
             val r = minOf(shapeRadius, size.minDimension / 2f)
             drawRoundRect(
                 color = strokeColor,
