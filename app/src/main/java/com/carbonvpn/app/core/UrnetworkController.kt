@@ -27,6 +27,7 @@ import kotlin.random.Random
  * The same CarbonVpnService TUN fd is handed to Sdk IoLoop (detached).
  */
 object UrnetworkController {
+    init { runCatching { System.loadLibrary("urnetwork") } }
     @Volatile private var space: NetworkSpace? = null
     @Volatile private var device: DeviceLocal? = null
     @Volatile private var ioLoop: IoLoop? = null
