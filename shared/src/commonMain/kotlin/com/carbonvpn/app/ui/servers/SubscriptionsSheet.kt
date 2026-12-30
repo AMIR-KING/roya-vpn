@@ -286,6 +286,7 @@ fun SubscriptionsPanel(
                 onQr = { qrTarget = sub.name to sub.url },
                 onEdit = { renameTarget = sub },
                 onUp = if (index > 0) ({ repository.moveSubscription(sub.id, shownSubs[index - 1].id) }) else null,
+                repository = repository,
                 servers = allProfiles.filter { it.subscriptionId == sub.id },
                 activeId = activeId,
                 onConnectServer = { profile ->
@@ -428,6 +429,7 @@ private fun SubscriptionCard(
     sub: Subscription, look: AiLook, busy: Boolean, open: Boolean,
     onOpen: () -> Unit, onUpdate: () -> Unit, onAuto: (Boolean) -> Unit, onQr: () -> Unit, onEdit: () -> Unit,
     onUp: (() -> Unit)?, onDelete: () -> Unit, onLink: (String) -> Unit,
+    repository: ConfigRepository? = null,
     servers: List<com.carbonvpn.app.domain.config.VpnProfile> = emptyList(),
     activeId: String? = null,
     onConnectServer: (com.carbonvpn.app.domain.config.VpnProfile) -> Unit = {},
@@ -442,7 +444,10 @@ private fun SubscriptionCard(
             Icon(if (link) GlassIcons.Cloud else GlassIcons.Folder, null, tint = look.soft, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    sub.title?.takeIf { it.isNotBlank() } ?: sub.name,
+                    sub.title?.takeIf { it.isNotBlank() }
+                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) && it != "اشتراک" }
+                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").takeIf { it.isNotBlank() }
+                        ?: sub.name,
                     style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
                     color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
@@ -505,57 +510,42 @@ private fun SubscriptionCard(
                         .thenBy { val ms = it.lastPingMs; if (ms != null && ms > 0) 0 else if (ms == null) 1 else 2 }
                         .thenBy { it.lastPingMs ?: Int.MAX_VALUE },
                 )
+                var openServerId by remember { mutableStateOf<String?>(null) }
+                val subPlatform = com.carbonvpn.app.ui.platform.LocalPlatform.current
                 sortedServers.take(20).forEach { profile ->
+                    // Vc61: exact Servers-page server card component,
+                    // appearance and animation; old inner row deleted.
                     val active = profile.id == activeId
-                    val connected = active && connState.state.isActive
-                    val country = com.carbonvpn.app.domain.config.ProfileCountry.of(profile)
-                    val cleanName = profile.name.replace("🇮🇷", "").replace("Iran", "", ignoreCase = true).trim().trim('-', '·', '|').trim().ifBlank { profile.name }
-                    Row(
-                        Modifier.fillMaxWidth().seated(fill = if (connected) androidx.compose.ui.graphics.Color(0xFFE6F7EC) else if (active) androidx.compose.ui.graphics.Color(0xFFEAF4FF) else null)
-                            .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        if (country != null && country != "IR") {
-                            Text(
-                                country.uppercase().map { buildString { append(0xD83C.toChar()); append((0xDDE6 + (it - 'A')).toChar()) } }.joinToString(""),
-                                style = look.body.copy(fontSize = 20.sp),
-                            )
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                ltrIsolate(cleanName),
-                                style = look.body.copy(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-                                color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                listOfNotNull(
-                                    profile.transportLabel.takeIf { it.isNotBlank() },
-                                    when {
-                                        (profile.lastPingMs ?: 0) > 0 -> ltrIsolate("${profile.lastPingMs} ms")
-                                        profile.lastPingMs != null -> if (faServers) "بدون پاسخ" else "No reply"
-                                        else -> if (faServers) "پینگ تست نشده" else "Ping not tested"
-                                    },
-                                ).joinToString(" · "),
-                                style = look.body.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                                color = when {
-                                    (profile.lastPingMs ?: 0) in 1..200 -> androidx.compose.ui.graphics.Color(0xFF1F9D55)
-                                    (profile.lastPingMs ?: 0) in 201..500 -> androidx.compose.ui.graphics.Color(0xFF9A5B00)
-                                    (profile.lastPingMs ?: 0) > 500 -> look.bad
-                                    else -> look.soft
-                                }, maxLines = 1,
-                            )
-                        }
-                        Pill(
-                            when {
-                                connected -> if (faServers) "متصل" else "Connected"
-                                active -> if (faServers) "فعال" else "Active"
-                                else -> if (faServers) "اتصال" else "Connect"
-                            },
-                            look, strong = active,
-                            modifier = Modifier.height(44.dp),
-                        ) { if (!active) onConnectServer(profile) }
-                    }
+                    val shareLink = repository?.let { runCatching { it.shareLinkOf(profile) }.getOrNull() }
+                    com.carbonvpn.app.ui.noir.NoirServersRow(
+                        profile = profile,
+                        displayName = profile.name.replace("\uD83C\uDDEE\uD83C\uDDF7", "").trim().ifBlank { profile.name },
+                        detail = profile.transportLabel,
+                        country = com.carbonvpn.app.domain.config.ProfileCountry.of(profile),
+                        subscription = null,
+                        active = active,
+                        connection = connState.state,
+                        selecting = false,
+                        selected = false,
+                        expanded = openServerId == profile.id,
+                        onExpandedChange = { openServerId = if (it) profile.id else null },
+                        onClick = {
+                            if (active && connState.state.isActive) {
+                                com.carbonvpn.app.core.VpnManager.disconnectRequest()
+                            } else if (!active) onConnectServer(profile)
+                        },
+                        canShare = shareLink != null,
+                        onPingReal = {},
+                        onPingTcp = {},
+                        onShare = { shareLink?.let { subPlatform.shareText(it) } },
+                        onShareQr = { shareLink?.let { onQr() } },
+                        onEdit = { subPlatform.toast(if (faServers) "ویرایش سرور از صفحهٔ سرورها" else "Edit this server from the Servers page") },
+                        onRename = { subPlatform.toast(if (faServers) "تغییر نام از صفحهٔ سرورها" else "Rename from the Servers page") },
+                        onMoveGroup = null,
+                        onDelete = { repository?.remove(profile.id) },
+                        onTogglePin = { repository?.togglePin(profile.id) },
+                        onToggleCdnDecoy = null,
+                    ) { }
                 }
                 if (servers.size > 20) Text(
                     "+${servers.size - 20}",
@@ -831,7 +821,7 @@ private fun SubscriptionUsage(
                     com.carbonvpn.app.ui.components.SeatedChip(
                         selected = false,
                         onClick = { onOpen(url) },
-                        modifier = Modifier.weight(1f).height(40.dp),
+                        modifier = Modifier.weight(1f).height(34.dp),
                         label = { Text(stringResource(Res.string.subs_support), maxLines = 1) },
                     )
                 }
@@ -839,7 +829,7 @@ private fun SubscriptionUsage(
                     com.carbonvpn.app.ui.components.SeatedChip(
                         selected = false,
                         onClick = { onOpen(url) },
-                        modifier = Modifier.weight(1f).height(40.dp),
+                        modifier = Modifier.weight(1f).height(34.dp),
                         label = { Text(stringResource(Res.string.subs_website), maxLines = 1) },
                     )
                 }
