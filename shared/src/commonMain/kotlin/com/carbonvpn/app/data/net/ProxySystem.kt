@@ -55,8 +55,8 @@ object ProxySystem {
         if(host.isBlank()||port !in 1..65535)return null
         return Item(proto,host,port,user,pass)
     }
-    fun parseMany(text:String):List<Item>=text.lines().mapNotNull{parseLine(it)}.distinctBy{it.link}
-    suspend fun pingAll(items:List<Item>):List<Item>=withContext(Dispatchers.Default){
+    fun parseMany(text:String):List<Item> = text.lines().mapNotNull{parseLine(it)}.distinctBy{it.link}
+    suspend fun pingAll(items:List<Item>):List<Item> = withContext(Dispatchers.Default){
         val gate=Semaphore(20);items.map{item->async{gate.withPermit{val ms=runCatching{tcpConnectMillis(item.host,item.port,3000)}.getOrDefault(-1L);item.copy(pingMs=if(ms>=0)ms else -1L)}}}.awaitAll().sortedWith(compareBy<Item>{if(it.pingMs>=0)0 else 1}.thenBy{it.pingMs})
     }
 }
