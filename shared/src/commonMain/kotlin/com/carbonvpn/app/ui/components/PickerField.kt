@@ -36,7 +36,6 @@ fun <T> PickerField(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: ""
     val noir = Noir.active
     val c = if (noir) Noir.colors else null
@@ -45,12 +44,19 @@ fun <T> PickerField(
     val line = c?.line ?: MaterialTheme.colorScheme.outlineVariant
     val text = c?.text ?: MaterialTheme.colorScheme.onSurface
     val sub = c?.text2 ?: MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        modifier.fillMaxWidth().seatedCard(),
-    ) {
+    ExpandableSelectCard(
+        key = "picker:$label:${options.size}",
+        options = options,
+        selected = selected,
+        onSelect = { value ->
+            com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/CarbonMenu picker")
+            onSelect(value)
+        },
+        modifier = modifier,
+    ) { expanded, toggle ->
         Row(
             Modifier.fillMaxWidth()
-                .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = androidx.compose.material3.ripple(color = Color(0xFF0A84FF))) { expanded = !expanded } // Roya/Vc43 flash
+                .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = androidx.compose.material3.ripple(color = Color(0xFF0A84FF))) { toggle() }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,43 +73,10 @@ fun <T> PickerField(
             }
             val arrowTurn by androidx.compose.animation.core.animateFloatAsState(
                 if (expanded) -90f else 0f,
-                androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                androidx.compose.animation.core.tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 label = "picker-arrow",
             )
             Icon(GlassIcons.ChevronRight, null, tint = sub, modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = arrowTurn })
-        }
-        // Accordion inside the same card (Amir vc56): smooth expand and
-        // collapse in layout, never a floating menu over the cards below.
-        androidx.compose.animation.AnimatedVisibility(
-            visible = expanded,
-            enter = androidx.compose.animation.expandVertically(
-                animationSpec = androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = true,
-            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)),
-            exit = androidx.compose.animation.shrinkVertically(
-                animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = true,
-            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
-        ) {
-          Column(
-            Modifier.fillMaxWidth().heightIn(max = 320.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-          ) {
-            options.forEachIndexed { index, (value, optionText) ->
-                CarbonMenuItem(
-                    text = optionText,
-                    icon = null,
-                    glassIcon = null,
-                    checked = value == selected,
-                    divider = index < options.lastIndex,
-                    onClick = {
-                        com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/CarbonMenu picker")
-                        onSelect(value); expanded = false
-                    },
-                )
-            }
-          }
         }
     }
 }
