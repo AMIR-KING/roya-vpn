@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -297,37 +298,29 @@ internal fun ServerListSheet(
 ) {
     val fa = Locale.current.language == "fa"
     val dark = Noir.colors.dark
-    // Exact copy of Amir's target screenshot (2026-12-29): white rounded
-    // card, icon + text rows, no per-row lines, thick light-gray group
-    // bands, red delete rows. Persian texts and actions unchanged.
-    val card = if (dark) Color(0xFF1C1C1E) else Color.White
-    val ink = if (dark) Color.White else Color(0xFF111111)
-    val red = Color(0xFFEE4444)
-    val band = if (dark) Color(0xFF2C2C2E) else Color(0xFFEFF1F4)
+    // vc57: exact copy of Amir's copied Compose values (professional compact).
+    val primary = Color(0xFF0A84FF)
+    val surface = if (dark) Color(0xFF182131) else Color(0xFFFFFFFF)
+    val border = if (dark) Color(0xFF3D7BD9) else Color(0xFFA9D3FF)
+    val textColor = if (dark) Color(0xFFF2F5FA) else Color(0xFF101828)
+    val muted = if (dark) Color(0xFFA3AEC2) else Color(0xFF667085)
+    val divider = muted.copy(alpha = 0.28f)
+    val dangerColor = Color(0xFFEF4337)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     Box(modifier) {
         androidx.compose.animation.AnimatedVisibility(
             visible = true,
-            enter = androidx.compose.animation.slideInVertically(
-                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 420f),
-                initialOffsetY = { it / 5 },
-            ) + androidx.compose.animation.expandVertically(
-                androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = false,
-            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
-            exit = androidx.compose.animation.slideOutVertically(
-                animationSpec = androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                targetOffsetY = { it / 5 },
-            ) + androidx.compose.animation.shrinkVertically(
-                androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-                clip = false,
-            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)),
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)),
         ) {
-            Column(
+            Box(
                 Modifier.width(264.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(card)
-                    .padding(vertical = 6.dp),
+                    .shadow(10.dp, shape)
+                    .background(surface.copy(alpha = 1f), shape)
+                    .border(2.dp, border, shape)
+                    .padding(6.dp),
             ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 @Composable
                 fun item(
                     text: String,
@@ -336,21 +329,29 @@ internal fun ServerListSheet(
                     enabled: Boolean = true,
                     action: () -> Unit,
                 ) {
-                    val tone = if (danger) red else ink
                     Row(
-                        Modifier.fillMaxWidth()
+                        Modifier.fillMaxWidth().height(44.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                             .clickable(remember { MutableInteractionSource() }, null, enabled = enabled, role = Role.Button, onClick = action)
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = 12.dp)
                             .alpha(if (enabled) 1f else 0.35f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(13.dp),
                     ) {
-                        Icon(icon, contentDescription = null, tint = tone, modifier = Modifier.size(20.dp))
+                        Box(
+                            Modifier.size(34.dp).background(
+                                if (danger) dangerColor.copy(alpha = 0.12f) else primary.copy(alpha = 0.12f),
+                                androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                            ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(icon, null, Modifier.size(19.dp), tint = if (danger) dangerColor else primary)
+                        }
                         Text(
                             text,
-                            style = com.carbonvpn.app.ui.noir.NoirType.body(15.5.sp, FontWeight.Medium),
-                            color = tone,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (danger) dangerColor else textColor,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -358,7 +359,11 @@ internal fun ServerListSheet(
                     }
                 }
                 @Composable
-                fun band() = Box(Modifier.fillMaxWidth().height(6.dp).background(band))
+                fun band() = HorizontalDivider(
+                    thickness = 1.dp,
+                    color = divider,
+                    modifier = Modifier.padding(start = 57.dp, end = 12.dp),
+                )
                 item(if (fa) "نمایش مکان سرورها" else "Show server locations", GlassIcons.MapFill,
                     enabled = showPlace != null) {
                     onShowPlace(!(showPlace ?: false)); onDismiss()
@@ -373,6 +378,7 @@ internal fun ServerListSheet(
                 item(if (fa) "حذف نامعتبرها" else "Delete invalid", GlassIcons.Trash, danger = true) { onDead() }
                 item(if (fa) "خروجی گرفتن از همه" else "Export all", GlassIcons.Share) { onExport() }
                 item(if (fa) "حذف همه سرورها" else "Delete all servers", GlassIcons.Trash, danger = true, enabled = canDelete) { onDeleteAll() }
+            }
             }
         }
     }
@@ -431,3 +437,4 @@ private fun Entry(
 
 /** True while Add Server or any of its pages is open: the dock hides so it never falls over the page. */
 object AddPageUi { var open by androidx.compose.runtime.mutableStateOf(false) }
+

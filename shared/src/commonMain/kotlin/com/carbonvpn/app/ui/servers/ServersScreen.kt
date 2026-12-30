@@ -793,6 +793,7 @@ fun ServersScreen(
         // just below that row (ZedSecure-style compact dropdown).
         Box(
             Modifier.fillMaxSize().zIndex(10f)
+                .background(Color.Black.copy(alpha = 0.10f))
                 .clickable { overflowOpen = false }
                 .padding(top = contentPadding.calculateTopPadding() + 78.dp, end = 12.dp),
         ) {
@@ -3234,3 +3235,4 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
         onClick = { close(); onDelete() },
     )
 }
+
