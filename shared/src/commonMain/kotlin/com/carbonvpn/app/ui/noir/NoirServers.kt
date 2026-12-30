@@ -177,8 +177,8 @@ fun Modifier.noirServersRise(index: Int, startedAt: Long): Modifier {
     }
     return graphicsLayer {
         val v = reveal.value
-        alpha = v.coerceIn(0f, 1f)
-        translationY = (1f - v) * 24.dp.toPx()
+        alpha = 1f // vc63: shadow constant first frame, no fade/ghost
+        translationY = (1f - v) * 8.dp.toPx()
     }
 }
 
@@ -1443,4 +1443,5 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
         }
     }
 }
+
 

@@ -377,12 +377,12 @@ fun MainScaffold(
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
-            // vc62-page-ghost-v1: same opaque full-size entering page.
+            // vc63-page-ghost-v2: same opaque full-size entering page.
             Box(
                 decoration
-                    .then(Modifier.zIndex(if (androidx.compose.animation.EnterExitState.Visible == transition.targetState) 1f else 0f))
+                    .then(Modifier.zIndex(if (dest == current) 1f else 0f))
                     .then(Modifier.fillMaxSize())
-                    .then(Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background)),
+                    .then(Modifier.background(if (noir) com.carbonvpn.app.ui.noir.Noir.colors.ground else androidx.compose.material3.MaterialTheme.colorScheme.background)),
             ) {
             when (dest) {
                 TopDestination.Home -> {
@@ -785,4 +785,5 @@ private fun languageNativeName(language: AppLanguage): String = when (language) 
     AppLanguage.English -> "English"
     AppLanguage.System -> ""
 }
+
 
