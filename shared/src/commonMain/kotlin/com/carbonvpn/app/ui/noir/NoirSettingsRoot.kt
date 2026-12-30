@@ -391,7 +391,6 @@ internal fun NoirSettingsRoot(
             clearLabel = stringResource(Res.string.action_clear),
         )
         var dangerTarget by remember { mutableStateOf<NoirSettingsEntry?>(null) }
-        var resetTarget by remember { mutableStateOf<Int?>(null) }
         var openSections by remember { mutableStateOf<Set<Int>>(emptySet()) }
         fun openEntry(entry: NoirSettingsEntry) {
             if (entry.dangerous) dangerTarget = entry else entry.onClick()
@@ -424,14 +423,6 @@ internal fun NoirSettingsRoot(
                     com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
                         NoirSettingsStack(Modifier.padding(horizontal = 16.dp), 68.dp) {
                             section.entries.forEach { entry -> NoirSettingsEntryRow(entry) { openEntry(entry) } }
-                            // Per-section reset; servers are never deleted.
-                            NoirSettingsLine(
-                                title = if (fa) "بازنشانی این بخش" else "Reset this section",
-                                description = if (fa) "سرورها حذف نمی‌شوند" else "Servers are not deleted",
-                                enabled = true,
-                                modifier = Modifier.noirSettingsClick { resetTarget = i },
-                                minHeight = 52.dp,
-                            )
                         }
                     }
                 }
@@ -453,41 +444,6 @@ internal fun NoirSettingsRoot(
                     },
                     dismissButton = {
                         androidx.compose.material3.TextButton(onClick = { dangerTarget = null }) {
-                            Text(if (fa) "لغو" else "Cancel")
-                        }
-                    },
-                    containerColor = if (c.dark) Color(0xFF182131) else Color.White,
-                    tonalElevation = 7.dp,
-                )
-            }
-            resetTarget?.let { index ->
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { resetTarget = null },
-                    title = { Text(sections[index].title) },
-                    text = {
-                        Text(
-                            if (fa) "فقط تنظیمات این بخش به پیش‌فرض برمی‌گردد؛ سرورها و اشتراک‌ها حذف نمی‌شوند."
-                            else "Only this section returns to defaults; servers and subscriptions are not deleted.",
-                        )
-                    },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = {
-                            val d = AppSettings()
-                            onUpdate { s ->
-                                when (index) {
-                                    0 -> s.copy(themeMode = d.themeMode, language = d.language, navTabs = d.navTabs, screenTransition = d.screenTransition, reduceMotion = d.reduceMotion, runMode = d.runMode)
-                                    1 -> s.copy(routingMode = d.routingMode, perAppProxyEnabled = d.perAppProxyEnabled, perAppPackages = d.perAppPackages)
-                                    2 -> s.copy(vpnDns = d.vpnDns, dnsGlobalResolverEnabled = d.dnsGlobalResolverEnabled, dnsPoolEnabled = d.dnsPoolEnabled)
-                                    3 -> s.copy(vpnMtu = d.vpnMtu, muxEnabled = d.muxEnabled, fragmentEnabled = d.fragmentEnabled, singBoxMuxEnabled = d.singBoxMuxEnabled, singBoxTlsFragment = d.singBoxTlsFragment, logLevel = d.logLevel)
-                                    4 -> s.copy(hotspotSharing = d.hotspotSharing)
-                                    else -> s
-                                }
-                            }
-                            resetTarget = null
-                        }) { Text(if (fa) "بازنشانی" else "Reset") }
-                    },
-                    dismissButton = {
-                        androidx.compose.material3.TextButton(onClick = { resetTarget = null }) {
                             Text(if (fa) "لغو" else "Cancel")
                         }
                     },
