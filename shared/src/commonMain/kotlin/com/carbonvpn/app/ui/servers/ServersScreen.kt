@@ -3009,8 +3009,9 @@ private fun RawJsonSheet(
     // the raw IME inset in composition recomposed on every keyboard
     // animation frame (and the old log line spammed hundreds of times).
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val keyboardOpen by remember(density) {
-        androidx.compose.runtime.derivedStateOf { WindowInsets.ime.getBottom(density) > 0 }
+    val imeInsets = WindowInsets.ime
+    val keyboardOpen by remember(density, imeInsets) {
+        androidx.compose.runtime.derivedStateOf { imeInsets.getBottom(density) > 0 }
     }
     EnginePageShell(
         title = if (fa) "کانفیگ JSON" else "JSON config",
