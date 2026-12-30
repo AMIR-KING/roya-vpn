@@ -13,6 +13,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments += "-DANDROID_PACKAGE_NAME=com.royavpn.android"
+                arguments += "-DGRADLE_USER_HOME=${project.gradle.gradleUserHomeDir}"
                 abiFilters("arm64-v8a")
                 // Official tunnel targets: without libwg-go.so here AGP
                 // neither builds nor packages the Go core.
