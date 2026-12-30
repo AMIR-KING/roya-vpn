@@ -154,7 +154,7 @@ data class VpnProfile(
     val isSingBoxConfig: Boolean get() = source is ProfileSource.SingBoxConfig
 
     val engineLabel: String
-        get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) ENGINE_SINGBOX else engineLabelOf(source)
+        get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) "AmneziaWG" else engineLabelOf(source)
 
     fun autoSelectSettings(): ProfileSource.AutoSelect? = source as? ProfileSource.AutoSelect
 
@@ -176,7 +176,7 @@ data class VpnProfile(
     val wireguardServer: ServerConfig?
         get() = linkServer?.takeIf { it.protocol == Protocol.WIREGUARD }
 
-    /** AmneziaWG server: runs on the sing-box endpoint like WireGuard. */
+    /** AmneziaWG server: official amneziawg-android GoBackend only, never sing-box/Xray. */
     val amneziaServer: ServerConfig?
         get() = linkServer?.takeIf { it.protocol == Protocol.AMNEZIAWG }
 
