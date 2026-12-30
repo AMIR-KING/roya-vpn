@@ -319,7 +319,7 @@ internal fun NoirCustomizePage(
                     height = 44.dp,
                 )
             },
-        )
+        tonalElevation = 7.dp)
     }
 }
 
@@ -352,7 +352,7 @@ private fun NoirCustomizePanel(
             .fillMaxWidth()
             .clip(shape)
             .background(c.raised)
-            .border(1.dp, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(padding),
         content = content,
     )
@@ -437,7 +437,7 @@ private fun RowScope.NoirCustomizeOption(
             Modifier
                 .fillMaxWidth()
                 .height(previewHeight)
-                .border((1f + r).dp, lerp(c.line2, c.accent, r), RoundedCornerShape(outer))
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(outer))
                 .padding(gap)
                 .clip(RoundedCornerShape((outer - gap).coerceAtLeast(0.dp)))
                 .background(c.ground),
@@ -790,7 +790,7 @@ private fun NoirCustomizeMotion(p: NoirPrefs, set: NoirCustomizeSet) {
                     .noirTilt(8f)
                     .clip(NoirShapes.row())
                     .background(c.raised2)
-                    .border(1.dp, c.line, NoirShapes.row()),
+                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.row()),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -403,7 +403,7 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .clip(shape)
             .background(fill)
-            .border(1.dp, edge, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable { CarbonGlobal.openPage() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,

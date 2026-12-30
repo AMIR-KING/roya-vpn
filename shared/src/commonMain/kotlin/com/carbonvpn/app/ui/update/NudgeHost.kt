@@ -181,7 +181,7 @@ private fun RateDialog(onDismiss: () -> Unit, onNever: () -> Unit) {
         title = { Text(stringResource(Res.string.rate_prompt_title)) },
         text = { Text(stringResource(Res.string.rate_prompt_body)) },
         confirmButton = {
-            Button(onClick = { platform.openStorePage(); onDismiss() }) {
+            Button(onClick = { platform.openStorePage(); onDismiss() }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.rate_action_rate))
             }
         },
@@ -191,7 +191,7 @@ private fun RateDialog(onDismiss: () -> Unit, onNever: () -> Unit) {
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.rate_action_later)) }
             }
         },
-    )
+    tonalElevation = 7.dp)
 }
 
 @Composable

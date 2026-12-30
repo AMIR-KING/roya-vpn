@@ -108,7 +108,7 @@ fun GlassConnectButton(
                     Modifier.glassChrome(c, shape)
                 } else {
                     Modifier
-                        .shadow(14.dp, shape, clip = false, ambientColor = c.tint.copy(alpha = 0.5f), spotColor = c.tint.copy(alpha = 0.5f))
+                        .shadow(7.dp, shape)
                         .clip(shape)
                         .background(if (busy) c.tint.copy(alpha = 0.72f) else c.tint)
                         .background(Brush.verticalGradient(0f to Color.White.copy(alpha = if (busy) 0.18f else 0.26f), 0.52f to Color.Transparent))
@@ -240,7 +240,7 @@ fun GlassSlideControl(
                     IntOffset(x.roundToInt() + pad, pad)
                 }
                 .size(knob)
-                .shadow(6.dp, CircleShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
+                .shadow(7.dp, CircleShape)
                 .clip(CircleShape)
                 .background(Color.White)
                 .pointerInput(on, travel, rtl) {

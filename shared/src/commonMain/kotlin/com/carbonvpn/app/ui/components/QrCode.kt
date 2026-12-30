@@ -30,7 +30,7 @@ import com.carbonvpn.app.ui.platform.appVerticalScroll
 @Composable
 fun QrCode(text: String, modifier: Modifier = Modifier) {
     val matrix = remember(text) { encodeQr(text) }
-    Surface(color = Color.White, modifier = modifier) {
+    Surface(color = Color.White, modifier = modifier, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         if (matrix == null) return@Surface
         Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(12.dp)) {
             val module = size.minDimension / matrix.size
@@ -94,7 +94,7 @@ fun QrDialog(
                 second = { TextButton(onClick = onShare) { Text(shareLabel) } },
             )
         },
-    )
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
 }
 
 @Composable

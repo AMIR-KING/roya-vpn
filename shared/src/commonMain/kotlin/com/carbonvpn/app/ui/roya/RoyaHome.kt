@@ -732,7 +732,7 @@ private fun PillButton(label: String, container: Color, content: Color, onClick:
             .height(44.dp)
             .clip(shape)
             .background(container)
-            .then(if (outline != null) Modifier.border(1.dp, outline, shape) else Modifier)
+            .then(if (outline != null) Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,

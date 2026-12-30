@@ -45,10 +45,10 @@ fun PrivacyPage(
     ) {
         Surface(
             shape = MaterialTheme.shapes.largeIncreased,
-            color = MaterialTheme.colorScheme.tertiaryContainer,
+            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        ) {
+        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Row(
                 Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -113,7 +113,7 @@ private fun Section(title: String, body: String) {
         shape = MaterialTheme.shapes.largeIncreased,
         color = com.carbonvpn.app.ui.glass.glassSurface(MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 title,

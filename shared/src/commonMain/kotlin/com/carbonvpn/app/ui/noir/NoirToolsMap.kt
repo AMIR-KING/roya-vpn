@@ -138,7 +138,7 @@ private fun MapStageCard(
             .height(320.dp)
             .clip(shape)
             .background(c.ground)
-            .border(noirHair, c.line, shape),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
     ) {
         WorldMapCanvas(
             countries = countries,
@@ -213,7 +213,7 @@ private fun MapExitPanel(info: NetworkInfo, exitCode: String, exitLabel: String,
             .clip(shape)
             .background(c.raised)
             .then(if (p.glow) Modifier.noirGlow(glowColors, p.glowStrength * 0.55f) else Modifier)
-            .border(noirHair, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             // Rows come in as they are found; the page below slides instead of jumping.
             .animateContentSize(Noir.motion.settle())
             .padding(18.dp),
@@ -372,7 +372,7 @@ private fun IpHero(details: IpDetails) {
             .clip(shape)
             .background(c.raised)
             .then(if (lit) Modifier.noirGlow(listOf(c.accent), p.glowStrength * 0.5f) else Modifier)
-            .border(noirHair, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

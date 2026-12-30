@@ -687,17 +687,17 @@ fun SettingsEditRow(
                         null
                     },
                     modifier = Modifier.fillMaxWidth(),
-                )
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
             },
             confirmButton = {
-                Button(onClick = save) { Text(stringResource(Res.string.action_save)) }
+                Button(onClick = save, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_save)) }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        )
+        tonalElevation = 7.dp)
     }
 }
 
@@ -960,7 +960,7 @@ private fun ConnectedChoice(
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .clip(shape)
             .background(container)
-            .then(if (selected) Modifier else Modifier.border(1.dp, cs.outlineVariant.copy(alpha = 0.6f), shape))
+            .then(if (selected) Modifier else Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape))
             .selectable(selected, source, LocalIndication.current, enabled, Role.RadioButton, onClick)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.Center,

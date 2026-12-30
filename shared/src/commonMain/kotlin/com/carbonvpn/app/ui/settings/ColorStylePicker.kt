@@ -127,7 +127,7 @@ private fun StyleCard(name: String, scheme: ColorScheme, selected: Boolean, onCl
                 .size(width = 92.dp, height = 108.dp)
                 .clip(shape)
                 .background(scheme.surfaceContainer)
-                .border(if (selected) 3.dp else 1.dp, ring, shape)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
                 .selectable(
                     selected = selected,
                     interactionSource = remember { MutableInteractionSource() },

@@ -991,7 +991,7 @@ fun NoirSheet(
                     .background(c.line2),
             )
         },
-    ) {
+    tonalElevation = 7.dp) {
         Column(
             Modifier
                 .fillMaxWidth()

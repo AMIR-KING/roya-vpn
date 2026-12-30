@@ -277,7 +277,7 @@ private fun PaletteSwatch(label: String, colors: RoyaColors, selected: Boolean, 
         Modifier
             .width(92.dp)
             .clip(shape)
-            .then(if (selected) Modifier.border(2.dp, ring, shape) else Modifier)
+            .then(if (selected) Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape) else Modifier)
             .semantics { this.selected = selected }
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(6.dp),

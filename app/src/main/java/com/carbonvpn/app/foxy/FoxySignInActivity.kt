@@ -351,7 +351,7 @@ private fun SignInScreen(
                 .fillMaxWidth()
                 .clip(f.headerShape)
                 .background(f.headerFill)
-                .let { if (f.headerBorder != Color.Transparent) it.border(1.dp, f.headerBorder, f.headerShape) else it }
+                .let { if (f.headerBorder != Color.Transparent) it.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), f.headerShape) else it }
                 .padding(horizontal = 16.dp, vertical = 14.dp)
             Column(headerMod) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

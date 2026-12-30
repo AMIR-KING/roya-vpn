@@ -183,7 +183,7 @@ private fun SimpleLogSummary(entries: List<LogEntry>, onCopy: () -> Unit, onClea
     Column(
         Modifier.fillMaxWidth().padding(bottom = 10.dp)
             .clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)).padding(16.dp),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(22.dp)).padding(16.dp),
     ) {
         Text("لاگ ساده اتصال و خطاها", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.height(6.dp))
@@ -194,8 +194,8 @@ private fun SimpleLogSummary(entries: List<LogEntry>, onCopy: () -> Unit, onClea
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("کپی لاگ", maxLines = 1, softWrap = false) }
-            OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("پاک کردن", maxLines = 1, softWrap = false) }
+            Button(onClick = onCopy, modifier = Modifier.weight(1f).heightIn(min = 48.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text("کپی لاگ", maxLines = 1, softWrap = false) }
+            OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f).heightIn(min = 48.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Text("پاک کردن", maxLines = 1, softWrap = false) }
         }
         Text("رمز، کلید و آی‌پی شخصی در لاگ نوشته نمی‌شود.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
@@ -209,7 +209,7 @@ fun LogSheet(onDismiss: () -> Unit, startOnSites: Boolean = false) {
         }
         return
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
         LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false, startOnSites = startOnSites)
     }
 }
@@ -325,9 +325,9 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
                     ),
                 )
             } else {
-                FilledTonalIconButton(onClick = onCopy) { Icon(painterResource(Res.drawable.ic_content_paste), copyLabel, Modifier.size(18.dp)) }
-                FilledTonalIconButton(onClick = onShare) { Icon(painterResource(Res.drawable.ic_ios_share), shareLabel, Modifier.size(18.dp)) }
-                FilledTonalIconButton(onClick = onClear) { Icon(painterResource(Res.drawable.ic_delete), clearLabel, Modifier.size(18.dp)) }
+                FilledTonalIconButton(onClick = onCopy, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_content_paste), copyLabel, Modifier.size(18.dp)) }
+                FilledTonalIconButton(onClick = onShare, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_ios_share), shareLabel, Modifier.size(18.dp)) }
+                FilledTonalIconButton(onClick = onClear, colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Icon(painterResource(Res.drawable.ic_delete), clearLabel, Modifier.size(18.dp)) }
             }
         }
 
@@ -473,7 +473,7 @@ private fun SourceTab(label: String, count: Int, selected: Boolean, glass: Boole
             selected = selected,
             onClick = onClick,
             label = { Text(if (count > 0) "$label  $count" else label) },
-        )
+        border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
     }
 }
 
@@ -623,7 +623,7 @@ private fun NoirLogBody(
                         .fillMaxSize()
                         .clip(shape)
                         .background(c.raised)
-                        .border(1.dp, c.line, shape),
+                        .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
                 ) {
                     if (shown.isEmpty()) {
                         Text(

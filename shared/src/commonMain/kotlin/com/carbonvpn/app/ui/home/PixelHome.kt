@@ -255,7 +255,7 @@ internal fun PixelHome(
                                     },
                                     shape = CircleShape,
                                     color = cs.surfaceContainerHigh,
-                                ) {
+                                shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                                     Text(
                                         text = stringResource(Res.string.home_local_proxy, localProxyAddress),
                                         style = MaterialTheme.typography.labelLarge,
@@ -272,7 +272,7 @@ internal fun PixelHome(
                                     shape = MaterialTheme.shapes.large,
                                     color = cs.surfaceContainerHigh,
                                     modifier = Modifier.fillMaxWidth(),
-                                ) {
+                                shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                                     NoteText(
                                         text = lockedNote,
                                         style = MaterialTheme.typography.bodyMedium,
@@ -343,7 +343,7 @@ private fun PixelHeroCard(
     val ink by animateColorAsState(if (live) cs.onPrimaryContainer else cs.onSurface, effects, label = "pixel-ink")
     val sub by animateColorAsState(if (live) cs.onPrimaryContainer.copy(alpha = 0.78f) else cs.onSurfaceVariant, effects, label = "pixel-sub")
     val rise = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
-    Surface(shape = RoundedCornerShape(44.dp), color = container, modifier = Modifier.fillMaxSize()) {
+    Surface(shape = RoundedCornerShape(44.dp), color = container, modifier = Modifier.fillMaxSize(), shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val open = live && showConnectionInfo && details
             val full = minOf(maxWidth * 0.52f, maxHeight * 0.46f).coerceIn(116.dp, 208.dp)
@@ -629,7 +629,7 @@ private fun FactChip(onClick: () -> Unit, content: @Composable () -> Unit) {
         shape = CircleShape,
         color = cs.onPrimaryContainer.copy(alpha = 0.09f),
         contentColor = cs.onPrimaryContainer,
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.labelLarge) {
                 content()
@@ -659,7 +659,7 @@ private fun PixelErrorCard(
         color = cs.errorContainer,
         contentColor = cs.onErrorContainer,
         modifier = Modifier.fillMaxSize().graphicsLayer { translationX = shake.value * density.density },
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -698,8 +698,8 @@ private fun PixelErrorCard(
             }
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.action_retry)) }
-                FilledTonalButton(onClick = onOtherServer, shapes = ButtonDefaults.shapes()) {
+                Button(onClick = onRetry, shapes = ButtonDefaults.shapes(), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_retry)) }
+                FilledTonalButton(onClick = onOtherServer, shapes = ButtonDefaults.shapes(), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                     Text(stringResource(Res.string.pixel_other_server))
                 }
             }
@@ -728,7 +728,7 @@ private fun PixelServerRow(
         shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom),
         color = cs.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -843,7 +843,7 @@ private fun PixelStat(
     val (value, unit) = formatRate(if (live) bps else 0L)
     val busy = live && bps > 0L
     val turn by animateFloatAsState(if (busy) 45f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pixel-stat-turn")
-    Surface(shape = shape, color = cs.surfaceContainerHigh, modifier = modifier) {
+    Surface(shape = shape, color = cs.surfaceContainerHigh, modifier = modifier, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 Box(

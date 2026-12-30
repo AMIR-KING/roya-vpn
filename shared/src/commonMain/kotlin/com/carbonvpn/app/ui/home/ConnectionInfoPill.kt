@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -58,10 +60,10 @@ fun ConnectionInfoPill(
 
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         tonalElevation = 3.dp,
         modifier = modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FlagBadge(countryCode = info.countryCode, size = 24.dp)
@@ -101,7 +103,7 @@ fun ConnectionInfoPill(
                         )
                     }
                 }
-                IconButton(onClick = onToggle) {
+                IconButton(onClick = onToggle, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_keyboard_arrow_down),
                         contentDescription = stringResource(Res.string.info_details),
@@ -134,7 +136,7 @@ fun ConnectionInfoPill(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = onRefresh, enabled = !info.loading) {
+                        IconButton(onClick = onRefresh, enabled = !info.loading, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                             Icon(
                                 painterResource(Res.drawable.ic_sync),
                                 contentDescription = stringResource(Res.string.info_refresh),

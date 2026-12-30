@@ -513,7 +513,7 @@ private fun SlideControl(
                 .height(PillHeight)
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(noirHair, c.line, NoirShapes.pill)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
                 .clearAndSetSemantics {
                     role = Role.Button
                     contentDescription = action

@@ -174,7 +174,7 @@ fun SubscriptionsPanel(
         )
         // One field: the link is all that is needed, everything else is under "More options".
         Row(
-            Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.dp, look.line, CARD).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CARD).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -190,7 +190,7 @@ fun SubscriptionsPanel(
         }
         problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
         Pill(stringResource(Res.string.subs_more), look, strong = false, open = more) { more = !more }
-        if (more) Column(Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.dp, look.line, CARD).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (more) Column(Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CARD).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
             Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
             UserAgentPicker(userAgent) { userAgent = it }
@@ -252,7 +252,7 @@ fun SubscriptionsPanel(
                         placeholder = { Text(stringResource(Res.string.subs_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
 
                     OutlinedTextField(
                         value = newUrl,
@@ -260,7 +260,7 @@ fun SubscriptionsPanel(
                         placeholder = { Text(stringResource(Res.string.subs_url)) },
                         minLines = 2,
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                     UserAgentPicker(newUa) { newUa = it }
                     TextButton(onClick = { presetOpen = !presetOpen }) {
                         Text(stringResource(Res.string.subs_preset_title))
@@ -311,7 +311,7 @@ fun SubscriptionsPanel(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     deleteTarget?.let { target ->
@@ -331,7 +331,7 @@ fun SubscriptionsPanel(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 }
 
@@ -344,7 +344,7 @@ private fun SubscriptionCard(
     onUp: (() -> Unit)?, onDelete: () -> Unit, onLink: (String) -> Unit,
 ) {
     val link = sub.url.isNotBlank()
-    Column(Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.dp, look.line, CARD)) {
+    Column(Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CARD)) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -412,7 +412,7 @@ private fun NewGroup(look: AiLook, onAdd: (String) -> Unit) {
     fun done() { if (name.isNotBlank()) { onAdd(name); name = ""; open = false } }
     if (!open) { Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus) { open = true }; return }
     Row(
-        Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.dp, look.line, CARD).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clip(CARD).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CARD).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Field(name, stringResource(Res.string.groups_name), look, Modifier.weight(1f), onDone = ::done) { name = it }
@@ -440,7 +440,7 @@ private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector?
     val color = if (strong) look.onAccent else look.text
     Row(
         Modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 40.dp).clip(CircleShape)
-            .then(if (strong) Modifier.background(look.accent) else Modifier.background(look.fill).border(1.dp, look.line, CircleShape))
+            .then(if (strong) Modifier.background(look.accent) else Modifier.background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -472,7 +472,7 @@ private fun PresetField(label: StringResource, value: String, singleLine: Boolea
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 2,
         modifier = Modifier.fillMaxWidth(),
-    )
+    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
 }
 
 @Composable
@@ -500,22 +500,22 @@ private fun UserAgentPicker(value: String, onChange: (String) -> Unit) {
                 selected = isDefault && !custom,
                 onClick = { custom = false; onChange("") },
                 label = { Text(stringResource(Res.string.subs_ua_v2rayng), maxLines = 1) },
-            )
+            border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
             FilterChip(
                 selected = isAlt && !custom,
                 onClick = { custom = false; onChange(alt) },
                 label = { Text(stringResource(Res.string.subs_ua_carbon), maxLines = 1) },
-            )
+            border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
             FilterChip(
                 selected = isSingBox && !custom,
                 onClick = { custom = false; onChange(singBox) },
                 label = { Text("sing-box", maxLines = 1) },
-            )
+            border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
             FilterChip(
                 selected = custom,
                 onClick = { custom = true },
                 label = { Text(stringResource(Res.string.subs_ua_custom), maxLines = 1) },
-            )
+            border = androidx.compose.material3.SelectableChipBorder(enabled = true, selected = false, borderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), selectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), disabledBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), disabledSelectedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), borderWidth = 1.4.dp, selectedBorderWidth = 1.4.dp), elevation = androidx.compose.material3.FilterChipDefaults.filterChipElevation(elevation = 7.dp))
         }
         if (custom) {
             OutlinedTextField(
@@ -524,7 +524,7 @@ private fun UserAgentPicker(value: String, onChange: (String) -> Unit) {
                 placeholder = { Text(default) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-            )
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
         }
         Text(
             stringResource(Res.string.subs_ua_hint),

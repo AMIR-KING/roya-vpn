@@ -277,7 +277,7 @@ fun SpeedTestScreen(
 @Composable
 private fun RouteChip(connected: Boolean, viaDefaultRoute: Boolean) {
     val chipColor = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-    Surface(shape = RoundedCornerShape(50), color = chipColor.copy(alpha = 0.14f)) {
+    Surface(shape = RoundedCornerShape(50), color = chipColor.copy(alpha = 0.14f), shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Text(
             text = stringResource(
                 when {
@@ -313,7 +313,7 @@ private fun ActionButton(
     onStop: () -> Unit,
 ) {
     if (running) {
-        FilledTonalButton(onClick = onStop, modifier = Modifier.fillMaxWidth(0.72f).height(52.dp)) {
+        FilledTonalButton(onClick = onStop, modifier = Modifier.fillMaxWidth(0.72f).height(52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
             Icon(painterResource(Res.drawable.ic_close), contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.speedtest_stop), fontWeight = FontWeight.SemiBold)
@@ -323,7 +323,7 @@ private fun ActionButton(
             onClick = onStart,
             colors = ButtonDefaults.buttonColors(),
             modifier = Modifier.fillMaxWidth(0.72f).height(52.dp),
-        ) {
+        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Icon(painterResource(Res.drawable.ic_speed), contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(
@@ -462,9 +462,9 @@ private fun StatTile(
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         modifier = modifier,
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(vertical = 16.dp, horizontal = 16.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
@@ -529,7 +529,7 @@ private fun fmt(v: Double?): String {
 @Composable
 private fun ThroughputGraph(samples: List<SpeedSample>, color: Color, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
-    Surface(shape = RoundedCornerShape(16.dp), color = track, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(16.dp), color = track, modifier = modifier, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Canvas(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
             if (samples.size < 2) return@Canvas
             val peak = samples.maxOf { it.mbps }.coerceAtLeast(0.001)

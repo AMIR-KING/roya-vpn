@@ -339,10 +339,10 @@ fun MapScreen(
 
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
                 tonalElevation = 3.dp,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
-            ) {
+            shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     EndpointRow(
                         dot = originTint,
@@ -396,9 +396,9 @@ fun MapScreen(
 private fun VpnOffWarning() {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -432,7 +432,7 @@ private fun EndpointRow(dot: Color, hollow: Boolean, caption: String, value: Str
                 shape = CircleShape,
                 border = if (hollow) androidx.compose.foundation.BorderStroke(2.dp, dot) else null,
                 modifier = Modifier.fillMaxSize(),
-            ) {}
+            shadowElevation = 7.dp) {}
         }
         Spacer(Modifier.width(12.dp))
         Column {

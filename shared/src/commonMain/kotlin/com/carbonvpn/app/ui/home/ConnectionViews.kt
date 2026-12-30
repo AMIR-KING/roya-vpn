@@ -195,7 +195,7 @@ fun NoirSitesBody(sites: List<ConnSite>, anySites: Boolean, modifier: Modifier) 
             .fillMaxSize()
             .clip(shape)
             .background(c.raised)
-            .border(1.dp, c.line, shape),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
     ) {
         if (sites.isEmpty()) {
             Text(

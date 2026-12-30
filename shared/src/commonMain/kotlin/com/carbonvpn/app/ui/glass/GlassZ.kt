@@ -262,7 +262,7 @@ fun GlassZControl(
                 .size(width, height)
                 .then(
                     if (blurOk) Modifier
-                    else Modifier.shadow(14.dp, GlassZShape, clip = false, ambientColor = shadowColor, spotColor = shadowColor),
+                    else Modifier.shadow(7.dp, GlassZShape),
                 ),
         ) {
             inZ(Offset.Zero, size) {

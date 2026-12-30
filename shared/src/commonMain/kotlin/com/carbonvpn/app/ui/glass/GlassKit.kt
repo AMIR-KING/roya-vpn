@@ -364,7 +364,7 @@ fun GlassSwitch(
                     scaleX = 1f + 0.22f * squash
                     scaleY = 1f + 0.12f * squash
                 }
-                .shadow(3.dp, GlassShapes.capsule, clip = false, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f))
+                .shadow(7.dp, GlassShapes.capsule)
                 .clip(GlassShapes.capsule)
                 .background(lerp(Color.White, Color.White.copy(alpha = 0.55f), squash))
                 .then(if (squash > 0.01f) Modifier.glassHighlight(GlassShapes.capsule, Color.White, 1.dp) else Modifier),
@@ -401,7 +401,7 @@ fun GlassSegmented(
                 .offset(x = x)
                 .width(slot)
                 .fillMaxHeight()
-                .shadow(3.dp, GlassShapes.capsule, clip = false, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
+                .shadow(7.dp, GlassShapes.capsule)
                 .clip(GlassShapes.capsule)
                 .background(c.thumb)
                 .glassHighlight(GlassShapes.capsule, c.highlight),
@@ -521,7 +521,7 @@ fun GlassBadge(
     Box(
         modifier
             .size(size)
-            .shadow(1.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
+            .shadow(7.dp, shape)
             .clip(shape)
             .background(brush)
             .glassHighlight(shape, Color.White.copy(alpha = 0.5f), 0.5.dp),
@@ -686,7 +686,7 @@ fun GlassRadio(selected: Boolean, modifier: Modifier = Modifier) {
             .size(22.dp)
             .clip(CircleShape)
             .background(if (selected) c.tint else Color.Transparent)
-            .then(if (selected) Modifier else Modifier.border(1.5.dp, c.label3, CircleShape)),
+            .then(if (selected) Modifier else Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Icon(GlassIcons.CheckBold, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))

@@ -213,7 +213,7 @@ private fun RefreshButton(onRefresh: () -> Unit) {
             .glassPress(source)
             .fillMaxWidth()
             .height(54.dp)
-            .shadow(12.dp, shape, clip = false, ambientColor = c.tint.copy(alpha = 0.5f), spotColor = c.tint.copy(alpha = 0.5f))
+            .shadow(7.dp, shape)
             .clip(shape)
             .background(c.tint)
             .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.24f), 0.52f to Color.Transparent))

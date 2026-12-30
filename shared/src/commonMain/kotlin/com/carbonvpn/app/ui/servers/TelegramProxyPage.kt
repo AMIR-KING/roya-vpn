@@ -172,9 +172,9 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     value = channel, onValueChange = { channel = it },
                     placeholder = { Text(if (fa) "آیدی کانال تلگرام" else "Telegram channel id") },
                     singleLine = true, modifier = Modifier.weight(1f),
-                )
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                 Spacer(Modifier.width(10.dp))
-                Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.heightIn(min = 52.dp)) {
+                Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.heightIn(min = 52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                     Text(if (loading) "…" else if (fa) "دریافت" else "Fetch")
                 }
             }
@@ -189,7 +189,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     Box(
                         Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(999.dp))
                             .background(if (selected) look.accent else look.fill)
-                            .border(1.dp, look.line, RoundedCornerShape(999.dp))
+                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(999.dp))
                             .clickable { channel = suggested }
                             .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
@@ -219,7 +219,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     color = MaterialTheme.colorScheme.error, style = look.body,
                 )
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = { fetch() }) { Text(if (fa) "تلاش دوباره" else "Retry") }
+                Button(onClick = { fetch() }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "تلاش دوباره" else "Retry") }
             }
             fetched && proxies.isEmpty() -> ProxyCard(look) {
                 Text(
@@ -233,7 +233,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                 if (error != null) ProxyCard(look) {
                     Text(error ?: "", color = MaterialTheme.colorScheme.error, style = look.body)
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { fetch() }) { Text(if (fa) "تلاش دوباره" else "Retry") }
+                    Button(onClick = { fetch() }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "تلاش دوباره" else "Retry") }
                 }
                 ProxyCard(look) {
                     sourceLabel?.let { label ->
@@ -256,7 +256,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                         Button(
                             onClick = { testAll(proxies) }, enabled = !testing,
                             modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 4.dp),
-                        ) { Text(if (fa) "تست همه" else "Test all", maxLines = 1, softWrap = false) }
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "تست همه" else "Test all", maxLines = 1, softWrap = false) }
                         OutlinedButton(
                             onClick = {
                                 proxies = proxies.sortedWith(
@@ -266,14 +266,14 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                                 platform.toast(if (fa) "سریع‌ترین‌ها اول آمدند" else "Fastest first")
                             },
                             modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 4.dp),
-                        ) { Text(if (fa) "مرتب‌سازی" else "Sort", maxLines = 1, softWrap = false) }
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "مرتب‌سازی" else "Sort", maxLines = 1, softWrap = false) }
                         OutlinedButton(
                             onClick = {
                                 platform.copyToClipboard(proxies.joinToString("\n") { it.httpsLink })
                                 platform.toast(if (fa) "همه لینک‌ها کپی شدند" else "All links copied")
                             },
                             modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 4.dp),
-                        ) { Text(if (fa) "کپی همه" else "Copy all", maxLines = 1, softWrap = false) }
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "کپی همه" else "Copy all", maxLines = 1, softWrap = false) }
                     }
                 }
                 var proxyQuery by remember { mutableStateOf("") }
@@ -283,7 +283,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                     singleLine = true,
                     placeholder = { Text(if (fa) "جستجو در پروکسی‌ها…" else "Search proxies…") },
                     modifier = Modifier.fillMaxWidth(),
-                )
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                 Spacer(Modifier.height(10.dp))
                 proxies.filter {
                     proxyQuery.isBlank() || it.server.contains(proxyQuery.trim(), ignoreCase = true)
@@ -317,14 +317,14 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                             Button(
                                 onClick = { platform.openUri(proxy.link) },
                                 modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                            ) { Text(if (fa) "اتصال در تلگرام" else "Connect in Telegram") }
+                            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "اتصال در تلگرام" else "Connect in Telegram") }
                             OutlinedButton(
                                 onClick = {
                                     platform.copyToClipboard(proxy.httpsLink)
                                     platform.toast(if (fa) "لینک پروکسی کپی شد" else "Proxy link copied")
                                 },
                                 modifier = Modifier.heightIn(min = 52.dp),
-                            ) { Text(if (fa) "کپی" else "Copy") }
+                            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "کپی" else "Copy") }
                         }
                     }
                 }

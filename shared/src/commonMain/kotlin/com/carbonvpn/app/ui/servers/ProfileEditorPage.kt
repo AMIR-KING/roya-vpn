@@ -285,7 +285,7 @@ internal fun ProfileEditorPage(
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text(if (fa) "انصراف" else "Cancel") }
             },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 }
 
@@ -387,7 +387,7 @@ private fun EditorFieldRow(field: EdField, fa: Boolean, texts: SnapshotStateMap<
                             autoCorrectEnabled = false,
                         ),
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                     if (field.secret) {
                         Row {
                             TextButton(onClick = { reveal = !reveal }) {

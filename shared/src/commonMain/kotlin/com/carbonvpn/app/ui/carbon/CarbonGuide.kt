@@ -42,7 +42,7 @@ internal fun GuideSteps(steps: List<GuideStep>) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
                     Modifier.size(28.dp).clip(CircleShape)
-                        .then(if (step.done) Modifier.background(look.accent) else Modifier.border(1.dp, look.soft.copy(alpha = 0.55f), CircleShape)),
+                        .then(if (step.done) Modifier.background(look.accent) else Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(if (step.done) "✓" else "${i + 1}", color = if (step.done) look.onAccent else look.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)

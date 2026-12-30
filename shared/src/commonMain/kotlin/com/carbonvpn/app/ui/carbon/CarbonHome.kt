@@ -298,7 +298,7 @@ private fun StatePill(label: String, accent: Color, dim: Boolean) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     Row(
         Modifier.clip(CircleShape).background(accent.copy(alpha = 0.13f))
-            .border(1.dp, accent.copy(alpha = 0.28f), CircleShape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -254,7 +254,7 @@ internal fun AddServerSheet(
 private fun FreePill(look: AiLook, text: String, onBlue: Boolean = false) {
     Box(
         Modifier.clip(RoundedCornerShape(999.dp)).background(if (onBlue) Color.White else Color(0xFF0A84FF))
-            .border(1.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(999.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp),
     ) {
         Text(

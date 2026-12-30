@@ -162,7 +162,7 @@ private fun DesignCard(
                 .height(150.dp)
                 .clip(shape)
                 .background(cs.surface)
-                .border(if (selected) 3.dp else 1.dp, if (selected) cs.primary else cs.outlineVariant, shape)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
                 .selectable(
                     selected = selected,
                     interactionSource = remember { MutableInteractionSource() },
@@ -292,7 +292,7 @@ private fun NoirDesignCard(name: String, selected: Boolean, onClick: () -> Unit,
                     scaleX = scale
                     scaleY = scale
                 }
-                .border((1f + r).dp, lerp(c.line2, c.accent, r), RoundedCornerShape(outer))
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(outer))
                 .padding(gap)
                 .clip(RoundedCornerShape((outer - gap).coerceAtLeast(0.dp)))
                 .background(c.ground),

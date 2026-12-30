@@ -420,7 +420,7 @@ fun CarbonHomeStylePicker(selected: CarbonHomeStyle, fa: Boolean, onSelect: (Car
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
                             .background(if (on) c.selected else c.surface)
-                            .border(2.dp, if (on) c.lime else Color.Transparent, RoundedCornerShape(26.dp))
+                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(26.dp))
                             .clickable(role = Role.RadioButton) { onSelect(style) }
                             .padding(10.dp),
                     ) {

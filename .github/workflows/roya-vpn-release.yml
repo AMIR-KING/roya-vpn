@@ -2,9 +2,12 @@ name: roya-vpn-release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [gradle.properties]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -103,3 +106,14 @@ jobs:
           name: RoyaVPN-${{ steps.v.outputs.name }}-vc${{ steps.v.outputs.code }}
           path: dist/*
           retention-days: 30
+
+      - name: Publish private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V='${{ steps.v.outputs.name }}'
+          C='${{ steps.v.outputs.code }}'
+          tag="v$V-vc$C"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C"
+          gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber

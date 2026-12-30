@@ -82,7 +82,7 @@ fun SupportPage(contentPadding: PaddingValues, modifier: Modifier, reduceMotion:
         // First original heart card only (Amir 2026-12-28): dotted pink
         // heart on the gray dot grid, Developed text below the card.
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(card).background(look.fill).border(1.dp, look.line, card).padding(20.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(card).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), card).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val pulse by if (reduceMotion) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0.5f) }

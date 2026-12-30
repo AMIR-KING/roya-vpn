@@ -109,7 +109,7 @@ fun TorBridgesScreen(
                             pingingAll = false
                         }
                     },
-                ) { Text(stringResource(Res.string.tor_bridges_ping_all)) }
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.tor_bridges_ping_all)) }
             }
         }
 
@@ -177,7 +177,7 @@ private fun BridgeRow(
 
         when (ping) {
             -2L -> CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp)
-            null -> FilledTonalButton(onClick = onPing) { Text(stringResource(Res.string.tor_bridges_ping)) }
+            null -> FilledTonalButton(onClick = onPing, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.tor_bridges_ping)) }
             -1L -> Text(
                 stringResource(Res.string.tor_bridges_unreachable),
                 style = MaterialTheme.typography.labelMedium,

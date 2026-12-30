@@ -79,7 +79,7 @@ fun MtuOptimizeRow(
                         busy = false
                     }
                 },
-            ) {
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 if (busy) {
                     CircularProgressIndicator(
                         Modifier.size(16.dp),
@@ -94,7 +94,7 @@ fun MtuOptimizeRow(
             }
             val measured = result as? MtuResult.Measured
             if (measured != null) {
-                Button(onClick = { onApply(measured.recommended) }) {
+                Button(onClick = { onApply(measured.recommended) }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                     Text(stringResource(Res.string.mtu_apply, measured.recommended))
                 }
             }

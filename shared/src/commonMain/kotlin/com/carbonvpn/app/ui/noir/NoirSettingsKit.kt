@@ -247,7 +247,7 @@ internal fun NoirSettingsArtBadge(art: SettingsArt, modifier: Modifier = Modifie
 private fun NoirSettingsIconBadge(icon: DrawableResource, tint: Color?) {
     val c = Noir.colors
     Box(
-        Modifier.size(44.dp).shadow(6.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF0A84FF)),
+        Modifier.size(44.dp).shadow(7.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF0A84FF)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -275,7 +275,7 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .shadow(15.dp, RoundedCornerShape(corner), ambientColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.22f), spotColor = androidx.compose.ui.graphics.Color(0xFF0F2346).copy(alpha = 0.22f))
+                .shadow(7.dp, RoundedCornerShape(corner))
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
@@ -394,7 +394,7 @@ internal fun NoirSettingsChevron(tint: Color = Noir.colors.text3) {
 @Composable
 internal fun NoirSettingsGo() {
     Box(
-        Modifier.size(44.dp).shadow(6.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF0A84FF)),
+        Modifier.size(44.dp).shadow(7.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF0A84FF)),
         contentAlignment = Alignment.Center,
     ) { NoirSettingsChevron(Color.White) }
 }
@@ -631,7 +631,7 @@ private fun NoirSettingsEditDialog(
                             .heightIn(min = 52.dp)
                             .clip(shape)
                             .background(c.raised)
-                            .border(noirHair, c.line2, shape)
+                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
                             .padding(start = 16.dp, end = if (isPassword) 4.dp else 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -663,7 +663,7 @@ private fun NoirSettingsEditDialog(
         dismissButton = {
             NoirButton(stringResource(Res.string.action_cancel), onClick = onDismiss, kind = NoirButtonKind.Ghost, height = 44.dp)
         },
-    )
+    tonalElevation = 7.dp)
 }
 
 @Composable
@@ -757,7 +757,7 @@ internal fun <T> NoirSettingsChoiceRow(
         if (flush) {
             val shape = NoirShapes.card()
             Box(
-                Modifier.fillMaxWidth().clip(shape).background(c.raised).border(1.dp, c.line, shape),
+                Modifier.fillMaxWidth().clip(shape).background(c.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
             ) { content() }
         } else NoirSettingsCell { content() }
     }
@@ -1021,7 +1021,7 @@ internal fun NoirSettingsDockPreview(
                     .padding(bottom = 10.dp)
                     .clip(NoirShapes.pill)
                     .background(c.raised2)
-                    .border(noirHair, c.line, NoirShapes.pill)
+                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
                     .padding(start = 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1034,7 +1034,7 @@ internal fun NoirSettingsDockPreview(
             Modifier
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(noirHair, c.line2, NoirShapes.pill)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
                 .padding(6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,

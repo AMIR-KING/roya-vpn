@@ -154,12 +154,12 @@ private fun FabButton(icon: DrawableResource, description: String, onClick: () -
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 6.dp,
         shadowElevation = 6.dp,
         modifier = Modifier.size(FAB_SIZE),
-    ) {
+    border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), contentDescription = description, modifier = Modifier.size(26.dp))
         }

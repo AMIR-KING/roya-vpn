@@ -693,7 +693,7 @@ private fun ConsoleButton(
         onClick = onClick,
         shape = MaterialTheme.shapes.extraLarge,
         color = if (active) EggColors.Autopilot.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.08f),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Text(
                 text = label,

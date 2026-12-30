@@ -330,8 +330,10 @@ object SingBoxConvert {
                             ?.let { bytes -> putJsonArray("reserved") { bytes.forEach { add(it) } } }
                     }
                 }
-                // AmneziaWG obfuscation fields at the endpoint root
-                // (amneziawg-go v3 schema in the bundled sing-box core).
+                // AmneziaWG obfuscation fields nested under "awg": the
+                // bundled sing-box core rejects jc & friends at the
+                // endpoint root (unknown field "jc" in endpoints[0]).
+                if (s.awg.entries.isNotEmpty()) putJsonObject("awg") {
                 s.awg.entries.forEach { (k, v) ->
                     when (k) {
                         "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
@@ -341,6 +343,7 @@ object SingBoxConvert {
                             put(k, v.equals("true", true) || v == "1")
                         else -> put(k, v)
                     }
+                }
                 }
             }
         }

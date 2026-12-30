@@ -83,7 +83,7 @@ fun PerAppProxyScreen(
                 shape = RoundedCornerShape(20.dp),
                 color = com.carbonvpn.app.ui.glass.glassSurface(MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            ) {
+            shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Text(
                     stringResource(Res.string.per_app_unsupported),
                     style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +184,7 @@ fun PerAppProxyScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
-            )
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.per_app_bypass_iran),
@@ -230,11 +230,11 @@ fun PerAppProxyScreen(
                         AssistChip(
                             onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) },
                             label = { Text(stringResource(Res.string.per_app_select_all)) },
-                        )
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         AssistChip(
                             onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) },
                             label = { Text(stringResource(Res.string.per_app_select_none)) },
-                        )
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         AssistChip(
                             onClick = {
                                 val shown = visible.map { it.packageName }.toSet()
@@ -242,7 +242,7 @@ fun PerAppProxyScreen(
                                 setSelection(kept + shown.filterNot { it in settings.perAppPackages })
                             },
                             label = { Text(stringResource(Res.string.per_app_invert)) },
-                        )
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         AssistChip(
                             onClick = {
                                 val parsed = platform.readClipboard().orEmpty()
@@ -256,14 +256,14 @@ fun PerAppProxyScreen(
                                 }
                             },
                             label = { Text(stringResource(Res.string.per_app_import)) },
-                        )
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         AssistChip(
                             onClick = {
                                 platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n"))
                                 platform.toast(exportOkMsg)
                             },
                             label = { Text(stringResource(Res.string.per_app_export)) },
-                        )
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         if (platform.isComputer) {
                             AssistChip(
                                 onClick = {
@@ -273,7 +273,7 @@ fun PerAppProxyScreen(
                                     }
                                 },
                                 label = { Text(stringResource(Res.string.per_app_add_program)) },
-                            )
+                            border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), elevation = androidx.compose.material3.AssistChipDefaults.assistChipElevation(elevation = 7.dp))
                         }
                     }
 
@@ -327,7 +327,7 @@ private fun AppRow(
         color = if (checked) MaterialTheme.colorScheme.primaryContainer
         else androidx.compose.ui.graphics.Color.Transparent,
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -376,9 +376,9 @@ private fun AppIcon(iconPng: ByteArray?, label: String) {
     } else {
         Surface(
             shape = RoundedCornerShape(9.dp),
-            color = MaterialTheme.colorScheme.tertiaryContainer,
+            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
             modifier = Modifier.size(38.dp),
-        ) {
+        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     label.firstOrNull()?.uppercase() ?: "?",

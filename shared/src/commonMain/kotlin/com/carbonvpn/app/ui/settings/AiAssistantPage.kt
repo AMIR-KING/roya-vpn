@@ -279,7 +279,7 @@ private fun ModelSheet(t: AiText, look: AiLook, models: List<AiModel>, current: 
     AiSheet(t.pick, onDismiss) {
         val field = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)
         if (Noir.active) NoirSearchField(find, { find = it }, t.find, field)
-        else OutlinedTextField(find, { find = it }, field, placeholder = { Text(t.find) }, singleLine = true)
+        else OutlinedTextField(find, { find = it }, field, placeholder = { Text(t.find) }, singleLine = true, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
         LazyColumn(Modifier.fillMaxWidth().heightIn(min = 280.dp).imePadding()) {
             if (typed.isNotEmpty() && models.none { it.id == typed }) item { SettingsMenuRow(title = t.useTyped(typed)) { onPick(typed) } }
             items(shown, key = { it.id }) { m ->

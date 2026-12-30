@@ -89,7 +89,7 @@ internal fun AiSheet(title: String, onDismiss: () -> Unit, popCenter: Boolean = 
         NoirSheet(onDismiss, title = title, scrollable = false, content = content)
         return
     }
-    ModalBottomSheet(onDismiss, sheetState = androidx.compose.material3.rememberBottomSheetState(androidx.compose.material3.SheetValue.Expanded, setOf(androidx.compose.material3.SheetValue.Hidden, androidx.compose.material3.SheetValue.Expanded))) {
+    ModalBottomSheet(onDismiss, sheetState = androidx.compose.material3.rememberBottomSheetState(androidx.compose.material3.SheetValue.Expanded, setOf(androidx.compose.material3.SheetValue.Hidden, androidx.compose.material3.SheetValue.Expanded)), containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
         Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(bottom = 18.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp))
             content()

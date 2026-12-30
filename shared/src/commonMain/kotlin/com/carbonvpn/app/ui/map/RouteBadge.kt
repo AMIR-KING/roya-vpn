@@ -50,11 +50,11 @@ fun RouteBadge(
 ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         tonalElevation = 4.dp,
         modifier = modifier,
-    ) {
+    shadowElevation = 7.dp) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -77,7 +77,7 @@ private fun Endpoint(code: String?, label: String, tint: Color, hollow: Boolean,
             color = Color.Transparent,
             border = BorderStroke(if (hollow) 1.5.dp else 2.dp, tint),
             modifier = Modifier.size(size),
-        ) {
+        shadowElevation = 7.dp) {
             Box(contentAlignment = Alignment.Center) {
                 FlagBadge(code, size = size, modifier = Modifier.clip(CircleShape))
             }

@@ -11,32 +11,32 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
 
-/** Roya vc52: exact seated-card code picked by Amir, every frame/card/button in the app. */
+/**
+ * Roya vc53: the exact Rules-card code, shared by every frame/card/button
+ * in the app (dock excluded). Shape 28, pure white/black fill,
+ * shadowElevation 7, border 1.4dp blue 0xFF0A84FF at alpha 0.40.
+ * Blue primary buttons pass fill = Color(0xFF0A84FF) with the same shadow.
+ */
 @Composable
-fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(30.dp), fill: Color? = null): Modifier {
+fun Modifier.seated(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return this
-        .shadow(
-            elevation = 15.dp,
-            shape = shape,
-            ambientColor = Color(0xFF0F2346).copy(alpha = 0.22f),
-            spotColor = Color(0xFF0F2346).copy(alpha = 0.22f),
-        )
+        .shadow(elevation = 7.dp, shape = shape)
         .clip(shape)
         .background(fill ?: if (dark) Color.Black else Color.White)
-        // Border drawn after content: opaque rows inside a group card used
-        // to paint over the border, so only padded cards showed it (vc50).
+        // Border drawn after content so opaque rows inside a group card
+        // cannot paint over it.
         .drawWithContent {
             drawContent()
             val stroke = 1.4.dp.toPx()
-            val r = minOf(30.dp.toPx(), size.minDimension / 2f)
+            val r = minOf(28.dp.toPx(), size.minDimension / 2f)
             drawRoundRect(
                 color = Color(0xFF0A84FF).copy(alpha = 0.40f),
                 topLeft = Offset(stroke / 2f, stroke / 2f),
@@ -47,7 +47,12 @@ fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(30.dp), fill: Color? =
         }
 }
 
+/** Previous name kept so every existing call site uses the same seated code. */
+@Composable
+fun Modifier.seatedCard(shape: Shape = RoundedCornerShape(28.dp), fill: Color? = null): Modifier =
+    seated(shape, fill)
+
 @Composable
 fun SeatedCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.seatedCard()) { content() }
+    Box(modifier.seated()) { content() }
 }

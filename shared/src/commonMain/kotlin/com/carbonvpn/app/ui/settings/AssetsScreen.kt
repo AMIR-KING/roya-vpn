@@ -154,7 +154,7 @@ fun AssetsScreen(
                 Button(
                     onClick = { GeoAutoFetch.request(geo, settings.geoFilesSource) },
                     modifier = Modifier.fillMaxWidth(),
-                ) {
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                     Text(stringResource(Res.string.assets_download))
                 }
             }
@@ -187,7 +187,7 @@ private fun AssetCard(asset: GeoAsset, onImport: () -> Unit) {
         shape = RoundedCornerShape(22.dp),
         color = com.carbonvpn.app.ui.glass.glassSurface(MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -224,7 +224,7 @@ private fun AssetCard(asset: GeoAsset, onImport: () -> Unit) {
                     )
                 }
             }
-            OutlinedButton(onClick = onImport) {
+            OutlinedButton(onClick = onImport, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.assets_import))
             }
         }

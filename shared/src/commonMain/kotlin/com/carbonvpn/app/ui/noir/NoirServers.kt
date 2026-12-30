@@ -329,7 +329,7 @@ fun NoirServersSelectionBar(
                 .height(56.dp)
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(noirHair, c.line2, NoirShapes.pill)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
                 // Amir 2026-12-29: even gaps between the multi-select
                 // buttons, all kept inside the selection card.
                 .padding(start = 16.dp, end = 12.dp),
@@ -749,7 +749,7 @@ fun NoirServersAutoCard(
             .noirPress(interaction, 0.975f)
             .clip(shape)
             .background(fill)
-            .border(noirHair, edge, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button) {
                 haptics.confirm()
                 onSelect()
@@ -994,7 +994,7 @@ private fun ServersSelectMark(selected: Boolean) {
             .size(24.dp)
             .clip(CircleShape)
             .background(c.chalk.copy(alpha = k))
-            .border(1.5.dp, lerp(c.line2, c.chalk, k), CircleShape),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -1325,7 +1325,7 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
                 .size(58.dp)
                 .clip(CircleShape)
                 .background(c.raised2)
-                .border(noirHair, c.line2, CircleShape),
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(GlassIcons.Server, contentDescription = null, tint = c.text, modifier = Modifier.size(24.dp))

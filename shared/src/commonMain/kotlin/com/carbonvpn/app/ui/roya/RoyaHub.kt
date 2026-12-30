@@ -279,7 +279,7 @@ fun RoyaHub(
     }
 
     if (adding) {
-        ModalBottomSheet(onDismissRequest = { adding = false }, sheetState = rememberAppSheetState(), containerColor = c.ground) {
+        ModalBottomSheet(onDismissRequest = { adding = false }, sheetState = rememberAppSheetState(), containerColor = c.ground, tonalElevation = 7.dp) {
             Column(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = RoyaMetrics.gutter, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -552,7 +552,7 @@ private fun HubTile(
             }
             .clip(shape)
             .background(tone.container)
-            .then(if (editing) Modifier.border(2.dp, tone.content.copy(alpha = 0.2f), shape) else Modifier)
+            .then(if (editing) Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape) else Modifier)
             .royaMotif(entry.art.shape, tone.content, if (big) 168.dp else 128.dp, rotation, enabled = prefs.motifs, alpha = 0.1f)
             .then(
                 if (editing) {
@@ -735,7 +735,7 @@ private fun OutlineAction(
         modifier
             .height(50.dp)
             .clip(shape)
-            .border(1.dp, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,

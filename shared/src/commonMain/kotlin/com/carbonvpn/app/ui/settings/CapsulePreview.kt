@@ -48,7 +48,7 @@ private fun Capsule(chip: NotifChip) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
             Row(
-                Modifier.height(38.dp).clip(CircleShape).background(Color.Black).border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                Modifier.height(38.dp).clip(CircleShape).background(Color.Black).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape)
                     .animateContentSize().padding(horizontal = 13.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(26.dp),
             ) {

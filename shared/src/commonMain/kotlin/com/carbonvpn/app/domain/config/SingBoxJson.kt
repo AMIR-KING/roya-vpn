@@ -111,6 +111,20 @@ object SingBoxJson {
         return type in KNOWN_TYPES
     }
 
+    private val AWG_KEYS = setOf(
+        "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
+        "h1", "h2", "h3", "h4", "i1", "i2", "i3", "i4", "i5",
+        "max_handshake_attempts", "random_trailers", "disable_cookies",
+    )
+
+    /** Bundled sing-box core: AWG fields live under "awg", not endpoint root. */
+    fun normalizeAwg(entry: JsonObject): JsonObject {
+        val moved = entry.filterKeys { it in AWG_KEYS }
+        if (moved.isEmpty()) return entry
+        val existing = entry["awg"] as? JsonObject ?: JsonObject(emptyMap())
+        return JsonObject(entry.filterKeys { it !in AWG_KEYS } + ("awg" to JsonObject(existing + moved)))
+    }
+
     fun retypeOpenVpn(text: String): String? {
         val root = parse(text) as? JsonObject ?: return null
         val endpoints = root["endpoints"] as? JsonArray ?: return null
@@ -120,7 +134,10 @@ object SingBoxJson {
                 val endpoint = element as? JsonObject
                 if (endpoint != null && endpoint.type() == "openvpn") {
                     changed = true
-                    add(JsonObject(endpoint + ("type" to JsonPrimitive(OPENVPN_TYPE))))
+                    add(normalizeAwg(JsonObject(endpoint + ("type" to JsonPrimitive(OPENVPN_TYPE)))))
+                } else if (endpoint != null && normalizeAwg(endpoint) != endpoint) {
+                    changed = true
+                    add(normalizeAwg(endpoint))
                 } else {
                     add(element)
                 }
@@ -182,7 +199,7 @@ object SingBoxJson {
                     chainOutbounds.forEach { add(if (it === entry) it.withTag(tag) else it) }
                 })
                 if (chainEndpoints.isNotEmpty()) put("endpoints", buildJsonArray {
-                    chainEndpoints.forEach { add(if (it === entry) it.withTag(tag) else it) }
+                    chainEndpoints.forEach { add(normalizeAwg(if (it === entry) it.withTag(tag) else it)) }
                 })
                 if (dnsServers != null) put("dns", buildJsonObject { put("servers", dnsServers) })
                 if (defaultResolver != null) put("route", buildJsonObject { put("default_domain_resolver", defaultResolver) })

@@ -84,7 +84,7 @@ private fun AboutHero() {
     val shape = RoundedCornerShape(34.dp) // Roya/Vc44 picked card
     Column(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(shape).background(c.raised).border(1.5.dp, Color(0xFF0A84FF), shape)
+            .clip(shape).background(c.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(horizontal = 22.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -103,7 +103,7 @@ private fun AboutHero() {
             Modifier.padding(top = 14.dp, bottom = 0.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Color(0x1A0A84FF))
-                .border(1.dp, Color(0x590A84FF), RoundedCornerShape(50))
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(50))
                 .padding(horizontal = 18.dp, vertical = 7.dp),
         ) {
             Text(

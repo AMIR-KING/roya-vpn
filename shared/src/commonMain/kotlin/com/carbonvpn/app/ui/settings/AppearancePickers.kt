@@ -82,12 +82,7 @@ private fun ProfileCard(
                 .size(width = 92.dp, height = 148.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .border(
-                    width = if (selected) 3.dp else 1.dp,
-                    color = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(16.dp),
-                )
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape = RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick)
                 .padding(8.dp),
         ) { preview() }
@@ -222,12 +217,7 @@ fun ConnectStyleRow(
                             .size(width = 88.dp, height = 66.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(
-                                width = if (isSelected) 3.dp else 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(14.dp),
-                            )
+                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape = RoundedCornerShape(14.dp))
                             .clickable { onSelect(style) },
                         contentAlignment = Alignment.Center,
                     ) { StyleGlyph(style) }
@@ -258,7 +248,7 @@ private fun StyleGlyph(style: ConnectButtonStyle) {
         ) { Text("C", color = on, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         ConnectButtonStyle.Ring -> Box(
             Modifier.size(38.dp).clip(CircleShape).background(accent)
-                .border(3.dp, on.copy(alpha = 0.5f), CircleShape),
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape),
         )
         ConnectButtonStyle.Bar -> Box(
             Modifier.size(width = 62.dp, height = 14.dp)

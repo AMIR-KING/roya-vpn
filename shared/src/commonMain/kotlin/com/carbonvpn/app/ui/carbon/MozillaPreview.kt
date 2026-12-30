@@ -99,7 +99,7 @@ private fun Sketch(page: Int, look: AiLook) {
         ) {
             val top = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
             Column(
-                Modifier.padding(top = 20.dp).width(232.dp).fillMaxSize().border(1.dp, look.line, top).clip(top)
+                Modifier.padding(top = 20.dp).width(232.dp).fillMaxSize().border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), top).clip(top)
                     .background(if (page == 3) Color(0xFF101014) else Paper).padding(horizontal = 18.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(9.dp),
@@ -121,7 +121,7 @@ private fun Sketch(page: Int, look: AiLook) {
                     }
                     2 -> {
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color.White).border(1.dp, Field, RoundedCornerShape(10.dp)).padding(9.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color.White).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(10.dp)).padding(9.dp),
                             horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.size(26.dp).clip(CircleShape).background(Press), contentAlignment = Alignment.Center) { Say("M", 12.sp, Color.White, FontWeight.Bold) }
@@ -163,7 +163,7 @@ private fun Modifier.ring(on: Boolean, look: AiLook): Modifier =
 
 @Composable
 private fun ColumnScope.Line(text: String, look: AiLook, ringed: Boolean = false) = Box(
-    Modifier.fillMaxWidth().ring(ringed, look).clip(RoundedCornerShape(7.dp)).background(Color.White).border(1.dp, Field, RoundedCornerShape(7.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+    Modifier.fillMaxWidth().ring(ringed, look).clip(RoundedCornerShape(7.dp)).background(Color.White).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(7.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
 ) { Say(text, 11.5.sp, Ink) }
 
 @Composable

@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,7 +91,7 @@ fun ProxyChainSheet(
                         placeholder = { Text(stringResource(Res.string.manual_remark)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                 
 
                 if (candidates.isEmpty()) {
@@ -115,10 +117,10 @@ fun ProxyChainSheet(
                             selected.forEachIndexed { i, id ->
                                 val p = byId[id] ?: return@forEachIndexed
                                 Surface(
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.fillMaxWidth(),
-                                ) {
+                                shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                                     Row(
                                         Modifier.fillMaxWidth().padding(start = 12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -140,9 +142,9 @@ fun ProxyChainSheet(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                        IconButton(onClick = { if (i > 0) selected.swap(i, i - 1) }) { Text("▲") }
-                                        IconButton(onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }) { Text("▼") }
-                                        IconButton(onClick = { selected.removeAt(i) }) { Text("✕") }
+                                        IconButton(onClick = { if (i > 0) selected.swap(i, i - 1) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("▲") }
+                                        IconButton(onClick = { if (i < selected.lastIndex) selected.swap(i, i + 1) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("▼") }
+                                        IconButton(onClick = { selected.removeAt(i) }, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) { Text("✕") }
                                     }
                                 }
                             }
@@ -223,7 +225,7 @@ fun ProxyChainSheet(
                     enabled = selected.size >= 2 && udpWarning == null,
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth().height(54.dp),
-                ) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
             }
         }
     }

@@ -472,7 +472,7 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
             .noirPress(interaction, 0.98f)
             .clip(shape)
             .background(c.raised)
-            .border(1.dp, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable(interaction, noirHighlight(), onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

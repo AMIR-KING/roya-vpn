@@ -2,6 +2,7 @@
 
 package com.carbonvpn.app.ui.settings
 
+import com.carbonvpn.app.ui.components.seated
 import com.carbonvpn.app.ui.components.seatedCard
 
 import androidx.compose.foundation.clickable
@@ -154,7 +155,7 @@ fun RoutingScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     unlocking?.let { rule ->
@@ -173,7 +174,7 @@ fun RoutingScreen(
                     Text(stringResource(Res.string.action_cancel))
                 }
             },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     fun requestDelete(rule: RulesetItem) {
@@ -263,7 +264,7 @@ fun RoutingScreen(
                         OutlinedButton(
                             onClick = { presetOpen = true },
                             modifier = Modifier.fillMaxWidth().height(56.dp),
-                        ) {
+                        elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
                             Text(stringResource(Res.string.routing_add_preset), maxLines = 1)
                         }
                         com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = presetOpen, onDismissRequest = { presetOpen = false }) {
@@ -287,7 +288,7 @@ fun RoutingScreen(
                     OutlinedButton(
                         onClick = { editing = RulesetItem(id = RulesetItem.newId()) },
                         modifier = Modifier.weight(1f).height(56.dp),
-                    ) {
+                    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
                         Icon(painterResource(Res.drawable.ic_add), contentDescription = null,
                             modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -409,13 +410,7 @@ private fun RuleRow(
         rule.networkType.forEach { add(networkTypeLabel(it)) }
     }.joinToString(", ").ifBlank { stringResource(Res.string.routing_rule_no_match) }
 
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
-        shadowElevation = 7.dp,
-        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Box(Modifier.fillMaxWidth().seated()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -457,20 +452,20 @@ private fun RuleRow(
                     maxLines = 2,
                 )
             }
-            IconButton(onClick = onMoveUp, enabled = !isFirst) {
+            IconButton(onClick = onMoveUp, enabled = !isFirst, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                 Icon(
                     painterResource(Res.drawable.ic_keyboard_arrow_down),
                     contentDescription = stringResource(Res.string.rule_move_up),
                     modifier = Modifier.graphicsLayer(rotationZ = 180f),
                 )
             }
-            IconButton(onClick = onMoveDown, enabled = !isLast) {
+            IconButton(onClick = onMoveDown, enabled = !isLast, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                 Icon(
                     painterResource(Res.drawable.ic_keyboard_arrow_down),
                     contentDescription = stringResource(Res.string.rule_move_down),
                 )
             }
-            IconButton(onClick = onDelete, enabled = !rule.locked) {
+            IconButton(onClick = onDelete, enabled = !rule.locked, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                 Icon(
                     painterResource(Res.drawable.ic_delete),
                     contentDescription = stringResource(Res.string.action_delete),
@@ -532,9 +527,9 @@ private fun GeoFilesBanner(geo: com.carbonvpn.app.data.assets.GeoAssets, setting
     if (present || !settings.usesGeoFiles()) return
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 stringResource(Res.string.routing_geo_missing_title),

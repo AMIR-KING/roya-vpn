@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -126,7 +128,7 @@ internal fun PixelDetailsPanel(
             }
             Spacer(Modifier.width(8.dp))
             RefreshAllButton(busy = busy, label = refreshLabel, onClick = onRefreshAll)
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes(), modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                 Icon(
                     painterResource(Res.drawable.ic_close),
                     contentDescription = stringResource(Res.string.action_close),
@@ -159,7 +161,7 @@ private fun RefreshAllButton(busy: Boolean, label: String, onClick: () -> Unit) 
     } else {
         0f
     }
-    FilledTonalIconButton(onClick = onClick, enabled = !busy, shapes = IconButtonDefaults.shapes()) {
+    FilledTonalIconButton(onClick = onClick, enabled = !busy, shapes = IconButtonDefaults.shapes(), colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
         Icon(
             painterResource(Res.drawable.ic_fill_sync),
             contentDescription = label,
@@ -274,7 +276,7 @@ private fun AddressTile(info: NetworkInfo, refreshLabel: String, onRefresh: () -
                 },
                 enabled = shown != null,
                 shapes = IconButtonDefaults.shapes(),
-            ) {
+            colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White)) {
                 Icon(
                     painterResource(Res.drawable.ic_fill_content_copy),
                     contentDescription = stringResource(Res.string.action_copy),

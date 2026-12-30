@@ -111,7 +111,7 @@ fun AiChatScreen(section: AiSection, onSetup: () -> Unit, vpnOn: () -> Boolean, 
             text = { Text(if (deletes) stringResource(Res.string.ai_confirm_delete_text, asked.server.orEmpty()) else stringResource(Res.string.ai_confirm_disconnect_text)) },
             confirmButton = { TextButton(onClick = { asked.reply(true) }) { Text(stringResource(if (deletes) Res.string.action_delete else Res.string.action_disconnect)) } },
             dismissButton = { TextButton(onClick = { asked.reply(false) }) { Text(stringResource(Res.string.action_cancel)) } },
-        )
+        containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
     }
 
     // The end stays in view while the answer grows, unless the person has scrolled up to read.
@@ -177,7 +177,7 @@ fun AiChatScreen(section: AiSection, onSetup: () -> Unit, vpnOn: () -> Boolean, 
 
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)
-                .clip(RoundedCornerShape(26.dp)).background(look.fill).border(1.dp, look.line, RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(26.dp)).background(look.fill).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(26.dp))
                 .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -246,7 +246,7 @@ private fun Waiting(text: String, look: AiLook) {
 @Composable
 private fun Failure(t: AiText, look: AiLook, turn: AiTurn, last: Boolean, vpnOn: Boolean, onSetup: () -> Unit, onRetry: () -> Unit) {
     val problem = turn.problem ?: AiProblem.Other
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, look.bad.copy(alpha = 0.5f), RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t.problem(problem, vpnOn), style = look.body, color = look.text)
         turn.error?.takeIf { it.isNotBlank() }?.let {
             SelectionContainer { Text(it.take(400), style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp, textDirection = TextDirection.Content), color = look.soft) }

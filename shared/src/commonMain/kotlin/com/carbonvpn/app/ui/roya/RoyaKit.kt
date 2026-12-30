@@ -526,7 +526,7 @@ fun RoyaFlag(
             .size(size)
             .clip(shape)
             .background(container)
-            .border(1.dp, content.copy(alpha = 0.12f), shape),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape),
         contentAlignment = Alignment.Center,
     ) {
         val data = bytes

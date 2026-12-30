@@ -152,7 +152,7 @@ fun GlassSheet(
                     .background(c.label3),
             )
         },
-    ) {
+    tonalElevation = 7.dp) {
         Column(
             Modifier
                 .fillMaxWidth()

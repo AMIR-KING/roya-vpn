@@ -5,6 +5,8 @@
 
 package com.carbonvpn.app.ui.servers
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -252,7 +254,7 @@ fun AutoSelectCard(
                     modifier = Modifier.size(20.dp),
                 )
             }
-            IconButton(onClick = onDetails) {
+            IconButton(onClick = onDetails, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                 Icon(
                     painterResource(Res.drawable.ic_info),
                     contentDescription = stringResource(Res.string.auto_details),
@@ -279,7 +281,7 @@ fun AutoSelectSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Expanded, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-    ) {
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -321,9 +323,9 @@ fun AutoSelectSheet(
                 if (selectedName != null) {
                     Surface(
                         shape = MaterialTheme.shapes.largeIncreased,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
+                    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                         Column(Modifier.padding(16.dp)) {
                             Text(
                                 stringResource(Res.string.auto_now_on),
@@ -347,7 +349,7 @@ fun AutoSelectSheet(
                             }
                             if (!status.pinned.isNullOrBlank() && AutoSelect.supportsPinning) {
                                 Spacer(Modifier.height(10.dp))
-                                FilledTonalButton(onClick = { AutoSelect.pin(""); Unit }) {
+                                FilledTonalButton(onClick = { AutoSelect.pin(""); Unit }, elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                                     Text(stringResource(Res.string.auto_unpin))
                                 }
                             }
@@ -396,9 +398,9 @@ fun AutoSelectSheet(
 
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
+            shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         stringResource(Res.string.auto_how_title),
@@ -462,7 +464,7 @@ private fun LiveMemberRow(
         color = if (selected) MaterialTheme.colorScheme.secondaryContainer
         else MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().scale(emphasis),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -491,7 +493,7 @@ private fun LiveMemberRow(
                     }
                 }
                 if (onPin != null && !pinned) {
-                    IconButton(onClick = onPin) {
+                    IconButton(onClick = onPin, modifier = androidx.compose.ui.Modifier.seated(androidx.compose.foundation.shape.CircleShape)) {
                         Icon(
                             painterResource(Res.drawable.ic_push_pin),
                             contentDescription = stringResource(Res.string.auto_pin),
@@ -521,9 +523,9 @@ private fun LiveMemberRow(
 private fun StoredMemberRow(p: VpnProfile) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -565,7 +567,7 @@ private fun HealthChip(h: AutoSelect.Health) {
 
 @Composable
 private fun Chip(label: String, color: Color) {
-    Surface(shape = RoundedCornerShape(50), color = color) {
+    Surface(shape = RoundedCornerShape(50), color = color, shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,

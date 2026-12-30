@@ -67,10 +67,10 @@ private fun CodeBadge(
     shape: androidx.compose.ui.graphics.Shape,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         shape = shape,
         modifier = modifier.size(width = size * 1.4f, height = size),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = text,

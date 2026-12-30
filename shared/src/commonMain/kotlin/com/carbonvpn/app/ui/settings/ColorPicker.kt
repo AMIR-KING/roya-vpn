@@ -115,7 +115,7 @@ fun ColorPickerDialog(
                             .size(44.dp)
                             .clip(CircleShape)
                             .background(color)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape),
                     )
                     Spacer(Modifier.width(12.dp))
                     OutlinedTextField(
@@ -131,11 +131,11 @@ fun ColorPickerDialog(
                         placeholder = { Text(stringResource(Res.string.personalize_hex)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         modifier = Modifier.weight(1f),
-                    )
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, unfocusedContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, disabledContainerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)))
                 }
             }
         },
-    )
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
 }
 
 @Composable
@@ -158,12 +158,7 @@ fun PersonalizeColorRow(
                     .size(34.dp)
                     .clip(CircleShape)
                     .background(current)
-                    .border(
-                        width = if (stored == null) 1.dp else 2.dp,
-                        color = if (stored == null) MaterialTheme.colorScheme.outlineVariant
-                        else MaterialTheme.colorScheme.onSurface,
-                        shape = CircleShape,
-                    ),
+                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape = CircleShape),
             )
         },
         onClick = { open = true },
@@ -193,7 +188,7 @@ fun TrafficTilePreview(
         color = surface,
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -222,7 +217,7 @@ fun ServerCardPreview(container: Color, active: Boolean) {
         contentColor = onContainer,
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -247,10 +242,10 @@ fun ServerCardPreview(container: Color, active: Boolean) {
 @Composable
 fun TapHintPreview(hint: Color) {
     Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(
                 stringResource(Res.string.home_select_config),
@@ -274,7 +269,7 @@ fun ConnectButtonPreview(container: Color) {
         contentColor = onContainer,
         shape = RoundedCornerShape(26.dp),
         modifier = Modifier.fillMaxWidth().height(52.dp),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.action_connect), style = MaterialTheme.typography.titleMedium, color = onContainer)
         }

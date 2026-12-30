@@ -137,8 +137,8 @@ private fun RingConnect(
             modifier = Modifier
                 .size(if (compact) 104.dp else 132.dp)
                 .scale(scale)
-                .border(ring, content.copy(alpha = 0.35f), CircleShape),
-        ) {
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape),
+        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Box(contentAlignment = Alignment.Center) {
                 if (state.isTransitioning) {
                     ContainedLoadingIndicator(Modifier.size(if (compact) 32.dp else 38.dp))
@@ -173,7 +173,7 @@ private fun BarConnect(
         color = container,
         contentColor = content,
         modifier = modifier.fillMaxWidth().height(if (compact) 48.dp else 54.dp),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -223,7 +223,7 @@ private fun IconConnect(
             contentColor = content,
             interactionSource = interaction,
             modifier = Modifier.size(if (compact) 64.dp else 76.dp),
-        ) {
+        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
             Box(contentAlignment = Alignment.Center) {
                 if (state.isTransitioning) {
                     ContainedLoadingIndicator(Modifier.size(26.dp))
@@ -259,7 +259,7 @@ private fun SwitchConnect(
         color = container,
         contentColor = content,
         modifier = modifier.fillMaxWidth().height(if (compact) 56.dp else 68.dp),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(Modifier.fillMaxWidth().padding(if (compact) 6.dp else 8.dp), contentAlignment = Alignment.CenterStart) {
             Box(
                 Modifier.fillMaxWidth(),

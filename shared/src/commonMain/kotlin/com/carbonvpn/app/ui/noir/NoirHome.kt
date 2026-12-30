@@ -663,7 +663,7 @@ private fun HeroChip(onClick: (() -> Unit)? = null, clickLabel: String? = null, 
             .height(28.dp)
             .clip(NoirShapes.pill)
             .background(if (Noir.colors.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.78f))
-            .border(noirHair, if (Noir.colors.dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.07f), NoirShapes.pill)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -877,7 +877,7 @@ private fun ProxyChip(address: String, modifier: Modifier) {
         modifier
             .clip(NoirShapes.pill)
             .background(c.raised)
-            .border(noirHair, c.line, NoirShapes.pill)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(Res.string.tray_copy_proxy),
@@ -909,7 +909,7 @@ private fun LockedNote(note: String) {
             .fillMaxWidth()
             .clip(NoirShapes.small())
             .background(c.raised)
-            .border(noirHair, c.line, NoirShapes.small()),
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.small()),
     ) {
         NoteText(
             text = note,
@@ -1096,7 +1096,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
             .noirPress(interaction, 0.98f)
             .clip(shape)
             .background(c.raised)
-            .border(noirHair, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1152,7 +1152,7 @@ private fun BrowseRow(onClick: () -> Unit) {
             .height(54.dp)
             .noirPress(interaction, 0.98f)
             .clip(shape)
-                        .border(noirHair, c.line, shape)
+                        .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1443,7 +1443,7 @@ private fun PassCard(
                 .noirTilt(6f)
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(top, bottom)))
-                .border(noirHair, c.line2, shape)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
                 .drawWithContent {
                     drawContent()
                     val p = sheen.value

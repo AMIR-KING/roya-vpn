@@ -132,7 +132,7 @@ fun GlassServerRow(
                     .size(22.dp)
                     .clip(CircleShape)
                     .background(if (selected) c.tint else Color.Transparent)
-                    .then(if (selected) Modifier else Modifier.border(1.5.dp, c.label3, CircleShape)),
+                    .then(if (selected) Modifier else Modifier.border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), CircleShape)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (selected) Icon(GlassIcons.CheckBold, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))

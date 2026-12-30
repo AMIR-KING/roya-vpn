@@ -1028,11 +1028,7 @@ private fun UiPage(
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                                 modifier = Modifier.size(52.dp).padding(1.dp)
                                     .clip(com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
-                                    .border(
-                                        if (selected) 3.dp else 1.dp,
-                                        if (selected) androidx.compose.ui.graphics.Color(0xFF0A84FF) else androidx.compose.ui.graphics.Color(0xFF888888),
-                                        com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp),
-                                    )
+                                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
                                     .clickable {
                                         val pick = id
                                         if (platform.setAppIcon(pick)) {

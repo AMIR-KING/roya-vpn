@@ -88,7 +88,7 @@ fun TransitionPicker(
                     contentColor = if (chosen) MaterialTheme.colorScheme.onPrimary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.selectable(selected = chosen, onClick = { onSelect(style) }),
-                ) {
+                shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                     Text(
                         transitionName(style),
                         style = MaterialTheme.typography.labelLarge,
@@ -115,9 +115,9 @@ private fun TransitionPreview(style: ScreenTransition, reduceMotion: Boolean) {
     val sign = layoutSign()
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier.fillMaxWidth().height(132.dp),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Box(Modifier.padding(10.dp)) {
             AnimatedContent(
                 targetState = step,
@@ -147,7 +147,7 @@ private fun ToyScreen(index: Int, modifier: Modifier) {
         shape = RoundedCornerShape(16.dp),
         color = scheme.surfaceContainerHighest,
         modifier = modifier.fillMaxSize(),
-    ) {
+    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(22.dp).clip(CircleShape).background(accent))

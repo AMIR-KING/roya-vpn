@@ -1067,7 +1067,7 @@ private fun ScanStatus(state: ScanState) {
         else -> MaterialTheme.colorScheme.error
     }
     val surface = when {
-        noir -> Modifier.clip(shape).background(n.raised).border(1.dp, n.line, shape)
+        noir -> Modifier.clip(shape).background(n.raised).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
         glass -> Modifier.glassCell(Glass.colors, shape)
         else -> Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
     }
@@ -1169,7 +1169,7 @@ private fun ApplyButton(onClick: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 10.dp)
                 .fillMaxWidth()
                 .height(54.dp)
-                .shadow(12.dp, shape, clip = false, ambientColor = fill.copy(alpha = 0.5f), spotColor = fill.copy(alpha = 0.5f))
+                .shadow(7.dp, shape)
                 .clip(shape)
                 .background(fill)
                 .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.24f), 0.52f to Color.Transparent))
@@ -1187,7 +1187,7 @@ private fun ApplyButton(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().heightIn(min = 56.dp),
         shape = RoundedCornerShape(28.dp),
-    ) {
+    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
         Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
     }
 }
@@ -1216,7 +1216,7 @@ private fun ScanButton(running: Boolean, busy: Boolean, onStart: () -> Unit, onS
                 .padding(horizontal = 16.dp, vertical = 10.dp)
                 .fillMaxWidth()
                 .height(54.dp)
-                .shadow(12.dp, shape, clip = false, ambientColor = fill.copy(alpha = 0.5f), spotColor = fill.copy(alpha = 0.5f))
+                .shadow(7.dp, shape)
                 .clip(shape)
                 .background(fill)
                 .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.24f), 0.52f to Color.Transparent))
@@ -1242,7 +1242,7 @@ private fun ScanButton(running: Boolean, busy: Boolean, onStart: () -> Unit, onS
         } else {
             ButtonDefaults.buttonColors()
         },
-    ) {
+    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
         Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
     }
 }
@@ -1376,5 +1376,5 @@ private fun UseInConfigDialog(profiles: List<VpnProfile>, onDismiss: () -> Unit,
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.action_cancel)) } },
-    )
+    containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White, tonalElevation = 7.dp)
 }

@@ -425,7 +425,7 @@ private fun TourCaption(
     val words = remember { Animatable(1f) }
     LaunchedEffect(step.target) { if (!still) { words.snapTo(0f); words.animateTo(1f, tween(240)) } }
     Column(
-        modifier.fillMaxWidth().clip(shape).background(fill.copy(alpha = 1f)).border(1.dp, look.line, shape).padding(18.dp),
+        modifier.fillMaxWidth().clip(shape).background(fill.copy(alpha = 1f)).border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape).padding(18.dp),
     ) {
         Column(Modifier.graphicsLayer { alpha = words.value; translationY = (1f - words.value) * 8f * density }) {
             // No numbers: a design without one of the parts passes over it, and the bar below tells enough.

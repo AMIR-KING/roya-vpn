@@ -71,7 +71,7 @@ internal fun NoirToolsVaultEmpty(title: String, body: String) {
                 .size(64.dp)
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(1.dp, c.line2, NoirShapes.pill),
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill),
             contentAlignment = Alignment.Center,
         ) {
             Icon(GlassIcons.LockShield, contentDescription = null, tint = c.accent, modifier = Modifier.size(28.dp))
@@ -95,7 +95,7 @@ internal fun NoirToolsAboutHero(name: String, version: String, builtOn: String) 
             .clip(shape)
             .background(c.raised)
             .then(if (p.glow) Modifier.noirGlow(listOf(c.accent), p.glowStrength * 0.8f) else Modifier)
-            .border(1.dp, c.line, shape)
+            .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
             .padding(horizontal = 22.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
