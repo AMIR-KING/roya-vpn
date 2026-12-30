@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.map
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource

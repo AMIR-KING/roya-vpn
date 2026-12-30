@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

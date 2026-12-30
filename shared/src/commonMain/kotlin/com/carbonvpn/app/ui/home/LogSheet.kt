@@ -2,6 +2,8 @@
 
 package com.carbonvpn.app.ui.home
 
+import com.carbonvpn.app.ui.components.seated
+
 import com.carbonvpn.app.ui.components.SeatedIconButton
 
 import androidx.compose.foundation.background
