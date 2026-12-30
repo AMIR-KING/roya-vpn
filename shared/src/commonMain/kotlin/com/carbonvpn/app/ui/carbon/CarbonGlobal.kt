@@ -1,5 +1,7 @@
 package com.carbonvpn.app.ui.carbon
 
+import com.carbonvpn.app.ui.components.seated
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -402,7 +404,7 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .com.carbonvpn.app.ui.components.seated(
+            .seated(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp),
             )
             .clickable { CarbonGlobal.openPage() }
