@@ -1,7 +1,7 @@
 import java.io.FileInputStream
-import ZipEntry
-import ZipFile
-import ZipOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.variant.FilterConfiguration
