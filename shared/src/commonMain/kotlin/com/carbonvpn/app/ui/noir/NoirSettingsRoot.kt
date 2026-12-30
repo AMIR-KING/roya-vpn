@@ -306,14 +306,6 @@ internal fun NoirSettingsRoot(
                 )
                 add(
                     NoirSettingsEntry(
-                        stringResource(Res.string.dnsscan_title),
-                        null,
-                        SettingsArts.Scanner,
-                        listOf(stringResource(Res.string.dnsscan_subtitle), "DNS", "resolver"),
-                    ) { onOpen(SettingsPage.DnsScanner) },
-                )
-                add(
-                    NoirSettingsEntry(
                         com.carbonvpn.app.ui.carbon.CarbonShareText.current().title,
                         null,
                         SettingsArts.Share,
