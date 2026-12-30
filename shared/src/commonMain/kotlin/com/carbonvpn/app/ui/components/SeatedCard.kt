@@ -209,6 +209,8 @@ fun SeatedIconButton(
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     iconModifier: Modifier = Modifier,
+    fill: Color = Color(0xFF0A84FF),
+    iconTint: Color = Color.White,
 ) {
     SeatedIconButton(
         painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(icon),
@@ -220,6 +222,8 @@ fun SeatedIconButton(
         enabled = enabled,
         onLongClick = onLongClick,
         iconModifier = iconModifier,
+        fill = fill,
+        iconTint = iconTint,
     )
 }
 
