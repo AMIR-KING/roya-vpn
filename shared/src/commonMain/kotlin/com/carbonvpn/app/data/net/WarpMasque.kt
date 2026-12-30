@@ -137,6 +137,19 @@ object WarpMasque {
         return Base64.encode(pkcs8)
     }
 
+    /** True only for a real ECDSA P-256 private key (PKCS8 or SEC1 DER).
+     *  A 32-byte WireGuard key is NOT one and can never be converted. */
+    @OptIn(ExperimentalEncodingApi::class)
+    fun isValidEcPrivateKey(raw: String): Boolean {
+        val body = pemBody(raw)
+        val der = runCatching { Base64.decode(body) }.getOrNull() ?: return false
+        if (der.size < 40 || der[0] != 0x30.toByte()) return false
+        val sec1 = der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x01.toByte()
+        val pkcs8 = der[2] == 0x02.toByte() && der[3] == 0x01.toByte() && der[4] == 0x00.toByte() &&
+            der.toList().windowed(8).any { it == listOf<Byte>(0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07) }
+        return sec1 || pkcs8
+    }
+
     fun pemBody(pem: String): String =
         pem.lineSequence()
             .map { it.trim() }

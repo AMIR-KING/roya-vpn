@@ -115,14 +115,17 @@ object SingBoxJson {
         "jc", "jmin", "jmax", "s1", "s2", "s3", "s4",
         "h1", "h2", "h3", "h4", "i1", "i2", "i3", "i4", "i5",
         "max_handshake_attempts", "random_trailers", "disable_cookies",
+        "header_protection_key", "content_padding_addition",
+        "rekey_after_time", "rekey_timeout", "reject_after_time",
+        "keepalive_timeout",
     )
 
-    /** Bundled sing-box core: AWG fields live under "awg", not endpoint root. */
+    /** Bundled core: AWG fields live at the endpoint root; unwrap any
+     *  legacy nested "awg" object, keeping every field. */
     fun normalizeAwg(entry: JsonObject): JsonObject {
-        val moved = entry.filterKeys { it in AWG_KEYS }
-        if (moved.isEmpty()) return entry
-        val existing = entry["awg"] as? JsonObject ?: JsonObject(emptyMap())
-        return JsonObject(entry.filterKeys { it !in AWG_KEYS } + ("awg" to JsonObject(existing + moved)))
+        val nested = entry["awg"] as? JsonObject ?: return entry
+        val lifted = nested.filterKeys { it in AWG_KEYS && it !in entry }
+        return JsonObject(entry.filterKeys { it != "awg" } + lifted)
     }
 
     fun retypeOpenVpn(text: String): String? {

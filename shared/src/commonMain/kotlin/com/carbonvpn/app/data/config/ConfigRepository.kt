@@ -160,12 +160,61 @@ class ConfigRepository(private val store: KeyValueStore) {
                 .onSuccess { putExtra(com.carbonvpn.app.domain.config.RoyaServerFree.SEED_KEY_3, "1") }
             if (keepActive != null && profile(keepActive) != null) setActive(keepActive)
         }
+        repairBrokenMasqueProfiles()
         if (_activeId.value == null || profile(_activeId.value!!) == null) {
             val prefix = com.carbonvpn.app.domain.config.CarbonBuiltIns.ID_PREFIX
             // A Lantern country that is gone (Lantern offered no GB/US/CA/SG for Iran) stays on
             // Lantern with its own pick rather than jumping to another engine.
             val fallback = if (com.carbonvpn.app.domain.config.CarbonBuiltIns.hasLantern && _activeId.value?.startsWith(prefix + "lantern-") == true) "lantern" else "foxy"
             setActive(prefix + fallback)
+        }
+    }
+
+    /** MASQUE profiles saved with a WireGuard (non-EC) key can never
+     *  connect: register a fresh P-256 MASQUE account once and rebuild
+     *  each broken profile on it, keeping name, id and H2/H3 choice. */
+    private fun repairBrokenMasqueProfiles() {
+        val broken = _profiles.value.filter { profile ->
+            val link = profile.linkServer
+            val rawKey = Regex("\"privateKey\"\\s*:\\s*\"([^\"]+)\"")
+                .find(profile.rawPayload().orEmpty())?.groupValues?.get(1)
+            (link?.protocol == Protocol.MASQUE && link.secretKey.isNotBlank() &&
+                !WarpMasque.isValidEcPrivateKey(link.secretKey)) ||
+                (rawKey != null && profile.rawPayload().orEmpty().contains("masqueSettings") &&
+                    !WarpMasque.isValidEcPrivateKey(rawKey))
+        }
+        if (broken.isEmpty()) return
+        LogBus.append("I/roya MASQUE: ${broken.size} profile(s) with a non-EC key, re-registering P-256")
+        writer.launch {
+            runCatching { WarpMasque.register() }
+                .onSuccess { fresh ->
+                    _profiles.value = _profiles.value.map { profile ->
+                        if (profile !in broken) profile else {
+                            val alpn = profile.linkServer?.tls?.alpn
+                                ?: if (profile.rawPayload().orEmpty().contains("\"h3\"")) "h3" else "h2"
+                            val rebuilt = fresh.copy(
+                                remark = profile.name,
+                                tls = fresh.tls.copy(
+                                    alpn = alpn,
+                                    fingerprint = if (alpn == "h2") "chrome" else null,
+                                ),
+                            )
+                            VpnProfile.fromLink(
+                                ShareLink.build(rebuilt), profile.id, profile.addedAt,
+                                subscriptionId = profile.subscriptionId,
+                            ).copy(
+                                name = profile.name,
+                                lastPingMs = profile.lastPingMs,
+                                countryCode = profile.countryCode,
+                            )
+                        }
+                    }
+                    persistProfiles()
+                    LogBus.append("I/roya MASQUE: broken profile(s) rebuilt on a fresh P-256 registration")
+                }
+                .onFailure {
+                    LogBus.append("E/roya MASQUE re-registration failed: ${it.message}")
+                }
         }
     }
 

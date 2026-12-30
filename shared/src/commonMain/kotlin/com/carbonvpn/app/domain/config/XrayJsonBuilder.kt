@@ -1437,8 +1437,32 @@ object XrayJsonBuilder {
 
         if (network != null && network in REMOVED_NETWORKS) throw UnsupportedTransportException(network)
         ss.forEach { (k, v) ->
-            if (k == "tlsSettings" && v is JsonObject) put("tlsSettings", sanitizeTlsSettings(v))
-            else put(k, v)
+            when {
+                k == "tlsSettings" && v is JsonObject -> put("tlsSettings", sanitizeTlsSettings(v))
+                k == "masqueSettings" && v is JsonObject -> put("masqueSettings", sanitizeMasqueSettings(v))
+                else -> put(k, v)
+            }
+        }
+    }
+
+    /** Raw MASQUE exports: warp privateKey to PKCS8 (SEC1 wrapped, PEM
+     *  stripped) so Xray accepts it; a WireGuard key stays untouched and
+     *  is rebuilt by re-registration in ConfigRepository. */
+    private fun sanitizeMasqueSettings(ms: JsonObject): JsonObject = buildJsonObject {
+        ms.forEach { (k, v) ->
+            if (k == "warp" && v is JsonObject) {
+                putJsonObject("warp") {
+                    v.forEach { (wk, wv) ->
+                        if (wk == "privateKey" && wv is JsonPrimitive && wv.isString) {
+                            put(wk, warpPrivateKey(wv.content))
+                        } else if (wk == "publicKey" && wv is JsonPrimitive && wv.isString) {
+                            put(wk, wv.content.lineSequence().map { it.trim() }
+                                .filterNot { it.startsWith("-----") }.joinToString("")
+                                .filterNot { it.isWhitespace() })
+                        } else put(wk, wv)
+                    }
+                }
+            } else put(k, v)
         }
     }
 
@@ -1839,9 +1863,10 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         fun len(n: Int): ByteArray = if (n < 128) byteArrayOf(n.toByte())
             else byteArrayOf(0x81.toByte(), n.toByte())
         fun tlv(tag: Int, content: ByteArray) = byteArrayOf(tag.toByte()) + len(content.size) + content
+        // A raw 32-byte value is a WireGuard key, not an EC key: wrapping
+        // it produced an invalid/unregistered MASQUE key. Leave it; the
+        // profile is rebuilt with a fresh P-256 registration.
         val sec1 = when {
-            der.size == 32 -> tlv(0x30, byteArrayOf(0x02, 0x01, 0x01) + tlv(0x04, der) +
-                byteArrayOf(0xA0.toByte(), 0x0A, 0x06, 0x08, 0x2A, 0x86.toByte(), 0x48, 0xCE.toByte(), 0x3D, 0x03, 0x01, 0x07))
             der.size > 8 && der[0] == 0x30.toByte() && der[2] == 0x02.toByte() && der[4] == 0x01.toByte() -> der
             else -> return body
         }
