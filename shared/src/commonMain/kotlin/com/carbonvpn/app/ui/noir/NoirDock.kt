@@ -179,7 +179,7 @@ private fun Modifier.noirDockSurface(
 private fun DockScrim(visible: Boolean, modifier: Modifier) {
     val look = LocalNoirLook.current
     val ground = look.colors.ground
-    val shown = animateFloatAsState(if (visible) 1f else 0f, look.motion.tween(220), label = "noir-dock-scrim")
+    val shown = animateFloatAsState(if (visible) 1f else 0f, look.motion.tween(320), label = "noir-dock-scrim")
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(
         modifier
@@ -496,7 +496,7 @@ private fun DockItem(
     val c = look.colors
     val tint by animateColorAsState(
         if (selected && !false) c.onChalk else if (selected) c.text else c.text2,
-        look.motion.tween(220),
+        look.motion.tween(260),
         label = "noir-dock-tint",
     )
     val label = stringResource(dest.labelRes)
