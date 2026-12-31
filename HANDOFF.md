@@ -86,3 +86,6 @@ vc104 delivered 2026-12-31: GitHub release v2.5.13.74-vc104 + Drive id 17sLsV7Z3
 - کد هست ولی تست/اتصال ندارد: official Proton `vpn-core-internal:6.0.2-1.0.64`, NoLocalAgent persistent certificate, Stealth TCP443 only, ProTUN-owned TUN, Roya DNS/IPv6/per-app mapping, connected only after Connected + receivedBytes>0. Native APK library is `libandroidvpnrust.so` containing libpvpnclient/ProTUN. Phone proof owed. Mihomo vc104 preserved; Windscribe deleted.
 - vc105 UI/Settings exact pick implemented in app appearance (square cards, wrapped chips, sublink capsule/2-col, top48, clean server card/details, Settings quick cards + all sections collapsed/search/values no truncation); minSdk25 required by official Proton core. Phone visual proof owed.
 vc105 delivered 2026-12-31: GitHub v2.5.13.75-vc105 + Drive id 1KcQ_-mNoQKLF8VoDkXLA6OqQH1kjT0qR same APK 233,939,275 bytes SHA-256 ce40b9a8...; Proton Stealth/UI/Settings/Home/engine/card-animation کد هست ولی تست/اتصال ندارد, phone proof owed.
+
+## vc106 Country Sunrise (2026-12-31)
+- کد هست ولی تست/اتصال ندارد: country sunrise system in NoirHeroScenes/NoirTunnel/NoirHome, 10 landmark countries + generic fallback, real server-city sky hour, country letters + small city. Preserve function/speed/dock/animations. Phone proof owed.

@@ -301,7 +301,7 @@ internal fun NoirHome(
         ConnectionState.Connected -> when {
             !showInfo -> NoirBoardText.ONLINE
             info.countryCode == null && (info.loading || info.placeLoading) -> NoirBoardText.LOCATING
-            else -> NoirBoardText.exit(info.city, info.countryCode, info.country)
+            else -> NoirBoardText.exit(null, info.countryCode, info.country)
         }
         ConnectionState.Connecting, ConnectionState.Reconnecting -> NoirBoardText.CONNECTING
         else -> NoirBoardText.OFFLINE
@@ -376,6 +376,7 @@ internal fun NoirHome(
                         connecting = connecting,
                         glowColors = glowColors,
                         exitCode = exitCode,
+                        exitCity = if (showInfo) info.city else null,
                         originCode = (originCode?.takeIf { it.isNotBlank() }
                             ?: info.countryCode?.takeIf { !live && !connecting && !info.underVpn && !info.loading }
                             ?: homeCountry)?.uppercase()?.takeUnless { it == "IR" },
@@ -444,6 +445,10 @@ internal fun NoirHome(
                             flagActive = live || connecting,
                             modifier = Modifier.rise(2),
                         )
+                        if (live && showInfo && !info.city.isNullOrBlank()) {
+                            Text(info.city!!.uppercase(), color = c.text2, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Spacer(Modifier.height(4.dp))
+                        }
                         Spacer(Modifier.height(8.dp))
                     }
                     ServerLine(
@@ -487,6 +492,10 @@ internal fun NoirHome(
                                         flagActive = live || connecting,
                                         modifier = Modifier.rise(order),
                                     )
+                                    if (live && showInfo && !info.city.isNullOrBlank()) {
+                                        Text(info.city!!.uppercase(), color = c.text2, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                        Spacer(Modifier.height(4.dp))
+                                    }
                                 }
                                 NoirBlock.Speed -> {
                                     Spacer(Modifier.height(if (!c.dark) 14.dp else 20.dp))
