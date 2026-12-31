@@ -531,6 +531,7 @@ fun MainScaffold(
                     autoSortAfterTest = settings.autoSortAfterTest,
                     personalization = settings.toPersonalization(),
                     reduceMotion = settings.reduceMotion,
+                    screenTransition = settings.screenTransition,
                     onServerActivated = {
                         if (settings.homeAfterSelect) current = TopDestination.Home
 
