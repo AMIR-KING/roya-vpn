@@ -75,6 +75,7 @@ object CarbonLink {
         is ProfileSource.SingBox,
         is ProfileSource.SingBoxConfig,
         is ProfileSource.MihomoConfig,
+        is ProfileSource.ProtonStealth,
         -> false
     }
 }
