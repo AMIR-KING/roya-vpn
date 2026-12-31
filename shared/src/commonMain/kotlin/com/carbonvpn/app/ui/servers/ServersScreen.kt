@@ -1234,12 +1234,16 @@ fun ServersScreen(
                 com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                            .seatedCard().padding(horizontal = 8.dp, vertical = 6.dp),
+                            .seatedCard().padding(horizontal = 8.dp, vertical = 6.dp)
+                            // vc102: 34-country panel must scroll itself;
+                            // parent column does not scroll.
+                            .heightIn(max = 340.dp)
+                            .verticalScroll(rememberScrollState()),
                     ) {
                         if (filterPanel == "country") {
                             countries.forEachIndexed { index, code ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    text = code + " · " + countryName(code), icon = null, glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Globe,
+                                    text = code + " · " + countryName(code), icon = null, glassIcon = null, flagCode = code,
                                     checked = filterCountry == code, divider = index < countries.lastIndex,
                                     onClick = {
                                         filterCountry = code; groupIndex = 0

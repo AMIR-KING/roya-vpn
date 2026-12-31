@@ -47,6 +47,10 @@ import kotlinx.coroutines.sync.withLock
  */
 object Proton {
     private const val API = "https://vpn-api.proton.me"
+    // Legacy official Proton API host; same paths, valid certificate.
+    // Used only when transport to the primary host fails (SNI/TLS
+    // filtering), never to weaken verification.
+    private const val API_ALT = "https://api.protonvpn.ch"
     private const val APP_VERSION = "AndroidVPN_5.22.38.0"
     private const val UA = "ProtonVPN/5.22.38.0 (Android)"
 
@@ -131,7 +135,7 @@ object Proton {
         var last: Throwable? = null
         // Through the connected tunnel only; never a silent direct
         // bypass (see ApiNet).
-        for (socksPort in ApiNet.routes("Proton")) {
+        for (apiBase in listOf(API, API_ALT)) for (socksPort in ApiNet.routes("Proton")) {
             LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true))
             try {
                 val headers = buildMap {
@@ -148,7 +152,7 @@ object Proton {
                         }
                     }
                 }
-                val resp = httpJson(method, API + path, headers, body?.toString(), 15_000, 30_000, socksPort = socksPort)
+                val resp = httpJson(method, apiBase + path, headers, body?.toString(), 15_000, 30_000, socksPort = socksPort)
                 val obj = runCatching { json.parseToJsonElement(resp.body.trim()).jsonObject }.getOrNull()
                     ?: throw ApiException("Proton sent a non-JSON reply (HTTP ${resp.code})")
                 val code = obj["Code"]?.jsonPrimitive?.intOrNull ?: resp.code
@@ -288,7 +292,6 @@ object Proton {
                 "POST", "/core/v4/auth/info",
                 buildJsonObject { put("Username", username.trim()) },
                 effectiveAnon,
-                uidOnly = true,
             )
         } catch (e: ApiException) {
             if (effectiveAnon == null || (e.httpCode != 401 && e.protonCode != 401)) throw e
@@ -315,7 +318,6 @@ object Proton {
                 put("SRPSession", info["SRPSession"]?.jsonPrimitive?.contentOrNull.orEmpty())
             },
             effectiveAnon,
-            uidOnly = true,
         )
         val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
         if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {

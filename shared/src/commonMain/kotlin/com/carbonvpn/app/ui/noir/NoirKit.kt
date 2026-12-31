@@ -1023,6 +1023,7 @@ fun NoirMenuItem(
     destructive: Boolean = false,
     checked: Boolean = false,
     divider: Boolean = true,
+    flagCode: String? = null,
 ) {
     val c = Noir.colors
     val tone = if (destructive) c.bad else c.text
@@ -1055,7 +1056,9 @@ fun NoirMenuItem(
     ) {
         // Vc60: no empty icon circle. The tinted circle exists only
         // when this option has a real icon; otherwise text gets the width.
-        if (icon != null) {
+        if (flagCode != null) {
+            com.carbonvpn.app.ui.components.FlagBadge(flagCode, size = 22.dp)
+        } else if (icon != null) {
             Box(
                 Modifier.size(32.dp).background(
                     if (destructive) Color(0xFFFDECEA) else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),

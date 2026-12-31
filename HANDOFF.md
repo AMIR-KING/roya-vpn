@@ -64,3 +64,6 @@ The successful Mozilla/Foxhole engine is the reference UI/UX standard for Roya V
 6. Simple tunnel settings with safe defaults.
 
 This pattern is the reference for simplifying the Windscribe and Proton engines in future versions, wherever each provider's official flow allows it. Recording this standard does not mark any untested capability as confirmed and does not change any engine's current status; each still needs completion or real phone testing as recorded in PROJECT_STATUS.md.
+
+## vc102 (2026-12-31)
+Proton anon-session UID+token together (401 root fix) + api.protonvpn.ch transport fallback; URnetwork client re-registration on "Client does not exist" preserving account/quota; country filter panel scrolls + real flag per row. All کد هست ولی تست/اتصال ندارد until Amir phone-tests. ProTUN/Mihomo/Windscribe not in APK.

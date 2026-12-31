@@ -60,9 +60,10 @@ fun CarbonMenuItem(
     destructive: Boolean = false,
     checked: Boolean = false,
     divider: Boolean = true,
+    flagCode: String? = null,
 ) {
     if (com.carbonvpn.app.ui.noir.Noir.active) {
-        com.carbonvpn.app.ui.noir.NoirMenuItem(text, glassIcon, onClick, enabled, destructive, checked, divider)
+        com.carbonvpn.app.ui.noir.NoirMenuItem(text, glassIcon, onClick, enabled, destructive, checked, divider, flagCode)
         return
     }
     if (Glass.active) {
@@ -79,7 +80,9 @@ fun CarbonMenuItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (glassIcon != null) {
+            if (flagCode != null) {
+                com.carbonvpn.app.ui.components.FlagBadge(flagCode, size = 20.dp)
+            } else if (glassIcon != null) {
                 Icon(glassIcon, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
             }
             Text(text, style = GlassType.body(), color = color, modifier = Modifier.weight(1f), overflow = TextOverflow.Visible)
@@ -98,7 +101,8 @@ fun CarbonMenuItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp),
         ) {
-            if (glassIcon != null) Icon(glassIcon, null, tint = color, modifier = Modifier.size(18.dp))
+            if (flagCode != null) com.carbonvpn.app.ui.components.FlagBadge(flagCode, size = 20.dp)
+            else if (glassIcon != null) Icon(glassIcon, null, tint = color, modifier = Modifier.size(18.dp))
             else if (icon != null) Icon(painterResource(icon), null, tint = color, modifier = Modifier.size(18.dp))
             Text(text, color = color, modifier = Modifier.weight(1f), overflow = TextOverflow.Visible)
             if (checked) Icon(GlassIcons.Check, null, tint = color, modifier = Modifier.size(16.dp))

@@ -492,24 +492,55 @@ object UrnetworkController {
             // every start: the old code cached the client JWT forever,
             // so an expired one was reused until the engine died.
             // A 401 here refreshes the network JWT once and retries once.
-            val (clientId, instanceId) = identityPair(prefs)
-            fun exchangeClientJwt(): String {
+            var (clientId, instanceId) = identityPair(prefs)
+            fun exchangeClientJwt(withId: Boolean): String {
                 val res = space.api.authNetworkClientSync(AuthNetworkClientArgs().apply {
-                    this.clientId = Id().apply { idStr = clientId }
+                    if (withId) this.clientId = Id().apply { idStr = clientId }
                     deviceDescription = "Roya VPN"
                     deviceSpec = Build.MODEL ?: "Android"
                 })
                 return res?.byClientJwt?.takeIf { it.isNotBlank() }
                     ?: error("URnetwork client token برنگشت: " + (res?.error?.message ?: "unknown"))
             }
+            fun clientIdFromJwt(jwt: String): String? = runCatching {
+                val payload = jwt.split(".").getOrNull(1) ?: return null
+                val json = org.json.JSONObject(
+                    String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)),
+                )
+                json.optString("client_id").takeIf { it.isNotBlank() }
+                    ?: json.optString("clientId").takeIf { it.isNotBlank() }
+            }.getOrNull()
+            fun exchangeOrReregister(): String {
+                return try {
+                    exchangeClientJwt(true)
+                } catch (t: Throwable) {
+                    // vc102: locally invented clientId was never registered
+                    // server-side ("Client does not exist"). Re-register
+                    // once WITHOUT clientId; server mints the real client,
+                    // persist its id from the client JWT claim. Guest/
+                    // personal account, quota and seed stay untouched.
+                    if (t.message.orEmpty().contains("Client does not exist", true)) {
+                        Log.d(TAG, "client not registered; re-registering once")
+                        val fresh = exchangeClientJwt(false)
+                        clientIdFromJwt(fresh)?.let { realId ->
+                            clientId = realId
+                            instanceId = Sdk.newId().idStr
+                            prefs.edit().putString("clientId", clientId)
+                                .putString("instanceId", instanceId).commit()
+                            Log.d(TAG, "client re-registered and identity persisted")
+                        }
+                        fresh
+                    } else throw t
+                }
+            }
             val clientJwt = try {
-                exchangeClientJwt()
+                exchangeOrReregister()
             } catch (t: Throwable) {
                 if (!isUnauthorized(t)) throw t
                 Log.d(TAG, "client token exchange got 401; refreshing and retrying once")
                 refreshJwt(context)
                 try {
-                    exchangeClientJwt()
+                    exchangeOrReregister()
                 } catch (retry: Throwable) {
                     if (isUnauthorized(retry)) {
                         error("نشست URnetwork تمام شده؛ دوباره وارد شو (حساب و عبارت بازیابی پاک نشده‌اند)")
