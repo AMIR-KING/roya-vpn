@@ -75,3 +75,4 @@ vc102 MASQUE JSON duplicate-import fix + test.
 vc102 plain WG official core routing; sing-box WG branch removed.
 vc102 Xray WG JSON official core + exit geo unverified without SOCKS.
 vc102 Lantern sequential probing.
+vc103 delivered 2026-12-31: GitHub release v2.5.13.73-vc103 + Drive same APK (200,497,575 bytes, SHA-256 e8fae22b...). Phone proof owed for all vc102/vc103 items; Mihomo/ProTUN cores not in APK.
