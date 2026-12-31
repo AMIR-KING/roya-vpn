@@ -134,8 +134,11 @@ class StartPlanner(context: Context) {
         profile.isTor -> VpnManager.KIND_TOR
         profile.sshSettings() != null -> VpnManager.KIND_SSH
         profile.sniSpoofSettings() != null -> VpnManager.KIND_SNISPOOF
-        profile.amneziaServer != null -> VpnManager.KIND_AWG
-        profile.isSingBoxConfig || profile.wireguardServer != null -> VpnManager.KIND_SINGBOX
+        // vc102 root fix: plain WireGuard (incl. vpn:// wireguard
+        // container, user chose keep/no obfuscation) runs on official
+        // GoBackend like AWG, never sing-box (tunnel-up/no-data).
+        profile.amneziaServer != null || profile.wireguardServer != null -> VpnManager.KIND_AWG
+        profile.isSingBoxConfig -> VpnManager.KIND_SINGBOX
         else -> VpnManager.KIND_XRAY
     }
 
@@ -246,7 +249,7 @@ class StartPlanner(context: Context) {
                 }
             }.toString()
         }
-        profile.amneziaServer?.let { wg ->
+        (profile.amneziaServer ?: profile.wireguardServer)?.let { wg ->
             // Vc56: AWG only on official amneziawg-android GoBackend.
             // Full .conf, every field kept, Config.parse in AwgService.
             com.carbonvpn.app.core.LogBus.append(
@@ -282,18 +285,6 @@ class StartPlanner(context: Context) {
                 wg.reserved?.takeIf { it.isNotBlank() }
                     ?.let { appendLine("Reserved = $it") }
             }
-        }
-        profile.wireguardServer?.let { wg ->
-            val s = settingsRepository.settings.value
-            com.carbonvpn.app.core.LogBus.append(
-                "I/roya WireGuard core: libbox sing-box endpoint ${wg.address}:${wg.port}",
-            )
-            return com.carbonvpn.app.domain.config.SingBoxConfigs.prepareForDevice(
-                com.carbonvpn.app.domain.config.SingBoxConvert.deviceConfig(wg),
-                ipv6 = s.enableIpv6,
-                device = s.singBoxDeviceOptions(),
-                lan = s.lanShare(),
-            ).json
         }
         (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.SingBoxConfig)?.let { src ->
 

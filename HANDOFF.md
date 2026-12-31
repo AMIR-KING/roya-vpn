@@ -72,3 +72,4 @@ vc102 Mihomo YAML AWG dns preservation + redacted parser test; phone proof owed.
 vc102 .vpn/.yaml Open With + decryptor extraction; phone proof owed.
 vc102 WARP account JSON MASQUE DNS inside tunnel; phone proof owed.
 vc102 MASQUE JSON duplicate-import fix + test.
+vc102 plain WG official core routing; sing-box WG branch removed.
