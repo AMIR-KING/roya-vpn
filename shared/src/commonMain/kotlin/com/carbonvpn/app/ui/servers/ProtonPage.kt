@@ -166,21 +166,30 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         }
     }
 
-    EnginePageShell(title = "Proton VPN", onDismiss = onDismiss, scrollContent = true) {
+    EnginePageScaffold(
+        title = "Proton VPN",
+        subtitle = if (session == null) {
+            if (fa) "با حساب خودت وارد شو" else "Sign in with your own account"
+        } else if (fa) "حساب متصل است" else "Account connected",
+        whyBody = if (fa) "ورود واقعی با SRP است؛ رمز نه ارسال می‌شود نه ذخیره، فقط توکن نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی UDP است. حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
+            else "Sign-in is real SRP; the password is neither sent nor stored, only the session token is kept encrypted on the phone. The tunnel is real WireGuard over UDP. Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted.",
+        status = session?.let { current -> EnginePageStatus(
+            title = current.username.takeIf { it.isNotBlank() } ?: "Proton",
+            body = if (servers.isNotEmpty()) {
+                if (fa) "${servers.size} سرور از حساب تو دریافت شده است." else "${servers.size} servers loaded from your account."
+            } else if (fa) "نشست روی گوشی ذخیره است؛ سرورها را به‌روزرسانی کن." else "Session saved on this phone; refresh the servers.",
+            action = if (fa) "به‌روزرسانی سرورها" else "Refresh servers",
+            onAction = { loadServers(current) },
+        ) },
+        activateTitle = if (session == null) (if (fa) "ورود به حساب" else "Sign in") else (if (fa) "سرورها" else "Servers"),
+        wrapContentInActivateCard = false,
+        onDismiss = onDismiss,
+    ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    if (fa) "حساب خودت در Proton VPN" else "Your own Proton VPN account",
-                    style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
-                )
-                Text(
-                    if (fa) "ورود واقعی با SRP است؛ رمز نه ارسال می‌شود نه ذخیره، فقط توکن نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی UDP است. حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
-                    else "Sign-in is real SRP; the password is neither sent nor stored, only the session token is kept encrypted on the phone. The tunnel is real WireGuard over UDP. Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted.",
-                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
-                )
                 if (session == null) {
                     OutlinedTextField(
                         username, { username = it },

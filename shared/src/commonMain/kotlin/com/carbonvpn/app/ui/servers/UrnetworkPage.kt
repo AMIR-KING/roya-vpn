@@ -96,10 +96,24 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         }
     }
 
-    EnginePageShell(
+    EnginePageScaffold(
         title = "URnetwork",
         subtitle = if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده" else "30 GB free daily, distributed network",
-        onDismiss = onDismiss, scrollContent = true,
+        whyBody = if (fa) "URnetwork شبکه توزیع‌شده است؛ حساب مهمان با یک ضربه ساخته می‌شود و سهمیه و سرورها از API واقعی خوانده می‌شوند. عبارت بازیابی فقط روی گوشی و رمزنگاری‌شده می‌ماند."
+            else "URnetwork is a distributed network; one tap creates a guest account and quota and servers come from the real API. The recovery phrase stays encrypted on this phone.",
+        status = if (hasAccount) EnginePageStatus(
+            title = account.ifBlank { "URnetwork" },
+            body = quota?.let { (start, balance) ->
+                val used = (start - balance).coerceAtLeast(0)
+                if (fa) "${fmtBytes(used)} از ${fmtBytes(start)} سهمیه مصرف شده است."
+                else "${fmtBytes(used)} of ${fmtBytes(start)} allowance used."
+            } ?: if (fa) "حساب فعال است؛ سهمیه در حال دریافت است." else "Account active; loading allowance.",
+            action = if (fa) "به‌روزرسانی" else "Refresh",
+            onAction = { refresh() },
+        ) else null,
+        activateTitle = if (hasAccount) (if (fa) "حساب و سرورها" else "Account and servers") else (if (fa) "فعال‌سازی" else "Activate"),
+        wrapContentInActivateCard = false,
+        onDismiss = onDismiss,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

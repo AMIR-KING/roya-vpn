@@ -422,7 +422,7 @@ class CarbonVpnService : VpnService() {
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 val peer = runCatching { JSONObject(configJson).optString("peer") }.getOrDefault("")
-                UrnetworkController.startTunnel(this@CarbonVpnService, descriptor, peer)
+                UrnetworkRemote.startTunnel(this@CarbonVpnService, descriptor, peer)
                 finishConnected(); startStatsLoop()
             } catch (e: Exception) {
                 Log.e(TAG, "URnetwork start failed", e)
@@ -2080,7 +2080,7 @@ class CarbonVpnService : VpnService() {
         stopNetworkTypeWatch()
         stopUnderlyingWatch()
         stopAutoSelectSession()
-        UrnetworkController.stopTunnel()
+        UrnetworkRemote.stopTunnel(this)
         psiphon?.stop(); psiphon = null
         carbon?.stop(); carbon = null
         com.carbonvpn.core.vpn.VpnShare.tunnelAddress = null

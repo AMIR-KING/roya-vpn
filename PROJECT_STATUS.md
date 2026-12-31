@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.40/vc70** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.41/vc71** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -40,7 +40,7 @@
 | WebView | اصلاً پیاده نشده | — | در کل برنامه هیچ WebView نیست (جستجوی سورس)؛ کرش Renderer از این برنامه نیست و چیزی برای بازیابی وجود ندارد |
 | AmneziaWG / AWG 3.1 | نصفه پیاده شده | موتور رسمی amneziawg-android، `SingBoxConvert.kt` | `jc`/فیلدهای 3.1 و کانفیگ کاربر روی گوشی ثابت نشده؛ هرگز به sing-box/Xray داده نمی‌شود |
 | Aether | نصفه پیاده شده | `libaether.so`، `CarbonEngineController.kt` | وصل و قطع می‌شود، OFFLINE و 0B روی گوشی |
-| Mozilla (Foxhole) | اعمال شده (تأییدشده) | `foxy/FoxyBrowserSignIn.kt`، `foxy/FoxyAuthRepository.kt`، `foxy/FoxyTokenStore.kt`، `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt`، `foxy/FoxyWorkerBridge.kt` | کارکردی و تأییدشده روی گوشی (ثبت کاربر 2026-12-31): ورود از صفحه رسمی Mozilla بدون درگیری کپچا/SRP و ذخیره امن نشست؛ جفت‌سازی دستگاه دیگر با QR یا کد 4کلمه‌ای؛ نمایش حساب فعال، حجم باقی‌مانده، تعداد شهرها و دکمه به‌روزرسانی فهرست سرورها؛ انتخاب سریع‌ترین شهر و تنظیمات کامل تونل (HTTP/3 QUIC، DNS کلادفلر، حالت IPv4/IPv6، MTU، آدرس تست، رله خودکار)؛ رله شخصی Cloudflare Worker با راهنمای 4مرحله‌ای و کپی کد ورکر |
+| Mozilla/Foxy | نصفه پیاده شده | `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt` | چندحسابی ادعا شد؛ اتصال و ترافیک روی گوشی ثابت نشده |
 | Telegram proxies | نصفه پیاده شده | بخش پروکسی تلگرام در برنامه | دریافت زنده در بعضی مسیرها fallback داخلی دیده شد |
 | AI assistant داخل برنامه | نصفه پیاده شده | کلید Gemini خود کاربر، رمزنگاری روی گوشی | تست مدل موفق، چت واقعی ثابت نشده |
 | عنوان خانه Roya 40 / VPN 20 | کد هست ولی تست/اتصال ندارد | Composable عنوان خانه | vc63 علت ریشه‌ای رفع شد؛ اثبات گوشی لازم |
@@ -48,7 +48,7 @@
 | نوتیفیکیشن موتور واقعی | کد هست ولی تست/اتصال ندارد | `core/VpnNotifications.kt` | vc63؛ موتور واقعی یا خالی، هرگز Roya؛ اثبات گوشی لازم |
 | انتخاب برنامه‌ها (per-app) | کد هست ولی تست/اتصال ندارد | صفحه انتخاب برنامه‌ها | vc62/vc63 جمع‌وجور و مات ادعا شد؛ اثبات گوشی لازم |
 | داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
-| URnetwork SDK رسمی | کد هست ولی تست/اتصال ندارد | `UrnetworkController.handle/startTunnel`، `UrnetworkPage`، `CarbonVpnService.startUrnetwork` | vc68؛ SDK رسمی MPL-2.0 v2026.12.30، حساب مهمان/سهمیه/موقعیت‌ها/TUN IoLoop؛ اثبات گوشی لازم؛ پینگ سرور در SDK نیست، تأخیر API نمایش داده می‌شود |
+| URnetwork SDK رسمی | کد هست ولی تست/اتصال ندارد | `UrnetworkRemote/UrnetworkService (:urnetwork)`، `UrnetworkController.handle/startTunnel`، `UrnetworkPage` | vc71 کرش صفحه: تعارض gomobile `go.Seq` بین URnetwork و zedcore/libbox با جداسازی پروسه، مالکیت fd/IoLoop و init تنبل صفحه رفع شد؛ SDK رسمی MPL-2.0 v2026.12.30؛ اثبات گوشی لازم؛ پینگ سرور در SDK نیست، تأخیر API نمایش داده می‌شود |
 | Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/refresh/authed/servers/wireguardConfig`، `ProtonPage` | vc70 مدیریت توکن: انقضا/refresh خودکار/401 retry یک‌بار/ذخیره چرخشی/برگشت به ورود؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
 | armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
@@ -128,6 +128,7 @@
 - Refresh 400/401/403 or missing rotated tokens -> `SessionExpiredException`; `ProtonPage` clears encrypted session/servers and shows sign-in again. Network refresh errors remain retryable.
 - Root-cause fix: `wireguardConfig` keeps tokens from the session that served certificate request, so saving cert seed/expiry cannot overwrite rotated tokens with stale ones. UI unchanged.
 
+
 ## Mozilla (Foxhole) — کارکردی / تأییدشده روی گوشی (2026-12-31)
 
 - وضعیت: **اعمال شده (تأییدشده)**؛ کارکردی و تأییدشده روی گوشی.
@@ -151,3 +152,12 @@
 6. تنظیمات ساده تونل با پیش‌فرض‌های امن.
 
 این الگو برای ساده‌سازی موتورهای Windscribe و Proton در نسخه‌های بعدی مرجع است، هرجا جریان رسمی هر ارائه‌دهنده اجازه دهد. ثبت این استاندارد هیچ قابلیت تست‌نشده‌ای را تأییدشده اعلام نمی‌کند و وضعیت فعلی هیچ موتوری را تغییر نمی‌دهد؛ هر موتور طبق ردیف خودش در جدول بالا هنوز به تکمیل یا تست واقعی روی گوشی نیاز دارد.
+
+## vc71 — unified engine pages + URnetwork crash isolation
+- Status: کد هست ولی تست/اتصال ندارد (phone proof owed for every engine page and URnetwork account/quota/locations/traffic).
+- Unified Mozilla structure: shared `EnginePageScaffold` in `EngineGuidePage.kt` (ready/status only from real state, why, account, activate, guide steps, help, footnote), preserving `EnginePageShell` Carbon motion/back/dock behaviour. `EngineGuidePage` delegates to it and now renders guide steps instead of accepting and hiding them. Windscribe, Proton, URnetwork, Telegram proxies, SOCKS5/HTTP, Aether and OpenVPN credentials migrated; DNS/Serverless/SNI Spoof reordered to ready → why → activate → options/custom → footnote. Profile/JSON editors remain editors, not engine pages.
+- URnetwork crash root cause: URnetwork and zedcore/libbox are both gomobile libraries with identical Java `go.Seq` and native `Java_go_Seq_*` symbols. Stripping URnetwork `go/` classes and loading `liburnetwork.so` in the main process could bind URnetwork refnums to libbox's Go runtime if `libgojni.so` loaded first, causing a native process crash on page open.
+- Fix: SDK runs only in `:urnetwork` process via `UrnetworkService`/`UrnetworkRemote` Binder; main/UI/VPN processes never load URnetwork SDK. `liburnetwork.so` loads before `Sdk`/`go.Seq`, `go.Seq.setContext` + `NetworkSpaceManager`/`NetworkSpace` init is synchronized and lazy, page state/settings/reveal do not init native SDK, callbacks resume only while active.
+- TUN ownership: Binder duplicates the TUN descriptor; remote controller detachFd exactly once, IoLoop owns raw fd, failure after detach closes raw fd exactly once, stop clears fields before IoLoop.close then DeviceLocal.close. Caller closes only its original descriptor.
+- AAR/resources: official AAR has empty `res/`/`R.txt`, manifest minSdk 24; Gradle rename task preserves manifest/classes/proguard/res and only selects arm64 native lib renamed to `liburnetwork.so`. No SDK localization resources are dropped; page strings remain Persian/English in app.
+- Includes vc70 Proton token management. Build/delivery facts appended after GitHub Actions verification.

@@ -73,10 +73,17 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
 
     // Same Mozilla scaffold as every engine page (in-activity, dock visible,
     // status bar matches the page); the two tabs keep their own scroll.
-    EnginePageShell(
+    EnginePageScaffold(
         title = if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
+        subtitle = if (fa) "پروکسی آماده MTProto فقط برای تلگرام" else "Ready MTProto proxies for Telegram only",
+        whyBody = if (fa) "این پروکسی‌ها فقط داخل تلگرام کار می‌کنند و کل گوشی را از VPN رد نمی‌کنند. با «دریافت» لیست تازه گرفته، تکراری‌ها حذف و روی گوشی تو تست و مرتب می‌شوند."
+            else "These proxies work inside Telegram only; they do not route the whole phone. Fetch loads a fresh list, removes duplicates, then tests and sorts it on your phone.",
+        activateTitle = if (fa) "دریافت پروکسی" else "Get proxies",
+        wrapContentInActivateCard = false,
+        helpTitle = if (fa) "بعد از انتخاب" else "After choosing",
+        helpBody = if (fa) "روی پروکسی بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند. اگر جواب نداد، پروکسی دیگری را انتخاب کن."
+            else "Tap a proxy to open Telegram and add that exact proxy. If it does not answer, choose another one.",
         onDismiss = onDismiss,
-        scrollContent = true, // Roya vc49: full-page scroll so proxy cards below search are reachable
     ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ReadyProxiesTab(repository, fa)

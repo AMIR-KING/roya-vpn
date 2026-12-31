@@ -144,17 +144,17 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     signIn = {
         if (username.isBlank() || password.isBlank()) {
             platform.toast(if (fa) "نام کاربری و رمز Windscribe را وارد کن" else "Enter your Windscribe username and password")
-        } else {
-            busy = true; error = null
-            scope.launch {
-                runCatching { Windscribe.requestAuth(username.trim(), password) }
-                    .onSuccess { step ->
-                        authToken = step.token
-                        if (step.captcha == null) finishSignIn()
-                        else { captcha = step.captcha; busy = false }
-                    }
-                    .onFailure { error = it.message; busy = false }
-            }
+            return
+        }
+        busy = true; error = null
+        scope.launch {
+            runCatching { Windscribe.requestAuth(username.trim(), password) }
+                .onSuccess { step ->
+                    authToken = step.token
+                    if (step.captcha == null) finishSignIn()
+                    else { captcha = step.captcha; busy = false }
+                }
+                .onFailure { error = it.message; busy = false }
         }
     }
 
@@ -204,21 +204,31 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         }
     }
 
-    EnginePageShell(title = "Windscribe", onDismiss = onDismiss, scrollContent = true) {
+    EnginePageScaffold(
+        title = "Windscribe",
+        subtitle = if (session == null) {
+            if (fa) "با حساب خودت وارد شو" else "Sign in with your own account"
+        } else if (fa) "حساب متصل است" else "Account connected",
+        whyBody = if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
+            else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes. This is not an official Windscribe client and may stop working or get the account restricted.",
+        status = if (session != null) EnginePageStatus(
+            title = account?.let { if (it.isPremium) (if (fa) "حساب Premium" else "Premium account") else (if (fa) "حساب رایگان" else "Free account") }
+                ?: (if (fa) "حساب متصل است" else "Account connected"),
+            body = if (servers.isNotEmpty()) {
+                if (fa) "${servers.size} سرور از حساب تو دریافت شده است." else "${servers.size} servers loaded from your account."
+            } else if (fa) "نشست روی گوشی ذخیره است؛ سرورها را به‌روزرسانی کن." else "Session saved on this phone; refresh the servers.",
+            action = if (fa) "به‌روزرسانی سرورها" else "Refresh servers",
+            onAction = { session?.let { loadServers(it) } },
+        ) else null,
+        activateTitle = if (session == null) (if (fa) "ورود به حساب" else "Sign in") else (if (fa) "سرورها" else "Servers"),
+        wrapContentInActivateCard = false,
+        onDismiss = onDismiss,
+    ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    if (fa) "حساب خودت در Windscribe" else "Your own Windscribe account",
-                    style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
-                )
-                Text(
-                    if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
-                    else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes. This is not an official Windscribe client and may stop working or get the account restricted.",
-                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
-                )
                 if (session == null) {
                     OutlinedTextField(
                         username, { username = it },

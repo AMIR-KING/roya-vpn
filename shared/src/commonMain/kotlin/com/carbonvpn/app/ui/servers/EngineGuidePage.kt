@@ -36,7 +36,10 @@ import com.carbonvpn.app.ui.noir.Noir
 import com.carbonvpn.app.ui.platform.BackHandler
 import com.carbonvpn.app.ui.settings.AiButton
 import com.carbonvpn.app.ui.settings.AiLook
+import com.carbonvpn.app.ui.settings.AboutFootnote
+import com.carbonvpn.app.ui.settings.SettingsActionRow
 import com.carbonvpn.app.ui.settings.SettingsGroup
+import com.carbonvpn.app.ui.settings.SettingsGroupLabel
 import com.carbonvpn.app.ui.settings.SettingsInfoRow
 import com.carbonvpn.app.ui.settings.SettingsPageScaffold
 import com.carbonvpn.app.ui.settings.SettingsSegment
@@ -160,10 +163,97 @@ internal fun EnginePageShell(
     }
 }
 
+/** Real, already-known engine state shown in Mozilla's ready section. */
+internal class EnginePageStatus(
+    val title: String,
+    val body: String,
+    val action: String? = null,
+    val onAction: () -> Unit = {},
+)
+
+/**
+ * The one shared engine-page scaffold, in the Mozilla page's exact
+ * section order: ready/status (only when real state is known), why,
+ * account, activate form/content, numbered guide steps, help, footnote.
+ * Sections with no real state/action are omitted, never faked. The
+ * underlying EnginePageShell keeps Carbon's page motion, status-bar
+ * background, dock clearance and back behaviour unchanged.
+ */
+@Composable
+internal fun EnginePageScaffold(
+    title: String,
+    subtitle: String? = null,
+    whyBody: String? = null,
+    account: EngineAccountSection? = null,
+    status: EnginePageStatus? = null,
+    activateTitle: String? = null,
+    wrapContentInActivateCard: Boolean = true,
+    steps: List<GuideStep> = emptyList(),
+    helpTitle: String? = null,
+    helpBody: String? = null,
+    footnote: String? = null,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    val fa = Locale.current.language == "fa"
+    EnginePageShell(title = title, subtitle = subtitle, onDismiss = onDismiss) {
+        if (status != null) {
+            SettingsGroup(if (fa) "آماده" else "Ready") {
+                SettingsInfoRow(title = status.title, body = status.body)
+                status.action?.let { action ->
+                    SettingsActionRow(title = action) { status.onAction() }
+                }
+            }
+        }
+        if (!whyBody.isNullOrBlank()) {
+            SettingsGroup {
+                SettingsInfoRow(
+                    title = if (fa) "چرا $title؟" else "Why $title?",
+                    body = whyBody,
+                )
+            }
+        }
+        if (account != null) {
+            EngineAccountCard(account)
+        }
+        val activate = activateTitle ?: if (fa) "فعال‌سازی" else "Activate"
+        if (wrapContentInActivateCard) {
+            SettingsGroup(activate) {
+                SettingsSegment {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                        content = content,
+                    )
+                }
+            }
+        } else {
+            SettingsGroupLabel(activate)
+            content()
+        }
+        if (steps.isNotEmpty()) {
+            SettingsGroup(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") {
+                GuideSteps(steps)
+            }
+        }
+        if (!helpBody.isNullOrBlank()) {
+            SettingsGroup {
+                SettingsInfoRow(
+                    title = helpTitle ?: if (fa) "کمک" else "Help",
+                    body = helpBody,
+                )
+            }
+        }
+        if (!footnote.isNullOrBlank()) {
+            AboutFootnote(footnote)
+        }
+    }
+}
+
 /**
  * Mozilla-style engine guide, same order as the Mozilla page:
- * «چرا X؟» info card, the account card, then «فعال‌سازی، قدم به قدم» with
- * the engine's own form card first and the numbered steps below it.
+ * «چرا X؟» info card, the account card, then «فعال‌سازی» with the
+ * engine's own form card first and the numbered steps below it.
  */
 @Composable
 internal fun EngineGuidePage(
@@ -175,26 +265,13 @@ internal fun EngineGuidePage(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val fa = Locale.current.language == "fa"
-    EnginePageShell(title = title, subtitle = subtitle, onDismiss = onDismiss) {
-        SettingsGroup {
-            SettingsInfoRow(
-                title = if (fa) "چرا $title؟" else "Why $title?",
-                body = whyBody,
-            )
-        }
-        if (account != null) {
-            EngineAccountCard(account)
-        }
-        SettingsGroup(if (fa) "فعال‌سازی" else "Activate") {
-            // The form card, in the same position as Mozilla's signup form card.
-            SettingsSegment {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
-            }
-        }
-    }
+    EnginePageScaffold(
+        title = title,
+        subtitle = subtitle,
+        whyBody = whyBody,
+        account = account,
+        steps = steps,
+        onDismiss = onDismiss,
+        content = content,
+    )
 }

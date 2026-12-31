@@ -150,13 +150,10 @@ internal fun OvpnCredentialPage(
         }
     }
 
-    EnginePageShell(
+    EnginePageScaffold(
         title = if (fa) "نام و رمز OpenVPN" else "OpenVPN credentials",
         subtitle = profileName,
-        onDismiss = onDismiss,
-    ) {
-        EngineAccountCard(
-            EngineAccountSection(
+        account = EngineAccountSection(
                 title = if (fa) "این فایل OpenVPN نام و رمز می‌خواهد" else "This OpenVPN file needs a username and password",
                 body = if (fa) {
                     "فایل ‏(.ovpn)‏ شما «auth-user-pass» دارد؛ بدون نام و رمز، سرور وصل نمی‌شود. " +
@@ -170,8 +167,13 @@ internal fun OvpnCredentialPage(
                         "They are stored only on this device, inside this server, and never appear in the log."
                 },
             ),
-        )
-        SettingsGroup(if (fa) "نام و رمز" else "Credentials") {
+        activateTitle = if (fa) "نام و رمز" else "Credentials",
+        wrapContentInActivateCard = false,
+        helpTitle = if (fa) "بعد از ذخیره" else "After saving",
+        helpBody = if (fa) "سرور با همین نام و رمز اضافه و فعال می‌شود؛ از صفحه خانه وصل کنید. بعداً هم از «ویرایش سرور» می‌توانید نام و رمز OpenVPN را عوض کنید."
+            else "The server is added and activated with these credentials; connect from Home. You can change the OpenVPN username/password later from Edit server.",
+        onDismiss = onDismiss,
+    ) {
             SettingsSegment {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
                     OutlinedTextField(
@@ -219,18 +221,6 @@ internal fun OvpnCredentialPage(
                     ) { onDismiss() }
                 }
             }
-        }
-        SettingsGroup {
-            SettingsInfoRow(
-                title = if (fa) "بعد از ذخیره" else "After saving",
-                body = if (fa) {
-                    "سرور با همین نام و رمز اضافه و فعال می‌شود؛ از صفحه خانه وصل کنید. " +
-                        "بعداً هم از «ویرایش سرور» می‌توانید نام و رمز OpenVPN را عوض کنید."
-                } else {
-                    "The server is added and activated with these credentials; connect from Home. " +
-                        "You can change the OpenVPN username/password later from Edit server."
-                },
-            )
         }
     }
 }

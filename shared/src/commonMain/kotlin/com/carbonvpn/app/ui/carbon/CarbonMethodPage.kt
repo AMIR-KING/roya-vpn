@@ -47,6 +47,7 @@ import com.carbonvpn.app.ui.settings.SettingsArts
 import com.carbonvpn.app.ui.settings.SettingsBusyIndicator
 import com.carbonvpn.app.ui.settings.SettingsEditRow
 import com.carbonvpn.app.ui.settings.SettingsGroup
+import com.carbonvpn.app.ui.settings.SettingsGroupLabel
 import com.carbonvpn.app.ui.settings.SettingsInfoRow
 import com.carbonvpn.app.ui.settings.SettingsMenuRow
 import com.carbonvpn.app.ui.settings.SettingsPageScaffold
@@ -251,6 +252,22 @@ fun CarbonMethodPage(repository: ConfigRepository?, contentPadding: PaddingValue
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
+        // Mozilla order: real ready state first, then why, then activate.
+        current?.let { chosen ->
+            SettingsGroup(if (fa) "آماده" else "Ready") {
+                SettingsInfoRow(
+                    title = CarbonMethods.label(kind, chosen, fa),
+                    body = if (activeId == kind.id) t.inUse else t.chosen,
+                )
+            }
+        }
+        SettingsGroup {
+            SettingsInfoRow(
+                title = if (fa) "چرا ${t.title}؟" else "Why ${t.title}?",
+                body = t.subtitle + ". " + t.info,
+            )
+        }
+        SettingsGroupLabel(if (fa) "فعال‌سازی" else "Activate")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -298,9 +315,6 @@ fun CarbonMethodPage(repository: ConfigRepository?, contentPadding: PaddingValue
                     },
                 )
             }
-        }
-        SettingsGroup {
-            SettingsInfoRow(title = t.infoTitle, body = t.subtitle + ". " + t.info)
         }
         AboutFootnote(t.tested)
     }

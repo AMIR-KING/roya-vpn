@@ -660,6 +660,12 @@
             </intent-filter>
         </service>
 
+        <!-- URnetwork gomobile SDK isolated from libbox/go.Seq in main process -->
+        <service
+            android:name=".core.UrnetworkService"
+            android:exported="false"
+            android:process=":urnetwork" />
+
         <service
             android:name=".core.CarbonVpnService"
             android:exported="false"

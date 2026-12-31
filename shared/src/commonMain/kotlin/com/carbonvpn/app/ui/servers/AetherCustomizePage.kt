@@ -72,20 +72,21 @@ internal fun AetherCustomizePage(
 
     fun t(en: String, faText: String) = if (fa) faText else en
 
-    EnginePageShell(
+    EnginePageScaffold(
         title = t("Aether", "اتر (Aether)"),
         subtitle = t("Free, no account needed · full customization", "رایگان، بدون ساخت اکانت · کاستومایز کامل"),
+        whyBody = t(
+            "Aether uses MASQUE/WireGuard over Cloudflare WARP; its traffic looks like ordinary web browsing. Every option below is wired to the real engine.",
+            "اتر با MASQUE و WireGuard روی Cloudflare WARP کار می‌کند و ترافیکش شبیه وب‌گردی معمولی دیده می‌شود. همه گزینه‌های پایین واقعاً به موتور وصل‌اند.",
+        ),
+        status = existing?.let { profile -> EnginePageStatus(
+            title = profile.name,
+            body = t("Saved Aether profile on this phone.", "پروفایل ذخیره‌شده اتر روی همین گوشی."),
+        ) },
+        activateTitle = t("Modes and settings", "حالت‌ها و تنظیمات"),
+        wrapContentInActivateCard = false,
         onDismiss = onDismiss,
     ) {
-        SettingsGroup {
-            SettingsInfoRow(
-                title = t("Why Aether?", "چرا اتر؟"),
-                body = t(
-                    "Aether uses MASQUE/WireGuard over Cloudflare WARP; its traffic looks like ordinary web browsing. Every option below is wired to the real engine.",
-                    "اتر با MASQUE و WireGuard روی Cloudflare WARP کار می‌کند و ترافیکش شبیه وب‌گردی معمولی دیده می‌شود. همه گزینه‌های پایین واقعاً به موتور وصل‌اند.",
-                ),
-            )
-        }
         run {
             val allProfiles by repository.profiles.collectAsState()
             val activeId by repository.activeId.collectAsState()

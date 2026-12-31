@@ -35,11 +35,9 @@ internal fun ProxySystemPage(repository:ConfigRepository,onDismiss:()->Unit,onSa
    }.onFailure{platform.toast(it.message?:"error")}
  }
  fun test(list:List<ProxySystem.Item>){if(list.isEmpty())return;testing=true;scope.launch{runCatching{ProxySystem.pingAll(list)}.onSuccess{items=it}.onFailure{error=it.message};testing=false}}
- EnginePageShell(title=if(fa)"پروکسی SOCKS5 و HTTP" else "SOCKS5 & HTTP Proxy",onDismiss=onDismiss,scrollContent=true){
+ EnginePageScaffold(title=if(fa)"پروکسی SOCKS5 و HTTP" else "SOCKS5 & HTTP Proxy",subtitle=if(fa)"اتصال کل گوشی از راه VPN" else "Whole-phone connection through VPN",whyBody=if(fa)"این پروکسی مثل سرور داخل برنامه وصل می‌شود؛ تلگرام، اینستاگرام و بقیه برنامه‌ها از همان مسیر می‌روند. HTTP فقط TCP را می‌برد و UDP ندارد؛ برای بازی و تماس SOCKS5 بهتر است." else "This proxy connects as an in-app VPN server for all apps. HTTP has no UDP; SOCKS5 is better for calls/games.",status=if(items.isNotEmpty())EnginePageStatus(title=if(fa)"${items.size} پروکسی" else "${items.size} proxies",body=if(fa)"${items.count{it.pingMs>=0}} تا روی گوشی تو جواب دادند." else "${items.count{it.pingMs>=0}} answered on your phone.",action=if(fa)"تست همه" else "Test all",onAction={test(items)}) else null,activateTitle=if(fa)"افزودن پروکسی" else "Add proxy",wrapContentInActivateCard=false,onDismiss=onDismiss){
   Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-    Text(if(fa)"اتصال کل گوشی از راه VPN" else "Whole-phone connection through VPN",style=look.body.copy(fontWeight=FontWeight.Bold),color=look.text)
-    Text(if(fa)"این پروکسی مثل سرور داخل برنامه وصل می‌شود؛ تلگرام، اینستاگرام و بقیه برنامه‌ها از همان مسیر می‌روند. HTTP فقط TCP را می‌برد و UDP ندارد؛ برای بازی و تماس SOCKS5 بهتر است." else "This proxy connects as an in-app VPN server for all apps. HTTP has no UDP; SOCKS5 is better for calls/games.",style=look.body.copy(fontSize=12.5.sp),color=look.soft)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
       listOf("socks5" to "SOCKS5","http" to "HTTP").forEach{(key,label)->Button(onClick={proto=key;if(port=="1080"&&key=="http")port="8080";if(port=="8080"&&key=="socks5")port="1080"},modifier=Modifier.weight(1f).height(48.dp),colors=ButtonDefaults.buttonColors(containerColor=if(proto==key)Color(0xFF0A84FF) else look.fill,contentColor=if(proto==key)Color.White else look.text)){Text(label)}}
     }

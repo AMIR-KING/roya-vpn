@@ -27,7 +27,13 @@ import kotlin.random.Random
  * The same CarbonVpnService TUN fd is handed to Sdk IoLoop (detached).
  */
 object UrnetworkController {
-    init { runCatching { System.loadLibrary("urnetwork") } }
+    // Runs only in :urnetwork (see UrnetworkRemote). Load URnetwork's
+    // gomobile library before any Sdk/go.Seq class is touched; never
+    // swallow a load failure and then call into a half-bound SDK.
+    init { System.loadLibrary("urnetwork") }
+
+    private val lock = Any()
+    @Volatile private var manager: com.bringyour.sdk.NetworkSpaceManager? = null
     @Volatile private var space: NetworkSpace? = null
     @Volatile private var device: DeviceLocal? = null
     @Volatile private var ioLoop: IoLoop? = null
@@ -42,15 +48,25 @@ object UrnetworkController {
         )
     }.getOrNull()
 
-    private fun networkSpace(context: Context): NetworkSpace {
-        space?.let { return it }
-        val dir = java.io.File(context.filesDir, "urnetwork").apply { mkdirs() }
-        val manager = Sdk.newNetworkSpaceManager(dir.absolutePath)
+    private fun networkSpace(context: Context): NetworkSpace = synchronized(lock) {
+        space?.let { return@synchronized it }
+        val appContext = context.applicationContext
+        // Gomobile's Android bridge needs the application context for
+        // its Java-side state; set it before NetworkSpaceManager init.
+        runCatching { go.Seq.setContext(appContext) }
+        val dir = java.io.File(appContext.filesDir, "urnetwork").apply { mkdirs() }
+        check(dir.isDirectory) { "پوشه داده URnetwork ساخته نشد" }
+        val createdManager = Sdk.newNetworkSpaceManager(dir.absolutePath)
         val key = Sdk.newNetworkSpaceKey("ur.network", "main")
-        val created = manager.updateNetworkSpace(key) { it.migrationHostName = "bringyour.com" }
-        prefs(context)?.getString("jwt", null)?.let { created.api.setByJwt(it) }
+        val created = createdManager.updateNetworkSpace(key) {
+            it.migrationHostName = "bringyour.com"
+        }
+        createdManager.setActiveNetworkSpace(created)
+        prefs(appContext)?.getString("jwt", null)?.takeIf { it.isNotBlank() }
+            ?.let { created.api.setByJwt(it) }
+        manager = createdManager
         space = created
-        return created
+        created
     }
 
     private fun randomName(): String {
@@ -61,12 +77,15 @@ object UrnetworkController {
 
     suspend fun handle(context: Context, action: String, arg: String): String {
         val prefs = prefs(context) ?: error("ذخیره امن روی این گوشی در دسترس نیست")
-        val api = networkSpace(context).api
+        // Page-open state/settings/reveal are local-only and must not
+        // initialize the native SDK. SDK init happens lazily only for
+        // account/network actions, inside the isolated process.
+        val api by lazy { networkSpace(context).api }
         return when (action) {
             "state" -> JSONObject().apply {
                 put("account", prefs.getString("account", "") ?: "")
                 put("hasAccount", !prefs.getString("jwt", null).isNullOrBlank())
-                put("sdkVersion", runCatching { Sdk.getVersion() }.getOrDefault("v2026.12.30"))
+                put("sdkVersion", "v2026.12.30")
             }.toString()
             "create" -> suspendCancellableCoroutine { cont ->
                 val name = randomName()
@@ -75,11 +94,11 @@ object UrnetworkController {
                 }
                 api.networkCreate(args) { result, err ->
                     when {
-                        err != null -> cont.resumeWithException(err)
-                        result?.error != null -> cont.resumeWithException(
+                        err != null -> if (cont.isActive) cont.resumeWithException(err)
+                        result?.error != null -> if (cont.isActive) cont.resumeWithException(
                             IllegalStateException(result.error.message ?: "ساخت حساب ناموفق بود"))
                         result?.network?.byJwt.isNullOrBlank() ->
-                            cont.resumeWithException(IllegalStateException("توکن حساب برنگشت؛ دوباره تلاش کن"))
+                            if (cont.isActive) cont.resumeWithException(IllegalStateException("توکن حساب برنگشت؛ دوباره تلاش کن"))
                         else -> {
                             prefs.edit()
                                 .putString("jwt", result.network.byJwt)
@@ -87,7 +106,7 @@ object UrnetworkController {
                                 .putString("seed", result.seedphrase ?: "")
                                 .apply()
                             api.setByJwt(result.network.byJwt)
-                            cont.resume(JSONObject().put("account", name).toString())
+                            if (cont.isActive) cont.resume(JSONObject().put("account", name).toString())
                         }
                     }
                 }
@@ -102,14 +121,14 @@ object UrnetworkController {
                     api.authLogin(args) { result, err ->
                         val jwt = runCatching { result?.network?.byJwt }.getOrNull()
                         when {
-                            err != null -> cont.resumeWithException(err)
-                            jwt.isNullOrBlank() -> cont.resumeWithException(
+                            err != null -> if (cont.isActive) cont.resumeWithException(err)
+                            jwt.isNullOrBlank() -> if (cont.isActive) cont.resumeWithException(
                                 IllegalStateException("ورود با عبارت بازیابی پذیرفته نشد"))
                             else -> {
                                 prefs.edit().putString("jwt", jwt).putString("seed", phrase)
                                     .putString("account", result.networkName ?: "").apply()
                                 api.setByJwt(jwt)
-                                cont.resume(JSONObject().put("account", result.networkName ?: "").toString())
+                                if (cont.isActive) cont.resume(JSONObject().put("account", result.networkName ?: "").toString())
                             }
                         }
                     }
@@ -119,15 +138,15 @@ object UrnetworkController {
             "reset" -> {
                 stopTunnel()
                 prefs.edit().clear().apply()
-                api.setByJwt("")
+                space?.api?.setByJwt("")
                 "{}"
             }
             "quota" -> suspendCancellableCoroutine { cont ->
                 api.subscriptionBalance { result, err ->
                     when {
-                        err != null -> cont.resumeWithException(err)
-                        result == null -> cont.resumeWithException(IllegalStateException("سهمیه برنگشت"))
-                        else -> cont.resume(JSONObject().apply {
+                        err != null -> if (cont.isActive) cont.resumeWithException(err)
+                        result == null -> if (cont.isActive) cont.resumeWithException(IllegalStateException("سهمیه برنگشت"))
+                        else -> if (cont.isActive) cont.resume(JSONObject().apply {
                             put("startBytes", result.startBalanceByteCount)
                             put("balanceBytes", result.balanceByteCount)
                             put("openBytes", result.openTransferByteCount)
@@ -141,8 +160,8 @@ object UrnetworkController {
                 val started = System.currentTimeMillis()
                 api.findLocations(args) { result, err ->
                     when {
-                        err != null -> cont.resumeWithException(err)
-                        result == null -> cont.resumeWithException(IllegalStateException("لیست سرورها برنگشت"))
+                        err != null -> if (cont.isActive) cont.resumeWithException(err)
+                        result == null -> if (cont.isActive) cont.resumeWithException(IllegalStateException("لیست سرورها برنگشت"))
                         else -> {
                             val arr = JSONArray()
                             val list = result.locations
@@ -158,7 +177,7 @@ object UrnetworkController {
                                     put("providers", loc.providerCount)
                                 })
                             }
-                            cont.resume(JSONObject().apply {
+                            if (cont.isActive) cont.resume(JSONObject().apply {
                                 put("locations", arr)
                                 put("apiMs", System.currentTimeMillis() - started)
                             }.toString())
@@ -194,44 +213,82 @@ object UrnetworkController {
         }
     }
 
-    private fun applyProfile(context: Context) {
-        runCatching { device?.setPerformanceProfile(profile(context)) }
+    private fun applyProfile(context: Context, target: DeviceLocal? = device) {
+        runCatching { target?.setPerformanceProfile(profile(context)) }
     }
 
-    /** Called by CarbonVpnService with its established TUN descriptor. */
+    /**
+     * Called in the :urnetwork process with a Binder-duplicated TUN
+     * descriptor. This controller takes ownership of [descriptor]:
+     * detachFd() is called exactly once, IoLoop owns the raw fd after
+     * creation, and every failure after detach closes that raw fd
+     * exactly once. The caller's original descriptor is separate.
+     */
     fun startTunnel(context: Context, descriptor: ParcelFileDescriptor, locationId: String) {
-        val prefs = prefs(context) ?: error("ذخیره امن در دسترس نیست")
-        val jwt = prefs.getString("jwt", null)?.takeIf { it.isNotBlank() }
-            ?: error("اول در صفحه URnetwork حساب بساز")
-        val space = networkSpace(context)
-        space.api.setByJwt(jwt)
-        stopTunnel()
-        var instanceId = prefs.getString("instanceId", null)
-        if (instanceId.isNullOrBlank()) {
-            instanceId = Sdk.newId().idStr
-            prefs.edit().putString("instanceId", instanceId).apply()
-        }
-        val dev = Sdk.newDeviceLocalWithMemoryTarget(
-            space, jwt, "Roya VPN", Build.MODEL ?: "Android",
-            "2.5.13.38", Id().apply { idStr = instanceId },
-            false, null, 64L * 1024 * 1024,
-        )
-        device = dev
-        dev.setRouteLocal(false) // kill switch: stop rather than leak
-        applyProfile(context)
-        val location = ConnectLocation().apply {
-            connectLocationId = ConnectLocationId().apply {
-                if (locationId.isBlank() || locationId == "best") bestAvailable = true
-                else this.locationId = Id().apply { idStr = locationId }
+        synchronized(lock) {
+            val prefs = prefs(context) ?: error("ذخیره امن در دسترس نیست")
+            val jwt = prefs.getString("jwt", null)?.takeIf { it.isNotBlank() }
+                ?: error("اول در صفحه URnetwork حساب بساز")
+            val space = networkSpace(context)
+            space.api.setByJwt(jwt)
+            stopTunnelLocked()
+            var instanceId = prefs.getString("instanceId", null)
+            if (instanceId.isNullOrBlank()) {
+                instanceId = Sdk.newId().idStr
+                prefs.edit().putString("instanceId", instanceId).apply()
             }
+            var dev: DeviceLocal? = null
+            var rawFd = -1
+            var loop: IoLoop? = null
+            try {
+                dev = Sdk.newDeviceLocalWithMemoryTarget(
+                    space, jwt, "Roya VPN", Build.MODEL ?: "Android",
+                    "2.5.13.41", Id().apply { idStr = instanceId },
+                    false, null, 64L * 1024 * 1024,
+                )
+                dev.setRouteLocal(false) // kill switch: stop rather than leak
+                applyProfile(context, dev)
+                val location = ConnectLocation().apply {
+                    connectLocationId = ConnectLocationId().apply {
+                        if (locationId.isBlank() || locationId == "best") bestAvailable = true
+                        else this.locationId = Id().apply { idStr = locationId }
+                    }
+                }
+                dev.setConnectLocation(location)
+                rawFd = descriptor.detachFd()
+                check(rawFd >= 0) { "TUN fd جدا نشد" }
+                loop = Sdk.newIoLoop(dev, rawFd) { }
+                // IoLoop owns rawFd from here; do not close it ourselves.
+                rawFd = -1
+                device = dev
+                ioLoop = loop
+            } catch (t: Throwable) {
+                runCatching { loop?.close() }
+                if (rawFd >= 0) {
+                    runCatching { ParcelFileDescriptor.adoptFd(rawFd).close() }
+                }
+                runCatching { dev?.close() }
+                if (device === dev) device = null
+                if (ioLoop === loop) ioLoop = null
+                throw t
+            }
+            LogBus.append("I/roya URnetwork SDK tunnel started location=${if (locationId.isBlank()) "best" else "selected"}")
         }
-        dev.setConnectLocation(location)
-        ioLoop = Sdk.newIoLoop(dev, descriptor.detachFd()) { }
-        LogBus.append("I/roya URnetwork SDK tunnel started location=${if (locationId.isBlank()) "best" else "selected"}")
     }
 
     fun stopTunnel() {
-        runCatching { ioLoop?.close() }; ioLoop = null
-        runCatching { device?.close() }; device = null
+        synchronized(lock) { stopTunnelLocked() }
+    }
+
+    private fun stopTunnelLocked() {
+        val loop = ioLoop
+        val dev = device
+        ioLoop = null
+        device = null
+        // IoLoop.close() closes the detached TUN fd it owns. DeviceLocal
+        // is disposed only after the loop, and each exactly once because
+        // the fields are cleared before either close runs.
+        runCatching { loop?.close() }
+        runCatching { dev?.close() }
     }
 }
