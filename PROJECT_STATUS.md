@@ -40,7 +40,7 @@
 | WebView | اصلاً پیاده نشده | — | در کل برنامه هیچ WebView نیست (جستجوی سورس)؛ کرش Renderer از این برنامه نیست و چیزی برای بازیابی وجود ندارد |
 | AmneziaWG / AWG 3.1 | نصفه پیاده شده | موتور رسمی amneziawg-android، `SingBoxConvert.kt` | `jc`/فیلدهای 3.1 و کانفیگ کاربر روی گوشی ثابت نشده؛ هرگز به sing-box/Xray داده نمی‌شود |
 | Aether | نصفه پیاده شده | `libaether.so`، `CarbonEngineController.kt` | وصل و قطع می‌شود، OFFLINE و 0B روی گوشی |
-| Mozilla/Foxy | نصفه پیاده شده | `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt` | چندحسابی ادعا شد؛ اتصال و ترافیک روی گوشی ثابت نشده |
+| Mozilla (Foxhole) | اعمال شده (تأییدشده) | `foxy/FoxyBrowserSignIn.kt`، `foxy/FoxyAuthRepository.kt`، `foxy/FoxyTokenStore.kt`، `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt`، `foxy/FoxyWorkerBridge.kt` | کارکردی و تأییدشده روی گوشی (ثبت کاربر 2026-12-31): ورود از صفحه رسمی Mozilla بدون درگیری کپچا/SRP و ذخیره امن نشست؛ جفت‌سازی دستگاه دیگر با QR یا کد 4کلمه‌ای؛ نمایش حساب فعال، حجم باقی‌مانده، تعداد شهرها و دکمه به‌روزرسانی فهرست سرورها؛ انتخاب سریع‌ترین شهر و تنظیمات کامل تونل (HTTP/3 QUIC، DNS کلادفلر، حالت IPv4/IPv6، MTU، آدرس تست، رله خودکار)؛ رله شخصی Cloudflare Worker با راهنمای 4مرحله‌ای و کپی کد ورکر |
 | Telegram proxies | نصفه پیاده شده | بخش پروکسی تلگرام در برنامه | دریافت زنده در بعضی مسیرها fallback داخلی دیده شد |
 | AI assistant داخل برنامه | نصفه پیاده شده | کلید Gemini خود کاربر، رمزنگاری روی گوشی | تست مدل موفق، چت واقعی ثابت نشده |
 | عنوان خانه Roya 40 / VPN 20 | کد هست ولی تست/اتصال ندارد | Composable عنوان خانه | vc63 علت ریشه‌ای رفع شد؛ اثبات گوشی لازم |
@@ -127,3 +127,13 @@
 - Refresh sends `x-pm-uid` + RefreshToken/UID body without the expired Authorization/Cookie; authed calls send `Authorization: Bearer`, `x-pm-uid`, and `Cookie: AUTH-<uid>=<access>`.
 - Refresh 400/401/403 or missing rotated tokens -> `SessionExpiredException`; `ProtonPage` clears encrypted session/servers and shows sign-in again. Network refresh errors remain retryable.
 - Root-cause fix: `wireguardConfig` keeps tokens from the session that served certificate request, so saving cert seed/expiry cannot overwrite rotated tokens with stale ones. UI unchanged.
+
+## Mozilla (Foxhole) — کارکردی / تأییدشده روی گوشی (2026-12-31)
+
+- وضعیت: **اعمال شده (تأییدشده)**؛ کارکردی و تأییدشده روی گوشی.
+- ورود از طریق صفحه رسمی Mozilla، بدون درگیری کپچا/SRP، با ذخیره امن نشست.
+- جفت‌سازی دستگاه دیگر با QR یا کد 4کلمه‌ای.
+- نمایش حساب فعال، حجم باقی‌مانده، تعداد شهرها و دکمه به‌روزرسانی فهرست سرورها.
+- انتخاب سریع‌ترین شهر و تنظیمات کامل تونل: HTTP/3 QUIC، DNS کلادفلر، حالت IPv4/IPv6، MTU، آدرس تست و رله خودکار.
+- رله شخصی Cloudflare Worker با راهنمای 4مرحله‌ای و کپی کد ورکر.
+- وضعیت بقیه موتورها در این به‌روزرسانی دست نخورده است؛ هرکدام طبق ردیف خودش در جدول بالا هنوز به تکمیل یا تست واقعی روی گوشی نیاز دارد و هیچ‌کدام با این ثبت «تأییدشده» نمی‌شود.
