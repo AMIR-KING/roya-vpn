@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
@@ -282,8 +283,7 @@ fun SubscriptionsPanel(
                     else -> list
                 }
             }
-        shownSubs.forEachIndexed { index, sub ->
-            SubscriptionCard(
+        shownSubs.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) { pair.forEach { sub -> val index = shownSubs.indexOf(sub); Box(Modifier.weight(1f)) { SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
                 onOpen = { open = if (open == sub.id) null else sub.id },
                 onUpdate = { update(listOf(sub.id)) },
@@ -306,8 +306,9 @@ fun SubscriptionsPanel(
                 onRetry = { update(listOf(sub.id)) },
                 onDelete = { deleteTarget = sub },
                 onLink = platform::openUri,
-            )
-        }
+            ) } }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        } }
     }
 
     qrTarget?.let { (qrTitle, qrText) ->
