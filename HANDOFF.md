@@ -39,3 +39,16 @@ Build vc67 verified: Actions 52831664816 success, commit 9335506b, APK 174665241
 ## Reference pattern for account-based engines
 
 Use Mozilla (Foxhole) as the reference UX/architecture pattern — **official login + session + device pairing + personal relay** — when completing other account-based engines (Windscribe, Proton, URnetwork): prefer the provider's official sign-in flow and a securely stored session, device pairing (QR / short code) where the provider supports it, and an optional personal relay (e.g. the user's own Cloudflare Worker) with a short guided setup, instead of fighting captcha/token/SRP flows directly in-app. Keep the same simple, smooth experience: active account, remaining quota, server/city count, refresh, fastest-server pick, and full tunnel settings. This is a pattern to follow where each provider's official flow allows it; it does not change any other engine's current status, and each still needs completion and real phone testing before it can be marked confirmed.
+
+## UI/UX standard for account-based engines — Mozilla (Foxhole) pattern (2026-12-31)
+
+The successful Mozilla/Foxhole engine is the reference UI/UX standard for Roya VPN account-based engines. Pattern elements to reuse:
+
+1. Sign in through the service's official page (WebView or external browser + a fixed return banner) instead of fighting captcha/SRP directly in-app.
+2. A "use without account" option next to account sign-in.
+3. Illustrated step-by-step guide + a sign-in progress modal.
+4. Device pairing by QR / short code.
+5. Optional personal relay (Cloudflare Worker) with a 4-step guide and copyable code.
+6. Simple tunnel settings with safe defaults.
+
+This pattern is the reference for simplifying the Windscribe and Proton engines in future versions, wherever each provider's official flow allows it. Recording this standard does not mark any untested capability as confirmed and does not change any engine's current status; each still needs completion or real phone testing as recorded in PROJECT_STATUS.md.
