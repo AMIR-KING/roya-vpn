@@ -326,6 +326,10 @@ object UrnetworkController {
                     false, null, 64L * 1024 * 1024,
                 )
                 dev.setRouteLocal(false) // kill switch: stop rather than leak
+                LogBus.append("ROYA-LOG URnetwork: device created, clientId=" + runCatching { dev.clientId?.idStr }.getOrNull())
+                dev.addConnectChangeListener { c -> LogBus.append("ROYA-LOG URnetwork: connectChanged=" + c) }
+                dev.addTunnelChangeListener { t -> LogBus.append("ROYA-LOG URnetwork: tunnelChanged=" + t) }
+                dev.addOfflineChangeListener { off, _ -> LogBus.append("ROYA-LOG URnetwork: offlineChanged=" + off) }
                 applyProfile(context, dev)
                 val location = ConnectLocation().apply {
                     connectLocationId = ConnectLocationId().apply {
@@ -351,7 +355,7 @@ object UrnetworkController {
                 if (ioLoop === loop) ioLoop = null
                 throw t
             }
-            LogBus.append("I/roya URnetwork SDK tunnel started location=${if (locationId.isBlank()) "best" else "selected"}")
+            LogBus.append("ROYA-LOG URnetwork: tunnel started location=${if (locationId.isBlank()) "best" else "selected"}")
         }
     }
 

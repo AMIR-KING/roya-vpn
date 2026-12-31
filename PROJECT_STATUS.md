@@ -337,3 +337,5 @@
 - vc91: Windscribe captcha/sign-in stage logging (ROYA-LOG Windscribe).
 
 - vc92: duplicate AuthNetworkClientArgs import removed (vc89-vc91 build failure root).
+
+- vc93: URnetwork connect/tunnel/offline stage logging (vc92 phone: connected Sundsvall then 6s engine timeout).
