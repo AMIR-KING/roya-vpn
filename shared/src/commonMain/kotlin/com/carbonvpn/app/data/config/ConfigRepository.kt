@@ -414,6 +414,18 @@ class ConfigRepository(private val store: KeyValueStore) {
             throw IllegalArgumentException("invalid masque JSON config")
         }
 
+        // vc101: sing-box WireGuard endpoint -> official WG/AWG core profile.
+        val singBoxWgServers = com.carbonvpn.app.domain.config.SingBoxJson.wireguardServersOf(trimmed)
+        if (singBoxWgServers.isNotEmpty()) {
+            var added = 0
+            singBoxWgServers.forEach { server ->
+                val link = com.carbonvpn.app.domain.config.ShareLink.build(server)
+                importText(link, subscriptionId).onSuccess { added += it }
+            }
+            if (added > 0) return@runCatching added
+            throw IllegalArgumentException("invalid sing-box wireguard config")
+        }
+
         if (ClashYaml.looksLike(trimmed)) {
             val items = ClashYaml.parse(trimmed)
             if (items.isEmpty()) throw IllegalArgumentException("no supported proxies in this Clash config")

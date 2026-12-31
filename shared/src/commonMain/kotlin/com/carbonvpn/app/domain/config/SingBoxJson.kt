@@ -128,6 +128,66 @@ object SingBoxJson {
         return JsonObject(entry.filterKeys { it != "awg" } + lifted)
     }
 
+    /**
+     * vc101: sing-box WireGuard endpoint export (array/bare/endpoints)
+     * converts to a WireGuard/AmneziaWG profile on the official core
+     * with real handshake+traffic proof, instead of a raw sing-box
+     * profile that showed tunnel-up with no data. DNS defaults inside
+     * the tunnel when the export carries none; reserved/AWG fields,
+     * MTU, keepalive and allowed_ips are preserved losslessly.
+     */
+    fun wireguardServersOf(text: String): List<ServerConfig> {
+        val root = parse(text.trim()) ?: return emptyList()
+        val entries: List<JsonObject> = when (root) {
+            is JsonArray -> root.mapNotNull { it as? JsonObject }
+            is JsonObject -> when {
+                root["endpoints"] is JsonArray ->
+                    (root["endpoints"] as JsonArray).mapNotNull { it as? JsonObject }
+                root.type() == "wireguard" -> listOf(root)
+                else -> emptyList()
+            }
+            else -> emptyList()
+        }
+        return entries.filter { it.type() == "wireguard" }.mapNotNull { ep ->
+            fun str(o: JsonObject, k: String) =
+                (o[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            val peer = (ep["peers"] as? JsonArray)?.firstOrNull() as? JsonObject
+                ?: return@mapNotNull null
+            val awgRaw = mutableMapOf<String, String>()
+            ep.forEach { (k, v) ->
+                if (AwgConfig.canonicalKey(k) != null && v is JsonPrimitive) awgRaw[k] = v.content
+            }
+            val reserved = when (val v = peer["reserved"] ?: ep["reserved"]) {
+                is JsonArray -> v.mapNotNull { (it as? JsonPrimitive)?.content }
+                    .joinToString(",").takeIf { it.isNotBlank() }
+                is JsonPrimitive -> v.content.replace(" ", "").takeIf { it.isNotBlank() }
+                else -> null
+            }
+            val dns = (ep["dns"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }
+                ?.takeIf { it.isNotEmpty() } ?: listOf("1.1.1.1", "1.0.0.1")
+            ServerConfig(
+                protocol = if (awgRaw.isEmpty()) Protocol.WIREGUARD else Protocol.AMNEZIAWG,
+                remark = str(ep, "tag") ?: "WireGuard",
+                address = str(peer, "address") ?: return@mapNotNull null,
+                port = (peer["port"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 51820,
+                secretKey = str(ep, "private_key").orEmpty(),
+                peerPublicKey = str(peer, "public_key").orEmpty(),
+                preSharedKey = str(peer, "pre_shared_key"),
+                localAddresses = (ep["address"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+                allowedIps = (peer["allowed_ips"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.content }
+                    ?.takeIf { it.isNotEmpty() } ?: listOf("0.0.0.0/0", "::/0"),
+                dnsServers = dns,
+                wireguardMtu = (ep["mtu"] as? JsonPrimitive)?.content?.toIntOrNull(),
+                wireguardKeepalive = (peer["persistent_keepalive_interval"] as? JsonPrimitive)
+                    ?.content?.toIntOrNull(),
+                reserved = reserved,
+                awg = AwgConfig.from(awgRaw),
+            )
+        }
+    }
+
     fun retypeOpenVpn(text: String): String? {
         val root = parse(text) as? JsonObject ?: return null
         val endpoints = root["endpoints"] as? JsonArray ?: return null

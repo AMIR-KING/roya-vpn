@@ -411,3 +411,6 @@
 
 ## vc100 MASQUE import (2026-12-31)
 - 3x-ui MASQUE JSON: کد هست ولی تست/اتصال ندارد — `XrayJsonBuilder.masqueServersOf` converts protocol=masque array/bare/outbounds to MASQUE profile (SNI/ALPN/remoteDNS/warp keys/address preserved, key normalized PKCS8 at build, network=masque + WARP authority default). WARP account JSON already routed H2/H3 via WarpMasque. Phone proof owed.
+
+## vc101 sing-box WG (2026-12-31)
+- sing-box WireGuard endpoint JSON: کد هست ولی تست/اتصال ندارد — converts to WG/AWG profile on official core, DNS 1.1.1.1/1.0.0.1 inside tunnel when export has none, MTU/keepalive/allowed_ips/reserved/AWG preserved, handshake+rx proof required. Note: WARP WG without reserved/client_id may still not answer; phone proof owed.
