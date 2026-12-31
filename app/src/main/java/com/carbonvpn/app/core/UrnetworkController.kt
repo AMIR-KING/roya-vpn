@@ -262,37 +262,57 @@ object UrnetworkController {
                 val otp = req.optString("otp").trim()
                 require(userAuth.isNotBlank() && password.isNotBlank()) { "ایمیل/نام کاربری و رمز را وارد کن" }
                 suspendCancellableCoroutine { cont ->
-                    val args = com.bringyour.sdk.AuthLoginWithPasswordArgs().apply {
-                        this.userAuth = userAuth
-                        this.password = password
-                        if (otp.isNotBlank()) verifyOtpNumeric = otp
+                    fun finish(jwt: String, account: String) {
+                        val e = prefs.edit()
+                        if (!prefs.getBoolean("personal", false)) {
+                            prefs.getString("jwt", null)?.takeIf { it.isNotBlank() }?.let {
+                                e.putString("guestJwt", it)
+                                    .putString("guestAccount", prefs.getString("account", "") ?: "")
+                                    .putString("guestSeed", prefs.getString("seed", "") ?: "")
+                            }
+                        }
+                        e.putString("jwt", jwt)
+                            .putString("account", account)
+                            .putBoolean("personal", true)
+                            .remove("clientJwt").remove("lastQuota").remove("lastLocations")
+                            .apply()
+                        api.setByJwt(jwt)
+                        if (cont.isActive) cont.resume(
+                            JSONObject().put("account", account).toString())
                     }
-                    api.authLoginWithPassword(args) { result, err ->
-                        val jwt = runCatching { result?.network?.byJwt }.getOrNull()
-                        when {
-                            err != null -> if (cont.isActive) cont.resumeWithException(err)
-                            result?.verificationRequired != null -> if (cont.isActive)
-                                cont.resumeWithException(IllegalStateException(
-                                    "کد تأیید (OTP) لازم است؛ کد را وارد کن و دوباره بزن"))
-                            jwt.isNullOrBlank() -> if (cont.isActive) cont.resumeWithException(
-                                IllegalStateException(result?.error?.message ?: "ورود پذیرفته نشد"))
-                            else -> {
-                                val e = prefs.edit()
-                                if (!prefs.getBoolean("personal", false)) {
-                                    prefs.getString("jwt", null)?.takeIf { it.isNotBlank() }?.let {
-                                        e.putString("guestJwt", it)
-                                            .putString("guestAccount", prefs.getString("account", "") ?: "")
-                                            .putString("guestSeed", prefs.getString("seed", "") ?: "")
-                                    }
-                                }
-                                e.putString("jwt", jwt)
-                                    .putString("account", result.network.networkName ?: userAuth)
-                                    .putBoolean("personal", true)
-                                    .remove("clientJwt").remove("lastQuota").remove("lastLocations")
-                                    .apply()
-                                api.setByJwt(jwt)
-                                if (cont.isActive) cont.resume(
-                                    JSONObject().put("account", result.network.networkName ?: userAuth).toString())
+                    if (otp.isNotBlank()) {
+                        // SDK: verifyOtpNumeric is a Boolean flag on the
+                        // password login; the OTP code itself goes through
+                        // authVerify(userAuth, verifyCode).
+                        val args = com.bringyour.sdk.AuthVerifyArgs().apply {
+                            this.userAuth = userAuth
+                            verifyCode = otp
+                        }
+                        api.authVerify(args) { result, err ->
+                            val jwt = runCatching { result?.network?.byJwt }.getOrNull()
+                            when {
+                                err != null -> if (cont.isActive) cont.resumeWithException(err)
+                                jwt.isNullOrBlank() -> if (cont.isActive) cont.resumeWithException(
+                                    IllegalStateException(result?.error?.message ?: "کد تأیید پذیرفته نشد"))
+                                else -> finish(jwt, userAuth)
+                            }
+                        }
+                    } else {
+                        val args = com.bringyour.sdk.AuthLoginWithPasswordArgs().apply {
+                            this.userAuth = userAuth
+                            this.password = password
+                            verifyOtpNumeric = true
+                        }
+                        api.authLoginWithPassword(args) { result, err ->
+                            val jwt = runCatching { result?.network?.byJwt }.getOrNull()
+                            when {
+                                err != null -> if (cont.isActive) cont.resumeWithException(err)
+                                result?.verificationRequired != null -> if (cont.isActive)
+                                    cont.resumeWithException(IllegalStateException(
+                                        "کد تأیید (OTP) لازم است؛ کد را وارد کن و دوباره بزن"))
+                                jwt.isNullOrBlank() -> if (cont.isActive) cont.resumeWithException(
+                                    IllegalStateException(result?.error?.message ?: "ورود پذیرفته نشد"))
+                                else -> finish(jwt, result.network.networkName ?: userAuth)
                             }
                         }
                     }
