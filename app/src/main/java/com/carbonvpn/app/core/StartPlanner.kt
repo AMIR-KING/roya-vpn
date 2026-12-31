@@ -138,6 +138,7 @@ class StartPlanner(context: Context) {
         // container, user chose keep/no obfuscation) runs on official
         // GoBackend like AWG, never sing-box (tunnel-up/no-data).
         profile.amneziaServer != null || profile.wireguardServer != null -> VpnManager.KIND_AWG
+        profile.isMihomoConfig -> VpnManager.KIND_MIHOMO
         profile.isSingBoxConfig -> VpnManager.KIND_SINGBOX
         else -> VpnManager.KIND_XRAY
     }
@@ -285,6 +286,9 @@ class StartPlanner(context: Context) {
                 wg.reserved?.takeIf { it.isNotBlank() }
                     ?.let { appendLine("Reserved = $it") }
             }
+        }
+        (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.MihomoConfig)?.let { src ->
+            return src.yaml
         }
         (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.SingBoxConfig)?.let { src ->
 
@@ -507,6 +511,7 @@ class StartPlanner(context: Context) {
             VpnManager.KIND_MASTERDNS,
             VpnManager.KIND_TOR,
             VpnManager.KIND_SSH,
+            VpnManager.KIND_MIHOMO,
         )
     }
 }
