@@ -98,7 +98,22 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
         guideSectionTitle = if (fa) "دریافت پروکسی، قدم به قدم" else "Get proxies, step by step",
         steps = proxySteps,
         currentStep = stepIndex,
-        stepIllustration = { Text("✈️", fontSize = 72.sp) },
+        stepIllustration = { step ->
+            when (step) {
+                0 -> com.carbonvpn.app.ui.EngineStepPreview("✈️ Telegram Proxy") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("📡", "کانال‌های پروکسی", "دریافت لیست تازه", "دریافت")
+                    com.carbonvpn.app.ui.EnginePreviewNote("پروکسی‌ها از کانال‌های عمومی گرفته می‌شوند")
+                }
+                1 -> com.carbonvpn.app.ui.EngineStepPreview("تست و مرتب‌سازی") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("⚡", "تست پینگ", "سریع‌ترین‌ها اول", "تست همه")
+                    com.carbonvpn.app.ui.EnginePreviewRow("↕️", "مرتب‌سازی", "بر اساس پینگ واقعی", "مرتب‌سازی")
+                }
+                else -> com.carbonvpn.app.ui.EngineStepPreview("اتصال در تلگرام") {
+                    com.carbonvpn.app.ui.EnginePreviewButton("اتصال در تلگرام")
+                    com.carbonvpn.app.ui.EnginePreviewRow("📋", "کپی پروکسی", "برای وارد کردن دستی در تلگرام", "کپی")
+                }
+            }
+        },
         nextButtonText = if (stepIndex == proxySteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
         onNextClick = { stepIndex = if (stepIndex == proxySteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",

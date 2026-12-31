@@ -195,7 +195,24 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         guideSectionTitle = if (session == null) (if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") else "",
         steps = if (session == null) protonSteps else emptyList(),
         currentStep = stepIndex,
-        stepIllustration = { Text("🛡️", fontSize = 72.sp) },
+        stepIllustration = { step ->
+            when (step) {
+                0 -> com.carbonvpn.app.ui.EngineStepPreview("🛡️ Proton") {
+                    com.carbonvpn.app.ui.EnginePreviewField("نام کاربری", "username")
+                    com.carbonvpn.app.ui.EnginePreviewField("رمز عبور (SRP)", "••••••••")
+                    com.carbonvpn.app.ui.EnginePreviewButton("ورود")
+                }
+                1 -> com.carbonvpn.app.ui.EngineStepPreview("کد دومرحله‌ای") {
+                    com.carbonvpn.app.ui.EnginePreviewNote("کد برنامه احراز هویت را وارد کن")
+                    com.carbonvpn.app.ui.EnginePreviewCodeBoxes(6)
+                    com.carbonvpn.app.ui.EnginePreviewButton("تأیید")
+                }
+                else -> com.carbonvpn.app.ui.EngineStepPreview("سرور WireGuard") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("🖥️", "سرور رایگان", "از لیست واقعی پایین", "پینگ")
+                    com.carbonvpn.app.ui.EnginePreviewButton("اتصال")
+                }
+            }
+        },
         primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
         nextButtonText = if (session == null) (if (stepIndex == protonSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
         onPrimaryClick = { if (!busy) signIn() },

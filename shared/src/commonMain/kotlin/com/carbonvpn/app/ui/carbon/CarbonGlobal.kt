@@ -274,8 +274,24 @@ fun CarbonGlobalPage(contentPadding: PaddingValues, modifier: Modifier = Modifie
             guideSectionTitle = if (s.signedIn) "" else t.activate,
             steps = if (s.signedIn) emptyList() else steps,
             currentStep = stepIndex,
-            stepIllustration = {
-                androidx.compose.material3.Text("🦊", fontSize = 72.sp)
+            stepIllustration = { step ->
+                when (step) {
+                    0 -> com.carbonvpn.app.ui.EngineStepPreview("🦊 Mozilla") {
+                        com.carbonvpn.app.ui.EnginePreviewField("ایمیل", "name@example.com")
+                        com.carbonvpn.app.ui.EnginePreviewButton("ادامه با ایمیل")
+                        com.carbonvpn.app.ui.EnginePreviewButton("G  ورود با Google", filled = false)
+                    }
+                    1 -> com.carbonvpn.app.ui.EngineStepPreview("کد تأیید ایمیل") {
+                        com.carbonvpn.app.ui.EnginePreviewNote("کدی که به ایمیلت فرستاده شده را وارد کن")
+                        com.carbonvpn.app.ui.EnginePreviewCodeBoxes(6)
+                        com.carbonvpn.app.ui.EnginePreviewButton("تأیید کد")
+                    }
+                    else -> com.carbonvpn.app.ui.EngineStepPreview("سرور و رله") {
+                        com.carbonvpn.app.ui.EnginePreviewRow("🌍", "سریع‌ترین شهر", "انتخاب خودکار", "خودکار")
+                        com.carbonvpn.app.ui.EnginePreviewRow("🔁", "رله شخصی", "Worker خودت", "تنظیمات")
+                        com.carbonvpn.app.ui.EnginePreviewButton("اتصال")
+                    }
+                }
             },
             primaryButtonText = if (s.signedIn) "" else t.step1Action,
             nextButtonText = if (s.signedIn) "" else if (stepIndex == steps.lastIndex) t.previewAgain else t.previewNext,

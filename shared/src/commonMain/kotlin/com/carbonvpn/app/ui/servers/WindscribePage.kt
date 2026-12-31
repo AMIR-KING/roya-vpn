@@ -233,7 +233,24 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         guideSectionTitle = if (session == null) (if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") else "",
         steps = if (session == null) windscribeSteps else emptyList(),
         currentStep = stepIndex,
-        stepIllustration = { Text("🌬️", fontSize = 72.sp) },
+        stepIllustration = { step ->
+            when (step) {
+                0 -> com.carbonvpn.app.ui.EngineStepPreview("🌬️ Windscribe") {
+                    com.carbonvpn.app.ui.EnginePreviewField("نام کاربری", "username")
+                    com.carbonvpn.app.ui.EnginePreviewField("رمز عبور", "••••••••")
+                    com.carbonvpn.app.ui.EnginePreviewNote("کپچای لغزنده را کامل کن")
+                    com.carbonvpn.app.ui.EnginePreviewSlider()
+                }
+                1 -> com.carbonvpn.app.ui.EngineStepPreview("کد 2FA و نوع حساب") {
+                    com.carbonvpn.app.ui.EnginePreviewCodeBoxes(6)
+                    com.carbonvpn.app.ui.EnginePreviewRow("👤", "نوع حساب", "رایگان یا Pro، از خود حساب", "")
+                }
+                else -> com.carbonvpn.app.ui.EngineStepPreview("سرور WireGuard") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("🖥️", "سرور", "از لیست واقعی پایین", "پینگ")
+                    com.carbonvpn.app.ui.EnginePreviewButton("اتصال")
+                }
+            }
+        },
         primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
         nextButtonText = if (session == null) (if (stepIndex == windscribeSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
         onPrimaryClick = { if (!busy) { if (captcha != null) finishSignIn() else signIn() } },

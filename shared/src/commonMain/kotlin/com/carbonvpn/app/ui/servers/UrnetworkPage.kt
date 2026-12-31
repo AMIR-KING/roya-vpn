@@ -139,7 +139,22 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         guideSectionTitle = if (hasAccount) "" else if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step",
         steps = if (hasAccount) emptyList() else urSteps,
         currentStep = stepIndex,
-        stepIllustration = { Text("🌐", fontSize = 72.sp) },
+        stepIllustration = { step ->
+            when (step) {
+                0 -> com.carbonvpn.app.ui.EngineStepPreview("🌐 URnetwork") {
+                    com.carbonvpn.app.ui.EnginePreviewButton("ساخت حساب مهمان")
+                    com.carbonvpn.app.ui.EnginePreviewRow("🗝️", "عبارت بازیابی", "حتماً نگهش دار", "کپی")
+                }
+                1 -> com.carbonvpn.app.ui.EngineStepPreview("لوکیشن و ارائه‌دهنده") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("📍", "کشور / شهر", "از لیست واقعی پایین", "انتخاب")
+                    com.carbonvpn.app.ui.EnginePreviewRow("👥", "ارائه‌دهنده", "بهترین گزینه موجود", "خودکار")
+                }
+                else -> com.carbonvpn.app.ui.EngineStepPreview("وضعیت و سهمیه") {
+                    com.carbonvpn.app.ui.EnginePreviewRow("📊", "سهمیه روزانه", "مقدار واقعی در کارت حساب", "")
+                    com.carbonvpn.app.ui.EnginePreviewButton("اتصال")
+                }
+            }
+        },
         primaryButtonText = if (hasAccount) "" else if (busy) "…" else if (fa) "ساخت حساب مهمان" else "Create guest account",
         nextButtonText = if (hasAccount) "" else if (stepIndex == urSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
         onPrimaryClick = { if (!busy) act { platform.urnetwork("create"); refresh() } },

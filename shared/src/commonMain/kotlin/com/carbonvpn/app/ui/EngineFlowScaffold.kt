@@ -76,7 +76,7 @@ fun EngineFlowScaffold(
     guideSectionTitle: String = "",
     steps: List<EngineStep> = emptyList(),
     currentStep: Int = 0,
-    stepIllustration: @Composable () -> Unit = {},
+    stepIllustration: @Composable (Int) -> Unit = {},
     primaryButtonText: String = "",
     nextButtonText: String = "",
     onPrimaryClick: () -> Unit = {},
@@ -191,11 +191,11 @@ fun EngineFlowScaffold(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(300.dp)
+                            .heightIn(min = 300.dp)
                             .background(InnerBg, RoundedCornerShape(24.dp))
                             .padding(18.dp),
                         contentAlignment = Alignment.Center
-                    ) { stepIllustration() }
+                    ) { stepIllustration(currentStep) }
 
                     val step = steps.getOrNull(currentStep.coerceIn(0, (steps.size - 1).coerceAtLeast(0)))
                     if (step != null) {
@@ -524,4 +524,111 @@ private fun InfoRow(label: String, value: String) {
         Text(label, color = palette.textSub, fontSize = 16.sp)
         Text(value, color = palette.textMain, fontSize = 16.sp)
     }
+}
+
+
+// ---- Per-engine, per-step mini previews (visual guide only) ----
+// Non-interactive Compose sketches shown inside the step box. They never
+// claim a real connection and never touch the real forms/buttons below.
+// Colors follow the app theme (light / dark / automatic + Material You).
+
+@Composable
+fun EngineStepPreview(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val palette = flowPalette()
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .background(palette.cardBg, RoundedCornerShape(22.dp))
+            .border(1.dp, palette.borderBlue, RoundedCornerShape(22.dp))
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, color = palette.textMain, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        content()
+    }
+}
+
+@Composable
+fun EnginePreviewField(label: String, value: String) {
+    val palette = flowPalette()
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = palette.textSub, fontSize = 14.sp)
+        Box(
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+                .background(palette.innerBg, RoundedCornerShape(16.dp))
+                .border(1.dp, palette.borderBlue, RoundedCornerShape(16.dp))
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) { Text(value, color = palette.textMain, fontSize = 16.sp) }
+    }
+}
+
+@Composable
+fun EnginePreviewButton(text: String, filled: Boolean = true) {
+    val palette = flowPalette()
+    Box(
+        modifier = Modifier.fillMaxWidth().height(52.dp)
+            .background(if (filled) palette.blue else palette.cardBg, RoundedCornerShape(50))
+            .border(1.dp, palette.borderBlue, RoundedCornerShape(50)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = if (filled) Color.White else palette.textMain, fontSize = 17.sp)
+    }
+}
+
+@Composable
+fun EnginePreviewRow(leading: String, title: String, subtitle: String = "", trailing: String = "") {
+    val palette = flowPalette()
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .background(palette.innerBg, RoundedCornerShape(16.dp))
+            .border(1.dp, palette.borderBlue, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(leading, fontSize = 24.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = palette.textMain, fontSize = 16.sp)
+            if (subtitle.isNotEmpty()) Text(subtitle, color = palette.textSub, fontSize = 13.sp)
+        }
+        if (trailing.isNotEmpty()) Text(trailing, color = palette.blue, fontSize = 14.sp)
+    }
+}
+
+@Composable
+fun EnginePreviewCodeBoxes(count: Int = 6) {
+    val palette = flowPalette()
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(count) {
+            Box(
+                modifier = Modifier.weight(1f).height(56.dp)
+                    .background(palette.innerBg, RoundedCornerShape(14.dp))
+                    .border(1.dp, palette.borderBlue, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) { Text("•", color = palette.textSub, fontSize = 22.sp) }
+        }
+    }
+}
+
+@Composable
+fun EnginePreviewSlider() {
+    val palette = flowPalette()
+    Box(
+        modifier = Modifier.fillMaxWidth().height(56.dp)
+            .background(palette.innerBg, RoundedCornerShape(50))
+            .border(1.dp, palette.borderBlue, RoundedCornerShape(50))
+            .padding(6.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            modifier = Modifier.size(44.dp).background(palette.blue, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text("›", color = Color.White, fontSize = 26.sp) }
+    }
+}
+
+@Composable
+fun EnginePreviewNote(text: String) {
+    val palette = flowPalette()
+    Text(text, color = palette.textSub, fontSize = 14.sp, lineHeight = 24.sp)
 }
