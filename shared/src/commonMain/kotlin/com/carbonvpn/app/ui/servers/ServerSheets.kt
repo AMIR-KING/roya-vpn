@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
+import com.carbonvpn.app.ui.components.seated
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -206,7 +209,7 @@ internal fun AddServerSheet(
         add(AddOption("lantern", "engines", Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern", if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page", onLantern))
         add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
         add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
-        add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard واقعی؛ Stealth غیرفعال است" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard tunnel; Stealth disabled", onProton))
+        add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard و Stealth رسمی ProTUN با TLS 443" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard and official ProTUN Stealth TLS 443", onProton))
         add(AddOption("urnetwork", "engines", Color(0xFF00B8A9), GlassIcons.Shield, "URnetwork", if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده؛ حساب مهمان داخل برنامه" else "30 GB free daily, distributed network; guest account in-app", onUrnetwork))
         add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))
         add(AddOption("webtunnel", "engines", Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel", if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page", onWebTunnel))
@@ -238,20 +241,48 @@ internal fun AddServerSheet(
             ),
         )
     }
+    // vc105 square import/engine cards with Roya/Carbon appearance:
+    // 3 columns, 10dp gaps, 112dp max, radius24, icon box46/r14/icon27,
+    // name14sp ExtraBold, status11sp, favorite star. Colors/type/icons
+    // are the app's own Noir/seated system in light and dark.
     @Composable
-    fun OptionEntry(option: AddOption) {
-        Entry(
-            look, color = option.color, icon = option.icon, title = option.title, why = option.why,
-            favorite = option.id in prefs.addOptionFavorites,
-            onToggleFavorite = { toggleFavorite(option) },
-            onClick = { record(option) },
-        )
+    fun SquareGrid(items: List<AddOption>, inset: androidx.compose.ui.unit.Dp = 16.dp) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { option ->
+                        Box(Modifier.weight(1f).widthIn(max = 112.dp).aspectRatio(1f)
+                            .seated(shape = RoundedCornerShape(24.dp))
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
+                            .padding(10.dp)) {
+                            Box(Modifier.size(32.dp).align(Alignment.TopEnd).clip(CircleShape)
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { toggleFavorite(option) },
+                                contentAlignment = Alignment.Center) {
+                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(18.dp))
+                            }
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
+                                    contentAlignment = Alignment.Center) {
+                                    Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(27.dp))
+                                }
+                                Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
+                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(option.why, style = look.body.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                                    color = Noir.colors.text3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f).widthIn(max = 112.dp)) }
+                }
+            }
+        }
     }
     @Composable
     fun Section(title: String, items: List<AddOption>, top: androidx.compose.ui.unit.Dp = 22.dp) {
         if (items.isEmpty()) return
         Heading(look, title, top = top)
-        Group(look) { items.forEach { OptionEntry(it) } }
+        SquareGrid(items)
     }
     val needle = query.trim().lowercase()
     val searching = needle.isNotEmpty()
@@ -360,7 +391,7 @@ internal fun AddServerSheet(
                             )
                         }
                         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
-                            Column { items.forEach { OptionEntry(it) } }
+                            Box(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) { SquareGrid(items, inset = 0.dp) }
                         }
                     }
                 }
