@@ -452,3 +452,7 @@
 
 ## vc106 Country Sunrise (2026-12-31)
 - سیستم طلوع کشورها: کد هست ولی تست/اتصال ندارد — `NoirHeroScenes.drawCountrySunrise/drawCountryLandmark` + `NoirTunnel.countrySkyHour` + `NoirHome` country letters/city small. 10 کشور پیش‌نمایش نشانه مخصوص دارند، بقیه کشورها طلوع + خط شهر عمومی؛ آسمان صبح/ظهر/غروب/شب از ساعت واقعی شهر سرور، پرچم نقطه‌ای و رنگ پرچم، حرکت سینمایی/پارالاکس تمیز با سیستم طراحی Roya. داک/سرعت/عملکرد/انیمیشن‌های دیگر دست نخورده‌اند. اثبات گوشی لازم.
+
+## vc106 delivered 2027-01-01
+- 2.5.13.76/vc106, GitHub run 241 success, size 233943174, SHA256 36d466fc6f5d24faf0dfde923bcb4ab19353f1f497c0072bfed92c7bd38d7fb1, MD5 f36688ff079a46da8feda41840aae89f, Drive id 1lAy5NyMml--tRzhHs6l2-VZEhgzxthqs identical size/MD5.
+- Country Sunrise + vc105 screenshot geometry fixes + iOS27 colorful equal dock. Status: کد هست ولی تست/اتصال ندارد. No emulator available for live render screenshots.

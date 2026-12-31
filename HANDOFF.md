@@ -89,3 +89,5 @@ vc105 delivered 2026-12-31: GitHub v2.5.13.75-vc105 + Drive id 1KcQ_-mNoQKLF8VoD
 
 ## vc106 Country Sunrise (2026-12-31)
 - کد هست ولی تست/اتصال ندارد: country sunrise system in NoirHeroScenes/NoirTunnel/NoirHome, 10 landmark countries + generic fallback, real server-city sky hour, country letters + small city. Preserve function/speed/dock/animations. Phone proof owed.
+
+vc106 2.5.13.76 delivered Drive+GitHub, run241 success, phone proof owed. Next stages: armeabi-v7a inventory, Universal arm64+armeabi, Windows x64 then ARM64 installer/portable. No x86.
