@@ -450,3 +450,10 @@ the AMIR-KING/roya-vpn repository. Windscribe is a trademark of its owner;
 this is not an official Windscribe client.
 
 URnetwork SDK (com.bringyour.sdk) v2026.12.30, Mozilla Public License 2.0, https://github.com/urnetwork/sdk
+
+Mihomo core v1.19.36 (MetaCubeX/mihomo, GPL-3.0) is bundled unmodified as
+libmihomo.so for arm64 Android. Source: https://github.com/MetaCubeX/mihomo
+Release asset: mihomo-android-arm64-v8-v1.19.36.gz
+SHA-256: 940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2
+Roya VPN source is published in AMIR-KING/roya-vpn; Mihomo corresponding
+source is available from the upstream repository at tag v1.19.36.
