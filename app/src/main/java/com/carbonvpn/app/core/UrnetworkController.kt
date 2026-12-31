@@ -206,7 +206,7 @@ object UrnetworkController {
                 // use FindProviders2 with a best-available spec and build
                 // the location list from the returned providers.
                 val specs = ProviderSpecList()
-                specs.append(ProviderSpec().apply { bestAvailable = true })
+                specs.add(ProviderSpec().apply { bestAvailable = true })
                 val args = FindProviders2Args().apply {
                     this.specs = specs
                     count = 64L
