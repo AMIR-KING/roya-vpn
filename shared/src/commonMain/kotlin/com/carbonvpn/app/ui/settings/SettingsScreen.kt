@@ -202,14 +202,14 @@ fun SettingsScreen(
                 forward = pageDepth(targetState) >= pageDepth(initialState),
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
-            ).using(androidx.compose.animation.SizeTransform(clip = false))
+            ).using(androidx.compose.animation.SizeTransform(clip = true))
         },
         label = "settings-page",
     ) { shown ->
     val visibilityScope = this
     val decoration = transitionDecoration(
         style = settings.screenTransition,
-        forward = pageDepth(shown) >= pageDepth(page),
+        forward = pageDepth(transition.targetState) >= pageDepth(transition.initialState),
         direction = sign,
         reduceMotion = settings.reduceMotion,
     )
