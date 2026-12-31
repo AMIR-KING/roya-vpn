@@ -7,7 +7,9 @@ import android.util.Log
 import com.bringyour.sdk.ConnectLocation
 import com.bringyour.sdk.ConnectLocationId
 import com.bringyour.sdk.DeviceLocal
-import com.bringyour.sdk.FindLocationsArgs
+import com.bringyour.sdk.FindProviders2Args
+import com.bringyour.sdk.ProviderSpec
+import com.bringyour.sdk.ProviderSpecList
 import com.bringyour.sdk.Id
 import com.bringyour.sdk.IoLoop
 import com.bringyour.sdk.NetworkCreateArgs
@@ -200,19 +202,31 @@ object UrnetworkController {
                 }
             }
             "locations" -> suspendCancellableCoroutine { cont ->
-                val args = FindLocationsArgs().apply { query = arg }
+                // Server removed /network/find-locations (commit 978e15eb);
+                // use FindProviders2 with a best-available spec and build
+                // the location list from the returned providers.
+                val specs = ProviderSpecList()
+                specs.append(ProviderSpec().apply { bestAvailable = true })
+                val args = FindProviders2Args().apply {
+                    this.specs = specs
+                    count = 64L
+                }
                 val started = System.currentTimeMillis()
-                api.findLocations(args) { result, err ->
+                api.findProviders2(args) { result, err ->
                     when {
                         err != null -> if (cont.isActive) cont.resumeWithException(err)
                         result == null -> if (cont.isActive) cont.resumeWithException(IllegalStateException("لیست سرورها برنگشت"))
                         else -> {
                             val arr = JSONArray()
-                            val list = result.locations
-                            for (i in 0 until list.len()) {
-                                val loc = list.get(i) ?: continue
+                            val seen = HashSet<String>()
+                            val list = result.providerStats
+                            if (list != null) for (i in 0 until list.len()) {
+                                val loc = list.get(i)?.location ?: continue
+                                val id = loc.connectLocationId?.locationId?.idStr ?: ""
+                                val key = id + "|" + (loc.city ?: "") + "|" + (loc.countryCode ?: "")
+                                if (!seen.add(key)) continue
                                 arr.put(JSONObject().apply {
-                                    put("id", loc.locationId?.idStr ?: "")
+                                    put("id", id)
                                     put("name", loc.name ?: "")
                                     put("city", loc.city ?: "")
                                     put("country", loc.country ?: "")
