@@ -128,6 +128,27 @@ internal actual suspend fun httpJson(
         HttpTextResponse(code, text, responseHeaders)
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)
+    } catch (e: java.io.IOException) {
+        // vc96 account-API fallback: direct failed (DNS/TLS stage on
+        // filtered networks) — resolve via DoH and connect to the IP
+        // with TLS SNI/verification for the real host. Only the two
+        // account API hosts, never a general TLS relaxation.
+        val host = target.host.orEmpty()
+        if (host !in setOf("api.windscribe.com", "assets.windscribe.com", "vpn-api.proton.me")) throw e
+        val ips = dohResolve(host)
+        var last: Exception = e
+        for (ip in ips.take(4)) {
+            try {
+                val r = rawHttpDirectIp(
+                    method, url, headers, body?.encodeToByteArray(), ip,
+                    minOf(connectTimeoutMs, 6_000), readTimeoutMs,
+                )
+                return@withContext HttpTextResponse(r.code, r.body, r.headers)
+            } catch (t: Exception) {
+                last = t
+            }
+        }
+        throw last
     } finally {
         connection.disconnectQuietly()
     }

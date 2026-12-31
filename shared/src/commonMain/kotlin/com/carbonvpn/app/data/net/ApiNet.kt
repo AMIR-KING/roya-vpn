@@ -33,8 +33,8 @@ internal object ApiNet {
         val socks = VpnManager.activeSocksPort
         return when {
             connected && socks != null -> {
-                LogBus.log(LogSource.App, 'I', "ROYA-LOG $engine: API route=tunnel-socks (no direct bypass)")
-                listOf(socks)
+                LogBus.log(LogSource.App, 'I', "ROYA-LOG $engine: API route=tunnel-socks, then direct+DoH fallback")
+                listOf(socks, null)
             }
             connected -> {
                 LogBus.log(

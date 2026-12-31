@@ -10,6 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +51,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var session by remember { mutableStateOf(Proton.Session.decode(platform.protonSession())) }
     var username by remember { mutableStateOf(session?.username.orEmpty()) }
     var password by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
     var twoFactor by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -250,7 +255,9 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
                 OutlinedTextField(password, { password = it }, singleLine = true,
                     label = { Text(if (fa) "رمز عبور" else "Password") },
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
                 OutlinedTextField(twoFactor, { twoFactor = it }, singleLine = true,
                     label = { Text(if (fa) "کد دومرحله‌ای (اگر داری)" else "2FA code (if enabled)") },
@@ -293,7 +300,9 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                     OutlinedTextField(
                         password, { password = it },
                         label = { Text(if (fa) "رمز عبور" else "Password") }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                         modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
                         colors = seatedTextFieldColors(),
                     )

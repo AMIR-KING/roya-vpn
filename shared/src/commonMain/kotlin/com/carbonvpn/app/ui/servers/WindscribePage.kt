@@ -20,6 +20,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -63,6 +67,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     var session by remember { mutableStateOf(platform.windscribeSession()) }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
     var twoFactor by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -206,7 +211,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 val before = repository.profiles.value.map { it.id }.toSet()
                 repository.importText(config, "engine:windscribe").getOrThrow()
                 val added = repository.profiles.value.firstOrNull { it.id !in before }
-                    ?: repository.profiles.value.firstOrNull { it.remark.startsWith("Windscribe") }
+                    ?: repository.profiles.value.firstOrNull { it.name.startsWith("Windscribe") }
                 if (added != null) repository.setActive(added.id)
             }.onSuccess {
                 platform.toast(
@@ -296,7 +301,9 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
                 OutlinedTextField(password, { password = it }, singleLine = true,
                     label = { Text(if (fa) "رمز عبور" else "Password") },
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
                 OutlinedTextField(twoFactor, { twoFactor = it.filter { c -> c.isDigit() } }, singleLine = true,
                     label = { Text(if (fa) "کد تأیید دومرحله‌ای (اگر داری)" else "2FA code (if you use it)") },
@@ -349,7 +356,9 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                     OutlinedTextField(
                         password, { password = it },
                         label = { Text(if (fa) "رمز عبور" else "Password") }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                         modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
                         colors = seatedTextFieldColors(),
                     )

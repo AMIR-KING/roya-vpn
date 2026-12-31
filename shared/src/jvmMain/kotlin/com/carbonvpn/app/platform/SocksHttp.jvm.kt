@@ -224,3 +224,91 @@ internal fun readHttpBody(inp: InputStream, headers: Map<String, String>): ByteA
     }
     return out.toByteArray()
 }
+
+/**
+ * vc96 login fallback: resolve [host] through DNS-over-HTTPS
+ * (Cloudflare, then Google) and connect to a returned IP directly,
+ * with TLS SNI + endpoint identification still for the real host —
+ * certificate validation is unchanged. Returns IPs, empty on failure.
+ */
+internal fun dohResolve(host: String): List<String> {
+    val providers = listOf(
+        "https://cloudflare-dns.com/dns-query?name=$host&type=A",
+        "https://dns.google/resolve?name=$host&type=A",
+    )
+    for (url in providers) {
+        val ips = runCatching {
+            val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                connectTimeout = 5_000
+                readTimeout = 5_000
+                setRequestProperty("Accept", "application/dns-json")
+            }
+            try {
+                if (conn.responseCode !in 200..299) return@runCatching emptyList<String>()
+                val text = conn.inputStream.readBytes().decodeToString()
+                Regex(""""data"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)"""")
+                    .findAll(text).map { it.groupValues[1] }.distinct().toList()
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrDefault(emptyList())
+        if (ips.isNotEmpty()) return ips
+    }
+    return emptyList()
+}
+
+/** Direct HTTPS to a known IP; SNI/verification use the real host. */
+internal fun rawHttpDirectIp(
+    method: String,
+    url: String,
+    headers: Map<String, String>,
+    body: ByteArray?,
+    ip: String,
+    connectTimeoutMs: Int,
+    readTimeoutMs: Int,
+): RawHttpResponse {
+    val uri = URI(url)
+    val host = uri.host?.removePrefix("[")?.removeSuffix("]") ?: throw IOException("no host in $url")
+    val port = if (uri.port > 0) uri.port else 443
+    val target = (uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
+    val raw = Socket()
+    try {
+        raw.tcpNoDelay = true
+        raw.soTimeout = readTimeoutMs
+        raw.connect(InetSocketAddress(ip, port), connectTimeoutMs)
+        val socket = tlsOver(raw, host, port, readTimeoutMs)
+        val out = BufferedOutputStream(socket.getOutputStream())
+        val head = buildString {
+            append(method).append(' ').append(target).append(" HTTP/1.1\r\n")
+            append("Host: ").append(host).append("\r\n")
+            headers.forEach { (key, value) ->
+                val lower = key.lowercase()
+                if (lower != "host" && lower != "connection" && lower != "content-length" && lower != "accept-encoding") {
+                    append(key).append(": ").append(value).append("\r\n")
+                }
+            }
+            append("Accept-Encoding: identity\r\n")
+            if (body != null) append("Content-Length: ").append(body.size).append("\r\n")
+            append("Connection: close\r\n\r\n")
+        }
+        out.write(head.encodeToByteArray())
+        if (body != null) out.write(body)
+        out.flush()
+        val inp = BufferedInputStream(socket.getInputStream())
+        val statusLine = readHttpLine(inp) ?: throw EOFException("the server sent no response")
+        val code = statusLine.split(' ').getOrNull(1)?.toIntOrNull() ?: throw IOException("bad status line")
+        val responseHeaders = LinkedHashMap<String, String>()
+        while (true) {
+            val line = readHttpLine(inp) ?: throw EOFException("the response headers were cut short")
+            if (line.isEmpty()) break
+            val colon = line.indexOf(':')
+            if (colon <= 0) continue
+            responseHeaders[line.substring(0, colon).trim().lowercase()] =
+                line.substring(colon + 1).trim()
+        }
+        val payload = if (code == 204 || code == 304) ByteArray(0) else readHttpBody(inp, responseHeaders)
+        return RawHttpResponse(code, payload.decodeToString(), responseHeaders)
+    } finally {
+        runCatching { raw.close() }
+    }
+}
