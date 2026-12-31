@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.carbonvpn.app.core.LogBus
 import com.carbonvpn.app.data.config.ConfigRepository
 import com.carbonvpn.app.ui.EngineFlowScaffold
 import com.carbonvpn.app.ui.EngineStep
@@ -143,6 +144,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 account = acc
                 loadServers(acc.sessionHash)
             }.onFailure {
+                LogBus.append("ROYA-LOG Windscribe: sign-in failed: " + it.message)
                 error = it.message
                 if (captcha != null) {
                     captcha = null; authToken = null; captchaSolution = null; trailX = emptyList(); trailY = emptyList()
@@ -163,9 +165,9 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                     .onSuccess { step ->
                         authToken = step.token
                         if (step.captcha == null) finishSignIn()
-                        else { captcha = step.captcha; busy = false }
+                        else { LogBus.append("ROYA-LOG Windscribe: captcha shown"); captcha = step.captcha; busy = false }
                     }
-                    .onFailure { error = it.message; busy = false }
+                    .onFailure { LogBus.append("ROYA-LOG Windscribe: requestAuth failed: " + it.message); error = it.message; busy = false }
             }
         }
     }
@@ -561,6 +563,7 @@ private fun WindscribeCaptcha(
                             trailX.add(pieceX.roundToInt())
                             trailY.add((captcha.top * scale).roundToInt())
                         }
+                        LogBus.append("ROYA-LOG Windscribe: captcha drag end pieceX=" + pieceX + " solPx=" + sol + " scale=" + scale + " bgW=" + bg.width + " trail=" + trailX.size + " top=" + captcha.top)
                         onSolved(sol, trailX.toList(), trailY.toList())
                     },
                 ) { change, dragX ->
