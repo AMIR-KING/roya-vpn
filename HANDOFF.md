@@ -76,3 +76,7 @@ vc102 plain WG official core routing; sing-box WG branch removed.
 vc102 Xray WG JSON official core + exit geo unverified without SOCKS.
 vc102 Lantern sequential probing.
 vc103 delivered 2026-12-31: GitHub release v2.5.13.73-vc103 + Drive same APK (200,497,575 bytes, SHA-256 e8fae22b...). Phone proof owed for all vc102/vc103 items; Mihomo/ProTUN cores not in APK.
+
+## vc104 Mihomo (2026-12-31)
+- کد هست ولی تست/اتصال ندارد: official Mihomo v1.19.36 `libmihomo.so`, complete YAML profile, config test + controller readiness, Roya TUN/hev/front to loopback mixed port. Not embedded Mihomo TUN fd; DOMAIN-rule limit recorded in PROJECT_STATUS.md. Phone proof owed with Amir YAML sample.
+- Proton ProTUN/Stealth اصلاً پیاده نشده در vc104: upstream execution-risk gate stopped build; needs renewed explicit Amir approval after notice, then sequential version. No fake core.
