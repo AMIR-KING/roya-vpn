@@ -212,7 +212,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         whyBody = if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
             else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes. This is not an official Windscribe client and may stop working or get the account restricted.",
         status = if (session != null) EnginePageStatus(
-            title = account?.let { if (it.isPremium) (if (fa) "حساب Premium" else "Premium account") else (if (fa) "حساب رایگان" else "Free account") }
+            title = account?.let { if (it.premium) (if (fa) "حساب Premium" else "Premium account") else (if (fa) "حساب رایگان" else "Free account") }
                 ?: (if (fa) "حساب متصل است" else "Account connected"),
             body = if (servers.isNotEmpty()) {
                 if (fa) "${servers.size} سرور از حساب تو دریافت شده است." else "${servers.size} servers loaded from your account."

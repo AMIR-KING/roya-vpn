@@ -174,6 +174,7 @@ internal fun OvpnCredentialPage(
             else "The server is added and activated with these credentials; connect from Home. You can change the OpenVPN username/password later from Edit server.",
         onDismiss = onDismiss,
     ) {
+        SettingsGroup {
             SettingsSegment {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
                     OutlinedTextField(
