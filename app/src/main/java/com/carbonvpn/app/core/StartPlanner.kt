@@ -250,7 +250,7 @@ class StartPlanner(context: Context) {
             // Vc56: AWG only on official amneziawg-android GoBackend.
             // Full .conf, every field kept, Config.parse in AwgService.
             com.carbonvpn.app.core.LogBus.append(
-                "I/roya AmneziaWG core: official GoBackend (:awg process) ${wg.address}:${wg.port} fields=${wg.awg.entries.joinToString { it.first }}",
+                "I/roya AmneziaWG core: official GoBackend (:awg process) port=${wg.port} fields=${wg.awg.entries.joinToString { it.first }} dns=${wg.dnsServers.size} allowed=${wg.allowedIps.size}",
             )
             return buildString {
                 appendLine("[Interface]")

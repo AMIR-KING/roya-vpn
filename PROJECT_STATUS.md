@@ -426,3 +426,5 @@
 - URnetwork connect: کد هست ولی تست/اتصال ندارد — quota 32.2GB/22 servers phone-seen on vc101, connect failed "Client does not exist" because locally invented clientId was never registered. Now on that error re-register once without clientId, persist server-minted client_id from client JWT claim + fresh instanceId; guest/personal account/quota/seed preserved. Phone proof owed.
 - Servers country filter panel: کد هست ولی تست/اتصال ندارد — 34-country panel now scrolls itself (max 340dp, verticalScroll) and every row shows real FlagBadge SVG flag instead of globe icon (CarbonMenuItem/NoirMenuItem flagCode). Phone proof owed.
 - Windscribe: اصلاً پیاده نشده (deleted). Mihomo core: اصلاً پیاده نشده.
+
+- Mihomo/Clash YAML AWG: کد هست ولی تست/اتصال ندارد — vc102 dns/remote-dns-resolve preserved into AWG profile (was dropped, hostname endpoint never resolved, CONNECTING 0 B/s); all AWG 3.1 fields incl i1/content-padding-addition/random-trailers, reserved/MTU/allowed-ips/keepalive preserved; 45s handshake timeout with honest error already in CarbonVpnService. Mihomo core still اصلاً پیاده نشده (format import only). Phone proof owed.

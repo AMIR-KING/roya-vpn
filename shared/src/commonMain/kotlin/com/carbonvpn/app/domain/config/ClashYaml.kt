@@ -300,6 +300,10 @@ object ClashYaml {
             "reserved" to reserved?.ifEmpty { null },
             "allowedips" to p.list("allowed-ips").joinToString(",").ifEmpty { null },
             "keepalive" to p.str("persistent-keepalive"),
+            // vc102: Mihomo dns + remote-dns-resolve were dropped, so a
+            // hostname endpoint resolved through filtered system DNS
+            // and AWG stayed CONNECTING with no handshake.
+            "dns" to p.list("dns").joinToString(",").ifEmpty { null },
         )
         var hasAwg = false
         p.map("amnezia-wg-option")?.let { awg ->
