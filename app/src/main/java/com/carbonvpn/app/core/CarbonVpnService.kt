@@ -70,6 +70,9 @@ class CarbonVpnService : VpnService() {
     private var openConnect: OpenConnectController? = null
     private var singBox: SingBoxEngine? = null
     private var mihomo: MihomoController? = null
+    private var protonStealth: ProtonProTunController? = null
+    private var protonLastRx = 0L
+    private var protonLastTx = 0L
 
     private var singBoxLastUp = 0L
     private var singBoxLastDown = 0L
@@ -304,6 +307,8 @@ class CarbonVpnService : VpnService() {
 
         if (kind == VpnManager.KIND_AWG) { startAwg(configJson); return }
 
+        if (kind == VpnManager.KIND_PROTON_STEALTH) { startProtonStealth(configJson, settings); return }
+
         val dnsInChain = kind == VpnManager.KIND_DNS_TUNNEL || kind == VpnManager.KIND_MASTERDNS ||
             (kind == VpnManager.KIND_CROSS_CHAIN && crossChainHasDnsTunnel(configJson))
         val isFoxyTunnel = kind == VpnManager.KIND_CARBON &&
@@ -452,6 +457,34 @@ class CarbonVpnService : VpnService() {
                 },
             )
         }
+    }
+
+    private fun startProtonStealth(configJson: String, settings: AppSettings) {
+        // Official ProTUN owns its TUN; Carbon must not establish another.
+        VpnManager.setActiveKind(VpnManager.KIND_PROTON_STEALTH)
+        advance(VpnNotifications.Stage.Engine)
+        val profile = try {
+            kotlinx.serialization.json.Json.decodeFromString(
+                com.carbonvpn.app.domain.config.ProtonStealthProfile.serializer(), configJson,
+            )
+        } catch (e: Exception) {
+            onTunnelFailed("پروفایل Proton Stealth خراب است؛ سرور را دوباره از صفحه Proton انتخاب کن")
+            return
+        }
+        protonLastRx = 0L; protonLastTx = 0L
+        val controller = ProtonProTunController(
+            context = this,
+            profile = profile,
+            settings = settings,
+            remark = remark,
+            onProven = {
+                finishConnected(trafficProven = true)
+                startStatsLoop()
+            },
+            onFailed = { reason -> onTunnelFailed(reason) },
+        )
+        protonStealth = controller
+        controller.start()
     }
 
     private fun startUrnetwork(configJson: String, descriptor: ParcelFileDescriptor) {
@@ -1455,6 +1488,7 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_OPENCONNECT -> "OpenConnect"
             VpnManager.KIND_SINGBOX -> "sing-box"
             VpnManager.KIND_MIHOMO -> "Mihomo"
+            VpnManager.KIND_PROTON_STEALTH -> "Proton Stealth"
             VpnManager.KIND_AWG -> "AmneziaWG"
             VpnManager.KIND_IKEV2 -> "IKEv2"
             VpnManager.KIND_SNISPOOF -> "Xray · SNI"
@@ -1591,7 +1625,7 @@ class CarbonVpnService : VpnService() {
     }
 
     private fun watchUnderlyingNetwork() {
-        if (underlyingWatch != null || proxyOnly || kind == VpnManager.KIND_SINGBOX || kind == VpnManager.KIND_OPENCONNECT) return
+        if (underlyingWatch != null || proxyOnly || kind == VpnManager.KIND_SINGBOX || kind == VpnManager.KIND_OPENCONNECT || kind == VpnManager.KIND_PROTON_STEALTH) return
         val handlesNetworkChange = kind == VpnManager.KIND_XRAY || kind == VpnManager.KIND_CROSS_CHAIN
         val rebuilds = kind == VpnManager.KIND_XRAY && SettingsRepository(this).settings.value.reconnectOnNetworkChange
         underlyingNetwork = UnderlyingNetwork.current(this)
@@ -1832,6 +1866,7 @@ class CarbonVpnService : VpnService() {
                     VpnManager.KIND_SINGBOX -> singBox?.isRunning == true
                     VpnManager.KIND_URNETWORK -> UrnetworkRemote.isAlive()
                     VpnManager.KIND_AWG -> AwgEngine.readState(this@CarbonVpnService).let { it.error.isBlank() && it.handshake > 0 }
+                    VpnManager.KIND_PROTON_STEALTH -> protonStealth != null
 
                     VpnManager.KIND_CROSS_CHAIN ->
                         engineAlive(crossInnerKind, outer = false) && engineAlive(crossOuterKind, outer = true)
@@ -1886,6 +1921,14 @@ class CarbonVpnService : VpnService() {
                     VpnManager.KIND_CARBON -> dev.amirzr.flutter_v2ray_client.v2ray.core.HevTunCore.readTrafficDelta()
 
                     // Separate-process engines: count this app uid's real bytes.
+                    VpnManager.KIND_PROTON_STEALTH -> protonStealth?.let { engine ->
+                        val down = (engine.receivedBytes - protonLastRx).coerceAtLeast(0)
+                        val up = (engine.sentBytes - protonLastTx).coerceAtLeast(0)
+                        protonLastRx = engine.receivedBytes
+                        protonLastTx = engine.sentBytes
+                        down to up
+                    } ?: (0L to 0L)
+
                     VpnManager.KIND_URNETWORK, VpnManager.KIND_AWG -> uidTrafficDelta()
 
                     else -> XrayController.readTrafficDelta()
@@ -2166,6 +2209,7 @@ class CarbonVpnService : VpnService() {
         openConnect?.stop(); openConnect = null
         singBox?.stop(); singBox = null
         mihomo?.stop(); mihomo = null
+        protonStealth?.stop(); protonStealth = null
         AwgEngine.stop(this)
         outerPsiphon?.stop(); outerPsiphon = null
         outerTor?.stop(); outerTor = null
