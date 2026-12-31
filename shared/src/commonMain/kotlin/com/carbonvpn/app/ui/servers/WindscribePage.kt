@@ -144,17 +144,17 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     signIn = {
         if (username.isBlank() || password.isBlank()) {
             platform.toast(if (fa) "نام کاربری و رمز Windscribe را وارد کن" else "Enter your Windscribe username and password")
-            return
-        }
-        busy = true; error = null
-        scope.launch {
-            runCatching { Windscribe.requestAuth(username.trim(), password) }
-                .onSuccess { step ->
-                    authToken = step.token
-                    if (step.captcha == null) finishSignIn()
-                    else { captcha = step.captcha; busy = false }
-                }
-                .onFailure { error = it.message; busy = false }
+        } else {
+            busy = true; error = null
+            scope.launch {
+                runCatching { Windscribe.requestAuth(username.trim(), password) }
+                    .onSuccess { step ->
+                        authToken = step.token
+                        if (step.captcha == null) finishSignIn()
+                        else { captcha = step.captcha; busy = false }
+                    }
+                    .onFailure { error = it.message; busy = false }
+            }
         }
     }
 
