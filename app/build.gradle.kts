@@ -1,6 +1,9 @@
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -256,7 +259,7 @@ fun patchGoSeqClass(bytes: ByteArray): ByteArray {
     // Append constant-pool entries for GoSeqLoader.load()V; existing indices
     // do not move, so every other reference in the class stays valid.
     val base = cpCount
-    val extra = java.io.ByteArrayOutputStream()
+    val extra = ByteArrayOutputStream()
     fun writeU2(value: Int) { extra.write(value shr 8); extra.write(value) }
     fun writeUtf8(value: String) {
         val encoded = value.toByteArray(Charsets.UTF_8)
@@ -269,7 +272,7 @@ fun patchGoSeqClass(bytes: ByteArray): ByteArray {
     extra.write(12); writeU2(base + 2); writeU2(base + 3) // NameAndType, base + 4
     extra.write(10); writeU2(base + 1); writeU2(base + 4) // Methodref, base + 5
     val newRef = base + 5
-    val out = java.io.ByteArrayOutputStream()
+    val out = ByteArrayOutputStream()
     out.write(bytes, 0, 8)
     out.write((cpCount + 6) shr 8); out.write(cpCount + 6)
     out.write(bytes, 10, cpEnd - 10)
@@ -285,10 +288,10 @@ fun patchGoSeqClass(bytes: ByteArray): ByteArray {
 }
 
 fun patchGoSeqInJar(jarBytes: ByteArray): ByteArray {
-    val out = java.io.ByteArrayOutputStream()
+    val out = ByteArrayOutputStream()
     var patched = false
     ZipOutputStream(out).use { zout ->
-        java.util.zip.ZipInputStream(java.io.ByteArrayInputStream(jarBytes)).use { zin ->
+        ZipInputStream(ByteArrayInputStream(jarBytes)).use { zin ->
             var entry = zin.nextEntry
             while (entry != null) {
                 var content = zin.readBytes()
