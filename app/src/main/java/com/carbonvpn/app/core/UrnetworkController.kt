@@ -4,7 +4,9 @@ import android.content.Context
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.bringyour.sdk.AuthNetworkClientArgs
 import com.bringyour.sdk.ConnectLocation
+import com.bringyour.sdk.AuthNetworkClientArgs
 import com.bringyour.sdk.ConnectLocationId
 import com.bringyour.sdk.DeviceLocal
 import com.bringyour.sdk.FindProviders2Args
@@ -297,6 +299,18 @@ object UrnetworkController {
                 ?: error("اول در صفحه URnetwork حساب بساز")
             val space = networkSpace(context)
             space.api.setByJwt(jwt)
+            // DeviceLocal needs a client JWT (client_id claim); the
+            // stored guest JWT is a network JWT. Exchange it first.
+            val clientJwt = prefs.getString("clientJwt", null)?.takeIf { it.isNotBlank() } ?: run {
+                val res = space.api.authNetworkClientSync(AuthNetworkClientArgs().apply {
+                    deviceDescription = "Roya VPN"
+                    deviceSpec = Build.MODEL ?: "Android"
+                })
+                val cj = res?.byClientJwt?.takeIf { it.isNotBlank() }
+                    ?: error("URnetwork client token برنگشت: " + (res?.error?.message ?: "unknown"))
+                prefs.edit().putString("clientJwt", cj).apply()
+                cj
+            }
             stopTunnelLocked()
             var instanceId = prefs.getString("instanceId", null)
             if (instanceId.isNullOrBlank()) {
@@ -308,7 +322,7 @@ object UrnetworkController {
             var loop: IoLoop? = null
             try {
                 dev = Sdk.newDeviceLocalWithMemoryTarget(
-                    space, jwt, "Roya VPN", Build.MODEL ?: "Android",
+                    space, clientJwt, "Roya VPN", Build.MODEL ?: "Android",
                     "2.5.13.42", Id().apply { idStr = instanceId },
                     false, null, 64L * 1024 * 1024,
                 )
