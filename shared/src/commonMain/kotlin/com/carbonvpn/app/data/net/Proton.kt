@@ -77,11 +77,12 @@ object Proton {
         val certExpiry: Long = 0L,
         // Epoch seconds when AccessToken expires; 0 = legacy/unknown.
         val accessExpiresAt: Long = 0L,
+        val apiBase: String = API,
     ) {
         fun encode(): String = buildJsonObject {
             put("uid", uid); put("access", accessToken); put("refresh", refreshToken)
             put("username", username); put("seed", certSeed); put("expiry", certExpiry)
-            put("accessExpiry", accessExpiresAt)
+            put("accessExpiry", accessExpiresAt); put("apiBase", apiBase)
         }.toString()
 
         companion object {
@@ -94,6 +95,7 @@ object Proton {
                     s("uid"), s("access"), s("refresh"), s("username"), s("seed"),
                     o["expiry"]?.jsonPrimitive?.longOrNull ?: 0L,
                     o["accessExpiry"]?.jsonPrimitive?.longOrNull ?: 0L,
+                    s("apiBase").ifBlank { API },
                 )
             }
         }
@@ -123,7 +125,10 @@ object Proton {
 
     // ---- HTTP -------------------------------------------------------
 
-    private suspend fun call(
+    private data class CallResult(val obj: JsonObject, val apiBase: String)
+    private suspend fun call(method: String, path: String, body: JsonObject? = null, session: Session? = null, uidOnly: Boolean = false): JsonObject =
+        callWithBase(method, path, body, session, uidOnly).obj
+    private suspend fun callWithBase(
         method: String,
         path: String,
         body: JsonObject? = null,
@@ -135,7 +140,7 @@ object Proton {
         var last: Throwable? = null
         // Through the connected tunnel only; never a silent direct
         // bypass (see ApiNet).
-        for (apiBase in listOf(API, API_ALT)) for (socksPort in ApiNet.routes("Proton")) {
+        for (apiBase in if (session != null && session.apiBase.isNotBlank()) listOf(session.apiBase) else listOf(API, API_ALT)) for (socksPort in ApiNet.routes("Proton")) {
             LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true))
             try {
                 val headers = buildMap {
@@ -163,7 +168,7 @@ object Proton {
                         ?: "HTTP ${resp.code}"
                     throw ApiException("Proton: $msg (code $code)", resp.code, code)
                 }
-                return obj
+                return CallResult(obj, apiBase)
             } catch (e: ApiException) {
                 // A real Proton answer (wrong password, 2FA, tier) is
                 // final; only transport failures try the next route.
@@ -271,16 +276,17 @@ object Proton {
     suspend fun signIn(username: String, password: String, twoFactor: String = ""): Session {
         // Unauthenticated session first, like the official Android app.
         LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: sign-in start")
-        val anon = runCatching { call("POST", "/auth/v4/sessions", buildJsonObject {}) }
+        val anonResult = runCatching { callWithBase("POST", "/auth/v4/sessions", buildJsonObject {}) }
             .onFailure { LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: anon session failed: ${it.message}") }
             .getOrNull()
+        val anon = anonResult?.obj
         val anonSession = anon?.let {
             val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
             val token = it["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
             if (uid.isNotEmpty() && token.isNotEmpty()) Session(
                 uid, token,
                 it["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                accessExpiresAt = expiryFrom(it),
+                accessExpiresAt = expiryFrom(it), apiBase = anonResult.apiBase,
             ) else null
         }
         // If Proton rejects the anonymous session token (401 Invalid
@@ -309,7 +315,7 @@ object Proton {
             info["ServerEphemeral"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             info["Modulus"]?.jsonPrimitive?.contentOrNull.orEmpty(),
         )
-        val auth = call(
+        val authResult = callWithBase(
             "POST", "/core/v4/auth",
             buildJsonObject {
                 put("Username", username.trim())
@@ -319,6 +325,7 @@ object Proton {
             },
             effectiveAnon,
         )
+        val auth = authResult.obj
         val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
         if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {
             throw ApiException("Proton server proof did not verify; sign-in aborted")
@@ -329,7 +336,7 @@ object Proton {
             accessToken = auth["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             refreshToken = auth["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             username = username.trim(),
-            accessExpiresAt = expiryFrom(auth),
+            accessExpiresAt = expiryFrom(auth), apiBase = authResult.apiBase,
         )
         if (session.uid.isEmpty() || session.accessToken.isEmpty()) {
             throw ApiException("Proton sign-in returned no session token")
@@ -433,7 +440,7 @@ object Proton {
     ): Pair<Session, JsonObject> {
         var current = session
         val nowSec = System.currentTimeMillis() / 1000
-        val expiredOrUnknown = current.accessExpiresAt <= nowSec + 60
+        val expiredOrUnknown = current.accessExpiresAt in 1..(nowSec + 60)
         if (expiredOrUnknown && current.refreshToken.isNotBlank()) {
             current = refresh(current)
             onRefreshed(current)

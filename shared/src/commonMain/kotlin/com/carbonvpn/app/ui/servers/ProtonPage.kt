@@ -79,7 +79,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                 var last: Throwable? = null
                 repeat(3) { attempt ->
                     try {
-                        val fetched = Proton.servers(current) { saveSession(it) }
+                        val fetched = Proton.servers(session ?: current) { saveSession(it) }
                         ProtonCache.servers = fetched
                         return@runCatching fetched
                     } catch (e: Proton.SessionExpiredException) {
