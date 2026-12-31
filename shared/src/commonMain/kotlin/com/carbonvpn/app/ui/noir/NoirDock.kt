@@ -519,7 +519,15 @@ private fun DockItem(
             Modifier.width(44.dp).height(if (showLabel) 32.dp else 44.dp)
                 .shadow(6.dp, RoundedCornerShape(14.dp))
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF0A84FF)),
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(when (dest) {
+                    TopDestination.Home -> listOf(Color(0xFF64D2FF), Color(0xFF0A84FF))
+                    TopDestination.Servers -> listOf(Color(0xFFBF5AF2), Color(0xFF7D3CFF))
+                    TopDestination.Subscriptions -> listOf(Color(0xFF32ADE6), Color(0xFF007AFF))
+                    TopDestination.Settings -> listOf(Color(0xFF8E8E93), Color(0xFF48484A))
+                    TopDestination.SpeedTest -> listOf(Color(0xFFFF9F0A), Color(0xFFFF453A))
+                    TopDestination.Map -> listOf(Color(0xFF30D158), Color(0xFF248A3D))
+                    else -> listOf(Color(0xFF64D2FF), Color(0xFF0A84FF))
+                })),
             contentAlignment = Alignment.Center,
         ) {
             Icon(glassTabIcon(dest), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
