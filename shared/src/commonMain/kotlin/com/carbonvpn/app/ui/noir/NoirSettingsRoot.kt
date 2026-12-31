@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -421,7 +422,7 @@ internal fun NoirSettingsRoot(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (item, action) ->
                             Column(
-                                Modifier.weight(1f).widthIn(max = 112.dp).aspectRatio(1f)
+                                Modifier.weight(1f).widthIn(max = 112.dp).heightIn(min = 138.dp)
                                     .seated(shape = RoundedCornerShape(24.dp))
                                     .clickable { action() }.padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -430,7 +431,7 @@ internal fun NoirSettingsRoot(
                                 Text(item.first, style = NoirType.body(14.sp).copy(fontWeight = FontWeight.ExtraBold, lineHeight = 17.sp),
                                     color = c.text, maxLines = 2, overflow = TextOverflow.Visible)
                                 Text(item.second, style = NoirType.body(11.sp).copy(lineHeight = 14.sp),
-                                    color = c.text3, maxLines = 2, overflow = TextOverflow.Visible)
+                                    color = c.text3, maxLines = 3, overflow = TextOverflow.Visible)
                             }
                         }
                     }
@@ -455,7 +456,7 @@ internal fun NoirSettingsRoot(
                 // Vc60: real in-flow height. ExpandableCardContent is a
                 // normal Column child, so Tools and lower cards move with
                 // the same server-card spring; no overlay/ghost height.
-                Column(rise.fillMaxWidth().bringIntoViewRequester(bringIntoView)) {
+                Column(rise.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).seated(shape = RoundedCornerShape(24.dp)).padding(vertical = 6.dp).bringIntoViewRequester(bringIntoView)) {
                     Row(
                         Modifier.fillMaxWidth()
                             .then(if (collapsible) Modifier.clickable { openSection = if (open) null else i } else Modifier),

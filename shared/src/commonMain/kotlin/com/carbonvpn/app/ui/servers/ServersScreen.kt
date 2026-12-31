@@ -1223,10 +1223,11 @@ fun ServersScreen(
                             count = counts[iv.value.id] ?: 0,
                         )
                     } }
-                    Box {
-                        ManageGroups(Modifier.tourTarget(TourTargets.SERVERS_SUBS)) { showSubs = true }
-                    }
                 }
+                // vc106 ONE sublink capsule: current name/count + edit, no second blue capsule.
+                ManageGroups(Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTargets.SERVERS_SUBS),
+                    label = subscriptions.getOrNull(groupIndex - 2)?.name ?: stringResource(Res.string.subs_title),
+                    count = subscriptions.getOrNull(groupIndex - 2)?.let { counts[it.id] ?: 0 } ?: subscriptions.size) { showSubs = true }
                 com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
@@ -2773,7 +2774,7 @@ fun ServersScreen(
 
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
 @Composable
-private fun ManageGroups(modifier: Modifier, onClick: () -> Unit) {
+private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0, onClick: () -> Unit) {
     // vc105 sublink capsule exact height64 radius32, app seated blue.
     Row(
         modifier.height(64.dp).seated(shape = RoundedCornerShape(32.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
@@ -2782,9 +2783,14 @@ private fun ManageGroups(modifier: Modifier, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        Icon(com.carbonvpn.app.ui.glass.GlassIcons.Cloud, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابلینک" else "Sublink", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text(label.ifBlank { stringResource(Res.string.subs_title) }, color = androidx.compose.ui.graphics.Color.White,
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
+        }
+        if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, true)
         Icon(com.carbonvpn.app.ui.glass.GlassIcons.Pencil, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
-        Text(stringResource(Res.string.subs_title), color = androidx.compose.ui.graphics.Color.White,
-            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 

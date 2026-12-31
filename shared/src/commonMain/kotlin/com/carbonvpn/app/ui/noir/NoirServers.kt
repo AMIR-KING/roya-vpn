@@ -129,7 +129,7 @@ private val NoirServersRiseEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 private class NoirServersMetrics(val height: Dp, val flag: Dp, val name: TextUnit, val detail: TextUnit)
 
 private val NoirServersCompact = NoirServersMetrics(62.dp, 36.dp, 16.sp, 12.sp)
-private val NoirServersNormal = NoirServersMetrics(84.dp, 54.dp, 17.sp, 13.sp) // vc105 clean server card
+private val NoirServersNormal = NoirServersMetrics(92.dp, 44.dp, 16.sp, 13.sp) // vc105 clean server card
 private val NoirServersRoomy = NoirServersMetrics(90.dp, 50.dp, 18.sp, 14.sp)
 
 private class NoirServersTool(
@@ -552,9 +552,9 @@ fun NoirServersRow(
                             displayName,
                             style = NoirType.headline(metrics.name),
                             color = c.text,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
+                            softWrap = true,
+                            overflow = TextOverflow.Visible,
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         if (profile.pinned) {
@@ -590,7 +590,7 @@ fun NoirServersRow(
                 } else {
                     // vc105 connect44 + favorite44 + details44, Carbon blue/app colors.
                     Box(
-                        Modifier.size(44.dp).clip(CircleShape)
+                        Modifier.size(40.dp).clip(CircleShape)
                             .background(Color(0xFF0A84FF).copy(alpha = if (active) 0.20f else 0.12f))
                             .clickable(role = Role.Button, onClick = onClick),
                         contentAlignment = Alignment.Center,
@@ -602,7 +602,7 @@ fun NoirServersRow(
                         )
                     }
                     if (onTogglePin != null) Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(c.raised3)
+                        Modifier.size(40.dp).clip(CircleShape).background(c.raised3)
                             .clickable(role = Role.Button, onClick = onTogglePin),
                         contentAlignment = Alignment.Center,
                     ) {

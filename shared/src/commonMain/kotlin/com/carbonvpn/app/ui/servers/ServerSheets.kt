@@ -251,7 +251,7 @@ internal fun AddServerSheet(
             items.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { option ->
-                        Box(Modifier.weight(1f).widthIn(max = 112.dp).aspectRatio(1f)
+                        Box(Modifier.weight(1f).widthIn(max = 112.dp).heightIn(min = 138.dp)
                             .seated(shape = RoundedCornerShape(24.dp))
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
                             .padding(10.dp)) {
@@ -267,9 +267,9 @@ internal fun AddServerSheet(
                                     Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(27.dp))
                                 }
                                 Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
-                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible)
                                 Text(option.why, style = look.body.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                                    color = Noir.colors.text3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    color = Noir.colors.text3, maxLines = 3, overflow = TextOverflow.Visible)
                             }
                         }
                     }

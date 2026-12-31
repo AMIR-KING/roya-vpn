@@ -154,6 +154,7 @@ fun EngineFlowScaffold(
                 .fillMaxSize()
                 .background(Bg)
                 .verticalScroll(rememberScrollState())
+                .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

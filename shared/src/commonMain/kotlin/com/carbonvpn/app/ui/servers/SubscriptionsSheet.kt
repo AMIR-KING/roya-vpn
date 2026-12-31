@@ -283,7 +283,7 @@ fun SubscriptionsPanel(
                     else -> list
                 }
             }
-        shownSubs.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) { pair.forEach { sub -> val index = shownSubs.indexOf(sub); Box(Modifier.weight(1f)) { SubscriptionCard(
+        shownSubs.forEach { sub -> val index = shownSubs.indexOf(sub); Box(Modifier.fillMaxWidth()) { SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
                 onOpen = { open = if (open == sub.id) null else sub.id },
                 onUpdate = { update(listOf(sub.id)) },
@@ -307,8 +307,7 @@ fun SubscriptionsPanel(
                 onDelete = { deleteTarget = sub },
                 onLink = platform::openUri,
             ) } }
-            if (pair.size == 1) Spacer(Modifier.weight(1f))
-        } }
+        }
     }
 
     qrTarget?.let { (qrTitle, qrText) ->
