@@ -307,7 +307,6 @@ fun SubscriptionsPanel(
                 onDelete = { deleteTarget = sub },
                 onLink = platform::openUri,
             ) } }
-        }
     }
 
     qrTarget?.let { (qrTitle, qrText) ->
