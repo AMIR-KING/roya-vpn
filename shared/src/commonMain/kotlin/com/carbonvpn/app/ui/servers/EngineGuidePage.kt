@@ -222,16 +222,15 @@ internal fun EnginePageScaffold(
             SettingsGroupLabel(activate)
             content()
         }
-        if (!whyBody.isNullOrBlank()) EngineCollapsed(if (fa) "چرا $title؟" else "Why $title?") {
-            SettingsGroup { SettingsInfoRow(title = if (fa) "چرا $title؟" else "Why $title?", body = whyBody) }
+        // vc105 max one compact help row/sheet; no explanation cards.
+        if (!whyBody.isNullOrBlank() || steps.isNotEmpty() || !helpBody.isNullOrBlank() || !footnote.isNullOrBlank()) {
+            EngineCollapsed(if (fa) "راهنما" else "Help") {
+                if (!whyBody.isNullOrBlank()) SettingsGroup { SettingsInfoRow(title = if (fa) "چرا $title؟" else "Why $title?", body = whyBody) }
+                if (steps.isNotEmpty()) SettingsGroup(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") { GuideSteps(steps) }
+                if (!helpBody.isNullOrBlank()) SettingsGroup { SettingsInfoRow(title = helpTitle ?: if (fa) "کمک" else "Help", body = helpBody) }
+                if (!footnote.isNullOrBlank()) AboutFootnote(footnote)
+            }
         }
-        if (steps.isNotEmpty()) EngineCollapsed(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") {
-            SettingsGroup(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") { GuideSteps(steps) }
-        }
-        if (!helpBody.isNullOrBlank()) EngineCollapsed(helpTitle ?: if (fa) "کمک" else "Help") {
-            SettingsGroup { SettingsInfoRow(title = helpTitle ?: if (fa) "کمک" else "Help", body = helpBody) }
-        }
-        if (!footnote.isNullOrBlank()) EngineCollapsed(if (fa) "توضیحات" else "Notes") { AboutFootnote(footnote) }
     }
 }
 
