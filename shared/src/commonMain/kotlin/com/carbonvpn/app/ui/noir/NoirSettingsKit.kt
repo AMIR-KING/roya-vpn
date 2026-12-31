@@ -230,7 +230,7 @@ internal fun NoirSettingsKeyBadge(
     Box(
         modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
             .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerp(Color.White, color, 0.8f), color, lerp(Color.Black, color, 0.87f))))
-            .padding(10.dp),
+            .padding(9.5.dp), // vc105 icon box46 radius14 icon27
         contentAlignment = Alignment.Center,
     ) {
         when {
