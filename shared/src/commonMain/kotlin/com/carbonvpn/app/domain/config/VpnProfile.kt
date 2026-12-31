@@ -78,6 +78,11 @@ sealed interface ProfileSource {
     @SerialName("mihomo_config")
     data class MihomoConfig(val yaml: String) : ProfileSource
 
+    /** Proton Stealth on the official ProTUN core; account key stays encrypted outside the profile. */
+    @Serializable
+    @SerialName("proton_stealth")
+    data class ProtonStealth(val settings: ProtonStealthProfile) : ProfileSource
+
     /** One of Carbon's own engines (Aether, Lantern, Serverless, DNS), run as a local proxy. */
     @Serializable
     @SerialName("carbon")
@@ -88,6 +93,14 @@ sealed interface ProfileSource {
  * A Carbon engine: [protocol] is the engine's scheme from Carbon 3 (masque-h2,
  * lantern-de, serverless-lead and so on); [peer] is an optional endpoint or DNS.
  */
+@Serializable
+data class ProtonStealthProfile(
+    val endpoint: String,
+    val publicKey: String,
+    val serverName: String = endpoint,
+    val countryCode: String = "",
+)
+
 @Serializable
 data class CarbonEngineProfile(
     val protocol: String,
@@ -163,6 +176,10 @@ data class VpnProfile(
 
     val isMihomoConfig: Boolean get() = source is ProfileSource.MihomoConfig
 
+    val isProtonStealth: Boolean get() = source is ProfileSource.ProtonStealth
+
+    fun protonStealthSettings(): ProtonStealthProfile? = (source as? ProfileSource.ProtonStealth)?.settings
+
     val engineLabel: String
         get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) "AmneziaWG" else engineLabelOf(source)
 
@@ -205,7 +222,7 @@ data class VpnProfile(
 
     val isManagedTunnel: Boolean
         get() = isPsiphon || isDnsTunnel || isMasterDns || isTor || isSsh || isSniSpoof ||
-            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig || isMihomoConfig
+            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig || isMihomoConfig || isProtonStealth
 
     val isDnsBasedTunnel: Boolean get() = isDnsTunnel || isMasterDns
 
@@ -300,6 +317,8 @@ data class VpnProfile(
         is ProfileSource.SingBox -> src.link ?: src.json
         is ProfileSource.SingBoxConfig -> src.json
         is ProfileSource.MihomoConfig -> src.yaml
+        // Account-bound; never share/export a Proton Stealth profile.
+        is ProfileSource.ProtonStealth -> null
     }
 
     fun toXrayConfigJson(
@@ -382,6 +401,9 @@ data class VpnProfile(
 
         is ProfileSource.MihomoConfig ->
             throw IllegalStateException("Mihomo configs run on the Mihomo engine")
+
+        is ProfileSource.ProtonStealth ->
+            throw IllegalStateException("Proton Stealth runs on the official ProTUN engine")
 
         is ProfileSource.SniSpoof -> if (CustomConfig.looksLikeCustomJson(src.settings.link)) {
             XrayJsonBuilder.normalizeRawJson(
@@ -564,6 +586,25 @@ data class VpnProfile(
             )
         }
 
+        fun fromProtonStealth(
+            settings: ProtonStealthProfile,
+            id: String,
+            addedAt: Long,
+            name: String,
+            subscriptionId: String = "",
+        ): VpnProfile = VpnProfile(
+            id = id,
+            name = name.ifBlank { "Proton Stealth" },
+            protocol = "PROTON-STEALTH",
+            address = settings.endpoint,
+            port = 443,
+            transportLabel = "Stealth TLS 443",
+            source = ProfileSource.ProtonStealth(settings),
+            addedAt = addedAt,
+            subscriptionId = subscriptionId,
+            countryCode = settings.countryCode.takeIf { it.isNotBlank() },
+        )
+
         fun fromTor(id: String, addedAt: Long, name: String): VpnProfile = VpnProfile(
             id = id,
             name = name.ifBlank { "Tor" },
@@ -651,6 +692,7 @@ data class VpnProfile(
         fun engineLabelOf(source: ProfileSource): String = when (val src = source) {
             is ProfileSource.SingBox, is ProfileSource.SingBoxConfig -> ENGINE_SINGBOX
             is ProfileSource.MihomoConfig -> "Mihomo"
+            is ProfileSource.ProtonStealth -> "Proton Stealth"
             is ProfileSource.Link -> if (SingBoxLinks.handles(src.link)) ENGINE_SINGBOX else ENGINE_XRAY
             is ProfileSource.Tor -> "Tor"
             is ProfileSource.Psiphon -> "Psiphon"
