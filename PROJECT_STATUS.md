@@ -323,3 +323,5 @@
   سرورها صفر بود؛ حالا FindProviders2 با مشخصات best-available صدا زده
   می‌شود و لیست مکان‌ها از ارائه‌دهنده‌های برگشتی ساخته می‌شود.
   اثبات گوشی بدهکار است.
+
+- vc86 (2026-12-31): vc85 build failed (URnetwork ProviderLocation fields); fixed mapping to city/country ids + provider counts, bumped vc86. Phone proof owed.

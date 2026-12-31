@@ -220,20 +220,28 @@ object UrnetworkController {
                             val arr = JSONArray()
                             val seen = HashSet<String>()
                             val list = result.providerStats
+                            val counts = HashMap<String, Int>()
+                            val order = ArrayList<JSONObject>()
                             if (list != null) for (i in 0 until list.len()) {
-                                val loc = list.get(i)?.location ?: continue
-                                val id = loc.connectLocationId?.locationId?.idStr ?: ""
+                                val loc = list.get(i.toLong())?.location ?: continue
+                                val id = loc.cityLocationId?.idStr ?: loc.countryLocationId?.idStr ?: ""
                                 val key = id + "|" + (loc.city ?: "") + "|" + (loc.countryCode ?: "")
+                                counts[key] = (counts[key] ?: 0) + 1
                                 if (!seen.add(key)) continue
-                                arr.put(JSONObject().apply {
+                                order.add(JSONObject().apply {
                                     put("id", id)
-                                    put("name", loc.name ?: "")
+                                    put("name", loc.city ?: loc.country ?: "")
                                     put("city", loc.city ?: "")
                                     put("country", loc.country ?: "")
                                     put("countryCode", loc.countryCode ?: "")
-                                    put("type", loc.locationType ?: "")
-                                    put("providers", loc.providerCount)
+                                    put("type", if (loc.city.isNullOrBlank()) "country" else "city")
+                                    put("_key", key)
                                 })
+                            }
+                            for (o in order) {
+                                o.put("providers", counts[o.optString("_key")] ?: 1)
+                                o.remove("_key")
+                                arr.put(o)
                             }
                             if (cont.isActive) cont.resume(JSONObject().apply {
                                 put("locations", arr)
