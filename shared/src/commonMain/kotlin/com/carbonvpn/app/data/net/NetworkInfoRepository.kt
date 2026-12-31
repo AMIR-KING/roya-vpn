@@ -55,8 +55,17 @@ class NetworkInfoRepository(
     private suspend fun ask(preferredUrl: String?, force: Boolean): NetworkInfo = coroutineScope {
         if (!force) cached()?.let { return@coroutineScope it }
 
-        val tunnelActive = VpnManager.activeSocksPort != null ||
-            VpnManager.status.value.state == ConnectionState.Connected
+        // vc102: connected TUN without SOCKS inbound cannot carry the
+        // geo query (app excluded from own tunnel); direct answer is
+        // origin (Tehran), never exit. Report unknown instead.
+        if (VpnManager.status.value.state == ConnectionState.Connected &&
+            VpnManager.activeSocksPort == null
+        ) {
+            return@coroutineScope NetworkInfo(
+                error = "exit-unverified", viaTunnel = false, underVpn = true,
+            )
+        }
+        val tunnelActive = VpnManager.activeSocksPort != null
         val exitAtStart = currentExitKey()
         val roadAtStart = road()
 

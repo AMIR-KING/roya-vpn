@@ -67,7 +67,7 @@ object XrayJsonBuilder {
             else -> emptyList()
         }
         return outbounds.filter {
-            (it["protocol"] as? JsonPrimitive)?.content?.equals("amneziawg", true) == true
+            (it["protocol"] as? JsonPrimitive)?.content?.lowercase() in setOf("amneziawg", "wireguard")
         }.mapNotNull { ob ->
             val st = ob["settings"] as? JsonObject ?: return@mapNotNull null
             fun str(k: String) = (st[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
@@ -90,9 +90,10 @@ object XrayJsonBuilder {
                 is JsonPrimitive -> v.content.replace(" ", "").takeIf { it.isNotBlank() }
                 else -> null
             }
+            val isAwg = (ob["protocol"] as? JsonPrimitive)?.content?.equals("amneziawg", true) == true
             ServerConfig(
-                protocol = Protocol.AMNEZIAWG,
-                remark = (ob["tag"] as? JsonPrimitive)?.content ?: "AmneziaWG",
+                protocol = if (isAwg) Protocol.AMNEZIAWG else Protocol.WIREGUARD,
+                remark = (ob["tag"] as? JsonPrimitive)?.content ?: if (isAwg) "AmneziaWG" else "WireGuard",
                 address = host,
                 port = port,
                 secretKey = (str("secretKey") ?: str("privateKey")).orEmpty(),
@@ -105,7 +106,7 @@ object XrayJsonBuilder {
                 },
                 allowedIps = (peer["allowedIPs"] as? JsonArray)
                     ?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
-                dnsServers = when (val d = st["dns"]) {
+                dnsServers = when (val d = st["dns"] ?: st["remoteDNS"]) {
                     is JsonArray -> d.mapNotNull { (it as? JsonPrimitive)?.content }
                     is JsonPrimitive -> d.content.split(',').map { it.trim() }.filter { it.isNotEmpty() }
                     else -> emptyList()
