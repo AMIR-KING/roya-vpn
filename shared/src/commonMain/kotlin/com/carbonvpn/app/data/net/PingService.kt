@@ -166,6 +166,9 @@ object PingService {
         val customPermits = Semaphore(minOf(realPermits, CUSTOM_PROBE_CONCURRENCY))
         val geoPermits = Semaphore(GEO_CONCURRENCY)
         val carbonPermits = Semaphore(CarbonPing.CONCURRENCY)
+        // vc102: Lantern exposes one active exit/state; concurrent country
+        // probes fight over the same home and all fail. Sequential only.
+        val lanternPermits = Semaphore(1)
         val carbonProbe = CarbonPing.prober
 
         val targets = profiles.filterNot { p ->
@@ -185,7 +188,12 @@ object PingService {
                     if (profile.isCarbon || (profile.needsDialCore && (useRealDelay || profile.isProxyChain))) {
                         // Carbon's engines are measured by starting them; there is no host to ping.
                         if (carbonProbe == null) -1L
-                        else carbonPermits.withPermit { runCatching { carbonProbe(profile, url) }.getOrDefault(-1L) }
+                        else {
+                            val isLantern = profile.carbonSettings()?.protocol?.startsWith("lantern") == true
+                            (if (isLantern) lanternPermits else carbonPermits).withPermit {
+                                runCatching { carbonProbe(profile, url) }.getOrDefault(-1L)
+                            }
+                        }
                     } else pool.withPermit {
                         if (heavy) measureProfile(profile, url, chainConfig)
                         else tcpPing(profile.address, profile.port)
@@ -201,9 +209,13 @@ object PingService {
                 if (ms <= 0) ms = attempt()
                 if (ms <= 0 && !heavy) ms = attempt() // retry only cheap TCP; heavy real-delay already retries quick failures inside
 
-                val latency = when {
+                val isLantern = profile.carbonSettings()?.protocol?.startsWith("lantern") == true
+                val latency: Int? = when {
                     ms > 0 -> ms.toInt()
                     connectedHere && (profile.lastPingMs ?: 0) > 0 -> profile.lastPingMs!!
+                    // A non-active Lantern country that did not answer this
+                    // probe is unknown, not failed: one exit at a time.
+                    isLantern -> profile.lastPingMs?.takeIf { it > 0 }
                     else -> FAILED_PING
                 }
                 LogBus.append("I/Roya/Ping ${profile.name} -> ${latency}ms connected=$connectedHere")
@@ -211,7 +223,7 @@ object PingService {
                 onResult(profile.id, latency, profile.countryCode)
                 doneLock.withPermit { onProgress(++done, total) }
 
-                if (detectCountry && latency > 0) {
+                if (detectCountry && latency != null && latency > 0) {
                     geoScope.launch {
                         val country = geoPermits.withPermit { exitCountry(profile) }
                         if (country != null) onResult(profile.id, latency, country)

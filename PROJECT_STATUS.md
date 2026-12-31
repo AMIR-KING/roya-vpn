@@ -433,3 +433,4 @@
 - 3x-ui MASQUE JSON array: کد هست ولی تست/اتصال ندارد — vc102 duplicate import counts as success instead of invalid; parser roundtrip test added. Phone proof owed.
 - Plain WireGuard vpn://: کد هست ولی تست/اتصال ندارد — vc102 routed to official GoBackend (no obfuscation when user keeps), never sing-box; handshake+rx proof, 45s honest timeout. Second .vpn variant amnezia-wireguard container same path. Phone proof owed.
 - Xray WireGuard JSON: کد هست ولی تست/اتصال ندارد — vc102 protocol=wireguard converts to official WG profile (reserved/DNS remoteDNS/MTU/allowedIPs/keepalive preserved), never Xray core. Exit geo: connected without SOCKS reports exit-unverified, never origin Tehran. Phone proof owed.
+- Lantern delay probing: کد هست ولی تست/اتصال ندارد — vc102 sequential single-exit probing, non-active country failure = unknown not بی‌پاسخ, progress counts completed. Phone proof owed.
