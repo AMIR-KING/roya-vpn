@@ -428,3 +428,4 @@
 - Windscribe: اصلاً پیاده نشده (deleted). Mihomo core: اصلاً پیاده نشده.
 
 - Mihomo/Clash YAML AWG: کد هست ولی تست/اتصال ندارد — vc102 dns/remote-dns-resolve preserved into AWG profile (was dropped, hostname endpoint never resolved, CONNECTING 0 B/s); all AWG 3.1 fields incl i1/content-padding-addition/random-trailers, reserved/MTU/allowed-ips/keepalive preserved; 45s handshake timeout with honest error already in CarbonVpnService. Mihomo core still اصلاً پیاده نشده (format import only). Phone proof owed.
+- .vpn file import: کد هست ولی تست/اتصال ندارد — vc102 .vpn (Amnezia vpn:// in file) added to ConfigDecryptor extensions + link extraction and AndroidManifest Open With pathPatterns (.vpn/.yaml/.yml); import routes to AmneziaLink parser/official AWG. Phone proof owed.

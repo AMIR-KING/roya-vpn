@@ -15,7 +15,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 object ConfigDecryptor {
     val EXTENSIONS = setOf(
         "slip", "ehi", "dark", "hat", "npvt", "npvs", "nm", "happ", "bpf",
-        "tls", "v2box", "zsx", "sip", "rkt", "conf", "json", "txt",
+        "tls", "v2box", "zsx", "sip", "rkt", "conf", "json", "txt", "vpn", "yaml", "yml",
     )
 
     fun isSupportedName(name: String): Boolean =
@@ -72,7 +72,7 @@ object ConfigDecryptor {
     }
 
     private val LINK = Regex(
-        """(vless|vmess|trojan|ss|shadowsocks|socks5?|https?|wireguard|wg|awg|amneziawg|hysteria2?|hy2|masque)://[^\s"'<>]+""",
+        """(vless|vmess|trojan|ss|shadowsocks|socks5?|https?|wireguard|wg|awg|amneziawg|hysteria2?|hy2|masque|vpn)://[^\s"'<>]+""",
         RegexOption.IGNORE_CASE,
     )
     private val BASE64_BLOB = Regex("""[A-Za-z0-9+/=_-]{40,}""")

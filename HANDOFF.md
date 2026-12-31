@@ -69,3 +69,4 @@ This pattern is the reference for simplifying the Windscribe and Proton engines 
 Proton anon-session UID+token together (401 root fix) + api.protonvpn.ch transport fallback; URnetwork client re-registration on "Client does not exist" preserving account/quota; country filter panel scrolls + real flag per row. All کد هست ولی تست/اتصال ندارد until Amir phone-tests. ProTUN/Mihomo/Windscribe not in APK.
 
 vc102 Mihomo YAML AWG dns preservation + redacted parser test; phone proof owed.
+vc102 .vpn/.yaml Open With + decryptor extraction; phone proof owed.

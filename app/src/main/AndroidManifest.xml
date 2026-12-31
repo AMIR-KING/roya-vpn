@@ -89,6 +89,12 @@
                 <data android:pathPattern=".*\\.sip" />
                 <data android:pathPattern=".*\\..*\\.sip" />
                 <data android:pathPattern=".*\\.rkt" />
+                <data android:pathPattern=".*\\.vpn" />
+                <data android:pathPattern=".*\\..*\\.vpn" />
+                <data android:pathPattern=".*\\.yaml" />
+                <data android:pathPattern=".*\\..*\\.yaml" />
+                <data android:pathPattern=".*\\.yml" />
+                <data android:pathPattern=".*\\..*\\.yml" />
                 <data android:pathPattern=".*\\..*\\.rkt" />
             </intent-filter>
             <intent-filter android:label="@string/vault_import">
