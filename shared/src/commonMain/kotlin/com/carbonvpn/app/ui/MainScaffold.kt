@@ -365,7 +365,7 @@ fun MainScaffold(
                     forward = orderOf(targetState) >= orderOf(initialState),
                     direction = sign,
                     reduceMotion = settings.reduceMotion,
-                ).using(SizeTransform(clip = false))
+                ).using(SizeTransform(clip = true))
             },
             label = "top-destination",
             modifier = Modifier.fillMaxSize(),
@@ -373,7 +373,7 @@ fun MainScaffold(
 
             val decoration = transitionDecoration(
                 style = settings.screenTransition,
-                forward = orderOf(dest) >= orderOf(current),
+                forward = orderOf(transition.targetState) >= orderOf(transition.initialState),
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
