@@ -544,6 +544,9 @@ internal fun DrawScope.drawNoirFlag(
             )
         }
     }
+    // vc109: sun + landmark are FOREGROUND for every country, so the
+    // dotted flag never covers windmill/sun/buildings.
+    if (on) drawCountryForeground(code, glowColors.ifEmpty { listOf(accent) }, skyHour, t, live, byDay)
 }
 
 // vc106 Country Sunrise: one shared cinematic system for every country.
@@ -557,13 +560,12 @@ private fun DrawScope.drawCountrySunrise(code: String?, colors: List<Color>, hou
     val dusk = phase in 17f..19.5f
     val skyTop = when { night -> Color(0xFF071426); dawn -> Color(0xFF2B2A55); dusk -> Color(0xFF33204D); else -> Color(0xFF12365E) }
     val skyBottom = when { night -> Color(0xFF0B1D33); dawn -> Color(0xFFFF9A56); dusk -> Color(0xFFFF6B4A); else -> Color(0xFF2E7FC2) }
-    val a = if (byDay) 0.34f else 0.62f
+    val a = if (byDay) 0.52f else 0.85f
     drawRect(Brush.verticalGradient(listOf(skyTop.copy(alpha=a), skyBottom.copy(alpha=a*0.72f)), startY=topInset*0.35f, endY=h), topLeft=Offset(0f, topInset*0.35f), size=Size(w, h-topInset*0.35f))
     val drift = if (live) sin(t*0.22).toFloat()*w*0.012f else 0f
     val sunX = w*(0.5f + drift/w); val sunY = h*(if (night) 0.30f else if (dawn||dusk) 0.66f else 0.38f)
     val glow = colors.first()
     drawCircle(Brush.radialGradient(listOf(glow.copy(alpha=0.55f), colors.getOrElse(1){glow}.copy(alpha=0.22f), Color.Transparent), center=Offset(sunX,sunY), radius=w*0.46f), radius=w*0.46f, center=Offset(sunX,sunY))
-    drawCircle(if (night) Color(0xFFF4F7FF) else Color(0xFFFFD98A), radius=h*0.075f, center=Offset(sunX,sunY))
     if (night) {
         for (i in 0 until 28) {
             val x = ((i*73)%100)/100f*w; val y = topInset + ((i*37)%45)/100f*h
@@ -571,7 +573,6 @@ private fun DrawScope.drawCountrySunrise(code: String?, colors: List<Color>, hou
             drawCircle(Color.White.copy(alpha=0.55f*tw), radius=1.4f*density, center=Offset(x,y))
         }
     }
-    drawCountryLandmark(code, t, live, byDay)
 }
 
 private fun DrawScope.drawCountryLandmark(code: String?, t: Double, live: Boolean, byDay: Boolean) {
@@ -597,4 +598,19 @@ private fun DrawScope.drawCountryLandmark(code: String?, t: Double, live: Boolea
         "SE"->{ for(i in 0..3){ val x=w*(.14f+i*.20f); rect(x,h*.76f,w*.14f,h*.24f); tri(x,h*.76f,x+w*.14f,h*.76f,x+w*.07f,h*.64f)}; tri(w*.86f,base,w*.96f,base,w*.91f,h*.48f) }
         else->{ dome(w*.50f,h*.80f,w*.10f); rect(w*.48f,h*.52f,w*.04f,h*.30f) }
     }
+}
+
+private fun DrawScope.drawCountryForeground(code: String?, colors: List<Color>, hour: Float, t: Double, live: Boolean, byDay: Boolean) {
+    val w = size.width; val h = size.height
+    val phase = ((hour % 24f) + 24f) % 24f
+    val night = phase < 5.5f || phase >= 19.5f
+    val dawn = phase in 5.5f..8.5f
+    val dusk = phase in 17f..19.5f
+    val drift = if (live) sin(t*0.22).toFloat()*w*0.012f else 0f
+    val sunX = w*0.5f + drift
+    val sunY = h*(if (night) 0.30f else if (dawn||dusk) 0.68f else 0.40f)
+    val glow = colors.first()
+    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha=0.38f), Color.Transparent), center=Offset(sunX,sunY), radius=w*0.34f), radius=w*0.34f, center=Offset(sunX,sunY))
+    drawCircle(if (night) Color(0xFFF4F7FF) else Color(0xFFFFD98A), radius=h*0.062f, center=Offset(sunX,sunY))
+    drawCountryLandmark(code, t, live, byDay)
 }
