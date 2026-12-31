@@ -496,12 +496,58 @@ object Proton {
      * own dashboard configs. Returns the updated session (seed/expiry)
      * together with the profile JSON for WireGuardConfigBuilder.
      */
+    data class StealthKey(val session: Session, val privateKeyBase64: String)
+
+    /**
+     * Official ProTUN Stealth key: same real account session and same
+     * persistent certificate seed as WireGuard. The X25519 private key is
+     * returned only in memory to the Android controller; it is never put
+     * in a profile, log or export.
+     */
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    suspend fun stealthKey(
+        session: Session,
+        onRefreshed: (Session) -> Unit = {},
+    ): StealthKey {
+        val (current, seedBytes) = persistentSeed(session, onRefreshed)
+        return StealthKey(current, b64(x25519Private(seedBytes)))
+    }
+
     @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
     suspend fun wireguardConfig(
         session: Session,
         server: Server,
         onRefreshed: (Session) -> Unit = {},
     ): Pair<Session, String> {
+        val (current, seedBytes) = persistentSeed(session, onRefreshed)
+        val config = com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
+            com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
+                remark = "Proton " + server.name,
+                server = server.endpoint,
+                port = 51820,
+                localAddresses = listOf("10.2.0.2/32"),
+                privateKey = b64(x25519Private(seedBytes)),
+                peerPublicKey = server.publicKey,
+                allowedIps = listOf("0.0.0.0/0", "::/0"),
+                mtu = 1280,
+                dns = listOf("10.2.0.1"),
+                keepalive = 25,
+            ),
+        )
+        return current to config
+    }
+
+    private fun x25519Private(seedBytes: ByteArray): ByteArray =
+        sha512(seedBytes).copyOf(32).also {
+            it[0] = (it[0].toInt() and 248).toByte()
+            it[31] = ((it[31].toInt() and 127) or 64).toByte()
+        }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private suspend fun persistentSeed(
+        session: Session,
+        onRefreshed: (Session) -> Unit,
+    ): Pair<Session, ByteArray> {
         var current = session
         val seed = if (current.certSeed.isNotBlank()) {
             runCatching { unb64(current.certSeed) }.getOrNull()?.takeIf { it.size == 32 }
@@ -543,26 +589,7 @@ object Proton {
                 certExpiry = cert["ExpirationTime"]?.jsonPrimitive?.longOrNull ?: (nowSec + 30L * 24 * 3600),
             )
         }
-
-        val x25519Private = sha512(seedBytes).copyOf(32).also {
-            it[0] = (it[0].toInt() and 248).toByte()
-            it[31] = ((it[31].toInt() and 127) or 64).toByte()
-        }
-        val config = com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
-            com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
-                remark = "Proton " + server.name,
-                server = server.endpoint,
-                port = 51820,
-                localAddresses = listOf("10.2.0.2/32"),
-                privateKey = b64(x25519Private),
-                peerPublicKey = server.publicKey,
-                allowedIps = listOf("0.0.0.0/0", "::/0"),
-                mtu = 1280,
-                dns = listOf("10.2.0.1"),
-                keepalive = 25,
-            ),
-        )
-        return current to config
+        return current to seedBytes
     }
 
     private fun ed25519Public(seed: ByteArray): ByteArray {
