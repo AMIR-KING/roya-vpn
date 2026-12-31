@@ -1,3 +1,5 @@
+Latest: 2.5.13.70/vc100 final combined: AWG .conf/3x-ui AWG+MASQUE, Windscribe deleted, URnetwork identity/personal login, Proton DoH-by-IP. Mihomo/ProTUN cores not bundled. Phone proof owed.
+
 Latest: 2.5.13.69/vc99 final: AWG .conf/3x-ui + Windscribe deleted + URnetwork identity/personal login + Proton DoH-by-IP login fallback. Mihomo/ProTUN cores not bundled (separate). Phone proof owed.
 
 Latest: 2.5.13.68/vc98 Windscribe deleted completely; URnetwork stable identity + quota/locations cache; includes vc97 AWG .conf/3x-ui fixes. Phone proof owed.

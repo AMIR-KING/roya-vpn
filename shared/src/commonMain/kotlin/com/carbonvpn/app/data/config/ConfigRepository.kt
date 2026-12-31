@@ -402,6 +402,18 @@ class ConfigRepository(private val store: KeyValueStore) {
             throw IllegalArgumentException("invalid amneziawg JSON config")
         }
 
+        // vc99: 3x-ui MASQUE JSON -> MASQUE H2/H3 profile (never raw Xray).
+        val masqueJsonServers = com.carbonvpn.app.domain.config.XrayJsonBuilder.masqueServersOf(trimmed)
+        if (masqueJsonServers.isNotEmpty()) {
+            var added = 0
+            masqueJsonServers.forEach { server ->
+                val link = com.carbonvpn.app.domain.config.ShareLink.build(server)
+                importText(link, subscriptionId).onSuccess { added += it }
+            }
+            if (added > 0) return@runCatching added
+            throw IllegalArgumentException("invalid masque JSON config")
+        }
+
         if (ClashYaml.looksLike(trimmed)) {
             val items = ClashYaml.parse(trimmed)
             if (items.isEmpty()) throw IllegalArgumentException("no supported proxies in this Clash config")

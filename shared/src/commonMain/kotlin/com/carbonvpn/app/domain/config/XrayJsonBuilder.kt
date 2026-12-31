@@ -119,6 +119,63 @@ object XrayJsonBuilder {
         }
     }
 
+    /**
+     * vc99: 3x-ui/Xray MASQUE export (array/bare/outbounds, protocol=
+     * masque, streamSettings.method=masque, masqueSettings.warp) converts
+     * to a MASQUE profile at import. Raw import kept method instead of
+     * network=masque, so Xray brought the tunnel up with no data.
+     * Key format normalized by warpPrivateKey/warpPemBody at build time.
+     */
+    fun masqueServersOf(rawJson: String): List<ServerConfig> {
+        val root = runCatching { leanJson.parseToJsonElement(Jsonc.strip(rawJson)) }.getOrNull()
+            ?: return emptyList()
+        val outbounds: List<JsonObject> = when (root) {
+            is JsonArray -> root.mapNotNull { it as? JsonObject }
+            is JsonObject -> when {
+                root["outbounds"] is JsonArray ->
+                    (root["outbounds"] as JsonArray).mapNotNull { it as? JsonObject }
+                root["protocol"] != null -> listOf(root)
+                else -> emptyList()
+            }
+            else -> emptyList()
+        }
+        return outbounds.filter {
+            (it["protocol"] as? JsonPrimitive)?.content?.equals("masque", true) == true
+        }.mapNotNull { ob ->
+            val st = ob["settings"] as? JsonObject ?: return@mapNotNull null
+            fun str(o: JsonObject, k: String) =
+                (o[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            val ss = ob["streamSettings"] as? JsonObject
+            val warp = (ss?.get("masqueSettings") as? JsonObject)?.get("warp") as? JsonObject
+            val tls = ss?.get("tlsSettings") as? JsonObject
+            val alpn = (tls?.get("alpn") as? JsonArray)
+                ?.mapNotNull { (it as? JsonPrimitive)?.content }
+                ?.firstOrNull { it == "h2" || it == "h3" } ?: "h2"
+            val address = str(st, "address") ?: return@mapNotNull null
+            ServerConfig(
+                protocol = Protocol.MASQUE,
+                remark = (ob["tag"] as? JsonPrimitive)?.content ?: "MASQUE",
+                address = address,
+                port = (st["port"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 443,
+                secretKey = warp?.let { str(it, "privateKey") }.orEmpty(),
+                peerPublicKey = warp?.let { str(it, "publicKey") }.orEmpty(),
+                localAddresses = (warp?.get("address") as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.content }
+                    ?.map { if ('/' in it) it else if (':' in it) "$it/128" else "$it/32" }
+                    .orEmpty(),
+                dnsServers = (st["remoteDNS"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+                transport = TransportConfig(network = "masque"),
+                tls = SecurityConfig(
+                    security = "tls",
+                    sni = tls?.let { str(it, "serverName") } ?: WARP_MASQUE_SNI,
+                    alpn = alpn,
+                    fingerprint = if (alpn == "h2") "chrome" else null,
+                ),
+            )
+        }
+    }
+
     private val prettyJson = Json { prettyPrint = true }
     private val leanJson = Json { ignoreUnknownKeys = true; isLenient = true }
 

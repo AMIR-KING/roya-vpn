@@ -408,3 +408,6 @@
 ## vc99 Proton (2026-12-31)
 - Proton login TLS: کد هست ولی تست/اتصال ندارد — DoH fallback now queries 1.1.1.1/8.8.8.8/9.9.9.9 by IP (no SNI, cert verified vs IP SAN), then Proton API IP with SNI+verification for vpn-api.proton.me. Not phone-proven.
 - Proton ProTUN/Stealth core: اصلاً پیاده نشده — libpvpnclient not bundled; building official core + TUN integration is a separate version. Stealth stays honestly disabled, WireGuard path unchanged. No fake claim.
+
+## vc100 MASQUE import (2026-12-31)
+- 3x-ui MASQUE JSON: کد هست ولی تست/اتصال ندارد — `XrayJsonBuilder.masqueServersOf` converts protocol=masque array/bare/outbounds to MASQUE profile (SNI/ALPN/remoteDNS/warp keys/address preserved, key normalized PKCS8 at build, network=masque + WARP authority default). WARP account JSON already routed H2/H3 via WarpMasque. Phone proof owed.
