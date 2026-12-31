@@ -3,6 +3,7 @@ package com.carbonvpn.app.core
 import android.content.Context
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import com.bringyour.sdk.ConnectLocation
 import com.bringyour.sdk.ConnectLocationId
 import com.bringyour.sdk.DeviceLocal
@@ -11,6 +12,7 @@ import com.bringyour.sdk.Id
 import com.bringyour.sdk.IoLoop
 import com.bringyour.sdk.NetworkCreateArgs
 import com.bringyour.sdk.NetworkSpace
+import com.bringyour.sdk.NetworkSpaceManager
 import com.bringyour.sdk.PerformanceProfile
 import com.bringyour.sdk.Sdk
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -27,13 +29,11 @@ import kotlin.random.Random
  * The same CarbonVpnService TUN fd is handed to Sdk IoLoop (detached).
  */
 object UrnetworkController {
-    // Runs only in :urnetwork (see UrnetworkRemote). Load URnetwork's
-    // gomobile library before any Sdk/go.Seq class is touched; never
-    // swallow a load failure and then call into a half-bound SDK.
-    init { System.loadLibrary("urnetwork") }
+    private const val TAG = "Roya/URnetwork"
 
     private val lock = Any()
-    @Volatile private var manager: com.bringyour.sdk.NetworkSpaceManager? = null
+    @Volatile private var nativeLoaded = false
+    @Volatile private var manager: NetworkSpaceManager? = null
     @Volatile private var space: NetworkSpace? = null
     @Volatile private var device: DeviceLocal? = null
     @Volatile private var ioLoop: IoLoop? = null
@@ -48,25 +48,67 @@ object UrnetworkController {
         )
     }.getOrNull()
 
+    /**
+     * Load URnetwork's gomobile library lazily, once, and only in the
+     * isolated :urnetwork process (vc72). This must run before any
+     * Sdk/go.Seq class is touched: go.Seq's static initializer loads the
+     * process-correct library via GoSeqLoader, and in this process that is
+     * liburnetwork.so, never zedcore's libgojni.so. A failed load leaves
+     * [nativeLoaded] false so the next attempt can retry cleanly instead
+     * of poisoning this object's class initialization.
+     */
+    private fun ensureNativeLoaded(context: Context) {
+        if (nativeLoaded) return
+        synchronized(lock) {
+            if (nativeLoaded) return
+            check(GoSeqLoader.isUrnetworkProcess()) {
+                "URnetwork فقط در پروسه جدا اجرا می‌شود"
+            }
+            val library = java.io.File(
+                context.applicationContext.applicationInfo.nativeLibraryDir,
+                "liburnetwork.so",
+            )
+            check(library.isFile) { "کتابخانه URnetwork روی این گوشی پیدا نشد" }
+            Log.d(TAG, "loading liburnetwork.so")
+            System.loadLibrary("urnetwork")
+            nativeLoaded = true
+            Log.d(TAG, "liburnetwork.so loaded")
+        }
+    }
+
     private fun networkSpace(context: Context): NetworkSpace = synchronized(lock) {
         space?.let { return@synchronized it }
+        ensureNativeLoaded(context)
         val appContext = context.applicationContext
+        Log.d(TAG, "initializing NetworkSpaceManager")
         // Gomobile's Android bridge needs the application context for
         // its Java-side state; set it before NetworkSpaceManager init.
-        runCatching { go.Seq.setContext(appContext) }
+        // The correct native library is already loaded above, so this
+        // binds go.Seq to URnetwork's runtime only.
+        go.Seq.setContext(appContext)
         val dir = java.io.File(appContext.filesDir, "urnetwork").apply { mkdirs() }
         check(dir.isDirectory) { "پوشه داده URnetwork ساخته نشد" }
-        val createdManager = Sdk.newNetworkSpaceManager(dir.absolutePath)
-        val key = Sdk.newNetworkSpaceKey("ur.network", "main")
-        val created = createdManager.updateNetworkSpace(key) {
-            it.migrationHostName = "bringyour.com"
+        var createdManager: NetworkSpaceManager? = null
+        try {
+            createdManager = Sdk.newNetworkSpaceManager(dir.absolutePath)
+            val key = Sdk.newNetworkSpaceKey("ur.network", "main")
+            val created = createdManager.updateNetworkSpace(key) {
+                it.migrationHostName = "bringyour.com"
+            }
+            createdManager.setActiveNetworkSpace(created)
+            prefs(appContext)?.getString("jwt", null)?.takeIf { it.isNotBlank() }
+                ?.let { created.api.setByJwt(it) }
+            manager = createdManager
+            space = created
+            Log.d(TAG, "NetworkSpace ready")
+            created
+        } catch (t: Throwable) {
+            // Do not leave a half-initialized manager holding the data
+            // directory; close it so a retry starts from a clean state.
+            Log.d(TAG, "NetworkSpace init failed: ${t.javaClass.simpleName}: ${t.message}")
+            runCatching { createdManager?.close() }
+            throw t
         }
-        createdManager.setActiveNetworkSpace(created)
-        prefs(appContext)?.getString("jwt", null)?.takeIf { it.isNotBlank() }
-            ?.let { created.api.setByJwt(it) }
-        manager = createdManager
-        space = created
-        created
     }
 
     private fun randomName(): String {
@@ -76,6 +118,8 @@ object UrnetworkController {
     }
 
     suspend fun handle(context: Context, action: String, arg: String): String {
+        // Action name only: arg can hold the recovery phrase, never log it.
+        Log.d(TAG, "action=$action")
         val prefs = prefs(context) ?: error("ذخیره امن روی این گوشی در دسترس نیست")
         // Page-open state/settings/reveal are local-only and must not
         // initialize the native SDK. SDK init happens lazily only for
@@ -243,7 +287,7 @@ object UrnetworkController {
             try {
                 dev = Sdk.newDeviceLocalWithMemoryTarget(
                     space, jwt, "Roya VPN", Build.MODEL ?: "Android",
-                    "2.5.13.41", Id().apply { idStr = instanceId },
+                    "2.5.13.42", Id().apply { idStr = instanceId },
                     false, null, 64L * 1024 * 1024,
                 )
                 dev.setRouteLocal(false) // kill switch: stop rather than leak

@@ -27,6 +27,7 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (com.carbonvpn.app.core.GoSeqLoader.isUrnetworkProcess()) return
         LocaleManager.reassert(SettingsRepository.readLanguageTag(this))
         kotlin.concurrent.thread(name = "icon") { runCatching { com.carbonvpn.app.core.AppIcons.heal(this) }; com.carbonvpn.app.core.CarbonPictureWidget.refresh(this, true) }
     }
@@ -34,6 +35,16 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         coldStartStartMs = android.os.SystemClock.elapsedRealtime()
         super.onCreate()
+        // vc72: the :urnetwork process exists only to run the URnetwork SDK
+        // in isolation. None of the main-process startup below (storage trim,
+        // Foxy, Xray warm-up, VpnShare, notification cancel, IKEv2 reconcile)
+        // may run there: Xray warm-up in particular could load zedcore's
+        // gomobile runtime into the URnetwork process, which is the crash
+        // this isolation exists to prevent.
+        if (com.carbonvpn.app.core.GoSeqLoader.isUrnetworkProcess()) {
+            android.util.Log.d("Roya/URnetwork", "CarbonApp: skipping main-process init in :urnetwork")
+            return
+        }
         // vc60 cold start: cache trim is heavy IO; run it after first frame, off main thread.
         kotlin.concurrent.thread(name = "roya-storage-trim") {
             Thread.sleep(1500)

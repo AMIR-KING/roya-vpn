@@ -63,23 +63,39 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         }?.filter { it.id.isNotBlank() } ?: emptyList()
     }
 
+    // vc72: refresh is single-flight and each section fails on its own, so
+    // a quota error cannot hide locations/settings and overlapping refreshes
+    // (page open + 60s timer + retry tap) cannot pile onto the SDK process.
+    // Failures land in the existing error area below; the UI is unchanged.
+    var refreshing by remember { mutableStateOf(false) }
     fun refresh() {
-        busy = true; error = null
+        if (refreshing) return
+        refreshing = true; busy = true; error = null
         scope.launch {
-            runCatching {
+            try {
                 val state = Json.parseToJsonElement(platform.urnetwork("state")).jsonObject
                 account = state["account"]?.jsonPrimitive?.content ?: ""
                 hasAccount = state["hasAccount"]?.jsonPrimitive?.content == "true"
                 if (hasAccount) {
-                    val q = Json.parseToJsonElement(platform.urnetwork("quota")).jsonObject
-                    quota = (q["startBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0) to
-                        (q["balanceBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0)
-                    parseLocations(platform.urnetwork("locations", query))
-                    val st = Json.parseToJsonElement(platform.urnetwork("settings")).jsonObject
-                    settings = st.mapValues { it.value.jsonPrimitive.content == "true" }
+                    runCatching {
+                        val q = Json.parseToJsonElement(platform.urnetwork("quota")).jsonObject
+                        quota = (q["startBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0) to
+                            (q["balanceBytes"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0)
+                    }.onFailure { if (error == null) error = it.message }
+                    runCatching {
+                        parseLocations(platform.urnetwork("locations", query))
+                    }.onFailure { if (error == null) error = it.message }
+                    runCatching {
+                        val st = Json.parseToJsonElement(platform.urnetwork("settings")).jsonObject
+                        settings = st.mapValues { it.value.jsonPrimitive.content == "true" }
+                    }.onFailure { if (error == null) error = it.message }
                 }
-            }.onFailure { error = it.message }
-            busy = false
+            } catch (t: Throwable) {
+                if (t is kotlin.coroutines.cancellation.CancellationException) throw t
+                error = t.message ?: if (fa) "خطای URnetwork" else "URnetwork error"
+            } finally {
+                refreshing = false; busy = false
+            }
         }
     }
     LaunchedEffect(Unit) { refresh() }

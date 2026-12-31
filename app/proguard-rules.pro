@@ -30,6 +30,10 @@
 }
 -keep class libv2ray.** { *; }
 -keep class go.** { *; }
+# URnetwork gomobile SDK (JNI names must survive any future minified build),
+# and the loader go.Seq.<clinit> is rewritten to call at build time (vc72).
+-keep class com.bringyour.** { *; }
+-keep class com.carbonvpn.app.core.GoSeqLoader { *; }
 
 -keep class org.bouncycastle.crypto.** { *; }
 -dontwarn org.bouncycastle.**

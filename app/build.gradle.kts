@@ -183,6 +183,157 @@ val renameUrnetworkLib = tasks.register("renameUrnetworkLib") {
     }
 }
 
+// vc72 URnetwork page-crash root fix: URnetwork and zedcore/libbox are both
+// gomobile libraries sharing the identical Java bridge class go.Seq, whose
+// stock static initializer always loads libgojni.so. In the isolated
+// :urnetwork process that loaded zedcore's Go runtime next to URnetwork's,
+// and URnetwork refnums could reach the wrong runtime, killing the process
+// natively when the page opened. This task rewrites that single
+// System.loadLibrary("gojni") call in go.Seq.<clinit> (inside zedcore's
+// classes.jar) to GoSeqLoader.load(), which picks liburnetwork.so in
+// :urnetwork and libgojni.so everywhere else. Nothing else in the class or
+// the AAR is touched; the build fails loudly if the call is not found
+// exactly once, so a future zedcore update cannot silently lose the fix.
+fun patchGoSeqClass(bytes: ByteArray): ByteArray {
+    fun u2(offset: Int): Int =
+        ((bytes[offset].toInt() and 0xFF) shl 8) or (bytes[offset + 1].toInt() and 0xFF)
+    require(
+        bytes.size > 10 && bytes[0] == 0xCA.toByte() && bytes[1] == 0xFE.toByte() &&
+            bytes[2] == 0xBA.toByte() && bytes[3] == 0xBE.toByte(),
+    ) { "go/Seq.class: bad magic" }
+    val cpCount = u2(8)
+    val utf8 = HashMap<Int, String>()
+    val entries = HashMap<Int, IntArray>()
+    var pos = 10
+    var i = 1
+    while (i < cpCount) {
+        val tag = bytes[pos].toInt() and 0xFF
+        pos++
+        when (tag) {
+            1 -> {
+                val len = u2(pos); pos += 2
+                utf8[i] = String(bytes, pos, len, Charsets.UTF_8); pos += len
+                entries[i] = intArrayOf(tag, 0, 0)
+            }
+            7, 8, 16, 19, 20 -> { entries[i] = intArrayOf(tag, u2(pos), 0); pos += 2 }
+            9, 10, 11, 12, 17, 18 -> { entries[i] = intArrayOf(tag, u2(pos), u2(pos + 2)); pos += 4 }
+            3, 4 -> { entries[i] = intArrayOf(tag, 0, 0); pos += 4 }
+            5, 6 -> { entries[i] = intArrayOf(tag, 0, 0); pos += 8; i++ }
+            15 -> { entries[i] = intArrayOf(tag, 0, 0); pos += 3 }
+            else -> error("go/Seq.class: unknown constant pool tag $tag")
+        }
+        i++
+    }
+    val cpEnd = pos
+    fun utf8Index(value: String): Int =
+        utf8.entries.firstOrNull { it.value == value }?.key
+            ?: error("go/Seq.class: missing Utf8 $value")
+    fun entryIndex(tag: Int, a: Int, b: Int): Int =
+        entries.entries.firstOrNull { it.value[0] == tag && it.value[1] == a && it.value[2] == b }?.key
+            ?: error("go/Seq.class: missing constant pool entry tag=$tag a=$a b=$b")
+    val stringIndex = entryIndex(8, utf8Index("gojni"), 0)
+    val systemClass = entryIndex(7, utf8Index("java/lang/System"), 0)
+    val nameAndType = entryIndex(12, utf8Index("loadLibrary"), utf8Index("(Ljava/lang/String;)V"))
+    val loadLibraryRef = entryIndex(10, systemClass, nameAndType)
+    val pattern = if (stringIndex < 256) {
+        byteArrayOf(0x12, stringIndex.toByte(), 0xB8.toByte(),
+            (loadLibraryRef shr 8).toByte(), loadLibraryRef.toByte())
+    } else {
+        byteArrayOf(0x13, (stringIndex shr 8).toByte(), stringIndex.toByte(), 0xB8.toByte(),
+            (loadLibraryRef shr 8).toByte(), loadLibraryRef.toByte())
+    }
+    var patternAt = -1
+    var matches = 0
+    for (start in cpEnd..bytes.size - pattern.size) {
+        if (pattern.indices.all { bytes[start + it] == pattern[it] }) {
+            matches++
+            patternAt = start
+        }
+    }
+    require(matches == 1) {
+        "go/Seq.class: expected exactly one System.loadLibrary(\"gojni\") call, found $matches"
+    }
+    // Append constant-pool entries for GoSeqLoader.load()V; existing indices
+    // do not move, so every other reference in the class stays valid.
+    val base = cpCount
+    val extra = java.io.ByteArrayOutputStream()
+    fun writeU2(value: Int) { extra.write(value shr 8); extra.write(value) }
+    fun writeUtf8(value: String) {
+        val encoded = value.toByteArray(Charsets.UTF_8)
+        extra.write(1); writeU2(encoded.size); extra.write(encoded)
+    }
+    writeUtf8("com/carbonvpn/app/core/GoSeqLoader") // base
+    extra.write(7); writeU2(base) // Class, base + 1
+    writeUtf8("load") // base + 2
+    writeUtf8("()V") // base + 3
+    extra.write(12); writeU2(base + 2); writeU2(base + 3) // NameAndType, base + 4
+    extra.write(10); writeU2(base + 1); writeU2(base + 4) // Methodref, base + 5
+    val newRef = base + 5
+    val out = java.io.ByteArrayOutputStream()
+    out.write(bytes, 0, 8)
+    out.write((cpCount + 6) shr 8); out.write(cpCount + 6)
+    out.write(bytes, 10, cpEnd - 10)
+    out.write(extra.toByteArray())
+    val rest = bytes.copyOfRange(cpEnd, bytes.size)
+    val rel = patternAt - cpEnd
+    rest[rel] = 0xB8.toByte()
+    rest[rel + 1] = (newRef shr 8).toByte()
+    rest[rel + 2] = newRef.toByte()
+    for (k in 3 until pattern.size) rest[rel + k] = 0 // nop padding
+    out.write(rest)
+    return out.toByteArray()
+}
+
+fun patchGoSeqInJar(jarBytes: ByteArray): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    var patched = false
+    ZipOutputStream(out).use { zout ->
+        java.util.zip.ZipInputStream(java.io.ByteArrayInputStream(jarBytes)).use { zin ->
+            var entry = zin.nextEntry
+            while (entry != null) {
+                var content = zin.readBytes()
+                if (entry.name == "go/Seq.class") {
+                    content = patchGoSeqClass(content)
+                    patched = true
+                }
+                zout.putNextEntry(ZipEntry(entry.name))
+                zout.write(content)
+                zout.closeEntry()
+                entry = zin.nextEntry
+            }
+        }
+    }
+    require(patched) { "zedcore classes.jar has no go/Seq.class" }
+    return out.toByteArray()
+}
+
+val patchedZedcoreAar = layout.buildDirectory.file("generated/zedcore/zedcore.aar")
+val patchZedcoreSeq = tasks.register("patchZedcoreSeq") {
+    val input = layout.projectDirectory.file("libs/zedcore.aar")
+    inputs.file(input)
+    outputs.file(patchedZedcoreAar)
+    doLast {
+        val out = patchedZedcoreAar.get().asFile
+        out.parentFile.mkdirs()
+        ZipFile(input.asFile).use { zin ->
+            ZipOutputStream(out.outputStream().buffered()).use { zout ->
+                val entries = zin.entries()
+                while (entries.hasMoreElements()) {
+                    val e = entries.nextElement()
+                    zout.putNextEntry(ZipEntry(e.name))
+                    if (e.name == "classes.jar") {
+                        zout.write(patchGoSeqInJar(zin.getInputStream(e).readBytes()))
+                    } else {
+                        zin.getInputStream(e).copyTo(zout)
+                    }
+                    zout.closeEntry()
+                }
+            }
+        }
+        println("patchZedcoreSeq: go.Seq now loads its gomobile library via GoSeqLoader (process-aware)")
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":shared"))
@@ -229,7 +380,8 @@ dependencies {
     implementation(libs.libadb) { exclude(group = "org.bouncycastle") }
     implementation(libs.conscrypt)
 
-    implementation(files("libs/zedcore.aar"))
+    // Patched copy: go.Seq loads liburnetwork.so in :urnetwork, libgojni.so elsewhere (vc72).
+    implementation(files(patchedZedcoreAar).builtBy(patchZedcoreSeq))
     // URnetwork official SDK (MPL-2.0) v2026.12.30, fetched by CI from urnetwork/build.
     implementation(files(urnetworkAar).builtBy(renameUrnetworkLib))
     // Roya vc56: official AmneziaWG engine (Apache-2.0), AWG only.
