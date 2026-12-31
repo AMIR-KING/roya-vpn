@@ -136,7 +136,7 @@ internal fun NoirSettingsRoot(
                         if (fa) "تم و زبان" else "Theme & language",
                         SettingsArts.Ui,
                         listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.title_pref_live_notif), stringResource(Res.string.settings_group_notification), stringResource(Res.string.home_design_title)),
-                    ) { onOpen(SettingsPage.Ui) },
+                    ) { openSection = 0 },
                 )
                 add(
                     NoirSettingsEntry(
@@ -153,7 +153,7 @@ internal fun NoirSettingsRoot(
                         modeName,
                         SettingsArts.Mode,
                         listOf(stringResource(Res.string.summary_mode_settings)),
-                    ) { onOpen(SettingsPage.Mode) },
+                    ) { openSection = 0 },
                 )
                 add(
                     NoirSettingsEntry(
@@ -204,7 +204,7 @@ internal fun NoirSettingsRoot(
                     routingName,
                     SettingsArts.Routing,
                     listOf(stringResource(Res.string.routing_subtitle)),
-                ) { onOpen(SettingsPage.Routing) },
+                ) { openSection = 1 },
                 NoirSettingsEntry(
                     stringResource(Res.string.per_app_title),
                     perAppValue,
@@ -309,7 +309,7 @@ internal fun NoirSettingsRoot(
                         null,
                         SettingsArts.SpeedTest,
                         listOf(stringResource(Res.string.summary_speedtest)),
-                    ) { onOpen(SettingsPage.SpeedTest) },
+                    ) { openSection = 4 },
                 )
                 add(
                     NoirSettingsEntry(
@@ -413,8 +413,8 @@ internal fun NoirSettingsRoot(
                 Triple(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode) to { onOpen(SettingsPage.Mode) },
                 Triple(stringResource(Res.string.routing_title), routingName, SettingsArts.Routing) to { onOpen(SettingsPage.Routing) },
                 Triple(stringResource(Res.string.title_speedtest), if (fa) "پینگ و سرعت" else "Ping & speed", SettingsArts.SpeedTest) to { onOpen(SettingsPage.SpeedTest) },
-                Triple(stringResource(Res.string.ai_title), if (hasAi) (if (fa) "آماده" else "Ready") else (if (fa) "غیرفعال" else "Off"), SettingsArts.Ai) to { if (hasAi) onOpen(SettingsPage.Ai) },
-                Triple(stringResource(Res.string.update_check_title), if (checking) stringResource(Res.string.update_checking) else AppInfo.versionName, SettingsArts.Update) to { if (!checking) { checking = true; checkTrigger++ } },
+                Triple(stringResource(Res.string.ai_title), if (hasAi) (if (fa) "آماده" else "Ready") else (if (fa) "غیرفعال" else "Off"), SettingsArts.Ai) to { openSection = 0 },
+                Triple(stringResource(Res.string.update_check_title), if (checking) stringResource(Res.string.update_checking) else AppInfo.versionName, SettingsArts.Update) to { openSection = 5 },
             )
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 quick.chunked(3).forEach { row ->
