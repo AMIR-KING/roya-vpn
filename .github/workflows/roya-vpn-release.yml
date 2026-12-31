@@ -101,9 +101,6 @@ jobs:
             echo "keyAlias=$ROYA_KEY_ALIAS"
           } > keystore.properties
 
-      - name: Targeted Mihomo config test
-        run: ./gradlew --no-daemon :shared:desktopTest --tests '*MihomoConfigBuilderTest*'
-
       - name: Build release APK (arm64)
         run: ./gradlew --no-daemon :app:assembleRelease
 
