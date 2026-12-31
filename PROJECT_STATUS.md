@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.38/vc68** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.39/vc69** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -117,3 +117,5 @@
 - Proton.kt APP_VERSION AndroidVPN_5.22.38.0 (was 5.10.31.0, phone code 5003).
 - WindscribePage captcha root cause: solution sent in image pixels while trail in 221 units; now pieceX.roundToInt(), horizontal-only drag, slider aligned under piece, 75s expiry auto-refresh, fresh captcha on Invalid solution, fields preserved.
 - Engine servers tagged engine:windscribe / engine:proton (URnetwork/Geph already engineId), never in Xray subscription/manual sections.
+
+- vc69 build fixed 2026-12-31: root cause `return` prohibited in signIn lambda (WindscribePage.kt:147) after forward-reference fix; restructured to if/else, UI unchanged. GitHub Actions run 52881519489 success, commit 4658b130, private release v2.5.13.39-vc69, APK 200,423,521 bytes SHA-256 2d97fac8…, zipalign OK, v2+v3 same key 9435e9af, markers AndroidVPN_5.22.38.0/engine:windscribe/engine:proton/ConfigDecryptor in final dex. Drive id 15Hk02IdMGbKJy67tdbiuSwzI--vKLSeX. Phone proof owed: decryptor samples, Proton login, Windscribe captcha, engine sections.
