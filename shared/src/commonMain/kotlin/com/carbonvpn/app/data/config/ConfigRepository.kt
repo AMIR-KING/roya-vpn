@@ -410,7 +410,9 @@ class ConfigRepository(private val store: KeyValueStore) {
                 val link = com.carbonvpn.app.domain.config.ShareLink.build(server)
                 importText(link, subscriptionId).onSuccess { added += it }
             }
-            if (added > 0) return@runCatching added
+            // Duplicate of an existing profile is a successful import,
+            // not "could not be read" (vc102 phone evidence).
+            if (added > 0 || lastImportDuplicates > 0) return@runCatching maxOf(added, 1)
             throw IllegalArgumentException("invalid masque JSON config")
         }
 
