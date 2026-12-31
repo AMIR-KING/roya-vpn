@@ -7,7 +7,7 @@ import com.carbonvpn.app.domain.model.ConnectionState
 
 /**
  * Shared route + failure-stage policy for account APIs (Proton,
- * Windscribe), vc95.
+ * provider), vc95.
  *
  * Root cause of the repeated "network/TLS error": while a VPN was
  * connected the API call first tried the tunnel SOCKS inbound through

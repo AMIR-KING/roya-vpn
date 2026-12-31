@@ -134,7 +134,7 @@ internal actual suspend fun httpJson(
         // with TLS SNI/verification for the real host. Only the two
         // account API hosts, never a general TLS relaxation.
         val host = target.host.orEmpty()
-        if (host !in setOf("api.windscribe.com", "assets.windscribe.com", "vpn-api.proton.me")) throw e
+        if (host !in setOf("vpn-api.proton.me")) throw e
         val ips = dohResolve(host)
         var last: Exception = e
         for (ip in ips.take(4)) {

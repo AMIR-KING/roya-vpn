@@ -149,7 +149,7 @@ data class ServerConfig(
 
     val listenPort: Int? = null,
 
-    /** Alternate WireGuard UDP ports to try in order (Windscribe). */
+    /** Alternate WireGuard UDP ports to try in order (provider). */
     val wgPorts: List<Int> = emptyList(),
 ) {
     val transportLabel: String

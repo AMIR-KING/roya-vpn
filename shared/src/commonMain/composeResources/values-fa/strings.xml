@@ -1134,7 +1134,7 @@
     <string name="manual_final_mask">‏JSON فاینال‌ماسک</string>
     <string name="subs_imported">سابسکریپشن «%1$s» اضافه شد: %2$d سرور</string>
     <string name="wg_obfuscate_title">وایرگارد مبهم‌سازی شود؟</string>
-    <string name="wg_obfuscate_body">%1$d کانفیگ وایرگارد معمولی وارد شد. مبهم‌سازی (AmneziaWG) دست‌دادن اولیه را از DPI پنهان می‌کند، ولی فقط وقتی کار می‌کند که سرور هم AmneziaWG با همین پارامترها اجرا کند. فایل‌های ارائه‌دهنده‌ها (Windscribe) وایرگارد معمولی‌اند: همین‌طور بمانند، وگرنه وصل نمی‌شوند.</string>
+    <string name="wg_obfuscate_body">%1$d کانفیگ وایرگارد معمولی وارد شد. مبهم‌سازی (AmneziaWG) دست‌دادن اولیه را از DPI پنهان می‌کند، ولی فقط وقتی کار می‌کند که سرور هم AmneziaWG با همین پارامترها اجرا کند. فایل‌های ارائه‌دهنده‌ها وایرگارد معمولی‌اند: همین‌طور بمانند، وگرنه وصل نمی‌شوند.</string>
     <string name="wg_obfuscate_enable">مبهم‌سازی کن</string>
     <string name="wg_obfuscate_keep">همین‌طور بماند</string>
     <string name="wg_obfuscate_done">مبهم‌سازی روی %1$d کانفیگ فعال شد</string>

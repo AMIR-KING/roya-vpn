@@ -397,3 +397,9 @@
 ## vc97 3x-ui AWG JSON + Mihomo inventory (2026-12-31)
 - 3x-ui/Xray `protocol=amneziawg` JSON (array/bare outbound/outbounds): کد هست ولی تست/اتصال ندارد — `XrayJsonBuilder.awgServersOf` + `ConfigRepository.importTextInner` convert losslessly (address/secretKey/peers endpoint/publicKey/allowedIPs/keepAlive/reserved/mtu/dns + all AWG 3.1 fields) to official AWG core profile; never sent to Xray core. Phone proof owed.
 - Mihomo core: اصلاً پیاده نشده — no Mihomo/Clash Meta binary/library in APK; only Mihomo/Clash YAML format import (`ClashYaml.kt`) converting proxies to existing cores (AWG fields incl. 3.1 now preserved). Real Mihomo core = separate version: GPL-3.0 arm64 build, licence/NOTICE, VpnService TUN fd/DNS/routes/per-app/kill-switch, Carbon UI entry, traffic proof; size impact est. +30-40MB on ~200MB APK. Not faked/display-only in vc97.
+
+
+## vc98 (2026-12-31)
+- Windscribe: اصلاً پیاده نشده (حذف کامل به دستور کاربر) — card/page/engine/login/captcha/session store deleted (`Windscribe.kt`, `WindscribePage.kt` removed; ServersScreen/ServerSheets/Platform/AndroidPlatform refs removed). No display-only remnant.
+- URnetwork identity: کد هست ولی تست/اتصال ندارد — `UrnetworkController.identityPair` creates clientId+instanceId once in encrypted prefs, auth carries clientId, old corrupt pair regenerated once preserving guest/recovery; quota/locations cache last healthy. Phone proof owed.
+- Includes vc97 AWG .conf Reserved/AwgService generation/Mihomo AWG 3.1 fields/3x-ui amneziawg JSON. Mihomo core still اصلاً پیاده نشده (format import only).

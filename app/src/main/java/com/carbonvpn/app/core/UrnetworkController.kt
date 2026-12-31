@@ -255,7 +255,7 @@ object UrnetworkController {
                 space?.api?.setByJwt("")
                 "{}"
             }
-            "quota" -> withAuthRetry(context, "quota") { suspendCancellableCoroutine { cont ->
+            "quota" -> try { withAuthRetry(context, "quota") { suspendCancellableCoroutine { cont ->
                 api.subscriptionBalance { result, err ->
                     when {
                         err != null -> if (cont.isActive) cont.resumeWithException(err)
@@ -268,8 +268,12 @@ object UrnetworkController {
                         }.toString())
                     }
                 }
-            } }
-            "locations" -> withAuthRetry(context, "locations") { suspendCancellableCoroutine { cont ->
+            } }.also { prefs.edit().putString("lastQuota", it).apply() }
+            } catch (t: Throwable) {
+                // vc98: transient error must not blank quota; serve last healthy.
+                prefs.getString("lastQuota", null)?.takeIf { it.isNotBlank() } ?: throw t
+            }
+            "locations" -> try { withAuthRetry(context, "locations") { suspendCancellableCoroutine { cont ->
                 // Server removed /network/find-locations (commit 978e15eb);
                 // use FindProviders2 with a best-available spec and build
                 // the location list from the returned providers.
@@ -318,7 +322,15 @@ object UrnetworkController {
                         }
                     }
                 }
-            } }
+            } }.also {
+                // vc98: cache last healthy (non-empty) server list only.
+                if (JSONObject(it).optJSONArray("locations")?.length()?.let { n -> n > 0 } == true) {
+                    prefs.edit().putString("lastLocations", it).apply()
+                }
+            }
+            } catch (t: Throwable) {
+                prefs.getString("lastLocations", null)?.takeIf { it.isNotBlank() } ?: throw t
+            }
             "settings" -> JSONObject().apply {
                 put("allowDirect", prefs.getBoolean("allowDirect", false))
                 put("postQuantum", prefs.getBoolean("postQuantum", true))
@@ -358,6 +370,29 @@ object UrnetworkController {
      * creation, and every failure after detach closes that raw fd
      * exactly once. The caller's original descriptor is separate.
      */
+    /**
+     * vc98: stable device identity pair (clientId + instanceId), created
+     * ONCE in encrypted prefs and reused across startup/process. The old
+     * code exchanged a fresh client JWT every start WITHOUT clientId, so
+     * the server minted a new client each time while the persisted
+     * instanceId belonged to the previous client; SDK startup then failed
+     * with "client startup changed the established instance identity".
+     * An old pair with instanceId but no clientId is corrupt: regenerate
+     * BOTH once (guest jwt/seed/account preserved).
+     */
+    private fun identityPair(prefs: android.content.SharedPreferences): Pair<String, String> {
+        var clientId = prefs.getString("clientId", null)?.takeIf { it.isNotBlank() }
+        var instanceId = prefs.getString("instanceId", null)?.takeIf { it.isNotBlank() }
+        if (clientId == null || instanceId == null) {
+            clientId = Sdk.newId().idStr
+            instanceId = Sdk.newId().idStr
+            prefs.edit().putString("clientId", clientId)
+                .putString("instanceId", instanceId).remove("clientJwt").commit()
+            Log.d(TAG, "device identity pair created once and persisted")
+        }
+        return clientId to instanceId
+    }
+
     fun startTunnel(context: Context, descriptor: ParcelFileDescriptor, locationId: String) {
         synchronized(lock) {
             val prefs = prefs(context) ?: error("ذخیره امن در دسترس نیست")
@@ -370,8 +405,10 @@ object UrnetworkController {
             // every start: the old code cached the client JWT forever,
             // so an expired one was reused until the engine died.
             // A 401 here refreshes the network JWT once and retries once.
+            val (clientId, instanceId) = identityPair(prefs)
             fun exchangeClientJwt(): String {
                 val res = space.api.authNetworkClientSync(AuthNetworkClientArgs().apply {
+                    this.clientId = Id().apply { idStr = clientId }
                     deviceDescription = "Roya VPN"
                     deviceSpec = Build.MODEL ?: "Android"
                 })
@@ -395,11 +432,6 @@ object UrnetworkController {
             }
             prefs.edit().putString("clientJwt", clientJwt).apply()
             stopTunnelLocked()
-            var instanceId = prefs.getString("instanceId", null)
-            if (instanceId.isNullOrBlank()) {
-                instanceId = Sdk.newId().idStr
-                prefs.edit().putString("instanceId", instanceId).apply()
-            }
             connectUp.set(false); tunnelUp.set(false); offline.set(false)
             remoteIngressBytes.set(0); remoteEgressBytes.set(0)
             var dev: DeviceLocal? = null

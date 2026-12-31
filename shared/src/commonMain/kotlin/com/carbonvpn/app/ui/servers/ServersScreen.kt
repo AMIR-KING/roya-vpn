@@ -494,14 +494,13 @@ fun ServersScreen(
     var accountEngine by remember { mutableStateOf<String?>(null) }
     var showTelegramProxy by remember { mutableStateOf(false) }
     var showProxySystem by remember { mutableStateOf(false) }
-    var showWindscribe by remember { mutableStateOf(false) }
     var showProton by remember { mutableStateOf(false) }
     var showUrnetwork by remember { mutableStateOf(false) }
     // Back from any Add Server page returns to Add Server (Amir 2026-12-28).
     val anyAddPageOpen = showManual || showCustomJson || showPsiphon || simpleEngine != null ||
         showDnsTunnel || showMasterDns || showOpenConnect || showIkev2 || showSsh ||
         showProxyChain || showCrossChain ||
-        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showWindscribe || showProton || showUrnetwork || showSubs
+        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showProton || showUrnetwork || showSubs
     // System/predictive back: option -> Add Server -> Servers, one step
     // each, Add list scroll preserved (sheet stays composed underneath).
     com.carbonvpn.app.ui.platform.BackHandler(enabled = anyAddPageOpen || showAddSheet) {
@@ -510,7 +509,7 @@ fun ServersScreen(
             simpleEngine = null; showDnsTunnel = false; showMasterDns = false
             showOpenConnect = false; showIkev2 = false; showSsh = false
             showProxyChain = false; showCrossChain = false; showGeph = false
-            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showWindscribe = false; showProton = false; showUrnetwork = false; showSubs = false
+            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showProton = false; showUrnetwork = false; showSubs = false
             com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer gesture back option>Add")
         } else {
             returnToAdd = false; showAddSheet = false
@@ -2014,9 +2013,6 @@ fun ServersScreen(
     if (showProxySystem) {
         ProxySystemPage(repository = repository, onDismiss = { showProxySystem = false }, onSaved = { showProxySystem = false; savedToServers() })
     }
-    if (showWindscribe) {
-        WindscribePage(repository = repository, onDismiss = { showWindscribe = false }, onSaved = { showWindscribe = false; savedToServers() })
-    }
     if (showProton) {
         ProtonPage(repository = repository, onDismiss = { showProton = false }, onSaved = { showProton = false; savedToServers() })
     }
@@ -2544,7 +2540,6 @@ fun ServersScreen(
             onOutline = { openAddOption { accountEngine = "outline" } },
             onTelegramProxy = { openAddOption { showTelegramProxy = true } },
             onProxySystem = { openAddOption { showProxySystem = true } },
-            onWindscribe = { openAddOption { showWindscribe = true } },
             onProton = { openAddOption { showProton = true } },
             onUrnetwork = { openAddOption { showUrnetwork = true } },
             onLantern = { openAddOption { simpleEngine = "lantern" } },

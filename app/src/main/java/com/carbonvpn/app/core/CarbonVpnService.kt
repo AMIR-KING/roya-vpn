@@ -391,7 +391,7 @@ class CarbonVpnService : VpnService() {
         // Official GoBackend in :awg process establishes its own TUN;
         // this service must not establish another one. Connected only
         // after handshake + real received traffic, else exact error.
-        // Windscribe profiles carry alternate UDP ports (RoyaPorts
+        // Imported WG profiles carry alternate UDP ports (RoyaPorts
         // comment): each port gets 15 s for a handshake, logged, and
         // the next port is tried; DNS errors after that are a result,
         // not the cause.

@@ -161,7 +161,6 @@ internal fun AddServerSheet(
     onOutline: () -> Unit = {},
     onTelegramProxy: () -> Unit = {},
     onProxySystem: () -> Unit = {},
-    onWindscribe: () -> Unit = {},
     onProton: () -> Unit = {},
     onUrnetwork: () -> Unit = {},
     onProtocol: (String) -> Unit = {},
@@ -207,7 +206,6 @@ internal fun AddServerSheet(
         add(AddOption("lantern", "engines", Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern", if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page", onLantern))
         add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
         add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
-        add(AddOption("windscribe", "engines", Color(0xFF1B4F9C), GlassIcons.Shield, "Windscribe", if (fa) "حساب خودت؛ ورود با 2FA و کپچا، سرورها با پرچم و پینگ، اتصال sing-box؛ UDP ندارد" else "Your own account; 2FA + captcha sign-in, servers with flags and ping, sing-box tunnel; no UDP", onWindscribe))
         add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard واقعی؛ Stealth غیرفعال است" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard tunnel; Stealth disabled", onProton))
         add(AddOption("urnetwork", "engines", Color(0xFF00B8A9), GlassIcons.Shield, "URnetwork", if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده؛ حساب مهمان داخل برنامه" else "30 GB free daily, distributed network; guest account in-app", onUrnetwork))
         add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))

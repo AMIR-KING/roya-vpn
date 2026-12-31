@@ -16,7 +16,7 @@ import kotlinx.serialization.json.putJsonObject
 /**
  * The one WireGuard builder (vc65), separate from SingBoxLinks (which
  * only handles link schemes). Every WireGuard profile — a real provider
- * account/server (Windscribe) and a user .conf file ([Interface]/[Peer])
+ * account/server (provider) and a user .conf file ([Interface]/[Peer])
  * — is built through here, so validation and the sing-box endpoint are
  * identical on both paths. Nothing is hardcoded or fake: every field
  * comes from the account/server response or the user's own file, and a
