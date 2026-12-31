@@ -430,6 +430,15 @@ data class AppSettings(
 
     val singBoxUdpOverTcp: Boolean = false,
 
+    val rotatingConfigs: Boolean = false,
+
+    val fakeHostEnabled: Boolean = false,
+    val fakeHostValue: String = "www.google.com",
+
+    val randomSubdomain: Boolean = false,
+
+    val wgNoise: Boolean = false,
+
     val singBoxTunStack: SingBoxStack = SingBoxStack.Auto,
 
     val singBoxStrictRoute: Boolean = false,

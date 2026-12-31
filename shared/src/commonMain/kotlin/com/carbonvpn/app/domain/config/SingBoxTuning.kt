@@ -20,9 +20,13 @@ data class SingBoxTuning(
     val tlsRecordFragment: Boolean = false,
     val utlsFingerprint: String = "",
     val udpOverTcp: Boolean = false,
+    val fakeHost: String = "",
+    val randomSubdomain: Boolean = false,
+    val wgNoise: Boolean = false,
 ) {
     val isEmpty: Boolean
-        get() = !muxEnabled && !tlsFragment && !tlsRecordFragment && utlsFingerprint.isBlank() && !udpOverTcp
+        get() = !muxEnabled && !tlsFragment && !tlsRecordFragment && utlsFingerprint.isBlank() && !udpOverTcp &&
+            fakeHost.isBlank() && !randomSubdomain && !wgNoise
 
     companion object {
         val MUX_PROTOCOLS = setOf("vmess", "vless", "trojan", "shadowsocks")
@@ -144,15 +148,32 @@ data class SingBoxTuning(
         fun apply(fragment: String, tuning: SingBoxTuning): String {
             if (tuning.isEmpty) return fragment
             val root = SingBoxJson.parse(fragment) as? JsonObject ?: return fragment
-            val outbounds = root["outbounds"] as? JsonArray ?: return fragment
-            val tuned = buildJsonArray {
-                outbounds.forEach { element ->
-                    val outbound = element as? JsonObject
-                    add(if (outbound == null) element else tuning.applyTo(outbound))
+            var result = root
+            (root["outbounds"] as? JsonArray)?.let { outbounds ->
+                val tuned = buildJsonArray {
+                    outbounds.forEach { element ->
+                        val outbound = element as? JsonObject
+                        add(if (outbound == null) element else tuning.applyTo(outbound))
+                    }
+                }
+                result = JsonObject(result + ("outbounds" to tuned))
+            }
+            if (tuning.wgNoise) {
+                (root["endpoints"] as? JsonArray)?.let { endpoints ->
+                    val tuned = buildJsonArray {
+                        endpoints.forEach { element ->
+                            val endpoint = element as? JsonObject
+                            add(if (endpoint == null) element else tuning.applyNoise(endpoint))
+                        }
+                    }
+                    result = JsonObject(result + ("endpoints" to tuned))
                 }
             }
-            return SingBoxJson.encode(JsonObject(root + ("outbounds" to tuned)))
+            return if (result == root) fragment else SingBoxJson.encode(result)
         }
+
+        internal fun randomLabel(): String =
+            (1..8).map { "abcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
     }
 
     private fun applyTo(outbound: JsonObject): JsonObject {
@@ -165,7 +186,48 @@ data class SingBoxTuning(
             result = JsonObject(result + ("udp_over_tcp" to JsonPrimitive(true)))
         }
         tls(outbound)?.let { result = JsonObject(result + ("tls" to it)) }
+        transport(result)?.let { result = JsonObject(result + ("transport" to it)) }
         return result
+    }
+
+    /** Mahsa-style fake Host / random subdomain on ws/httpupgrade transports. */
+    private fun transport(outbound: JsonObject): JsonObject? {
+        if (fakeHost.isBlank() && !randomSubdomain) return null
+        val transport = outbound["transport"] as? JsonObject ?: return null
+        val type = (transport["type"] as? JsonPrimitive)?.content?.lowercase()
+        if (type !in setOf("ws", "httpupgrade")) return null
+        val server = (outbound["server"] as? JsonPrimitive)?.content.orEmpty()
+        val currentHost = when (type) {
+            "ws" -> ((transport["headers"] as? JsonObject)?.get("Host") as? JsonPrimitive)?.content
+            else -> (transport["host"] as? JsonPrimitive)?.content
+        }
+        var host = when {
+            fakeHost.isNotBlank() -> fakeHost
+            !currentHost.isNullOrBlank() -> currentHost
+            server.any { it.isLetter() } && '.' in server -> server
+            else -> return null
+        }
+        if (randomSubdomain) host = randomLabel() + "." + host.substringAfter('.').ifBlank { host }
+        return when (type) {
+            "ws" -> {
+                val headers = (transport["headers"] as? JsonObject) ?: JsonObject(emptyMap())
+                JsonObject(transport + ("headers" to JsonObject(headers + ("Host" to JsonPrimitive(host)))))
+            }
+            else -> JsonObject(transport + ("host" to JsonPrimitive(host)))
+        }
+    }
+
+    /** WireGuard noise: AWG junk packets, only where the bundled core supports them. */
+    private fun applyNoise(endpoint: JsonObject): JsonObject {
+        val type = (endpoint["type"] as? JsonPrimitive)?.content?.lowercase()
+        if (type != "wireguard" || "jc" in endpoint) return endpoint
+        return JsonObject(
+            endpoint + mapOf(
+                "jc" to JsonPrimitive(5),
+                "jmin" to JsonPrimitive(10),
+                "jmax" to JsonPrimitive(50),
+            ),
+        )
     }
 
     private fun multiplex(): JsonObject = buildJsonObject {

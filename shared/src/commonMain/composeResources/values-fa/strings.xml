@@ -1319,6 +1319,15 @@
     <string name="singbox_utls_off">تنظیم خود هر سرور بماند</string>
     <string name="title_singbox_uot">UDP روی TCP</string>
     <string name="summary_singbox_uot">برای سرورهایی که پروتکلشان اجازه می‌دهد، UDP را داخل همان اتصال می‌برد</string>
+    <string name="title_rotating_configs">چرخش خودکار کانفیگ‌ها</string>
+    <string name="summary_rotating_configs">اگر اتصال Xray/sing-box خطا بدهد یا وصل نشود، خودش سراغ کانفیگ ذخیره‌شده بعدی می‌رود</string>
+    <string name="title_fake_host">هاست جعلی HTTP/WS</string>
+    <string name="summary_fake_host">در ترنسپورت‌های WS و HTTP هاست جعلی می‌فرستد تا فیلتر مقصد واقعی را نبیند</string>
+    <string name="title_fake_host_value">مقدار هاست جعلی</string>
+    <string name="title_random_subdomain">ساب‌دامین تصادفی</string>
+    <string name="summary_random_subdomain">هر اتصال یک ساب‌دامین تصادفی به هاست اضافه می‌کند</string>
+    <string name="title_wg_noise">نویز WireGuard</string>
+    <string name="summary_wg_noise">پکت‌های نویز AmneziaWG به WireGuard اضافه می‌کند؛ فقط جایی که هسته پشتیبانی کند</string>
     <string name="title_singbox_stack">پشته‌ی شبکه</string>
     <string name="singbox_stack_auto">خودکار: پشتهٔ جدید و سریع خود sing-box، مگر کانفیگ پشتهٔ دیگری گفته باشد</string>
     <string name="title_singbox_strict_route">مسیر سخت‌گیرانه</string>

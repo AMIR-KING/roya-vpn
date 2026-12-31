@@ -59,6 +59,8 @@ fun AppSettings.toBuildOptions(
     outboundDomainResolve = outboundDomainResolve.value,
     resolvedServerHosts = resolvedServerHosts,
     useSystemCa = useSystemCa,
+    fakeHost = if (fakeHostEnabled) fakeHostValue.trim() else "",
+    randomSubdomain = randomSubdomain,
 )
 
 val AppSettings.effectiveLanSocksPort: Int get() = LocalPorts.lanSocksPort(socksPort)
@@ -107,6 +109,9 @@ fun AppSettings.singBoxTuning(): SingBoxTuning = SingBoxTuning(
     tlsRecordFragment = singBoxTlsRecordFragment,
     utlsFingerprint = singBoxUtlsFingerprint,
     udpOverTcp = singBoxUdpOverTcp,
+    fakeHost = if (fakeHostEnabled) fakeHostValue.trim() else "",
+    randomSubdomain = randomSubdomain,
+    wgNoise = wgNoise,
 )
 
 fun AppSettings.singBoxDeviceOptions(): SingBoxConfigs.DeviceOptions = SingBoxConfigs.DeviceOptions(

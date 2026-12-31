@@ -2063,6 +2063,36 @@ private fun SingBoxPage(
                 checked = s.singBoxUdpOverTcp,
                 onCheckedChange = { v -> onUpdate { it.copy(singBoxUdpOverTcp = v) } },
             )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.title_rotating_configs),
+                summary = stringResource(Res.string.summary_rotating_configs),
+                checked = s.rotatingConfigs,
+                onCheckedChange = { v -> onUpdate { it.copy(rotatingConfigs = v) } },
+            )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.title_fake_host),
+                summary = stringResource(Res.string.summary_fake_host),
+                checked = s.fakeHostEnabled,
+                onCheckedChange = { v -> onUpdate { it.copy(fakeHostEnabled = v) } },
+            )
+            SettingsEditRow(
+                title = stringResource(Res.string.title_fake_host_value),
+                value = s.fakeHostValue,
+                enabled = s.fakeHostEnabled,
+                onValueChanged = { v -> onUpdate { it.copy(fakeHostValue = v.trim()) } },
+            )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.title_random_subdomain),
+                summary = stringResource(Res.string.summary_random_subdomain),
+                checked = s.randomSubdomain,
+                onCheckedChange = { v -> onUpdate { it.copy(randomSubdomain = v) } },
+            )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.title_wg_noise),
+                summary = stringResource(Res.string.summary_wg_noise),
+                checked = s.wgNoise,
+                onCheckedChange = { v -> onUpdate { it.copy(wgNoise = v) } },
+            )
         }
 
         SettingsGroup(title = stringResource(Res.string.singbox_section_configs)) {

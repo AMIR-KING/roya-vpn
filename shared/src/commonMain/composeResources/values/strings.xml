@@ -1326,6 +1326,15 @@
     <string name="singbox_utls_off">Leave each server's own setting</string>
     <string name="title_singbox_uot">UDP over TCP</string>
     <string name="summary_singbox_uot">Carries UDP inside the connection, for servers whose protocol offers it</string>
+    <string name="title_rotating_configs">Rotating configs</string>
+    <string name="summary_rotating_configs">If an Xray/sing-box connection fails or times out, automatically try the next saved config</string>
+    <string name="title_fake_host">HTTP/WS fake Host</string>
+    <string name="summary_fake_host">Sends a fake Host on WS/HTTP transports so filtering cannot see the real destination</string>
+    <string name="title_fake_host_value">Fake Host value</string>
+    <string name="title_random_subdomain">Random subdomain</string>
+    <string name="summary_random_subdomain">Adds a random subdomain to the host on every connection</string>
+    <string name="title_wg_noise">WireGuard noise</string>
+    <string name="summary_wg_noise">Adds AmneziaWG junk packets to WireGuard, only where the core supports it</string>
     <string name="title_singbox_stack">Network stack</string>
     <string name="singbox_stack_auto">Automatic: sing-box's new built-in stack, unless the config sets one</string>
     <string name="title_singbox_strict_route">Strict route</string>

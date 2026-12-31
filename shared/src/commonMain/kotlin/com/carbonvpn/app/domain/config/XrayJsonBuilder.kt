@@ -872,6 +872,10 @@ object XrayJsonBuilder {
         val engineFront: EngineFront? = null,
 
         val useSystemCa: Boolean = false,
+
+        val fakeHost: String = "",
+
+        val randomSubdomain: Boolean = false,
     )
 
     data class LanShare(
@@ -2048,7 +2052,23 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
     ) = buildJsonObject {
         val t = s.transport
         val net = t.network.lowercase()
-        val hostHeader = t.host?.takeIf { it.isNotBlank() }
+        val originalHost = t.host?.takeIf { it.isNotBlank() }
+        val hostHeader = run {
+            if (net !in setOf("ws", "websocket", "httpupgrade", "xhttp", "splithttp", "tcp", "raw")) {
+                originalHost
+            } else {
+                var host = when {
+                    options.fakeHost.isNotBlank() -> options.fakeHost
+                    originalHost != null -> originalHost
+                    options.randomSubdomain && s.address.any { it.isLetter() } && '.' in s.address -> s.address
+                    else -> null
+                }
+                if (host != null && options.randomSubdomain) {
+                    host = SingBoxTuning.randomLabel() + "." + host.substringAfter('.').ifBlank { host }
+                }
+                host
+            }
+        }
         val path = t.path?.takeIf { it.isNotBlank() } ?: "/"
 
         put("network", net)
@@ -2132,7 +2152,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         if (sec == "tls" || sec == "reality") {
             put("security", sec)
             val serverName = s.tls.sni?.takeIf { it.isNotBlank() }
-                ?: hostHeader?.split(",")?.firstOrNull()?.takeIf { it.isNotBlank() }
+                ?: originalHost?.split(",")?.firstOrNull()?.takeIf { it.isNotBlank() }
 
             val fingerprint = s.tls.fingerprint?.lowercase()?.takeIf { fp ->
                 if (sec == "reality") {

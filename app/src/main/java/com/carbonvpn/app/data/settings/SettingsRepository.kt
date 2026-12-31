@@ -198,6 +198,11 @@ class SettingsRepository(context: Context) {
             singBoxTlsRecordFragment = prefs.getBoolean("sb_record_fragment", d.singBoxTlsRecordFragment),
             singBoxUtlsFingerprint = prefs.getString("sb_utls", d.singBoxUtlsFingerprint) ?: d.singBoxUtlsFingerprint,
             singBoxUdpOverTcp = prefs.getBoolean("sb_uot", d.singBoxUdpOverTcp),
+            rotatingConfigs = prefs.getBoolean("rotating_configs", d.rotatingConfigs),
+            fakeHostEnabled = prefs.getBoolean("fake_host", d.fakeHostEnabled),
+            fakeHostValue = prefs.getString("fake_host_value", d.fakeHostValue) ?: d.fakeHostValue,
+            randomSubdomain = prefs.getBoolean("random_subdomain", d.randomSubdomain),
+            wgNoise = prefs.getBoolean("wg_noise", d.wgNoise),
             singBoxTunStack = prefs.enum("sb_stack", d.singBoxTunStack),
             singBoxStrictRoute = prefs.getBoolean("sb_strict_route", d.singBoxStrictRoute),
             singBoxStoreCache = prefs.getBoolean("sb_cache", d.singBoxStoreCache),
@@ -469,6 +474,11 @@ class SettingsRepository(context: Context) {
             putBoolean("sb_record_fragment", s.singBoxTlsRecordFragment)
             putString("sb_utls", s.singBoxUtlsFingerprint)
             putBoolean("sb_uot", s.singBoxUdpOverTcp)
+            putBoolean("rotating_configs", s.rotatingConfigs)
+            putBoolean("fake_host", s.fakeHostEnabled)
+            putString("fake_host_value", s.fakeHostValue)
+            putBoolean("random_subdomain", s.randomSubdomain)
+            putBoolean("wg_noise", s.wgNoise)
             putString("sb_stack", s.singBoxTunStack.name)
             putBoolean("sb_strict_route", s.singBoxStrictRoute)
             putBoolean("sb_cache", s.singBoxStoreCache)

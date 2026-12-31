@@ -34,6 +34,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.carbonvpn.app.core.AndroidVpn
+import com.carbonvpn.app.core.LogBus
+import com.carbonvpn.app.domain.config.VpnProfile
+import com.carbonvpn.app.domain.model.ConnectionState
 import com.carbonvpn.app.core.StartPlanner
 import com.carbonvpn.app.core.VaultImportBus
 import com.carbonvpn.app.core.VpnManager
@@ -504,8 +507,50 @@ class MainActivity : ComponentActivity() {
                         vpnPermissionLauncher.launch(consent)
                     } else {
                         AndroidVpn.start(this@MainActivity, plan.configJson, plan.remark, plan.socksPort, plan.kind, plan.engine)
+                        watchRotating(profile, setOf(profile.id))
                     }
                 }
+            }
+        }
+    }
+
+    /** Rotating configs: on failure/timeout, move to the next saved Xray/sing-box config. */
+    private fun watchRotating(profile: VpnProfile, tried: Set<String>) {
+        if (!settingsRepository.settings.value.rotatingConfigs) return
+        if (profile.engineLabel !in setOf(VpnProfile.ENGINE_XRAY, VpnProfile.ENGINE_SINGBOX)) return
+        lifecycleScope.launch {
+            val outcome = withTimeoutOrNull(30_000) {
+                VpnManager.status.first {
+                    it.state == ConnectionState.Connected || it.state == ConnectionState.Error ||
+                        it.state == ConnectionState.Idle
+                }.state
+            }
+            if (outcome == ConnectionState.Connected || outcome == ConnectionState.Idle) return@launch
+            if (!settingsRepository.settings.value.rotatingConfigs) return@launch
+            val next = configRepository.profiles.value.firstOrNull {
+                it.id !in tried &&
+                    it.engineLabel in setOf(VpnProfile.ENGINE_XRAY, VpnProfile.ENGINE_SINGBOX)
+            }
+            if (next == null) {
+                LogBus.append("W/Roya rotating: no more configs to try (${tried.size} tried)")
+                return@launch
+            }
+            LogBus.append("I/Roya rotating: ${profile.name} failed, trying ${next.name}")
+            android.util.Log.d("Roya/Rotating", "rotate ${profile.name} -> ${next.name}")
+            if (VpnManager.status.value.state.isActive) {
+                AndroidVpn.stop(this@MainActivity)
+                withTimeoutOrNull(10_000) {
+                    VpnManager.status.first { !it.state.isActive && !it.state.isTransitioning }
+                }
+                delay(switchSettleMs)
+            }
+            configRepository.setActive(next.id)
+            val plan = withContext(Dispatchers.IO) { planner.plan(next) }
+            if (plan is StartPlanner.Plan.Start && !plan.proxyOnly) {
+                AndroidVpn.start(this@MainActivity, plan.configJson, plan.remark, plan.socksPort, plan.kind, plan.engine)
+                watchRotating(next, tried + next.id)
+            } else {
+                LogBus.append("W/Roya rotating: ${next.name} could not start, rotating stopped")
             }
         }
     }
