@@ -24,3 +24,18 @@ Build vc67 verified: Actions 52831664816 success, commit 9335506b, APK 174665241
 - vc66/vc67 code present: direct connectivity domains (miui/xiaomi/connectivitycheck) + udp:53 DNS separated to direct DoH in XrayJsonBuilder; MASQUE h3->h2 via CarbonEngineController.UDP_TO_TCP and WarpMasque h2/h3 profiles; Windscribe wireguardConfig (WgConfigs/init+connect); Proton SRP signIn in Proton.kt.
 - Build: GitHub Actions 52831664816 success (per handoff); artifact RoyaVPN-2.5.13.37-vc67.apk 174665241 bytes, SHA-256 c3e4bd70... re-verified locally against .sha256 file. No new local build run in this check.
 - Phone proof still owed: Proton sign-in/traffic, MASQUE fallback traffic, DNS/Wi-Fi, Windscribe WireGuard traffic. Nothing marked phone-verified.
+
+
+## Mozilla (Foxhole) — functional / phone-confirmed (2026-12-31)
+
+- Status: **اعمال شده (تأییدشده)** — functional and phone-confirmed.
+- Official Mozilla sign-in page, without captcha/SRP friction, with secure session storage.
+- Pair another device by QR or a 4-word code.
+- Shows active account, remaining quota, city count, and a server-list refresh button.
+- Fastest-city selection and full tunnel settings: HTTP/3 QUIC, Cloudflare DNS, IPv4/IPv6 mode, MTU, test address, automatic relay.
+- Personal Cloudflare Worker relay with a 4-step guide and copyable Worker code.
+- Other engine statuses are unchanged by this update; each still needs completion or real phone testing as recorded in PROJECT_STATUS.md.
+
+## Reference pattern for account-based engines
+
+Use Mozilla (Foxhole) as the reference UX/architecture pattern — **official login + session + device pairing + personal relay** — when completing other account-based engines (Windscribe, Proton, URnetwork): prefer the provider's official sign-in flow and a securely stored session, device pairing (QR / short code) where the provider supports it, and an optional personal relay (e.g. the user's own Cloudflare Worker) with a short guided setup, instead of fighting captcha/token/SRP flows directly in-app. Keep the same simple, smooth experience: active account, remaining quota, server/city count, refresh, fastest-server pick, and full tunnel settings. This is a pattern to follow where each provider's official flow allows it; it does not change any other engine's current status, and each still needs completion and real phone testing before it can be marked confirmed.
