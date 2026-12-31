@@ -297,7 +297,7 @@ data class AppSettings(
     val showServerUsage: Boolean = true,
 
     val monospaceAddress: Boolean = false,
-    val speedInNotification: Boolean = true,
+    val speedInNotification: Boolean = false,
 
     /** The capsule that stays at the top of the screen. The notification has its progress and speeds without it. */
     val liveNotification: Boolean = false,
