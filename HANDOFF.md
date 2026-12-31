@@ -70,3 +70,4 @@ Proton anon-session UID+token together (401 root fix) + api.protonvpn.ch transpo
 
 vc102 Mihomo YAML AWG dns preservation + redacted parser test; phone proof owed.
 vc102 .vpn/.yaml Open With + decryptor extraction; phone proof owed.
+vc102 WARP account JSON MASQUE DNS inside tunnel; phone proof owed.

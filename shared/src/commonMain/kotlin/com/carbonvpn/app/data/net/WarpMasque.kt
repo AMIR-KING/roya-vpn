@@ -323,9 +323,9 @@ object WarpMasque {
                 secretKey = privateKey,
                 peerPublicKey = publicKey,
                 localAddresses = local,
-                // No dnsServers: Carbon's built-in WARP profile carries
-                // none, so no remoteDNS/serverDns is forced into the
-                // generated config; DNS follows the app settings.
+                // vc102: DNS inside tunnel; without it MASQUE came up
+                // with no data and DNS/UDP stage error on phone.
+                dnsServers = listOf("1.1.1.1", "1.0.0.1"),
                 transport = TransportConfig(network = "masque"),
                 tls = SecurityConfig(
                     security = "tls",
