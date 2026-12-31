@@ -286,7 +286,7 @@ object Proton {
             if (uid.isNotEmpty() && token.isNotEmpty()) Session(
                 uid, token,
                 it["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                accessExpiresAt = expiryFrom(it), apiBase = anonResult.apiBase,
+                accessExpiresAt = expiryFrom(it), apiBase = anonResult!!.apiBase,
             ) else null
         }
         // If Proton rejects the anonymous session token (401 Invalid
