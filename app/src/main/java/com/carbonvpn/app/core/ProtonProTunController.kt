@@ -25,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.proton.vpn.core.api.AppTrigger
 import me.proton.vpn.core.api.ConnectionMode
 import me.proton.vpn.core.api.Dependencies
 import me.proton.vpn.core.api.ForegroundServiceNotificationFactory
@@ -252,7 +253,7 @@ class ProtonProTunController(
                     "I/Roya/Proton Stealth stage=connect protocol=Stealth port=443 " +
                         "dns=${dnsServers().size} perApp=${settings.perAppProxyEnabled} ipv6=${settings.enableIpv6}",
                 )
-                manager.connect(config, trigger = null, invalidateRequest = null)
+                manager.connect(config, trigger = AppTrigger(System.currentTimeMillis(), emptyMap(), false), invalidateRequest = null)
                 armDeadline(manager)
             } catch (e: Proton.SessionExpiredException) {
                 fail("نشست Proton منقضی شده؛ دوباره در صفحه Proton وارد شو")
@@ -384,7 +385,7 @@ class ProtonProTunController(
         if (stopped) return
         stopped = true
         LogBus.append("E/Roya/Proton Stealth failed: $reason")
-        runCatching { ProtonProTun.manager(context).disconnect(trigger = null, error = null) }
+        runCatching { ProtonProTun.manager(context).disconnect(trigger = AppTrigger(System.currentTimeMillis(), emptyMap(), false), error = null) }
         onFailed(reason)
     }
 
@@ -395,7 +396,7 @@ class ProtonProTunController(
             return
         }
         stopped = true
-        runCatching { ProtonProTun.manager(context).disconnect(trigger = null, error = null) }
+        runCatching { ProtonProTun.manager(context).disconnect(trigger = AppTrigger(System.currentTimeMillis(), emptyMap(), false), error = null) }
         jobs.forEach { it.cancel() }
         scope.cancel()
         LogBus.append("I/Roya/Proton Stealth stopped rx=$receivedBytes tx=$sentBytes")
