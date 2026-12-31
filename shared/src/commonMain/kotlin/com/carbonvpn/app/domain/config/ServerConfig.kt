@@ -146,6 +146,11 @@ data class ServerConfig(
     val bandwidthDown: String? = null,
 
     val runOnSingBox: Boolean = false,
+
+    val listenPort: Int? = null,
+
+    /** Alternate WireGuard UDP ports to try in order (Windscribe). */
+    val wgPorts: List<Int> = emptyList(),
 ) {
     val transportLabel: String
         get() = buildString {

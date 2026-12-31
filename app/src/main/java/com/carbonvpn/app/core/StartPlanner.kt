@@ -260,6 +260,10 @@ class StartPlanner(context: Context) {
                 wg.dnsServers.takeIf { it.isNotEmpty() }
                     ?.let { appendLine("DNS = ${it.joinToString(", ")}") }
                 wg.wireguardMtu?.let { appendLine("MTU = $it") }
+                wg.listenPort?.let { appendLine("ListenPort = $it") }
+                if (wg.wgPorts.isNotEmpty()) {
+                    appendLine("# RoyaPorts: ${wg.wgPorts.joinToString(",")}")
+                }
                 wg.awg.entries.forEach { (k, v) ->
                     val name = com.carbonvpn.app.domain.config.AwgConfig.CONF_NAME[k] ?: k
                     appendLine("$name = $v")

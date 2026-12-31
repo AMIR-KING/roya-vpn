@@ -144,7 +144,7 @@ object Ikev2Controller {
             when (currentState(context)) {
                 VpnProfileState.STATE_CONNECTED -> {
                     note("platform reports CONNECTED")
-                    VpnManager.onConnected(remark).also { startMetrics(context) }
+                    proveTrafficThenConnected(context, remark)
                     return
                 }
                 VpnProfileState.STATE_FAILED -> {
@@ -166,7 +166,7 @@ object Ikev2Controller {
             if (activeRemark == null) return
             if (ownVpnNetworkUp(context)) {
                 note("platform VPN network is up")
-                VpnManager.onConnected(remark).also { startMetrics(context) }
+                proveTrafficThenConnected(context, remark)
                 return
             }
             runCatching { Thread.sleep(POLL_INTERVAL_MS) }.onFailure { return }
@@ -191,6 +191,69 @@ object Ikev2Controller {
         context.getSystemService(android.net.VpnManager::class.java)
             ?.getProvisionedVpnProfileState()?.state
     }.getOrNull()
+
+
+    @Volatile private var provingRemark: String? = null
+
+    /**
+     * «Connected» only after real traffic (vc96): the platform state
+     * alone proved nothing. An HTTP request is bound to the VPN
+     * network itself and must answer, with this uid's received bytes
+     * increasing; otherwise the profile is stopped and the state is
+     * failed with a Persian reason.
+     */
+    private fun proveTrafficThenConnected(context: Context, remark: String) {
+        if (provingRemark == remark) return
+        provingRemark = remark
+        Thread({
+            val uid = android.os.Process.myUid()
+            val rxBefore = android.net.TrafficStats.getUidRxBytes(uid)
+            var proven = false
+            var lastError: String? = null
+            repeat(3) { attempt ->
+                if (activeRemark == null) return@Thread
+                runCatching {
+                    val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+                    val vpnNetwork = cm?.allNetworks?.firstOrNull { network ->
+                        cm.getNetworkCapabilities(network)
+                            ?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+                    }
+                    val url = java.net.URL("http://1.1.1.1/cdn-cgi/trace")
+                    val conn = (vpnNetwork?.openConnection(url) ?: url.openConnection())
+                        as java.net.HttpURLConnection
+                    conn.connectTimeout = 7_000
+                    conn.readTimeout = 7_000
+                    conn.instanceFollowRedirects = false
+                    try {
+                        val code = conn.responseCode
+                        val rxAfter = android.net.TrafficStats.getUidRxBytes(uid)
+                        note("traffic proof attempt ${attempt + 1}: http=$code rxDelta=${rxAfter - rxBefore} vpnBound=${vpnNetwork != null}")
+                        if (code in 200..399 && rxAfter > rxBefore) proven = true
+                    } finally {
+                        conn.disconnect()
+                    }
+                }.onFailure {
+                    lastError = "${it.javaClass.simpleName}: ${it.message}"
+                    note("traffic proof attempt ${attempt + 1} failed: $lastError")
+                }
+                if (proven) return@repeat
+                runCatching { Thread.sleep(1_500) }
+            }
+            provingRemark = null
+            if (activeRemark == null) return@Thread
+            if (proven) {
+                note("traffic proven; declaring connected")
+                VpnManager.onConnected(remark)
+                startMetrics(context)
+            } else {
+                fail(
+                    context,
+                    "تونل IKEv2 بالا آمد ولی هیچ داده‌ای رد نشد؛ سرور یا شبکه دیگری را امتحان کن.",
+                    null,
+                )
+            }
+        }, "roya-ikev2-proof").apply { isDaemon = true }.start()
+    }
 
     private fun fail(context: Context, reason: String, cause: Throwable?) {
         note("failed: $reason", cause)
@@ -356,7 +419,7 @@ object Ikev2Controller {
         }
         when {
             reason != null -> fail(context, reason, null)
-            state == VpnProfileState.STATE_CONNECTED -> VpnManager.onConnected(remark).also { startMetrics(context) }
+            state == VpnProfileState.STATE_CONNECTED -> proveTrafficThenConnected(context, remark)
             state == VpnProfileState.STATE_DISCONNECTED -> { stopMetrics(context); activeRemark = null; VpnManager.onDisconnected() }
         }
     }
@@ -391,7 +454,7 @@ object Ikev2Controller {
         val up = state == VpnProfileState.STATE_CONNECTED || state == VpnProfileState.STATE_CONNECTING
         if (up && activeRemark == null) {
             activeRemark = context.getString(R.string.ikev2_adopted_session)
-            if (state == VpnProfileState.STATE_CONNECTED) VpnManager.onConnected(activeRemark).also { startMetrics(context) }
+            if (state == VpnProfileState.STATE_CONNECTED) proveTrafficThenConnected(context, activeRemark!!)
             else VpnManager.onStarting(activeRemark!!)
         } else if (!up && activeRemark != null) {
             stopMetrics(context)

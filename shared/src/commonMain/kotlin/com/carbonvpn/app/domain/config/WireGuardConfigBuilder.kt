@@ -42,6 +42,8 @@ object WireGuardConfigBuilder {
         val keepalive: Int? = null,
         val reserved: String? = null,
         val awg: AwgConfig = AwgConfig(),
+        val listenPort: Int? = null,
+        val wgPorts: List<Int> = emptyList(),
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -67,6 +69,8 @@ object WireGuardConfigBuilder {
             allowedIps = p.allowedIps.map { it.trim() }.filter { it.isNotEmpty() },
             reserved = p.reserved?.trim()?.takeIf { it.isNotEmpty() },
             awg = p.awg,
+            listenPort = p.listenPort,
+            wgPorts = p.wgPorts,
         )
     }
 
@@ -84,6 +88,8 @@ object WireGuardConfigBuilder {
         keepalive = s.wireguardKeepalive,
         reserved = s.reserved,
         awg = s.awg,
+        listenPort = s.listenPort,
+        wgPorts = s.wgPorts,
     )
 
     /** Exact profile JSON: type/server/port/local_address/private_key/peer_public_key/mtu/dns. */
@@ -101,6 +107,11 @@ object WireGuardConfigBuilder {
         putJsonArray("dns") { p.dns.forEach { add(it.trim()) } }
         p.keepalive?.takeIf { it > 0 }?.let { put("keepalive", it) }
         p.reserved?.trim()?.takeIf { it.isNotEmpty() }?.let { put("reserved", it) }
+        p.listenPort?.let { put("listen_port", it) }
+        if (p.wgPorts.isNotEmpty()) putJsonArray("wg_ports") { p.wgPorts.forEach { add(it) } }
+        // Every AWG field, including 3.1, unchanged (vc96: these were
+        // silently dropped here, so imported AWG lost its obfuscation).
+        p.awg.entries.forEach { (k, v) -> put(k, v) }
     })
 
     fun isBuilderJson(text: String): Boolean {
@@ -136,6 +147,12 @@ object WireGuardConfigBuilder {
                 dns = list("dns"),
                 keepalive = obj["keepalive"]?.jsonPrimitive?.intOrNull ?: str("keepalive").toIntOrNull(),
                 reserved = str("reserved").takeIf { it.isNotEmpty() },
+                awg = AwgConfig.from(
+                    AwgConfig.KEYS.mapNotNull { k -> str(k).takeIf { it.isNotEmpty() }?.let { k to it } }.toMap(),
+                ),
+                listenPort = obj["listen_port"]?.jsonPrimitive?.intOrNull,
+                wgPorts = (obj["wg_ports"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.intOrNull } ?: emptyList(),
             ),
         )
     }
@@ -183,7 +200,12 @@ object WireGuardConfigBuilder {
         val iface = LinkedHashMap<String, String>()
         val peer = LinkedHashMap<String, String>()
         text.lineSequence().forEach { rawLine ->
-            val line = rawLine.substringBefore('#').substringBefore(';').trim()
+            val trimmedLine = rawLine.trim()
+            val keyPart = trimmedLine.substringBefore('=', "").trim().lowercase()
+            // I1-I5 special-junk values may contain '#' or ';' — never
+            // strip inside them; other lines keep comment stripping.
+            val line = if (keyPart in setOf("i1", "i2", "i3", "i4", "i5")) trimmedLine
+                else rawLine.substringBefore('#').substringBefore(';').trim()
             when {
                 line.isEmpty() -> Unit
                 line.startsWith("[") && line.endsWith("]") -> {
@@ -216,6 +238,9 @@ object WireGuardConfigBuilder {
             portText = endpoint.substringAfterLast(':', "")
         }
         if (host.isBlank()) throw ConfigParseException("Config has an invalid Endpoint")
+        if (peers > 1) {
+            throw ConfigParseException("این فایل چند [Peer] دارد و فعلاً فقط یک Peer پشتیبانی می‌شود")
+        }
         val awg = AwgConfig.from(iface + peer)
         for (k in listOf("jc", "jmin", "jmax", "s1", "s2", "s3", "s4")) {
             val v = awg[k]
@@ -242,6 +267,7 @@ object WireGuardConfigBuilder {
                 dns = split(iface["dns"]),
                 keepalive = ConfigParser.keepaliveSeconds(peer["persistentkeepalive"]),
                 awg = awg,
+                listenPort = iface["listenport"]?.toIntOrNull(),
             ),
         )
     }

@@ -431,6 +431,8 @@ object ConfigParser {
                 ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
             dnsServers = param(listOf("dns"))?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
             awg = awg,
+            listenPort = param(listOf("listenport"))?.toIntOrNull(),
+            wgPorts = param(listOf("wgports"))?.split(",")?.mapNotNull { it.trim().toIntOrNull() }.orEmpty(),
             transport = TransportConfig(finalMask = p.query["fm"]?.takeIf { it.isNotBlank() }),
             runOnSingBox = wantsSingBox(p.query["core"]),
         )

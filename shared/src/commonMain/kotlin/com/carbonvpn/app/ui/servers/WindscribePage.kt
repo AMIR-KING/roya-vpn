@@ -206,7 +206,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 val before = repository.profiles.value.map { it.id }.toSet()
                 repository.importText(config, "engine:windscribe").getOrThrow()
                 val added = repository.profiles.value.firstOrNull { it.id !in before }
-                    ?: repository.profiles.value.firstOrNull { it.address == host && it.port == 443 }
+                    ?: repository.profiles.value.firstOrNull { it.remark.startsWith("Windscribe") }
                 if (added != null) repository.setActive(added.id)
             }.onSuccess {
                 platform.toast(

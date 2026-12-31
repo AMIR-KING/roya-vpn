@@ -273,6 +273,32 @@ object Windscribe {
         val publicRaw = keys.public.encoded.takeLast(32).toByteArray()
         val privateKey = kotlin.io.encoding.Base64.encode(privateRaw)
         val publicKey = kotlin.io.encoding.Base64.encode(publicRaw)
+        // Verify: public key derived from our private key (X25519 with
+        // the base point) must equal the one we register below.
+        val derived = runCatching {
+            val kf = java.security.KeyFactory.getInstance("X25519")
+            val priv = kf.generatePrivate(
+                java.security.spec.XECPrivateKeySpec(
+                    java.security.spec.NamedParameterSpec("X25519"), privateRaw,
+                ),
+            )
+            val base = kf.generatePublic(
+                java.security.spec.XECPublicKeySpec(
+                    java.security.spec.NamedParameterSpec("X25519"),
+                    java.math.BigInteger.valueOf(9),
+                ),
+            )
+            val agreement = javax.crypto.KeyAgreement.getInstance("X25519")
+            agreement.init(priv)
+            agreement.doPhase(base, true)
+            kotlin.io.encoding.Base64.encode(agreement.generateSecret())
+        }.getOrNull()
+        LogBus.append(
+            "ROYA-LOG Windscribe: wg public-key derived-from-private match=" + (derived == publicKey),
+        )
+        if (derived != null && derived != publicKey) {
+            throw ApiException("کلید عمومی Windscribe با کلید خصوصی ساخته‌شده یکی نیست؛ دوباره تلاش کن")
+        }
         val init = call(
             "POST", signedPath("WgConfigs/init", true),
             bodyOf(
@@ -299,13 +325,30 @@ object Windscribe {
         val connConfig = conn["config"] as? JsonObject ?: conn
         val address = connConfig["Address"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         val dns = connConfig["DNS"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-        LogBus.append("ROYA-LOG Windscribe: wg host=" + host + " initKeys=" + initConfig.keys + " connKeys=" + connConfig.keys + " endpoint=" + (connConfig["Endpoint"]?.jsonPrimitive?.contentOrNull ?: "-"))
+        // Endpoint host/port from the SAME connect response (vc96: the
+        // old code ignored it and hardcoded port 443 on the list host).
+        val endpoint = connConfig["Endpoint"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        val endpointHost = endpoint.substringBeforeLast(':', "").trim('[', ']')
+            .takeIf { it.isNotEmpty() } ?: host
+        val endpointPort = endpoint.substringAfterLast(':', "").toIntOrNull()
+        val apiPorts = listOf("Port", "port", "wg_port", "WgPort")
+            .mapNotNull { connConfig[it]?.jsonPrimitive?.contentOrNull?.toIntOrNull() }
+        val ports = (listOfNotNull(endpointPort) + apiPorts +
+            listOf(443, 123, 53, 1194, 65142)).distinct()
+        LogBus.append(
+            "ROYA-LOG Windscribe: wg host=" + host + " endpointHost=" + endpointHost +
+                " endpointPort=" + endpointPort + " tryPorts=" + ports +
+                " initKeys=" + initConfig.keys + " connKeys=" + connConfig.keys +
+                " sameResponse address=" + address.isNotEmpty() +
+                " preshared=" + preshared.isNotEmpty() +
+                " peerKeyFromServerList=" + server.wgPublicKey.isNotBlank(),
+        )
         if (address.isEmpty()) throw ApiException("Windscribe WgConfigs/connect sent no tunnel address for $host")
         return com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
             com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
                 remark = "Windscribe " + server.name,
-                server = host,
-                port = 443,
+                server = endpointHost,
+                port = ports.first(),
                 localAddresses = address.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                 privateKey = privateKey,
                 peerPublicKey = server.wgPublicKey,
@@ -314,6 +357,10 @@ object Windscribe {
                 mtu = 1280,
                 dns = dns.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                 keepalive = 25,
+                // Client-side junk only (standard WG server): Jc/Jmin/
+                // Jmax, S=0, default H — through the AWG core.
+                awg = com.carbonvpn.app.domain.config.AwgConfig.amneziaDefaults(),
+                wgPorts = ports,
             ),
         )
     }

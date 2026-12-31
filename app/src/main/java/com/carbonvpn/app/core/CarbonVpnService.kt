@@ -391,30 +391,63 @@ class CarbonVpnService : VpnService() {
         // Official GoBackend in :awg process establishes its own TUN;
         // this service must not establish another one. Connected only
         // after handshake + real received traffic, else exact error.
+        // Windscribe profiles carry alternate UDP ports (RoyaPorts
+        // comment): each port gets 15 s for a handshake, logged, and
+        // the next port is tried; DNS errors after that are a result,
+        // not the cause.
         VpnManager.setActiveKind(VpnManager.KIND_AWG)
         advance(VpnNotifications.Stage.Engine)
-        AwgEngine.start(this, fullConf, remark)
+        val ports = Regex("""# RoyaPorts: ([0-9,]+)""").find(fullConf)
+            ?.groupValues?.get(1)?.split(",")?.mapNotNull { it.toIntOrNull() }
+            ?.distinct()?.takeIf { it.isNotEmpty() }
         scope.launch {
-            val deadline = System.currentTimeMillis() + 45_000
-            while (System.currentTimeMillis() < deadline) {
+            val attempts: List<Int?> = ports ?: listOf(null)
+            for ((index, port) in attempts.withIndex()) {
                 if (userStop || stopRequests.get() != startMark) return@launch
-                val st = AwgEngine.readState(this@CarbonVpnService)
-                if (st.error.isNotBlank()) {
-                    LogBus.append("E/roya AWG exact error: ${st.error}")
-                    onTunnelFailed("AmneziaWG: ${st.error}")
-                    return@launch
+                val conf = if (port == null) fullConf else fullConf.replace(
+                    Regex("""(?m)^Endpoint = (.+):\d+\s*$"""),
+                ) { m -> "Endpoint = ${m.groupValues[1]}:$port" }
+                if (index > 0) {
+                    AwgEngine.stop(this@CarbonVpnService)
+                    kotlinx.coroutines.delay(700)
                 }
-                if (st.handshake > 0 && st.rx > 0) {
-                    LogBus.append("I/roya AWG handshake+traffic proven rx=${st.rx} tx=${st.tx}")
-                    finishConnected(trafficProven = true)
-                    startStatsLoop()
-                    return@launch
+                LogBus.append("I/roya AWG attempt port=${port ?: "config"} (${index + 1}/${attempts.size})")
+                AwgEngine.start(this@CarbonVpnService, conf, remark)
+                val waitMs = if (ports != null) 15_000L else 45_000L
+                val deadline = System.currentTimeMillis() + waitMs
+                var lastState = AwgEngine.readState(this@CarbonVpnService)
+                while (System.currentTimeMillis() < deadline) {
+                    if (userStop || stopRequests.get() != startMark) return@launch
+                    val st = AwgEngine.readState(this@CarbonVpnService)
+                    lastState = st
+                    if (st.error.isNotBlank()) {
+                        LogBus.append("E/roya AWG exact error port=${port ?: "config"}: ${st.error}")
+                        onTunnelFailed("AmneziaWG: ${st.error}")
+                        return@launch
+                    }
+                    if (st.handshake > 0 && st.rx > 0) {
+                        LogBus.append(
+                            "I/roya AWG handshake+traffic proven port=${port ?: "config"} rx=${st.rx} tx=${st.tx}",
+                        )
+                        finishConnected(trafficProven = true)
+                        startStatsLoop()
+                        return@launch
+                    }
+                    kotlinx.coroutines.delay(500)
                 }
-                kotlinx.coroutines.delay(500)
+                LogBus.append(
+                    "W/roya AWG no handshake port=${port ?: "config"} in ${waitMs / 1000}s " +
+                        "handshake=${lastState.handshake} rx=${lastState.rx} tx=${lastState.tx}",
+                )
             }
-            val st = AwgEngine.readState(this@CarbonVpnService)
+            AwgEngine.stop(this@CarbonVpnService)
             onTunnelFailed(
-                "AmneziaWG handshake/traffic not proven (handshake=${st.handshake} rx=${st.rx} tx=${st.tx})",
+                if (ports != null) {
+                    "هندشیک WireGuard جوابی نگرفت؛ همه پورت‌ها (${ports.joinToString("، ")}) امتحان شدن. " +
+                        "احتمالاً UDP روی این شبکه بسته یا محدود شده؛ شبکه یا سرور دیگری را امتحان کن."
+                } else {
+                    "هندشیک AmneziaWG جوابی نگرفت؛ سرور یا شبکه دیگری را امتحان کن."
+                },
             )
         }
     }

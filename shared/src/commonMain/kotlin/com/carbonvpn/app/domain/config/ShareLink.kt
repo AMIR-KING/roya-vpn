@@ -79,6 +79,8 @@ object ShareLink {
             s.wireguardKeepalive?.let { add("keepalive" to it.toString()) }
             if (s.dnsServers.isNotEmpty()) add("dns" to s.dnsServers.joinToString(","))
             if (s.allowedIps.isNotEmpty()) add("allowedips" to s.allowedIps.joinToString(","))
+            s.listenPort?.let { add("listenport" to it.toString()) }
+            if (s.wgPorts.isNotEmpty()) add("wgports" to s.wgPorts.joinToString(","))
             addAll(s.awg.entries)
             s.transport.finalMask?.takeIf { it.isNotBlank() }?.let { add("fm" to it) }
             if (s.runOnSingBox) add("core" to "singbox")
