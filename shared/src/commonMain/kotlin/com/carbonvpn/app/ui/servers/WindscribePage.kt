@@ -551,9 +551,12 @@ private fun WindscribeCaptcha(
                 detectHorizontalDragGestures(
                     onDragStart = { trailX.clear(); trailY.clear() },
                     onDragEnd = {
-                        val sol = pieceX.roundToInt()
-                        if (trailX.lastOrNull() != sol) {
-                            trailX.add(sol)
+                        // Server expects solution in ORIGINAL image pixels
+                        // (221-unit x / scale), trail stays in 221 units.
+                        // Sending 221 units made every answer ~half.
+                        val sol = (pieceX / scale).roundToInt()
+                        if (trailX.lastOrNull() != pieceX.roundToInt()) {
+                            trailX.add(pieceX.roundToInt())
                             trailY.add((captcha.top * scale).roundToInt())
                         }
                         onSolved(sol, trailX.toList(), trailY.toList())
