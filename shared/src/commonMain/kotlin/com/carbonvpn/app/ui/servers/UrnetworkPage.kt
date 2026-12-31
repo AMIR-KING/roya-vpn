@@ -49,6 +49,10 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
     var seedShown by remember { mutableStateOf<String?>(null) }
     var recoverText by remember { mutableStateOf("") }
     var showRecover by remember { mutableStateOf(false) }
+    var personal by remember { mutableStateOf(false) }
+    var loginUser by remember { mutableStateOf("") }
+    var loginPass by remember { mutableStateOf("") }
+    var loginOtp by remember { mutableStateOf("") }
     var settings by remember { mutableStateOf(mapOf<String, Boolean>()) }
     var stepIndex by remember { mutableStateOf(0) }
     var showAuthModal by remember { mutableStateOf(false) }
@@ -80,6 +84,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                 val state = Json.parseToJsonElement(platform.urnetwork("state")).jsonObject
                 account = state["account"]?.jsonPrimitive?.content ?: ""
                 hasAccount = state["hasAccount"]?.jsonPrimitive?.content == "true"
+                personal = state["personal"]?.jsonPrimitive?.content == "true"
                 if (hasAccount) {
                     runCatching {
                         val q = Json.parseToJsonElement(platform.urnetwork("quota")).jsonObject
@@ -286,6 +291,50 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                             modifier = Modifier.fillMaxWidth().height(48.dp),
                         ) { Text(if (fa) "کپی" else "Copy") }
                     }
+                }
+                // vc98: personal URnetwork account beside guest; guest and
+                // recovery stay preserved, logout returns to guest.
+                if (personal) {
+                    OutlinedButton(
+                        onClick = { act { platform.urnetwork("logout"); loginPass = ""; refresh() } },
+                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) { Text(if (fa) "خروج از حساب شخصی (بازگشت به مهمان)" else "Sign out personal account (back to guest)") }
+                } else {
+                    Text(if (fa) "ورود با حساب شخصی URnetwork" else "Sign in with personal URnetwork account",
+                        style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text)
+                    OutlinedTextField(
+                        loginUser, { loginUser = it }, singleLine = true,
+                        label = { Text(if (fa) "ایمیل یا نام کاربری" else "Email or username") },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    OutlinedTextField(
+                        loginPass, { loginPass = it }, singleLine = true,
+                        label = { Text(if (fa) "رمز عبور" else "Password") },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    OutlinedTextField(
+                        loginOtp, { loginOtp = it }, singleLine = true,
+                        label = { Text(if (fa) "کد تأیید OTP (اگر لازم شد)" else "OTP code (if required)") },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    Button(
+                        onClick = { act {
+                            val payload = kotlinx.serialization.json.buildJsonObject {
+                                put("userAuth", kotlinx.serialization.json.JsonPrimitive(loginUser.trim()))
+                                put("password", kotlinx.serialization.json.JsonPrimitive(loginPass))
+                                put("otp", kotlinx.serialization.json.JsonPrimitive(loginOtp.trim()))
+                            }.toString()
+                            platform.urnetwork("login", payload)
+                            loginPass = ""; loginOtp = ""; refresh()
+                        } },
+                        enabled = !busy && loginUser.isNotBlank() && loginPass.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) { Text(if (fa) "ورود حساب شخصی" else "Sign in") }
                 }
                 if (error != null) {
                     Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = look.body)

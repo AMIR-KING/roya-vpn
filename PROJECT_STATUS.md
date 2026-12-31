@@ -403,3 +403,4 @@
 - Windscribe: اصلاً پیاده نشده (حذف کامل به دستور کاربر) — card/page/engine/login/captcha/session store deleted (`Windscribe.kt`, `WindscribePage.kt` removed; ServersScreen/ServerSheets/Platform/AndroidPlatform refs removed). No display-only remnant.
 - URnetwork identity: کد هست ولی تست/اتصال ندارد — `UrnetworkController.identityPair` creates clientId+instanceId once in encrypted prefs, auth carries clientId, old corrupt pair regenerated once preserving guest/recovery; quota/locations cache last healthy. Phone proof owed.
 - Includes vc97 AWG .conf Reserved/AwgService generation/Mihomo AWG 3.1 fields/3x-ui amneziawg JSON. Mihomo core still اصلاً پیاده نشده (format import only).
+- URnetwork personal login: کد هست ولی تست/اتصال ندارد — official SDK `authLoginWithPassword` (userAuth/password/OTP), guest backup/restore on logout, password never stored. Phone proof owed.

@@ -199,6 +199,8 @@ object UrnetworkController {
             "state" -> JSONObject().apply {
                 put("account", prefs.getString("account", "") ?: "")
                 put("hasAccount", !prefs.getString("jwt", null).isNullOrBlank())
+                put("personal", prefs.getBoolean("personal", false))
+                put("hasGuest", !prefs.getString("guestJwt", null).isNullOrBlank())
                 put("sdkVersion", "v2026.12.30")
             }.toString()
             "create" -> suspendCancellableCoroutine { cont ->
@@ -247,6 +249,71 @@ object UrnetworkController {
                         }
                     }
                 }
+            }
+            "login" -> {
+                // vc98 personal account login via official SDK
+                // authLoginWithPassword (userAuth + password + optional
+                // OTP). Password is transient: never stored or logged.
+                // Guest jwt/seed/account are backed up first and restored
+                // on logout; quota/locations caches clear on switch.
+                val req = JSONObject(arg)
+                val userAuth = req.optString("userAuth").trim()
+                val password = req.optString("password")
+                val otp = req.optString("otp").trim()
+                require(userAuth.isNotBlank() && password.isNotBlank()) { "ایمیل/نام کاربری و رمز را وارد کن" }
+                suspendCancellableCoroutine { cont ->
+                    val args = com.bringyour.sdk.AuthLoginWithPasswordArgs().apply {
+                        this.userAuth = userAuth
+                        this.password = password
+                        if (otp.isNotBlank()) verifyOtpNumeric = otp
+                    }
+                    api.authLoginWithPassword(args) { result, err ->
+                        val jwt = runCatching { result?.network?.byJwt }.getOrNull()
+                        when {
+                            err != null -> if (cont.isActive) cont.resumeWithException(err)
+                            result?.verificationRequired != null -> if (cont.isActive)
+                                cont.resumeWithException(IllegalStateException(
+                                    "کد تأیید (OTP) لازم است؛ کد را وارد کن و دوباره بزن"))
+                            jwt.isNullOrBlank() -> if (cont.isActive) cont.resumeWithException(
+                                IllegalStateException(result?.error?.message ?: "ورود پذیرفته نشد"))
+                            else -> {
+                                val e = prefs.edit()
+                                if (!prefs.getBoolean("personal", false)) {
+                                    prefs.getString("jwt", null)?.takeIf { it.isNotBlank() }?.let {
+                                        e.putString("guestJwt", it)
+                                            .putString("guestAccount", prefs.getString("account", "") ?: "")
+                                            .putString("guestSeed", prefs.getString("seed", "") ?: "")
+                                    }
+                                }
+                                e.putString("jwt", jwt)
+                                    .putString("account", result.network.networkName ?: userAuth)
+                                    .putBoolean("personal", true)
+                                    .remove("clientJwt").remove("lastQuota").remove("lastLocations")
+                                    .apply()
+                                api.setByJwt(jwt)
+                                if (cont.isActive) cont.resume(
+                                    JSONObject().put("account", result.network.networkName ?: userAuth).toString())
+                            }
+                        }
+                    }
+                }
+            }
+            "logout" -> {
+                stopTunnel()
+                val guestJwt = prefs.getString("guestJwt", null)?.takeIf { it.isNotBlank() }
+                val e = prefs.edit().remove("clientJwt").remove("lastQuota").remove("lastLocations")
+                    .putBoolean("personal", false)
+                if (guestJwt != null) {
+                    e.putString("jwt", guestJwt)
+                        .putString("account", prefs.getString("guestAccount", "") ?: "")
+                        .putString("seed", prefs.getString("guestSeed", "") ?: "")
+                    api.setByJwt(guestJwt)
+                } else {
+                    e.remove("jwt").remove("account")
+                    space?.api?.setByJwt("")
+                }
+                e.apply()
+                "{}"
             }
             "reveal" -> prefs.getString("seed", "") ?: ""
             "reset" -> {
