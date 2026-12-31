@@ -85,10 +85,11 @@ class AwgService : Service() {
                     Log.i(TAG, "AWG tunnel state=$newState")
                 }
             }
+            val be: GoBackend
             synchronized(this@AwgService) {
                 if (gen != generation) return
                 tunnel = tun
-                val be = GoBackend(applicationContext)
+                be = GoBackend(applicationContext)
                 backend = be
                 Log.d(TAG, "AWG core version=${runCatching { be.version }.getOrNull()} starting")
                 be.setState(tun, Tunnel.State.UP, config)
