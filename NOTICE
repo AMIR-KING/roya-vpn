@@ -457,3 +457,13 @@ Release asset: mihomo-android-arm64-v8-v1.19.36.gz
 SHA-256: 940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2
 Roya VPN source is published in AMIR-KING/roya-vpn; Mihomo corresponding
 source is available from the upstream repository at tag v1.19.36.
+
+Proton ProTUN / Stealth core (vc105): official Proton Maven artifact
+me.proton.vpn:vpn-core-internal:6.0.2-1.0.64 (GPL-3.0), with
+me.proton.vpn:android-vpn-rust:1.0.64 (GPL-3.0). The native library in
+the APK is libandroidvpnrust.so; it contains Proton's libpvpnclient /
+ProTUN implementation (uniffi_protun). Sources:
+https://github.com/ProtonVPN/protun
+https://github.com/ProtonVPN/android-vpn-rust
+Roya VPN source is published in AMIR-KING/roya-vpn. Proton is a
+trademark of its owner; this is not an official Proton client.
