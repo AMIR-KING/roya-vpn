@@ -194,6 +194,9 @@ fun SettingsScreen(
     val statusBar = contentPadding.calculateTopPadding()
     androidx.compose.animation.SharedTransitionLayout(Modifier.statusBarScrim(scrim, statusBar)) {
     val sharedScope = this
+    var prevPage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(page) }
+    val pageForward = pageDepth(page) >= pageDepth(prevPage)
+    androidx.compose.runtime.LaunchedEffect(page) { prevPage = page }
     androidx.compose.animation.AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -209,7 +212,7 @@ fun SettingsScreen(
     val visibilityScope = this
     val decoration = transitionDecoration(
         style = settings.screenTransition,
-        forward = pageDepth(transition.targetState) >= pageDepth(transition.initialState),
+        forward = pageForward,
         direction = sign,
         reduceMotion = settings.reduceMotion,
     )
