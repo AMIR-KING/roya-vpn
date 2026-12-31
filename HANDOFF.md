@@ -1,3 +1,4 @@
+Delivery vc101: run 212 success commit e57c17f; APK 200496480 bytes SHA256 cb6f12e874db1ff85b856870b866a85e500a655e9c4870e2e9936f90dad36947; GitHub release v2.5.13.71-vc101; Drive https://drive.google.com/uc?id=1AGX5p_YdeBfRm_z4EUuGgjmOarsGLXwf&export=download. Phone proof owed.
 Latest: 2.5.13.71/vc101 final combined + Hysteria2 root fix (Xray pin normalization/verifyPeerCertByName/no TCP sockopt on QUIC/info log/redacted stage log; sing-box invalid certificate_sha256 removed). AWG/3x-ui AWG+MASQUE/sing-box WG, Windscribe deleted, URnetwork identity+personal login, Proton DoH-by-IP. Mihomo/ProTUN cores not bundled. Phone proof owed.
 Latest: 2.5.13.71/vc101 final combined (AWG/3x-ui AWG+MASQUE/sing-box WG, Windscribe deleted, URnetwork identity+personal login, Proton DoH-by-IP). Mihomo/ProTUN cores not bundled. Phone proof owed.
 
