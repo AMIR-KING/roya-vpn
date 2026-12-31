@@ -1,5 +1,7 @@
 package com.carbonvpn.app.data.net
 
+import com.carbonvpn.app.core.LogBus
+import com.carbonvpn.app.core.LogSource
 import com.carbonvpn.app.core.VpnManager
 import com.carbonvpn.app.platform.httpJson
 import kotlinx.serialization.json.Json
@@ -131,6 +133,7 @@ object Proton {
         // Same route policy as Windscribe: through the current VPN's
         // local SOCKS first (when connected), then direct.
         for (socksPort in listOf(VpnManager.activeSocksPort, null).distinct()) {
+            LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true))
             try {
                 val headers = buildMap {
                     put("User-Agent", UA)
@@ -150,6 +153,7 @@ object Proton {
                 val obj = runCatching { json.parseToJsonElement(resp.body.trim()).jsonObject }.getOrNull()
                     ?: throw ApiException("Proton sent a non-JSON reply (HTTP ${resp.code})")
                 val code = obj["Code"]?.jsonPrimitive?.intOrNull ?: resp.code
+                LogBus.log(LogSource.App, if (resp.code >= 400 || code >= 400) 'E' else 'I', "ROYA-LOG Proton: $method $path -> HTTP ${resp.code} code=$code" + (obj["Error"]?.jsonPrimitive?.contentOrNull?.let { " error=$it" } ?: ""))
                 if (resp.code >= 400 || code >= 400) {
                     val msg = obj["Error"]?.jsonPrimitive?.contentOrNull
                         ?: obj["error"]?.jsonPrimitive?.contentOrNull
@@ -163,6 +167,7 @@ object Proton {
                 if (!e.message.orEmpty().contains("non-JSON")) throw e
                 last = e
             } catch (e: Throwable) {
+                LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: $method $path transport error: ${e.message}")
                 last = e
             }
         }
@@ -262,7 +267,10 @@ object Proton {
      */
     suspend fun signIn(username: String, password: String, twoFactor: String = ""): Session {
         // Unauthenticated session first, like the official Android app.
-        val anon = runCatching { call("POST", "/auth/v4/sessions", buildJsonObject {}) }.getOrNull()
+        LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: sign-in start")
+        val anon = runCatching { call("POST", "/auth/v4/sessions", buildJsonObject {}) }
+            .onFailure { LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: anon session failed: ${it.message}") }
+            .getOrNull()
         val anonSession = anon?.let {
             val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
             val token = it["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()

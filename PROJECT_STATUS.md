@@ -327,3 +327,5 @@
 - vc86 (2026-12-31): vc85 build failed (URnetwork ProviderLocation fields); fixed mapping to city/country ids + provider counts, bumped vc86. Phone proof owed.
 
 - vc88 (2026-12-31): Mahsa-style features (own implementation, no MahsaNG code): rotating configs on failure/timeout (MainActivity.watchRotating), HTTP/WS fake Host + random subdomain (SingBoxTuning.transport + XrayJsonBuilder streamSettings, SNI untouched), WireGuard noise via AWG jc/jmin/jmax on wireguard endpoints only. Persian toggles in Settings. Status: کد هست ولی تست/اتصال ندارد — phone proof owed.
+
+- vc88: Proton stage logging (route/uidOnly/http/code, no secrets) after vc87 phone 401.
