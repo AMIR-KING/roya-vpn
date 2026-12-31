@@ -524,7 +524,9 @@ private fun WindscribeCaptcha(
     // Modal and form render the same challenge: keep both pieces in sync
     // with the one shared solution instead of two independent positions.
     LaunchedEffect(sharedSolution) {
-        val target = sharedSolution?.toFloat() ?: 0f
+        // sharedSolution is in original image pixels; pieceX is in
+        // 221 units. Convert back or the piece jumps off-screen.
+        val target = (sharedSolution?.toFloat() ?: 0f) * (221f / bg.width)
         if (kotlin.math.abs(target - pieceX) > 0.5f) pieceX = target
     }
     val trailX = remember(captcha) { mutableStateListOf<Int>() }

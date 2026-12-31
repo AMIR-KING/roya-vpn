@@ -331,3 +331,5 @@
 - vc88: Proton stage logging (route/uidOnly/http/code, no secrets) after vc87 phone 401.
 
 - vc89: URnetwork client JWT via authNetworkClientSync before DeviceLocal (vc87 phone: list 22 OK, connect byJwt client_id error). Proton stage logging from vc88 included.
+
+- vc90: Windscribe captcha piece disappearing fixed (sharedSolution pixels -> 221 units sync).
