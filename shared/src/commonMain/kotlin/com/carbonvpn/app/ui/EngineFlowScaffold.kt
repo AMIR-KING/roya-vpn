@@ -119,6 +119,17 @@ fun EngineFlowScaffold(
     onModalClose: () -> Unit = {},
     // فرم واقعی همان موتور داخل مودال (به State واقعی صفحه وصل است)
     modalContent: @Composable () -> Unit = {},
+    // دکمه سفید برجسته صفحه رسمی (بدون Google جعلی) + دکمه آبی مرورگر
+    modalOfficialButtonText: String = "",
+    onModalOfficialClick: () -> Unit = {},
+    modalBrowserButtonText: String = "",
+    onModalBrowserClick: () -> Unit = {},
+    modalInternalLinkText: String = "",
+    onModalInternalClick: () -> Unit = {},
+    // بنر ثابت بازگشت به برنامه هنگام ورود در مرورگر
+    showReturnBanner: Boolean = false,
+    returnBannerText: String = "",
+    onReturnBannerClick: () -> Unit = {},
 
     troubleshootingTitle: String = "",
     troubleshootingText: String = "",
@@ -133,6 +144,7 @@ fun EngineFlowScaffold(
     val Blue = palette.blue; val BorderBlue = palette.borderBlue
     val TextMain = palette.textMain; val TextSub = palette.textSub; val Green = palette.green
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+      Box(Modifier.fillMaxSize().background(Bg)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -429,6 +441,25 @@ fun EngineFlowScaffold(
                                 Text(googleButtonText, color = Color.Black, fontSize = 18.sp)
                             }
                         }
+
+                        if (modalOfficialButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onModalOfficialClick,
+                                modifier = Modifier.fillMaxWidth().height(60.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+                                border = BorderStroke(1.dp, BorderBlue)
+                            ) { Text(modalOfficialButtonText, color = Color.Black, fontSize = 18.sp) }
+                        }
+
+                        if (modalBrowserButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onModalBrowserClick,
+                                modifier = Modifier.fillMaxWidth().height(60.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                            ) { Text(modalBrowserButtonText, color = Color.White, fontSize = 18.sp) }
+                        }
                     }
 
                     Column(
@@ -485,10 +516,43 @@ fun EngineFlowScaffold(
                                     .padding(10.dp)
                             )
                         }
+                        if (modalInternalLinkText.isNotEmpty()) {
+                            Text(
+                                modalInternalLinkText,
+                                color = Blue,
+                                fontSize = 17.sp,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .clickable { onModalInternalClick() }
+                                    .padding(10.dp)
+                            )
+                        }
                     }
                 }
             }
         }
+
+        // بنر ثابت «بازگشت به Roya VPN» پایین صفحه
+        if (showReturnBanner && returnBannerText.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 14.dp)
+                    .background(Blue, RoundedCornerShape(50))
+                    .clickable { onReturnBannerClick() }
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier.size(38.dp).background(Color.White, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Text("R", color = Blue, fontWeight = FontWeight.Bold, fontSize = 20.sp) }
+                Text(returnBannerText, color = Color.White, fontSize = 17.sp, lineHeight = 26.sp)
+            }
+        }
+      }
     }
 }
 

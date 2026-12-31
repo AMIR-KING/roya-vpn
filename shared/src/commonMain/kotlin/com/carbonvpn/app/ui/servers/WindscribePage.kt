@@ -75,6 +75,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
     var showAuthModal by remember { mutableStateOf(false) }
+    var browserOpened by remember { mutableStateOf(false) }
 
     fun loadServers(hash: String) {
         busy = true; error = null
@@ -262,12 +263,21 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         modalCurrentStep = if (twoFactor.isNotBlank()) 2 else if (password.isNotBlank() || captcha != null) 1 else 0,
         modalBannerText = if (fa) "اگر حساب نداری، در سایت رسمی Windscribe بساز و برگرد به برنامه؛ اینجا وارد شو. ورود با Google وجود ندارد." else "If you have no account, create one on the official Windscribe site and come back to the app to sign in here. There is no Google sign-in.",
         modalBodyTitle = if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
-        modalNumberedSteps = if (fa) listOf("نام کاربری و رمز را وارد کن", "کپچای لغزنده را کامل کن", "اگر کد دومرحله‌ای داری واردش کن و سرور را انتخاب کن") else listOf("Enter your username and password", "Solve the slider CAPTCHA", "Add your 2FA code if you use it, then pick a server"),
+        modalNumberedSteps = if (fa) listOf("در صفحه رسمی Windscribe وارد شو یا ثبت‌نام کن", "حساب یا کد تأیید را کامل کن", "وقتی ورود موفق شد با بنر پایین به برنامه برگرد و سرور را انتخاب کن") else listOf("Enter your username and password", "Solve the slider CAPTCHA", "Add your 2FA code if you use it, then pick a server"),
         modalNoteText = error.orEmpty(),
         modalPrimaryButtonText = if (busy) "…" else if (error != null) (if (fa) "تلاش دوباره" else "Try again") else (if (fa) "ورود" else "Sign in"),
         modalSecondaryButtonText = if (fa) "ساخت حساب در سایت رسمی Windscribe" else "Create an account on the official Windscribe site",
         onModalPrimaryClick = { if (!busy) { if (captcha != null) finishSignIn() else signIn() } },
-        onModalSecondaryClick = { platform.openUri("https://windscribe.com/signup") },
+        modalOfficialButtonText = if (fa) "باز کردن صفحه رسمی Windscribe در مرورگر" else "Open the official Windscribe page in the browser",
+        onModalOfficialClick = { browserOpened = true; platform.openUri("https://windscribe.com/signup") },
+        modalBrowserButtonText = if (fa) "باز کردن مرورگر" else "Open browser",
+        onModalBrowserClick = { browserOpened = true; platform.openUri("https://windscribe.com/signup") },
+        modalInternalLinkText = if (fa) "ورود با روش داخلی (کپچا)" else "Sign in with the internal method (CAPTCHA)",
+        onModalInternalClick = { showAuthModal = false },
+        showReturnBanner = browserOpened,
+        returnBannerText = if (fa) "بازگشت به Roya VPN — وقتی ورود در سایت رسمی کامل شد اینجا بزن" else "Back to Roya VPN — tap here when sign-in on the official site is done",
+        onReturnBannerClick = { browserOpened = false; session?.let { loadServers(it) } },
+        onModalSecondaryClick = { browserOpened = true; platform.openUri("https://windscribe.com/signup") },
         onModalClose = { showAuthModal = false },
         modalContent = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

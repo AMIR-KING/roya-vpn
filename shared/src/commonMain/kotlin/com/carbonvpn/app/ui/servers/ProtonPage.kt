@@ -58,6 +58,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
     var showAuthModal by remember { mutableStateOf(false) }
+    var browserOpened by remember { mutableStateOf(false) }
 
     fun saveSession(value: Proton.Session?) {
         session = value
@@ -224,12 +225,21 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         modalCurrentStep = if (twoFactor.isNotBlank()) 2 else if (password.isNotBlank()) 1 else 0,
         modalBannerText = if (fa) "ورود واقعی با SRP است؛ رمز ارسال یا ذخیره نمی‌شود. حساب مشترک یا ورود با Google وجود ندارد." else "Sign-in is real SRP; the password is neither sent nor stored. There is no shared account or Google sign-in.",
         modalBodyTitle = if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
-        modalNumberedSteps = if (fa) listOf("نام کاربری و رمز Proton را وارد کن", "اگر تأیید دومرحله‌ای داری کد را هم بزن", "سرور WireGuard را انتخاب و وصل شو") else listOf("Enter your Proton username and password", "Add the 2FA code if your account uses it", "Pick a WireGuard server and connect"),
+        modalNumberedSteps = if (fa) listOf("در صفحه رسمی Proton وارد شو یا ثبت‌نام کن", "حساب یا کد تأیید را کامل کن", "وقتی ورود موفق شد با بنر پایین به برنامه برگرد و سرور را انتخاب کن") else listOf("Enter your Proton username and password", "Add the 2FA code if your account uses it", "Pick a WireGuard server and connect"),
         modalNoteText = error.orEmpty(),
         modalPrimaryButtonText = if (busy) "…" else if (error != null) (if (fa) "تلاش دوباره" else "Try again") else (if (fa) "ورود" else "Sign in"),
         modalSecondaryButtonText = if (fa) "ساخت حساب در سایت رسمی Proton" else "Create an account on the official Proton site",
         onModalPrimaryClick = { if (!busy) signIn() },
-        onModalSecondaryClick = { platform.openUri("https://account.protonvpn.com/signup") },
+        modalOfficialButtonText = if (fa) "باز کردن صفحه رسمی Proton در مرورگر" else "Open the official Proton page in the browser",
+        onModalOfficialClick = { browserOpened = true; platform.openUri("https://account.protonvpn.com/signup") },
+        modalBrowserButtonText = if (fa) "باز کردن مرورگر" else "Open browser",
+        onModalBrowserClick = { browserOpened = true; platform.openUri("https://account.protonvpn.com/signup") },
+        modalInternalLinkText = if (fa) "ورود با روش داخلی (SRP)" else "Sign in with the internal method (SRP)",
+        onModalInternalClick = { showAuthModal = false },
+        showReturnBanner = browserOpened,
+        returnBannerText = if (fa) "بازگشت به Roya VPN — وقتی ورود در سایت رسمی کامل شد اینجا بزن" else "Back to Roya VPN — tap here when sign-in on the official site is done",
+        onReturnBannerClick = { browserOpened = false; session?.let { loadServers(it) } },
+        onModalSecondaryClick = { browserOpened = true; platform.openUri("https://account.protonvpn.com/signup") },
         onModalClose = { showAuthModal = false },
         modalContent = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

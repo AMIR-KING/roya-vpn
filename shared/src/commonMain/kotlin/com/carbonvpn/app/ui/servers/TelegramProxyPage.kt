@@ -74,6 +74,7 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
     var tab by remember { mutableIntStateOf(0) }
     var stepIndex by remember { mutableIntStateOf(0) }
     var showAuthModal by remember { mutableStateOf(false) }
+    var browserOpened by remember { mutableStateOf(false) }
 
     val proxySteps = listOf(
         EngineStep(
@@ -126,6 +127,15 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
         modalBodyTitle = if (fa) "همین حالا شروع کن" else "Start right away",
         modalNumberedSteps = if (fa) listOf("دکمه «دریافت» پایین صفحه را بزن", "با «تست همه» سریع‌ترین‌ها را پیدا کن", "روی پروکسی بزن تا در تلگرام وصل شود") else listOf("Tap Fetch below", "Use Test all to find the fastest", "Tap a proxy to connect in Telegram"),
         modalPrimaryButtonText = if (fa) "باشه، برویم" else "Got it",
+        modalOfficialButtonText = if (fa) "باز کردن صفحه رسمی تلگرام در مرورگر" else "Open the official Telegram page in the browser",
+        onModalOfficialClick = { browserOpened = true; platform.openUri("https://telegram.org") },
+        modalBrowserButtonText = if (fa) "باز کردن مرورگر" else "Open browser",
+        onModalBrowserClick = { browserOpened = true; platform.openUri("https://telegram.org") },
+        modalInternalLinkText = if (fa) "دریافت پروکسی داخل برنامه (بدون حساب)" else "Fetch proxies inside the app (no account)",
+        onModalInternalClick = { showAuthModal = false },
+        showReturnBanner = browserOpened,
+        returnBannerText = if (fa) "بازگشت به Roya VPN — پروکسی‌ها بدون حساب داخل برنامه دریافت می‌شوند" else "Back to Roya VPN — proxies are fetched inside the app with no account",
+        onReturnBannerClick = { browserOpened = false },
         onModalPrimaryClick = { showAuthModal = false },
         onModalClose = { showAuthModal = false },
         nextButtonText = if (stepIndex == proxySteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),

@@ -172,6 +172,8 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         modalSecondaryButtonText = if (fa) "ورود با عبارت بازیابی" else "Sign in with recovery phrase",
         onModalPrimaryClick = { if (!busy) act { platform.urnetwork("create"); refresh(); showAuthModal = false } },
         onModalSecondaryClick = { if (!busy && recoverText.isNotBlank()) act { platform.urnetwork("recover", recoverText); recoverText = ""; refresh(); showAuthModal = false } },
+        modalInternalLinkText = if (fa) "ورود با روش داخلی (حساب مهمان / عبارت بازیابی)" else "Internal method (guest account / recovery phrase)",
+        onModalInternalClick = { showAuthModal = false },
         onModalClose = { showAuthModal = false },
         modalContent = {
             OutlinedTextField(
