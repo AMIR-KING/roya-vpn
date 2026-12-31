@@ -35,14 +35,34 @@ data class EngineSettingRow(
     val onClick: () -> Unit = {}
 )
 
-private val Bg = Color(0xFF070B14)
-private val CardBg = Color(0xFF141E30)
-private val InnerBg = Color(0xFF102544)
-private val Blue = Color(0xFF1493FF)
-private val BorderBlue = Color(0xFF2E6BD8)
-private val TextMain = Color.White
-private val TextSub = Color(0xFFC2CBE0)
-private val Green = Color(0xFF35C759)
+// Theme-aware palette: follows the app theme (light / dark / automatic and
+// Material You via MaterialTheme.colorScheme + LocalAppDarkTheme), never a
+// fixed dark page. Dark keeps the exact Carbon look; light uses the app's
+// light background, white seated cards, blue borders and dark readable text.
+private class FlowPalette(
+    val bg: Color, val cardBg: Color, val innerBg: Color, val blue: Color,
+    val borderBlue: Color, val textMain: Color, val textSub: Color,
+    val green: Color, val dotInactive: Color,
+)
+
+@Composable
+private fun flowPalette(): FlowPalette {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    val scheme = MaterialTheme.colorScheme
+    return if (dark) FlowPalette(
+        bg = Color(0xFF070B14), cardBg = Color(0xFF141E30),
+        innerBg = Color(0xFF102544), blue = Color(0xFF1493FF),
+        borderBlue = Color(0xFF2E6BD8), textMain = Color.White,
+        textSub = Color(0xFFC2CBE0), green = Color(0xFF35C759),
+        dotInactive = Color(0xFF4A556E),
+    ) else FlowPalette(
+        bg = scheme.background, cardBg = Color.White,
+        innerBg = Color(0xFFEAF3FF), blue = Color(0xFF0A84FF),
+        borderBlue = Color(0xFF0A84FF).copy(alpha = 0.40f),
+        textMain = scheme.onSurface, textSub = scheme.onSurfaceVariant,
+        green = Color(0xFF248A3D), dotInactive = Color(0xFFC7D2E0),
+    )
+}
 
 @Composable
 fun EngineFlowScaffold(
@@ -106,6 +126,10 @@ fun EngineFlowScaffold(
     // بخش‌های واقعی صفحه که ردیف ساده نیستند (مثل تنظیمات تونل با ویرایشگر)
     extraContent: @Composable () -> Unit = {}
 ) {
+    val palette = flowPalette()
+    val Bg = palette.bg; val CardBg = palette.cardBg; val InnerBg = palette.innerBg
+    val Blue = palette.blue; val BorderBlue = palette.borderBlue
+    val TextMain = palette.textMain; val TextSub = palette.textSub; val Green = palette.green
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Column(
             modifier = Modifier
@@ -197,7 +221,7 @@ fun EngineFlowScaffold(
                                         .width(if (index == currentStep) 34.dp else 10.dp)
                                         .height(10.dp)
                                         .background(
-                                            if (index == currentStep) Blue else Color(0xFF4A556E),
+                                            if (index == currentStep) Blue else palette.dotInactive,
                                             RoundedCornerShape(50)
                                         )
                                 )
@@ -374,7 +398,7 @@ fun EngineFlowScaffold(
                                             .fillMaxWidth()
                                             .height(5.dp)
                                             .background(
-                                                if (index <= modalCurrentStep) Blue else Color(0xFF3A465E),
+                                                if (index <= modalCurrentStep) Blue else palette.dotInactive,
                                                 RoundedCornerShape(50)
                                             )
                                     )
@@ -396,7 +420,8 @@ fun EngineFlowScaffold(
                                 onClick = onGoogleClick,
                                 modifier = Modifier.fillMaxWidth().height(60.dp),
                                 shape = RoundedCornerShape(50),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.White),
+                                border = BorderStroke(1.dp, BorderBlue)
                             ) {
                                 Text("G  ", color = Color(0xFF4285F4), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                                 Text(googleButtonText, color = Color.Black, fontSize = 18.sp)
@@ -465,22 +490,24 @@ fun EngineFlowScaffold(
 
 @Composable
 private fun SectionTitle(text: String) {
+    val palette = flowPalette()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(modifier = Modifier.size(12.dp).background(Blue, CircleShape))
-        Text(text, color = TextMain, fontSize = 21.sp)
+        Box(modifier = Modifier.size(12.dp).background(palette.blue, CircleShape))
+        Text(text, color = palette.textMain, fontSize = 21.sp)
     }
 }
 
 @Composable
 private fun EngineCard(content: @Composable ColumnScope.() -> Unit) {
+    val palette = flowPalette()
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardBg, RoundedCornerShape(28.dp))
-            .border(1.dp, BorderBlue, RoundedCornerShape(28.dp))
+            .background(palette.cardBg, RoundedCornerShape(28.dp))
+            .border(1.dp, palette.borderBlue, RoundedCornerShape(28.dp))
             .padding(20.dp),
         content = content
     )
@@ -488,12 +515,13 @@ private fun EngineCard(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun InfoRow(label: String, value: String) {
+    val palette = flowPalette()
     if (label.isEmpty() && value.isEmpty()) return
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, color = TextSub, fontSize = 16.sp)
-        Text(value, color = TextMain, fontSize = 16.sp)
+        Text(label, color = palette.textSub, fontSize = 16.sp)
+        Text(value, color = palette.textMain, fontSize = 16.sp)
     }
 }

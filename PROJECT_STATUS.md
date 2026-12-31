@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.43/vc73** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.44/vc74** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -177,3 +177,47 @@
 - Final path: `UrnetworkPage.refresh` → `LocalPlatform.urnetwork` → `UrnetworkRemote` Binder → `UrnetworkService` in `:urnetwork` → `UrnetworkController.handle` → `ensureNativeLoaded` → `go.Seq.setContext` (clinit loads only `liburnetwork.so` via `GoSeqLoader`) → `Sdk.newNetworkSpaceManager/NetworkSpace`.
 - Build/delivery facts appended after GitHub Actions verification.
 - vc72 build/delivery (2026-12-31): GitHub Actions run 52924114284 BUILD SUCCESSFUL (assembleRelease), verify step passed (package com.royavpn.android, versionCode 72, versionName 2.5.13.42, arm64-v8a, zipalign, v2+v3 signing cert 9435e9af), release tag v2.5.13.42-vc72 published with RoyaVPN-2.5.13.42-vc72.apk (200,441,141 bytes, SHA-256 3b259f216d80df2671ad7fbc60986050d561d0af0efaa1a1a2af2af53dbaa2f0, matches release .sha256). Final APK checked locally: lib/arm64-v8a/libgojni.so (119,073,808) and liburnetwork.so (84,849,608) both present; GoSeqLoader present in dex and referenced from the dex containing go.Seq. Two build failures fixed on the way: Gradle script fully-qualified java.io/java.util names shadowed by the `java` extension (imports added), and pre-existing vc71 WindscribePage.kt:147 `return` inside signIn lambda (converted to if/else, behavior unchanged). Phone proof still owed; URnetwork status remains کد هست ولی تست/اتصال ندارد until Amir opens the page without account and with active account.
+
+## گزارش اتصال ۵ صفحه EngineFlowScaffold (2026-12-31، بدون تغییر کد/بیلد)
+
+- vc73 (2.5.13.43) با کامیت `30a7dcc` روی main ریپوی AMIR-KING/roya-vpn پوش شد؛
+  ورک‌فلو roya-vpn-release با پوش gradle.properties تریگر می‌شود. تا لحظه این
+  گزارش Release تگ `v2.5.13.43-vc73` هنوز ساخته نشده بود (404)؛ نتیجه بیلد
+  GitHub Actions و وجود APK/.so در خروجی هنوز تأیید نشده است.
+- Mozilla: دکمه‌ها واقعی‌اند (openSignIn/useFree/refresh/signOut/switchAccount/
+  addAccount/useAuto و تنظیمات تونل/رله در extraContent)؛ فقط «مرحله بعد» و
+  تصویر قدم (🦊) UI هستند. داده حساب/حجم/شهر از CarbonGlobal.state واقعی است.
+  مودال سه‌مرحله‌ای Scaffold استفاده نشده (ورود در صفحه خود Mozilla است) و
+  QR/کد دستگاه دیگر صادقانه غیرفعال/توضیح داده شده. بدهی گوشی: ورود، تعویض
+  حساب، حجم/شهرها، تنظیمات تونل، رله Worker و ترافیک واقعی.
+- URnetwork: ساخت حساب مهمان/بازیابی/نمایش و کپی عبارت/تغییر حساب/سوییچ‌های
+  هسته/انتخاب سرور واقعی و به SDK رسمی (پروسه :urnetwork) وصل‌اند؛ فقط
+  «مرحله بعد» و تصویر قدم (🌐) UI هستند. ms تأخیر API است نه پینگ سرور.
+  بدهی گوشی: باز شدن صفحه بدون کرش (با و بدون حساب)، ساخت حساب، سهمیه،
+  لیست سرورها و ترافیک واقعی با تغییر IP.
+- Proton: ورود SRP/2FA، لیست سرور از API حساب، پینگ، ساخت کانفیگ WireGuard،
+  به‌روزرسانی و خروج واقعی‌اند؛ فقط «مرحله بعد» و تصویر قدم (🛡️) UI هستند.
+  Stealth غیرفعال است (بدون ProTUN)، حساب مشترک/QR/Google/Apple وجود ندارد.
+  بدهی گوشی: ورود بدون خطای 401، refresh توکن، لیست سرور و ترافیک WireGuard.
+- Windscribe: ورود/کپچای لغزنده/2FA، نوع حساب و لیست سرور از API، پینگ،
+  ساخت کانفیگ WireGuard، به‌روزرسانی و خروج واقعی‌اند؛ فقط «مرحله بعد» و
+  تصویر قدم (🌬️) UI هستند. اتصال رسمی Windscribe نیست. بدهی گوشی: کپچا،
+  ورود، لیست سرور و ترافیک واقعی WireGuard با تغییر IP.
+- Telegram Proxy: دریافت از کانال‌ها، تست پینگ، مرتب‌سازی، کپی و اتصال در
+  تلگرام واقعی‌اند؛ فقط «مرحله بعد» و تصویر قدم (✈️) UI هستند و دکمه اصلی
+  جعلی وجود ندارد. فقط داخل تلگرام کار می‌کند، نه کل گوشی؛ در خطای دریافت
+  زنده، کش یا لیست داخلی نشان داده می‌شود. بدهی گوشی: دریافت زنده، جواب
+  دادن پروکسی‌ها و اتصال واقعی داخل تلگرام.
+- نتیجه: Release تگ `v2.5.13.43-vc73` در 2026-12-31T08:10:27Z منتشر شد؛
+  APK `RoyaVPN-2.5.13.43-vc73.apk` حجم 200,479,667 بایت، SHA-256 با
+  `a2a18566` شروع می‌شود. مرحله Verify ورک‌فلو (zipalign، badging
+  com.royavpn.android/vc73/arm64، امضای v2+v3 با همان کلید 9435e9af)
+  قبل از انتشار پاس شده است. اثبات روی گوشی هنوز بدهکار است.
+- تم خودکار ۵ صفحه EngineFlowScaffold (2026-12-31): رنگ ثابت تیره Scaffold
+  حذف شد؛ پالت از LocalAppDarkTheme + MaterialTheme.colorScheme می‌آید
+  (روشن/تاریک/خودکار و Material You). تاریک دقیقاً همان Carbon قبلی، روشن
+  پس‌زمینه تم برنامه + کارت سفید + حاشیه آبی + متن تیره خوانا. فرم‌های
+  extraContent هر ۵ موتور از قبل seated/seatedTextFieldColors و theme-aware
+  بودند (علت فرم سفید Proton روی زمینه تیره، Scaffold ثابت تیره بود)؛ فقط
+  پس‌زمینه کپچای Windscribe هم theme-aware شد. بدون بیلد/پوش؛ اثبات گوشی
+  در هر سه حالت تم بدهکار است.

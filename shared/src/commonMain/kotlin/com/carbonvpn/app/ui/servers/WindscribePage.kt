@@ -464,7 +464,7 @@ private fun WindscribeCaptcha(
     Box(
         Modifier.fillMaxWidth().height(totalHeightDp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF101828))
+            .background(if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF101828) else Color(0xFFEAF3FF))
             .onSizeChanged { boxWidthPx = it.width }
             .pointerInput(captcha, boxWidthPx) {
                 if (boxWidthPx <= 0) return@pointerInput
