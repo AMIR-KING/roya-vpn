@@ -74,6 +74,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     var pinging by remember { mutableStateOf(false) }
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
+    var showAuthModal by remember { mutableStateOf(false) }
 
     fun loadServers(hash: String) {
         busy = true; error = null
@@ -251,9 +252,42 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 }
             }
         },
-        primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
+        primaryButtonText = if (session == null) (if (fa) "ورود یا ساخت حساب" else "Sign in or create account") else "",
         nextButtonText = if (session == null) (if (stepIndex == windscribeSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
-        onPrimaryClick = { if (!busy) { if (captcha != null) finishSignIn() else signIn() } },
+        onPrimaryClick = { showAuthModal = true },
+        showModal = showAuthModal && session == null,
+        modalTitle = if (fa) "ورود به حساب Windscribe" else "Sign in to Windscribe",
+        modalCloseText = if (fa) "بستن" else "Close",
+        modalStepLabels = if (fa) listOf("نام کاربری", "رمز/کپچا", "کد تأیید") else listOf("Username", "Password/CAPTCHA", "Code"),
+        modalCurrentStep = if (twoFactor.isNotBlank()) 2 else if (password.isNotBlank() || captcha != null) 1 else 0,
+        modalBannerText = if (fa) "اگر حساب نداری، در سایت رسمی Windscribe بساز و برگرد به برنامه؛ اینجا وارد شو. ورود با Google وجود ندارد." else "If you have no account, create one on the official Windscribe site and come back to the app to sign in here. There is no Google sign-in.",
+        modalBodyTitle = if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
+        modalNumberedSteps = if (fa) listOf("نام کاربری و رمز را وارد کن", "کپچای لغزنده را کامل کن", "اگر کد دومرحله‌ای داری واردش کن و سرور را انتخاب کن") else listOf("Enter your username and password", "Solve the slider CAPTCHA", "Add your 2FA code if you use it, then pick a server"),
+        modalNoteText = error.orEmpty(),
+        modalPrimaryButtonText = if (busy) "…" else if (error != null) (if (fa) "تلاش دوباره" else "Try again") else (if (fa) "ورود" else "Sign in"),
+        modalSecondaryButtonText = if (fa) "ساخت حساب در سایت رسمی Windscribe" else "Create an account on the official Windscribe site",
+        onModalPrimaryClick = { if (!busy) { if (captcha != null) finishSignIn() else signIn() } },
+        onModalSecondaryClick = { platform.openUri("https://windscribe.com/signup") },
+        onModalClose = { showAuthModal = false },
+        modalContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(username, { username = it }, singleLine = true,
+                    label = { Text(if (fa) "نام کاربری" else "Username") },
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                OutlinedTextField(password, { password = it }, singleLine = true,
+                    label = { Text(if (fa) "رمز عبور" else "Password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                OutlinedTextField(twoFactor, { twoFactor = it.filter { c -> c.isDigit() } }, singleLine = true,
+                    label = { Text(if (fa) "کد تأیید دومرحله‌ای (اگر داری)" else "2FA code (if you use it)") },
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                captcha?.let { cap ->
+                    WindscribeCaptcha(cap) { solution, xs, ys ->
+                        captchaSolution = solution; trailX = xs; trailY = ys
+                    }
+                }
+            }
+        },
         onNextClick = { stepIndex = if (stepIndex == windscribeSteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
         noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Windscribe فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Windscribe بساز."

@@ -51,6 +51,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
     var showRecover by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(mapOf<String, Boolean>()) }
     var stepIndex by remember { mutableStateOf(0) }
+    var showAuthModal by remember { mutableStateOf(false) }
 
     fun parseLocations(raw: String) {
         val root = Json.parseToJsonElement(raw).jsonObject
@@ -155,9 +156,31 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                 }
             }
         },
-        primaryButtonText = if (hasAccount) "" else if (busy) "…" else if (fa) "ساخت حساب مهمان" else "Create guest account",
+        primaryButtonText = if (hasAccount) "" else if (fa) "ورود یا ساخت حساب" else "Sign in or create account",
         nextButtonText = if (hasAccount) "" else if (stepIndex == urSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
-        onPrimaryClick = { if (!busy) act { platform.urnetwork("create"); refresh() } },
+        onPrimaryClick = { showAuthModal = true },
+        showModal = showAuthModal && !hasAccount,
+        modalTitle = if (fa) "ورود به حساب URnetwork" else "URnetwork account",
+        modalCloseText = if (fa) "بستن" else "Close",
+        modalStepLabels = if (fa) listOf("حساب مهمان", "انتخاب سرور", "اتصال") else listOf("Guest account", "Pick server", "Connect"),
+        modalCurrentStep = 0,
+        modalBannerText = if (fa) "حساب مهمان بدون ایمیل و رمز ساخته می‌شود؛ عبارت بازیابی را نگه دار تا بعداً با همان وارد شوی." else "A guest account needs no email or password; keep the recovery phrase to sign in later.",
+        modalBodyTitle = if (fa) "ساخت حساب یا ورود" else "Create or sign in",
+        modalNumberedSteps = if (fa) listOf("حساب مهمان بساز یا عبارت بازیابی را وارد کن", "لوکیشن را از لیست سرورها انتخاب کن", "دکمه اتصال را بزن") else listOf("Create a guest account or enter your recovery phrase", "Pick a location from the server list", "Tap Connect"),
+        modalNoteText = error.orEmpty(),
+        modalPrimaryButtonText = if (busy) "…" else if (fa) "ساخت حساب مهمان" else "Create guest account",
+        modalSecondaryButtonText = if (fa) "ورود با عبارت بازیابی" else "Sign in with recovery phrase",
+        onModalPrimaryClick = { if (!busy) act { platform.urnetwork("create"); refresh(); showAuthModal = false } },
+        onModalSecondaryClick = { if (!busy && recoverText.isNotBlank()) act { platform.urnetwork("recover", recoverText); recoverText = ""; refresh(); showAuthModal = false } },
+        onModalClose = { showAuthModal = false },
+        modalContent = {
+            OutlinedTextField(
+                recoverText, { recoverText = it }, singleLine = false,
+                label = { Text(if (fa) "عبارت بازیابی (اگر حساب داری)" else "Recovery phrase (if you have an account)") },
+                modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                colors = seatedTextFieldColors(),
+            )
+        },
         onNextClick = { stepIndex = if (stepIndex == urSteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (hasAccount) "" else if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",
         noAccountText = if (hasAccount) "" else if (fa) "بله؛ حساب مهمان بدون ایمیل و رمز ساخته می‌شود و سهمیه روزانه دارد. اگر از قبل حساب داری، پایین صفحه با عبارت بازیابی وارد شو."

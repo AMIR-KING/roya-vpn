@@ -57,6 +57,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var pinging by remember { mutableStateOf(false) }
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
+    var showAuthModal by remember { mutableStateOf(false) }
 
     fun saveSession(value: Proton.Session?) {
         session = value
@@ -213,9 +214,37 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                 }
             }
         },
-        primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
+        primaryButtonText = if (session == null) (if (fa) "ورود یا ساخت حساب" else "Sign in or create account") else "",
         nextButtonText = if (session == null) (if (stepIndex == protonSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
-        onPrimaryClick = { if (!busy) signIn() },
+        onPrimaryClick = { showAuthModal = true },
+        showModal = showAuthModal && session == null,
+        modalTitle = if (fa) "ورود به حساب Proton" else "Sign in to Proton",
+        modalCloseText = if (fa) "بستن" else "Close",
+        modalStepLabels = if (fa) listOf("نام کاربری", "رمز", "کد تأیید") else listOf("Username", "Password", "Code"),
+        modalCurrentStep = if (twoFactor.isNotBlank()) 2 else if (password.isNotBlank()) 1 else 0,
+        modalBannerText = if (fa) "ورود واقعی با SRP است؛ رمز ارسال یا ذخیره نمی‌شود. حساب مشترک یا ورود با Google وجود ندارد." else "Sign-in is real SRP; the password is neither sent nor stored. There is no shared account or Google sign-in.",
+        modalBodyTitle = if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
+        modalNumberedSteps = if (fa) listOf("نام کاربری و رمز Proton را وارد کن", "اگر تأیید دومرحله‌ای داری کد را هم بزن", "سرور WireGuard را انتخاب و وصل شو") else listOf("Enter your Proton username and password", "Add the 2FA code if your account uses it", "Pick a WireGuard server and connect"),
+        modalNoteText = error.orEmpty(),
+        modalPrimaryButtonText = if (busy) "…" else if (error != null) (if (fa) "تلاش دوباره" else "Try again") else (if (fa) "ورود" else "Sign in"),
+        modalSecondaryButtonText = if (fa) "ساخت حساب در سایت رسمی Proton" else "Create an account on the official Proton site",
+        onModalPrimaryClick = { if (!busy) signIn() },
+        onModalSecondaryClick = { platform.openUri("https://account.protonvpn.com/signup") },
+        onModalClose = { showAuthModal = false },
+        modalContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(username, { username = it }, singleLine = true,
+                    label = { Text(if (fa) "نام کاربری" else "Username") },
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                OutlinedTextField(password, { password = it }, singleLine = true,
+                    label = { Text(if (fa) "رمز عبور" else "Password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                OutlinedTextField(twoFactor, { twoFactor = it }, singleLine = true,
+                    label = { Text(if (fa) "کد دومرحله‌ای (اگر داری)" else "2FA code (if enabled)") },
+                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+            }
+        },
         onNextClick = { stepIndex = if (stepIndex == protonSteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
         noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Proton فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Proton بساز."

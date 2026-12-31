@@ -73,6 +73,7 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var stepIndex by remember { mutableIntStateOf(0) }
+    var showAuthModal by remember { mutableStateOf(false) }
 
     val proxySteps = listOf(
         EngineStep(
@@ -114,6 +115,19 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
                 }
             }
         },
+        primaryButtonText = if (fa) "بدون حساب کار می‌کند" else "Works without an account",
+        onPrimaryClick = { showAuthModal = true },
+        showModal = showAuthModal,
+        modalTitle = if (fa) "پروکسی تلگرام، بدون حساب" else "Telegram proxies, no account",
+        modalCloseText = if (fa) "بستن" else "Close",
+        modalStepLabels = if (fa) listOf("دریافت", "تست", "اتصال") else listOf("Fetch", "Test", "Connect"),
+        modalCurrentStep = stepIndex,
+        modalBannerText = if (fa) "این موتور حساب نمی‌خواهد و ورود یا ساخت حسابی ندارد؛ مسیر واقعی‌اش دریافت پروکسی و اتصال داخل تلگرام است." else "This engine needs no account and has no sign-in; its real flow is fetching proxies and connecting inside Telegram.",
+        modalBodyTitle = if (fa) "همین حالا شروع کن" else "Start right away",
+        modalNumberedSteps = if (fa) listOf("دکمه «دریافت» پایین صفحه را بزن", "با «تست همه» سریع‌ترین‌ها را پیدا کن", "روی پروکسی بزن تا در تلگرام وصل شود") else listOf("Tap Fetch below", "Use Test all to find the fastest", "Tap a proxy to connect in Telegram"),
+        modalPrimaryButtonText = if (fa) "باشه، برویم" else "Got it",
+        onModalPrimaryClick = { showAuthModal = false },
+        onModalClose = { showAuthModal = false },
         nextButtonText = if (stepIndex == proxySteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
         onNextClick = { stepIndex = if (stepIndex == proxySteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",

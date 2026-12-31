@@ -117,6 +117,8 @@ fun EngineFlowScaffold(
     onModalPrimaryClick: () -> Unit = {},
     onModalSecondaryClick: () -> Unit = {},
     onModalClose: () -> Unit = {},
+    // فرم واقعی همان موتور داخل مودال (به State واقعی صفحه وصل است)
+    modalContent: @Composable () -> Unit = {},
 
     troubleshootingTitle: String = "",
     troubleshootingText: String = "",
@@ -458,6 +460,8 @@ fun EngineFlowScaffold(
                                 Text(text, color = TextMain, fontSize = 18.sp, lineHeight = 30.sp)
                             }
                         }
+
+                        modalContent()
 
                         if (modalNoteText.isNotEmpty())
                             Text(modalNoteText, color = TextSub, fontSize = 15.sp)
