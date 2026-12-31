@@ -35,6 +35,9 @@ import com.carbonvpn.app.ui.components.seatedCard
 import com.carbonvpn.app.ui.components.seatedTextFieldColors
 import com.carbonvpn.app.ui.platform.LocalPlatform
 import com.carbonvpn.app.ui.settings.AiLook
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -522,6 +525,10 @@ private fun WindscribeCaptcha(
     val unitPx = if (boxWidthPx > 0) boxWidthPx / 221f else 1f
     val totalHeightDp = with(density) { ((bgHeightUnits + 52f) * unitPx).toDp() }
 
+    // Captcha coordinates are LTR: in the app's RTL layout the piece
+    // started at the right edge and dragging left kept solution=0,
+    // so Windscribe always answered Invalid CAPTCHA. Force LTR here.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Box(
         Modifier.fillMaxWidth().height(totalHeightDp)
             .clip(RoundedCornerShape(16.dp))
@@ -570,6 +577,7 @@ private fun WindscribeCaptcha(
                 .clip(CircleShape)
                 .background(Color(0xFF0A84FF)),
         )
+    }
     }
 }
 
