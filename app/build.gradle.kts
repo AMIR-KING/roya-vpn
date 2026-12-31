@@ -34,7 +34,7 @@ android {
         // Side by side with the current Carbon while the rebuild is tested; becomes
         // com.carbonvpn.app when it replaces it.
         applicationId = "com.royavpn.android" // Carbon 3's package: v4 installs over it (same key)
-        minSdk = 24
+        minSdk = 25 // vc105: official Proton vpn-core-internal declares minSdk 25
         targetSdk = 36
         versionCode = (project.property("carbon.versionCode") as String).toInt()
         // Test builds beside the installed Carbon: ./gradlew assembleRelease -Pcarbon.appIdSuffix=.next
