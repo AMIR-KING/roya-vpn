@@ -80,3 +80,4 @@ vc103 delivered 2026-12-31: GitHub release v2.5.13.73-vc103 + Drive same APK (20
 ## vc104 Mihomo (2026-12-31)
 - کد هست ولی تست/اتصال ندارد: official Mihomo v1.19.36 `libmihomo.so`, complete YAML profile, config test + controller readiness, Roya TUN/hev/front to loopback mixed port. Not embedded Mihomo TUN fd; DOMAIN-rule limit recorded in PROJECT_STATUS.md. Phone proof owed with Amir YAML sample.
 - Proton ProTUN/Stealth اصلاً پیاده نشده در vc104: upstream execution-risk gate stopped build; needs renewed explicit Amir approval after notice, then sequential version. No fake core.
+vc104 delivered 2026-12-31: GitHub release v2.5.13.74-vc104 + Drive id 17sLsV7Z3AJPNQ0177drIuhwN3Rs49Qma same APK (224,514,164 bytes, SHA-256 e52eb370...). Mihomo کد هست ولی تست/اتصال ندارد; Proton ProTUN اصلاً پیاده نشده در vc104 due upstream execution-risk gate, sequential version after renewed Amir approval. Phone proof owed.
