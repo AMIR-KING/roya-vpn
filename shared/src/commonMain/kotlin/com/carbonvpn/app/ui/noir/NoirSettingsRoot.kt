@@ -136,7 +136,7 @@ internal fun NoirSettingsRoot(
                         if (fa) "تم و زبان" else "Theme & language",
                         SettingsArts.Ui,
                         listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.title_pref_live_notif), stringResource(Res.string.settings_group_notification), stringResource(Res.string.home_design_title)),
-                    ) { openSection = 0 },
+                    ) { onOpen(SettingsPage.Ui) },
                 )
                 add(
                     NoirSettingsEntry(
@@ -153,7 +153,7 @@ internal fun NoirSettingsRoot(
                         modeName,
                         SettingsArts.Mode,
                         listOf(stringResource(Res.string.summary_mode_settings)),
-                    ) { openSection = 0 },
+                    ) { onOpen(SettingsPage.Mode) },
                 )
                 add(
                     NoirSettingsEntry(
@@ -204,7 +204,7 @@ internal fun NoirSettingsRoot(
                     routingName,
                     SettingsArts.Routing,
                     listOf(stringResource(Res.string.routing_subtitle)),
-                ) { openSection = 1 },
+                ) { onOpen(SettingsPage.Routing) },
                 NoirSettingsEntry(
                     stringResource(Res.string.per_app_title),
                     perAppValue,
@@ -309,7 +309,7 @@ internal fun NoirSettingsRoot(
                         null,
                         SettingsArts.SpeedTest,
                         listOf(stringResource(Res.string.summary_speedtest)),
-                    ) { openSection = 4 },
+                    ) { onOpen(SettingsPage.SpeedTest) },
                 )
                 add(
                     NoirSettingsEntry(
@@ -409,10 +409,10 @@ internal fun NoirSettingsRoot(
             // vc105 quick square cards, Roya/Carbon appearance only:
             // رابط کاربری / حالت / مسیریابی / تست سرعت / هوش مصنوعی / به‌روزرسانی.
             val quick = listOf(
-                Triple(stringResource(Res.string.title_ui_settings), if (fa) "تم و زبان" else "Theme & language", SettingsArts.Ui) to { onOpen(SettingsPage.Ui) },
-                Triple(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode) to { onOpen(SettingsPage.Mode) },
-                Triple(stringResource(Res.string.routing_title), routingName, SettingsArts.Routing) to { onOpen(SettingsPage.Routing) },
-                Triple(stringResource(Res.string.title_speedtest), if (fa) "پینگ و سرعت" else "Ping & speed", SettingsArts.SpeedTest) to { onOpen(SettingsPage.SpeedTest) },
+                Triple(stringResource(Res.string.title_ui_settings), if (fa) "تم و زبان" else "Theme & language", SettingsArts.Ui) to { openSection = 0 },
+                Triple(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode) to { openSection = 0 },
+                Triple(stringResource(Res.string.routing_title), routingName, SettingsArts.Routing) to { openSection = 1 },
+                Triple(stringResource(Res.string.title_speedtest), if (fa) "پینگ و سرعت" else "Ping & speed", SettingsArts.SpeedTest) to { openSection = 4 },
                 Triple(stringResource(Res.string.ai_title), if (hasAi) (if (fa) "آماده" else "Ready") else (if (fa) "غیرفعال" else "Off"), SettingsArts.Ai) to { openSection = 0 },
                 Triple(stringResource(Res.string.update_check_title), if (checking) stringResource(Res.string.update_checking) else AppInfo.versionName, SettingsArts.Update) to { openSection = 5 },
             )
