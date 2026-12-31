@@ -123,6 +123,10 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     }
 
     fun finishSignIn() {
+        if (captcha != null && (captchaSolution == null || captchaSolution == 0 || trailX.isEmpty())) {
+            platform.toast(if (fa) "اول تکه کپچا را سر جایش بگذار" else "Solve the captcha first")
+            return
+        }
         busy = true; error = null
         scope.launch {
             runCatching {
@@ -140,7 +144,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 loadServers(acc.sessionHash)
             }.onFailure {
                 error = it.message
-                if (it.message.orEmpty().contains("captcha", true) || it.message.orEmpty().contains("Invalid solution", true)) {
+                if (captcha != null) {
                     captcha = null; authToken = null; captchaSolution = null; trailX = emptyList(); trailY = emptyList()
                     busy = false; signIn(); return@launch
                 }
@@ -295,7 +299,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                     label = { Text(if (fa) "کد تأیید دومرحله‌ای (اگر داری)" else "2FA code (if you use it)") },
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
                 captcha?.let { cap ->
-                    WindscribeCaptcha(cap) { solution, xs, ys ->
+                    WindscribeCaptcha(cap, captchaSolution) { solution, xs, ys ->
                         captchaSolution = solution; trailX = xs; trailY = ys
                     }
                 }
@@ -358,7 +362,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                             if (fa) "تکه را بکش و سر جایش بگذار، بعد ورود را بزن" else "Drag the piece into place, then sign in",
                             style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
                         )
-                        WindscribeCaptcha(cap) { solution, xs, ys ->
+                        WindscribeCaptcha(cap, captchaSolution) { solution, xs, ys ->
                             captchaSolution = solution; trailX = xs; trailY = ys
                         }
                     }
@@ -504,6 +508,7 @@ private fun windscribeFlag(code: String): String {
 @Composable
 private fun WindscribeCaptcha(
     captcha: Windscribe.Captcha,
+    sharedSolution: Int?,
     onSolved: (solution: Int, trailX: List<Int>, trailY: List<Int>) -> Unit,
 ) {
     val bg = remember(captcha.backgroundB64) {
@@ -516,6 +521,12 @@ private fun WindscribeCaptcha(
     val density = LocalDensity.current
     var boxWidthPx by remember { mutableStateOf(0) }
     var pieceX by remember(captcha) { mutableStateOf(0f) } // in 221 units
+    // Modal and form render the same challenge: keep both pieces in sync
+    // with the one shared solution instead of two independent positions.
+    LaunchedEffect(sharedSolution) {
+        val target = sharedSolution?.toFloat() ?: 0f
+        if (kotlin.math.abs(target - pieceX) > 0.5f) pieceX = target
+    }
     val trailX = remember(captcha) { mutableStateListOf<Int>() }
     val trailY = remember(captcha) { mutableStateListOf<Int>() }
     val scale = 221f / bg.width
@@ -540,13 +551,23 @@ private fun WindscribeCaptcha(
                 detectHorizontalDragGestures(
                     onDragStart = { trailX.clear(); trailY.clear() },
                     onDragEnd = {
-                        onSolved(pieceX.roundToInt(), trailX.toList(), trailY.toList())
+                        val sol = pieceX.roundToInt()
+                        if (trailX.lastOrNull() != sol) {
+                            trailX.add(sol)
+                            trailY.add((captcha.top * scale).roundToInt())
+                        }
+                        onSolved(sol, trailX.toList(), trailY.toList())
                     },
                 ) { change, dragX ->
                     change.consume()
                     pieceX = (pieceX + dragX / unit).coerceIn(0f, 221f - pieceWidthUnits)
-                    trailX.add(pieceX.roundToInt())
-                    trailY.add((captcha.top * scale).roundToInt())
+                    val xUnits = pieceX.roundToInt()
+                    if (trailX.lastOrNull() != xUnits) {
+                        trailX.add(xUnits)
+                        // Real pointer Y in captcha units (constant Y
+                        // looks like a bot trail to the server).
+                        trailY.add((change.position.y / unit).roundToInt().coerceIn(0, bgHeightUnits.roundToInt()))
+                    }
                     if (trailX.size > 50) { trailX.removeAt(0); trailY.removeAt(0) }
                 }
             },

@@ -201,67 +201,53 @@ fun EngineFlowScaffold(
             // عنوان بخش قدم‌به‌قدم
             if (guideSectionTitle.isNotEmpty()) SectionTitle(guideSectionTitle)
 
-            // کارت اسلایدر قدم‌به‌قدم
+            // کارت مراحل شماره‌دار مثل صفحه گف (Geph): هر سه مرحله با
+            // دایره شماره و خط جداکننده، بدون باکس پیش‌نمایش بزرگ.
             if (steps.isNotEmpty() || primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
                 EngineCard {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 300.dp)
-                            .background(InnerBg, RoundedCornerShape(24.dp))
-                            .padding(18.dp),
-                        contentAlignment = Alignment.Center
-                    ) { stepIllustration(currentStep) }
-
-                    val step = steps.getOrNull(currentStep.coerceIn(0, (steps.size - 1).coerceAtLeast(0)))
-                    if (step != null) {
-                        Spacer(Modifier.height(20.dp))
-                        Text(step.title, color = TextMain, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                        if (step.description.isNotEmpty()) {
-                            Spacer(Modifier.height(10.dp))
-                            Text(step.description, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                    steps.forEachIndexed { index, step ->
+                        if (index > 0) {
+                            Spacer(Modifier.height(16.dp))
+                            HorizontalDivider(color = BorderBlue)
+                            Spacer(Modifier.height(16.dp))
                         }
-                    }
-
-                    if (steps.isNotEmpty()) {
-                        Spacer(Modifier.height(18.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            steps.forEachIndexed { index, _ ->
-                                Box(
-                                    modifier = Modifier
-                                        .padding(horizontal = 4.dp)
-                                        .width(if (index == currentStep) 34.dp else 10.dp)
-                                        .height(10.dp)
-                                        .background(
-                                            if (index == currentStep) Blue else palette.dotInactive,
-                                            RoundedCornerShape(50)
-                                        )
-                                )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(
+                                modifier = Modifier.size(46.dp)
+                                    .background(CardBg, CircleShape)
+                                    .border(1.dp, BorderBlue, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("${index + 1}", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(step.title, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                if (step.description.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(step.description, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
+                                }
                             }
                         }
                     }
-
-                    Spacer(Modifier.height(18.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (primaryButtonText.isNotEmpty()) {
-                            Button(
-                                onClick = onPrimaryClick,
-                                modifier = Modifier.weight(1.25f).height(62.dp),
-                                shape = RoundedCornerShape(50),
-                                colors = ButtonDefaults.buttonColors(containerColor = Blue)
-                            ) { Text(primaryButtonText, color = Color.White, fontSize = 18.sp) }
-                        }
-                        if (nextButtonText.isNotEmpty()) {
-                            OutlinedButton(
-                                onClick = onNextClick,
-                                modifier = Modifier.weight(1f).height(62.dp),
-                                shape = RoundedCornerShape(50),
-                                border = BorderStroke(1.dp, BorderBlue)
-                            ) { Text(nextButtonText, color = TextMain, fontSize = 18.sp) }
+                    if (primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (primaryButtonText.isNotEmpty()) {
+                                Button(
+                                    onClick = onPrimaryClick,
+                                    modifier = Modifier.weight(1.25f).height(62.dp),
+                                    shape = RoundedCornerShape(50),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                                ) { Text(primaryButtonText, color = Color.White, fontSize = 18.sp) }
+                            }
+                            if (nextButtonText.isNotEmpty()) {
+                                OutlinedButton(
+                                    onClick = onNextClick,
+                                    modifier = Modifier.weight(1f).height(62.dp),
+                                    shape = RoundedCornerShape(50),
+                                    border = BorderStroke(1.dp, BorderBlue)
+                                ) { Text(nextButtonText, color = TextMain, fontSize = 18.sp) }
+                            }
                         }
                     }
                 }

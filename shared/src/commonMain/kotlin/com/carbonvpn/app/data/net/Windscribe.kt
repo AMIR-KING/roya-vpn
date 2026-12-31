@@ -174,6 +174,11 @@ object Windscribe {
             )
         }
         if (!twoFactor.isNullOrBlank()) pairs += "2fa_code" to twoFactor.trim()
+        // Debug only: keys/status, never password or token values.
+        println("Roya/Windscribe login keys=" + pairs.map { it.first } +
+            " hasToken=" + (token != null) + " solution=" + solution +
+            " ratio=" + (solution?.let { it / 221f }) +
+            " trail=" + (trailX?.size ?: 0))
         return accountOf(call("POST", signedPath("Session", false), bodyOf(*pairs.toTypedArray())).jsonObject, "")
     }
 
