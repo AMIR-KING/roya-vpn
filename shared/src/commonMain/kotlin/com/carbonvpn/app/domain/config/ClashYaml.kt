@@ -24,7 +24,9 @@ object ClashYaml {
 
     private const val HEX = "0123456789ABCDEF"
 
-    private val AWG_KEYS = listOf("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4")
+    // vc97: every AWG field incl. 3.1, not only the classic nine;
+    // Mihomo amnezia-wg-option may carry s3/s4/i1-i5 and the 3.1 fields.
+    private val AWG_KEYS = AwgConfig.KEYS
 
     fun looksLike(text: String): Boolean {
         val body = text.removePrefix("\uFEFF")
@@ -299,8 +301,16 @@ object ClashYaml {
             "allowedips" to p.list("allowed-ips").joinToString(",").ifEmpty { null },
             "keepalive" to p.str("persistent-keepalive"),
         )
-        p.map("amnezia-wg-option")?.let { awg -> AWG_KEYS.forEach { k -> awg.str(k)?.let { q += k to it } } }
-        return Link(name, "wireguard://${enc(key)}@${host(server)}:$port${query(q)}#${enc(name)}")
+        var hasAwg = false
+        p.map("amnezia-wg-option")?.let { awg ->
+            AWG_KEYS.forEach { k ->
+                val v = awg.str(k) ?: AwgConfig.CONF_NAME[k]?.let { awg.str(it) }
+                    ?: awg.str(k.replace("_", "-"))
+                if (v != null) { q += k to v; hasAwg = true }
+            }
+        }
+        val scheme = if (hasAwg) "awg" else "wireguard"
+        return Link(name, "$scheme://${enc(key)}@${host(server)}:$port${query(q)}#${enc(name)}")
     }
 
 

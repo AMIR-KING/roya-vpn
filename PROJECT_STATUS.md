@@ -38,7 +38,7 @@
 | MASQUE/WARP فعلی (H2/H3) | نصفه پیاده شده | `WarpMasque.kt` (`registerPair`/`serverFrom`)، `XrayJsonBuilder.masqueStreamSettings`، `CarbonEngineController.UDP_TO_TCP` | H3 timeout به H2/TCP برمی‌گردد؛ ترافیک واقعی CONNECT-IP روی گوشی هنوز ثابت نشده |
 | DNS جدا از MASQUE + دامنه اتصال سیستم | کد هست ولی تست/اتصال ندارد | `XrayJsonBuilder.build` (قانون direct برای `mcc.intl.inf.miui.com` و `connectivitycheck.gstatic.com`، قانون udp:53 به DNS/direct، DoH مستقیم 1.1.1.1) | vc66؛ روی گوشی ثابت نشده که Wi-Fi دیگر «بدون اینترنت» نمی‌شود |
 | WebView | اصلاً پیاده نشده | — | در کل برنامه هیچ WebView نیست (جستجوی سورس)؛ کرش Renderer از این برنامه نیست و چیزی برای بازیابی وجود ندارد |
-| AmneziaWG / AWG 3.1 | نصفه پیاده شده | موتور رسمی amneziawg-android، `SingBoxConvert.kt` | `jc`/فیلدهای 3.1 و کانفیگ کاربر روی گوشی ثابت نشده؛ هرگز به sing-box/Xray داده نمی‌شود |
+| AmneziaWG / AWG 3.1 | کد هست ولی تست/اتصال ندارد | `AwgEngine.kt` (GoBackend رسمی، amneziawg-go v3.1.20261221، `libwg-go.so`)، `WireGuardConfigBuilder.parseConf`، `ClashYaml.kt` | vc97: `Reserved` فایل `.conf` و همه فیلدهای Mihomo `amnezia-wg-option` حفظ می‌شوند و کانفیگ جدید در AwgService جای قبلی را می‌گیرد؛ اثبات گوشی برای `.conf` بدهکار است؛ هرگز به sing-box/Xray داده نمی‌شود |
 | Aether | نصفه پیاده شده | `libaether.so`، `CarbonEngineController.kt` | وصل و قطع می‌شود، OFFLINE و 0B روی گوشی |
 | Mozilla/Foxy | نصفه پیاده شده | `foxy/FoxyManager.kt`، `foxy/FoxyServerListClient.kt` | چندحسابی ادعا شد؛ اتصال و ترافیک روی گوشی ثابت نشده |
 | Telegram proxies | نصفه پیاده شده | بخش پروکسی تلگرام در برنامه | دریافت زنده در بعضی مسیرها fallback داخلی دیده شد |
@@ -381,3 +381,19 @@
   assets.windscribe.com و vpn-api.proton.me. نمایش/مخفی رمز و کیبورد رمز در
   هر دو صفحه ورود. تکه‌تکه کردن ClientHello روی این استک ممکن نیست و Worker
   تلگرام رله HTTP عمومی نیست. وضعیت: کد هست ولی تست/اتصال ندارد.
+
+- vc97 (2.5.13.67): فیکس `.conf` AmneziaWG — علت ریشه‌ای: `WireGuardConfigBuilder.parseConf`
+  فیلد `Reserved` (client_id وارپ) را نمی‌خواند و در ShareLink/پروفایل گم می‌شد، درحالی‌که
+  هسته (UAPI `reserved=`) و `StartPlanner` آن را پشتیبانی می‌کردند؛ لینک‌های `vpn://`
+  (بدون Reserved) سالم کار می‌کردند و `.conf` روی CONNECTING با 0 B/s می‌ماند.
+  همچنین Mihomo/Clash `amnezia-wg-option` فقط ۹ فیلد کلاسیک را می‌گرفت (حالا همه فیلدهای
+  AWG 3.1) و `AwgService` هنگام running کانفیگ جدید را نادیده می‌گرفت (حالا generation
+  guard + جایگزینی تونل). هسته: amneziawg-go v3.1.20261221 (`libwg-go.so`)؛ باینری Mihomo
+  در APK نیست (فقط parser فرمت Clash/Mihomo YAML)؛ parser `vpn://` AmneziaVPN هست،
+  import/export اختصاصی 3x-ui نیست (لینک/JSON استاندارد Xray خوانده می‌شود).
+  وضعیت: کد هست ولی تست/اتصال ندارد — اثبات گوشی vc97 بدهکار است.
+
+
+## vc97 3x-ui AWG JSON + Mihomo inventory (2026-12-31)
+- 3x-ui/Xray `protocol=amneziawg` JSON (array/bare outbound/outbounds): کد هست ولی تست/اتصال ندارد — `XrayJsonBuilder.awgServersOf` + `ConfigRepository.importTextInner` convert losslessly (address/secretKey/peers endpoint/publicKey/allowedIPs/keepAlive/reserved/mtu/dns + all AWG 3.1 fields) to official AWG core profile; never sent to Xray core. Phone proof owed.
+- Mihomo core: اصلاً پیاده نشده — no Mihomo/Clash Meta binary/library in APK; only Mihomo/Clash YAML format import (`ClashYaml.kt`) converting proxies to existing cores (AWG fields incl. 3.1 now preserved). Real Mihomo core = separate version: GPL-3.0 arm64 build, licence/NOTICE, VpnService TUN fd/DNS/routes/per-app/kill-switch, Carbon UI entry, traffic proof; size impact est. +30-40MB on ~200MB APK. Not faked/display-only in vc97.

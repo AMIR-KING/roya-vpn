@@ -25,6 +25,10 @@ import org.amnezia.awg.config.Config
  */
 class AwgService : Service() {
     @Volatile private var running = false
+    // vc97: every start/stop bumps the generation; a stale tunnel thread
+    // from a previous .conf attempt can no longer overwrite the state
+    // file or stopSelf() the service under a fresh attempt.
+    @Volatile private var generation = 0
     private var backend: GoBackend? = null
     private var tunnel: Tunnel? = null
 
@@ -52,15 +56,20 @@ class AwgService : Service() {
                 startForeground(VpnNotifications.NOTIFICATION_ID, n)
             }
         }
-        if (running) return START_STICKY
+        // vc97: a new config always replaces the old tunnel. Returning
+        // early while running ignored the new .conf entirely and left
+        // the state file at handshake=0/rx=0 (CONNECTING, no data).
+        if (running) stopTunnel()
         running = true
-        thread(name = "roya-awg") { runTunnel(remark, fullConf, notifications) }
+        val gen = ++generation
+        thread(name = "roya-awg") { runTunnel(gen, remark, fullConf, notifications) }
         return START_STICKY
     }
 
-    private fun runTunnel(remark: String, fullConf: String, notifications: VpnNotifications) {
+    private fun runTunnel(gen: Int, remark: String, fullConf: String, notifications: VpnNotifications) {
         val state = AwgEngine.stateFile(this)
         fun write(handshake: Long, rx: Long, tx: Long, error: String = "") {
+            if (gen != generation) return
             runCatching {
                 state.writeText("handshake=$handshake\nrx=$rx\ntx=$tx\nerror=$error\n")
             }
@@ -76,16 +85,19 @@ class AwgService : Service() {
                     Log.i(TAG, "AWG tunnel state=$newState")
                 }
             }
-            tunnel = tun
-            val be = GoBackend(applicationContext)
-            backend = be
-            Log.d(TAG, "AWG core version=${runCatching { be.version }.getOrNull()} starting")
-            be.setState(tun, Tunnel.State.UP, config)
+            synchronized(this@AwgService) {
+                if (gen != generation) return
+                tunnel = tun
+                val be = GoBackend(applicationContext)
+                backend = be
+                Log.d(TAG, "AWG core version=${runCatching { be.version }.getOrNull()} starting")
+                be.setState(tun, Tunnel.State.UP, config)
+            }
             var proven = false
             var lastRx = 0L
             var lastTx = 0L
             var lastAt = System.currentTimeMillis()
-            while (running) {
+            while (running && gen == generation) {
                 val stats = runCatching { be.getStatistics(tun) }.getOrNull()
                 val handshake = stats?.peers()?.maxOfOrNull {
                     stats.peer(it)?.latestHandshakeEpochMillis() ?: 0L
@@ -140,21 +152,27 @@ class AwgService : Service() {
             Log.d(TAG, "AWG $exact")
             Log.e(TAG, "AWG failed: $exact")
             write(0, 0, 0, exact.replace("\n", " "))
-            running = false
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            if (gen == generation) {
+                running = false
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
         } catch (e: Exception) {
             val exact = "${e.javaClass.simpleName}: ${e.message}"
             Log.d(TAG, "AWG exact error: $exact")
             Log.e(TAG, "AWG failed: $exact", e)
             write(0, 0, 0, exact.replace("\n", " "))
-            running = false
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            if (gen == generation) {
+                running = false
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
         }
     }
 
+    @Synchronized
     private fun stopTunnel() {
+        generation++
         running = false
         val be = backend
         val tun = tunnel

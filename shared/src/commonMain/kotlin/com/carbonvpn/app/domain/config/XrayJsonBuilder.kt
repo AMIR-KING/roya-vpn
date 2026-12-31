@@ -43,45 +43,80 @@ object XrayJsonBuilder {
     fun normalizeAwgProtocol(json: String): String =
         json.replace("\"protocol\":\"amneziawg\"", "\"protocol\":\"wireguard\"", ignoreCase = true).replace("\"type\":\"amneziawg\"", "\"type\":\"wireguard\"", ignoreCase = true)
 
-    /** ServerConfig for a raw Xray amneziawg outbound, or null. */
-    fun awgServerOf(rawJson: String): ServerConfig? {
-        val root = runCatching { leanJson.parseToJsonElement(Jsonc.strip(rawJson)) }.getOrNull() ?: return null
-        val outbounds = when (root) {
-            is JsonArray -> root
-            is JsonObject -> root["outbounds"] as? JsonArray ?: return null
-            else -> return null
+    /** ServerConfig for a raw Xray/3x-ui amneziawg outbound, or null. */
+    fun awgServerOf(rawJson: String): ServerConfig? = awgServersOf(rawJson).firstOrNull()
+
+    /**
+     * vc97: 3x-ui/Xray AWG export shapes — a top-level array of outbounds,
+     * one bare outbound object, or a full config with "outbounds". These
+     * must become official AWG-core profiles at IMPORT time; sending them
+     * to Xray fails with unknown config id "amneziawg" (or drops fields).
+     * Every AWG 3.1 field is carried through AwgConfig unchanged.
+     */
+    fun awgServersOf(rawJson: String): List<ServerConfig> {
+        val root = runCatching { leanJson.parseToJsonElement(Jsonc.strip(rawJson)) }.getOrNull()
+            ?: return emptyList()
+        val outbounds: List<JsonObject> = when (root) {
+            is JsonArray -> root.mapNotNull { it as? JsonObject }
+            is JsonObject -> when {
+                root["outbounds"] is JsonArray ->
+                    (root["outbounds"] as JsonArray).mapNotNull { it as? JsonObject }
+                root["protocol"] != null -> listOf(root)
+                else -> emptyList()
+            }
+            else -> emptyList()
         }
-        val ob = outbounds.mapNotNull { it as? JsonObject }.firstOrNull {
+        return outbounds.filter {
             (it["protocol"] as? JsonPrimitive)?.content?.equals("amneziawg", true) == true
-        } ?: return null
-        val st = ob["settings"] as? JsonObject ?: return null
-        fun str(k: String) = (st[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
-        val peer = (st["peers"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-        fun pstr(k: String) = (peer[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
-        val endpoint = pstr("endpoint") ?: return null
-        val host = endpoint.substringBeforeLast(':').trim('[', ']')
-        val port = endpoint.substringAfterLast(':').toIntOrNull() ?: return null
-        val awgRaw = mutableMapOf<String, String>()
-        st.forEach { (k, v) ->
-            if (AwgConfig.canonicalKey(k) != null && v is JsonPrimitive) awgRaw[k] = v.content
+        }.mapNotNull { ob ->
+            val st = ob["settings"] as? JsonObject ?: return@mapNotNull null
+            fun str(k: String) = (st[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            val peer = (st["peers"] as? JsonArray)?.firstOrNull() as? JsonObject
+                ?: return@mapNotNull null
+            fun pstr(k: String) = (peer[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            val endpoint = pstr("endpoint") ?: return@mapNotNull null
+            val host = endpoint.substringBeforeLast(':').trim('[', ']')
+            val port = endpoint.substringAfterLast(':').toIntOrNull() ?: return@mapNotNull null
+            val awgRaw = mutableMapOf<String, String>()
+            st.forEach { (k, v) ->
+                if (AwgConfig.canonicalKey(k) != null && v is JsonPrimitive) awgRaw[k] = v.content
+            }
+            (st["awg"] as? JsonObject)?.forEach { (k, v) ->
+                if (v is JsonPrimitive) awgRaw[k] = v.content
+            }
+            fun reservedOf(obj: JsonObject): String? = when (val v = obj["reserved"]) {
+                is JsonArray -> v.mapNotNull { (it as? JsonPrimitive)?.content }
+                    .joinToString(",").takeIf { it.isNotBlank() }
+                is JsonPrimitive -> v.content.replace(" ", "").takeIf { it.isNotBlank() }
+                else -> null
+            }
+            ServerConfig(
+                protocol = Protocol.AMNEZIAWG,
+                remark = (ob["tag"] as? JsonPrimitive)?.content ?: "AmneziaWG",
+                address = host,
+                port = port,
+                secretKey = (str("secretKey") ?: str("privateKey")).orEmpty(),
+                peerPublicKey = pstr("publicKey").orEmpty(),
+                preSharedKey = pstr("preSharedKey") ?: pstr("presharedKey"),
+                localAddresses = when (val a = st["address"]) {
+                    is JsonArray -> a.mapNotNull { (it as? JsonPrimitive)?.content }
+                    is JsonPrimitive -> listOf(a.content)
+                    else -> emptyList()
+                },
+                allowedIps = (peer["allowedIPs"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+                dnsServers = when (val d = st["dns"]) {
+                    is JsonArray -> d.mapNotNull { (it as? JsonPrimitive)?.content }
+                    is JsonPrimitive -> d.content.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                    else -> emptyList()
+                },
+                wireguardMtu = str("mtu")?.toIntOrNull(),
+                wireguardKeepalive = (pstr("keepAlive") ?: pstr("persistentKeepalive"))
+                    ?.substringBefore('-')?.trim()?.toIntOrNull(),
+                reserved = reservedOf(peer) ?: reservedOf(st),
+                awg = AwgConfig.from(awgRaw),
+            )
         }
-        (st["awg"] as? JsonObject)?.forEach { (k, v) ->
-            if (v is JsonPrimitive) awgRaw[k] = v.content
-        }
-        return ServerConfig(
-            protocol = Protocol.AMNEZIAWG,
-            remark = (ob["tag"] as? JsonPrimitive)?.content ?: "AmneziaWG",
-            address = host,
-            port = port,
-            secretKey = str("secretKey").orEmpty(),
-            peerPublicKey = pstr("publicKey").orEmpty(),
-            preSharedKey = pstr("preSharedKey"),
-            localAddresses = (st["address"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
-            allowedIps = (peer["allowedIPs"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
-            wireguardMtu = str("mtu")?.toIntOrNull(),
-            wireguardKeepalive = pstr("keepAlive")?.toIntOrNull(),
-            awg = AwgConfig.from(awgRaw),
-        )
     }
 
     private val prettyJson = Json { prettyPrint = true }

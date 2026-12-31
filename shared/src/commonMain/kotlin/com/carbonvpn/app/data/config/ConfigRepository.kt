@@ -388,6 +388,20 @@ class ConfigRepository(private val store: KeyValueStore) {
             return@runCatching added
         }
 
+        // vc97: 3x-ui/Xray JSON with protocol=amneziawg (array, bare
+        // outbound, or outbounds wrapper) converts losslessly to an
+        // official AWG-core profile here; it must never reach Xray core.
+        val awgJsonServers = com.carbonvpn.app.domain.config.XrayJsonBuilder.awgServersOf(trimmed)
+        if (awgJsonServers.isNotEmpty()) {
+            var added = 0
+            awgJsonServers.forEach { server ->
+                val link = com.carbonvpn.app.domain.config.ShareLink.build(server)
+                importText(link, subscriptionId).onSuccess { added += it }
+            }
+            if (added > 0) return@runCatching added
+            throw IllegalArgumentException("invalid amneziawg JSON config")
+        }
+
         if (ClashYaml.looksLike(trimmed)) {
             val items = ClashYaml.parse(trimmed)
             if (items.isEmpty()) throw IllegalArgumentException("no supported proxies in this Clash config")

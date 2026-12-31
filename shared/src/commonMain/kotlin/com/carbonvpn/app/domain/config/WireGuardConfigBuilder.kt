@@ -262,6 +262,13 @@ object WireGuardConfigBuilder {
                 privateKey = iface["privatekey"].orEmpty(),
                 peerPublicKey = peer["publickey"].orEmpty(),
                 presharedKey = peer["presharedkey"]?.takeIf { it.isNotBlank() },
+                // vc97: Reserved (WARP client_id) lives in [Peer] in .conf
+                // files (some generators put it in [Interface]); it was
+                // silently dropped here, so .conf AWG handshakes carried
+                // zero reserved bytes and the peer never answered with
+                // data, while vpn:// profiles (no Reserved needed) worked.
+                reserved = (peer["reserved"] ?: iface["reserved"])
+                    ?.replace(" ", "")?.takeIf { it.isNotBlank() },
                 allowedIps = split(peer["allowedips"]).ifEmpty { listOf("0.0.0.0/0", "::/0") },
                 mtu = iface["mtu"]?.toIntOrNull(),
                 dns = split(iface["dns"]),
