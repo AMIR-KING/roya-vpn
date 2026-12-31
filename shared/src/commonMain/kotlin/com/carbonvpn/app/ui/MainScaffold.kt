@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -331,7 +334,8 @@ fun MainScaffold(
               start = scaffoldPadding.calculateStartPadding(layoutDirection),
               top = scaffoldPadding.calculateTopPadding(),
               end = scaffoldPadding.calculateEndPadding(layoutDirection),
-              bottom = scaffoldPadding.calculateBottomPadding() + if (noir) {
+              bottom = scaffoldPadding.calculateBottomPadding() +
+                  WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (noir) {
                   com.carbonvpn.app.ui.noir.NoirDockMetrics.reserve(
                       settings.noir.statusPill && current != TopDestination.Home && activeProfile != null,
                   )

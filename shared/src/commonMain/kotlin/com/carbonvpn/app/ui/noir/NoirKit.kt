@@ -565,8 +565,8 @@ fun NoirChip(
     Row(
         modifier
             .noirPress(interaction, 0.94f)
-            .height(48.dp)
-            .seatedCard(shape = RoundedCornerShape(24.dp), fill = bg)
+            .height(42.dp)
+            .seatedCard(shape = RoundedCornerShape(21.dp), fill = bg)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),

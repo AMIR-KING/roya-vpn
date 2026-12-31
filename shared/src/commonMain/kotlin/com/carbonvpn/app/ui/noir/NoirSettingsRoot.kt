@@ -426,12 +426,13 @@ internal fun NoirSettingsRoot(
                                     .seated(shape = RoundedCornerShape(24.dp))
                                     .clickable { action() }.padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 NoirSettingsKeyBadge(item.third.key, fallback = item.third.icon)
                                 Text(item.first, style = NoirType.body(14.sp).copy(fontWeight = FontWeight.ExtraBold, lineHeight = 17.sp),
-                                    color = c.text, maxLines = 2, overflow = TextOverflow.Visible)
+                                    color = c.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                                 Text(item.second, style = NoirType.body(11.sp).copy(lineHeight = 14.sp),
-                                    color = c.text3, maxLines = 3, overflow = TextOverflow.Visible)
+                                    color = c.text3, maxLines = 3, overflow = TextOverflow.Visible, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -554,9 +555,9 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                         value,
                         style = NoirType.mono(12.sp),
                         color = c.text2,
-                        maxLines = 3,
-                        overflow = TextOverflow.Visible,
-                        modifier = Modifier.widthIn(max = 180.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 104.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                 }

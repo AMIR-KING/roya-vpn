@@ -459,8 +459,10 @@ private fun DockTabs(
                     if (a <= 0f) return@drawBehind
                     val s = start.value
                     val e = end.value
-                    val width = slot
-                    val left = if (rtl) size.width - (index.coerceAtLeast(0) + 1) * slot else index.coerceAtLeast(0) * slot
+                    val inset = slot * 0.06f
+                    val width = slot - inset * 2f
+                    val base = if (rtl) size.width - (index.coerceAtLeast(0) + 1) * slot else index.coerceAtLeast(0) * slot
+                    val left = base + inset
 
                     drawCorners(
                         chalk.copy(alpha = a),

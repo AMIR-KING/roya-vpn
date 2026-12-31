@@ -260,16 +260,16 @@ internal fun AddServerSheet(
                                 contentAlignment = Alignment.Center) {
                                 Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(18.dp))
                             }
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
                                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
                                     contentAlignment = Alignment.Center) {
                                     Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(27.dp))
                                 }
                                 Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
-                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible)
+                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                                 Text(option.why, style = look.body.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                                    color = Noir.colors.text3, maxLines = 3, overflow = TextOverflow.Visible)
+                                    color = Noir.colors.text3, maxLines = 3, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }

@@ -1,8 +1,8 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 107,
-  "versionName": "2.5.13.77",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.77-vc107/RoyaVPN-2.5.13.77-vc107.apk",
-  "changelog": "طلوع کشورها، اصلاح رابط کاربری و داک رنگی، اصلاح ورود Proton و آپدیت Roya VPN",
+  "versionCode": 108,
+  "versionName": "2.5.13.78",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.78-vc108/RoyaVPN-2.5.13.78-vc108.apk",
+  "changelog": "اصلاح اسم سرورها و اسکرول، یک کپسول سابلینک، داک هم‌اندازه، آیکن کارت‌های مربعی وسط‌چین و اندازه فونت کل برنامه",
   "mandatory": false
 }

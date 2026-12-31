@@ -924,7 +924,7 @@ fun ServersScreen(
                         onValueChange = { query = it },
                         placeholder = stringResource(Res.string.roya_search_servers),
                         clearLabel = stringResource(Res.string.action_clear),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
                     )
                 }
             } else if (glass) {
@@ -1146,9 +1146,9 @@ fun ServersScreen(
                 // NoirChip is exact height48 radius24 in app colors.
                 androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
@@ -1212,17 +1212,6 @@ fun ServersScreen(
                             )
                         }
                     }
-                    subscriptions.withIndex().filter {
-                        it.value.id != com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID &&
-                            (counts[it.value.id] ?: 0) > 0
-                    }.forEach { iv -> Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            iv.value.name,
-                            groupIndex == iv.index + 2 && quickFilter == "all",
-                            { groupIndex = iv.index + 2; quickFilter = "all"; filterPanel = null },
-                            count = counts[iv.value.id] ?: 0,
-                        )
-                    } }
                 }
                 // vc106 ONE sublink capsule: current name/count + edit, no second blue capsule.
                 ManageGroups(Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTargets.SERVERS_SUBS),
@@ -1330,7 +1319,7 @@ fun ServersScreen(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
 
             val swipeLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
             val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
@@ -2777,7 +2766,7 @@ fun ServersScreen(
 private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0, onClick: () -> Unit) {
     // vc105 sublink capsule exact height64 radius32, app seated blue.
     Row(
-        modifier.height(64.dp).seated(shape = RoundedCornerShape(32.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
+        modifier.height(56.dp).seated(shape = RoundedCornerShape(28.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2786,7 +2775,7 @@ private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0,
         Icon(com.carbonvpn.app.ui.glass.GlassIcons.Cloud, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
         Column(Modifier.weight(1f)) {
             Text(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابلینک" else "Sublink", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-            Text(label.ifBlank { stringResource(Res.string.subs_title) }, color = androidx.compose.ui.graphics.Color.White,
+            Text(if (label.isBlank() || label.startsWith("http")) stringResource(Res.string.subs_title) else label, color = androidx.compose.ui.graphics.Color.White,
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
         }
         if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, true)

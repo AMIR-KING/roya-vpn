@@ -563,25 +563,28 @@ fun NoirServersRow(
                         if (tag != null) {
                             ServersTag(text = tag, color = c.text, container = c.raised3)
                         }
-                        if (active) {
-                            ServersStateTag(live)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (active) ServersStateTag(live)
+                        if (prefs.rowProtocol) {
+                            Box(Modifier.weight(1f)) {
+                                ServersDetailLine(
+                                    detail, metrics.detail,
+                                    state = !active && ping != null && ping <= 0,
+                                    live = false,
+                                    failed = !active && ping != null && ping <= 0,
+                                )
+                            }
+                        } else {
+                            Spacer(Modifier.weight(1f))
                         }
-                    }
-                    if (prefs.rowProtocol) {
-                        ServersDetailLine(
-                            detail, metrics.detail,
-                            state = !active && ping != null && ping <= 0,
-                            live = false,
-                            failed = !active && ping != null && ping <= 0,
-                        )
-                    }
-                }
-                // vc105 ping pill, app raised color in light/dark.
-                Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 9.dp, vertical = 5.dp)) {
-                    ServersLtr {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (prefs.rowSignal) NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
-                            ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 38.dp), live = live)
+                        Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            ServersLtr {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    if (prefs.rowSignal) NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
+                                    ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 34.dp), live = live)
+                                }
+                            }
                         }
                     }
                 }
