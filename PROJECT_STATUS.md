@@ -404,3 +404,7 @@
 - URnetwork identity: کد هست ولی تست/اتصال ندارد — `UrnetworkController.identityPair` creates clientId+instanceId once in encrypted prefs, auth carries clientId, old corrupt pair regenerated once preserving guest/recovery; quota/locations cache last healthy. Phone proof owed.
 - Includes vc97 AWG .conf Reserved/AwgService generation/Mihomo AWG 3.1 fields/3x-ui amneziawg JSON. Mihomo core still اصلاً پیاده نشده (format import only).
 - URnetwork personal login: کد هست ولی تست/اتصال ندارد — official SDK `authLoginWithPassword` (userAuth/password/OTP), guest backup/restore on logout, password never stored. Phone proof owed.
+
+## vc99 Proton (2026-12-31)
+- Proton login TLS: کد هست ولی تست/اتصال ندارد — DoH fallback now queries 1.1.1.1/8.8.8.8/9.9.9.9 by IP (no SNI, cert verified vs IP SAN), then Proton API IP with SNI+verification for vpn-api.proton.me. Not phone-proven.
+- Proton ProTUN/Stealth core: اصلاً پیاده نشده — libpvpnclient not bundled; building official core + TUN integration is a separate version. Stealth stays honestly disabled, WireGuard path unchanged. No fake claim.

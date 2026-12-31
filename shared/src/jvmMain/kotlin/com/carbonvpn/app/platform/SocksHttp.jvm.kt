@@ -254,6 +254,29 @@ internal fun dohResolve(host: String): List<String> {
         }.getOrDefault(emptyList())
         if (ips.isNotEmpty()) return ips
     }
+    // vc99: DoH hostnames themselves are SNI-filtered on some networks,
+    // so the vc96 fallback never resolved. Query Cloudflare/Google DoH
+    // by IP (certificates are valid for 1.1.1.1 / 8.8.8.8; TLS
+    // verification stays on, SNI omitted for IP literals in tlsOver).
+    // URL host is the IP itself: no SNI is sent (tlsOver omits it for
+    // IP literals) and the cert is verified against the IP SAN.
+    val ipProviders = listOf(
+        "1.1.1.1" to "https://1.1.1.1/dns-query?name=$host&type=A",
+        "8.8.8.8" to "https://8.8.8.8/resolve?name=$host&type=A",
+        "9.9.9.9" to "https://9.9.9.9/dns-query?name=$host&type=A",
+    )
+    for ((ip, dohUrl) in ipProviders) {
+        val ips = runCatching {
+            val r = rawHttpDirectIp(
+                "GET", dohUrl,
+                mapOf("Accept" to "application/dns-json"), null, ip, 5_000, 5_000,
+            )
+            if (r.code !in 200..299) emptyList()
+            else Regex(""""data"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)"""")
+                .findAll(r.body).map { it.groupValues[1] }.distinct().toList()
+        }.getOrDefault(emptyList())
+        if (ips.isNotEmpty()) return ips
+    }
     return emptyList()
 }
 

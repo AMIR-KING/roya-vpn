@@ -1,3 +1,5 @@
+Latest: 2.5.13.69/vc99 final: AWG .conf/3x-ui + Windscribe deleted + URnetwork identity/personal login + Proton DoH-by-IP login fallback. Mihomo/ProTUN cores not bundled (separate). Phone proof owed.
+
 Latest: 2.5.13.68/vc98 Windscribe deleted completely; URnetwork stable identity + quota/locations cache; includes vc97 AWG .conf/3x-ui fixes. Phone proof owed.
 
 Latest: 2.5.13.67/vc97 AWG .conf fix (Reserved preserved in parseConf, full Mihomo amnezia-wg-option fields, AwgService generation/replace); phone proof owed: import the same .conf again, handshake + rx/tx > 0 + exit IP. Core amneziawg-go v3.1.20261221 libwg-go.so; no Mihomo binary (Clash/Mihomo YAML parser only); AmneziaVPN vpn:// parser present; no dedicated 3x-ui import/export. vc97 also: 3x-ui/Xray JSON protocol=amneziawg (array/bare/outbounds) imports losslessly to official AWG core, never Xray unknown config id. Mihomo: YAML format import only (ClashYaml -> existing cores); NO Mihomo binary in vc97 - real core needs GPL-3.0 arm64 build + TUN fd integration + UI entry, separate version, not faked.
