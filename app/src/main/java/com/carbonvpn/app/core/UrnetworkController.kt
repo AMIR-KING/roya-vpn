@@ -6,7 +6,6 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.bringyour.sdk.AuthNetworkClientArgs
 import com.bringyour.sdk.ConnectLocation
-import com.bringyour.sdk.AuthNetworkClientArgs
 import com.bringyour.sdk.ConnectLocationId
 import com.bringyour.sdk.DeviceLocal
 import com.bringyour.sdk.FindProviders2Args

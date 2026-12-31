@@ -335,3 +335,5 @@
 - vc90: Windscribe captcha piece disappearing fixed (sharedSolution pixels -> 221 units sync).
 
 - vc91: Windscribe captcha/sign-in stage logging (ROYA-LOG Windscribe).
+
+- vc92: duplicate AuthNetworkClientArgs import removed (vc89-vc91 build failure root).
