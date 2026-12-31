@@ -106,6 +106,9 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             return
         }
         busy = true; error = null
+        // Clear any stale stored session first so no old token/UID
+        // can leak into the fresh SRP sign-in.
+        saveSession(null)
         scope.launch {
             runCatching { Proton.signIn(username.trim(), password, twoFactor) }
                 .onSuccess { signed ->

@@ -272,11 +272,25 @@ object Proton {
                 accessExpiresAt = expiryFrom(it),
             ) else null
         }
-        val info = call(
-            "POST", "/core/v4/auth/info",
-            buildJsonObject { put("Username", username.trim()) },
-            anonSession,
-        )
+        // If Proton rejects the anonymous session token (401 Invalid
+        // access token), retry the whole SRP start once with no
+        // Authorization/UID headers at all instead of failing sign-in.
+        var effectiveAnon = anonSession
+        val info = try {
+            call(
+                "POST", "/core/v4/auth/info",
+                buildJsonObject { put("Username", username.trim()) },
+                effectiveAnon,
+            )
+        } catch (e: ApiException) {
+            if (effectiveAnon == null || (e.httpCode != 401 && e.protonCode != 401)) throw e
+            effectiveAnon = null
+            call(
+                "POST", "/core/v4/auth/info",
+                buildJsonObject { put("Username", username.trim()) },
+                null,
+            )
+        }
         val version = info["Version"]?.jsonPrimitive?.intOrNull ?: 4
         val p = proofs(
             version, password,
@@ -292,14 +306,15 @@ object Proton {
                 put("ClientProof", p.clientProof)
                 put("SRPSession", info["SRPSession"]?.jsonPrimitive?.contentOrNull.orEmpty())
             },
-            anonSession,
+            effectiveAnon,
         )
         val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
         if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {
             throw ApiException("Proton server proof did not verify; sign-in aborted")
         }
         var session = Session(
-            uid = auth["UID"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            uid = auth["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { effectiveAnon?.uid.orEmpty() }
+                ?: effectiveAnon?.uid.orEmpty(),
             accessToken = auth["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             refreshToken = auth["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             username = username.trim(),
