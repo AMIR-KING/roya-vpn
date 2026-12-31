@@ -58,6 +58,9 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
         // Before the server list is read.
         com.carbonvpn.app.domain.config.CarbonBuiltIns.hasLantern = java.io.File(applicationInfo.nativeLibraryDir, "liblantern.so").isFile
         container = AppContainer(this)
+        // vc105: official Proton ProTUN must exist before its VpnService can be system-started.
+        runCatching { com.carbonvpn.app.core.ProtonProTun.init(this) }
+            .onFailure { android.util.Log.e("Roya/Proton", "ProTUN init failed", it) }
         com.carbonvpn.app.core.RoyaLogStore.start(this)
         // Carbon's engines read the same geo files Settings > Asset files keeps current.
         com.carbonvpn.core.engine.AetherEngineDriver.geoAssetDir =
