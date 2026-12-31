@@ -153,29 +153,31 @@ fun EngineFlowScaffold(
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // هدر: دکمه برگشت + عنوان + زیرعنوان
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+            // هدر مثل صفحه سایفون: برگشت دایره‌ای بالا-راست، عنوان وسط
+            Box(Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
-                        .size(58.dp)
+                        .align(Alignment.CenterStart)
+                        .size(56.dp)
                         .background(Blue, CircleShape)
                         .clickable { onBack() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("›", color = Color.White, fontSize = 34.sp)
+                    Text("›", color = Color.White, fontSize = 32.sp)
                 }
-                Text(title, color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    title, color = TextMain, fontSize = 27.sp, fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 64.dp),
+                )
             }
             if (subtitle.isNotEmpty()) {
                 Text(
                     subtitle,
                     color = TextSub,
-                    fontSize = 18.sp,
-                    modifier = Modifier.padding(start = 72.dp)
+                    fontSize = 15.5.sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 
@@ -393,7 +395,7 @@ fun EngineFlowScaffold(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(modalTitle, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            Text(modalTitle, color = TextMain, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                             if (modalCloseText.isNotEmpty()) {
                                 Text(
                                     modalCloseText,
@@ -478,7 +480,9 @@ fun EngineFlowScaffold(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    modifier = Modifier.size(46.dp).background(InnerBg, CircleShape),
+                                    modifier = Modifier.size(46.dp)
+                                        .background(CardBg, CircleShape)
+                                        .border(1.dp, BorderBlue, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -564,7 +568,7 @@ private fun SectionTitle(text: String) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(modifier = Modifier.size(12.dp).background(palette.blue, CircleShape))
-        Text(text, color = palette.textMain, fontSize = 21.sp)
+        Text(text, color = palette.textMain, fontSize = 21.sp, fontWeight = FontWeight.Bold)
     }
 }
 
