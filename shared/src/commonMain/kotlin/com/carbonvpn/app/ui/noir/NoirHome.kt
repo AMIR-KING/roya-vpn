@@ -709,7 +709,7 @@ private fun BoxScope.HeroOverlay(
                     style = NoirType.hero(30.sp),
                     color = if (live) c.text else c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             if (live) {
@@ -755,14 +755,14 @@ private fun FaultStrip(fault: ConnectionFault, onShowLogs: () -> Unit) {
                     style = NoirType.label(14.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
                 Text(
                     stringResource(cause?.let { faultHint(it) } ?: Res.string.fault_unknown),
                     style = NoirType.caption(12.5.sp),
                     color = c.text2,
                     maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             Icon(
@@ -818,7 +818,7 @@ private fun ErrorCard(
                 style = NoirType.mono(11.5.sp).copy(textDirection = TextDirection.Ltr),
                 color = c.text3,
                 maxLines = if (rawOpen) 10 else 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Visible,
                 modifier = Modifier.clickable { rawOpen = !rawOpen },
             )
         }
@@ -865,11 +865,11 @@ private fun ServerLine(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = ServerLineHeight)
+            .heightIn(min = 64.dp)
             .noirPress(interaction, 0.98f)
             // Vc56: selected server is its own seated card, same as
             // download/upload; whole card tappable, edges aligned.
-            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -888,28 +888,27 @@ private fun ServerLine(
                     style = NoirType.headline(17.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
                 Text(
                     stringResource(Res.string.roya_no_server_hint),
                     style = NoirType.caption(12.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         } else {
-            // Vc61: engine icon + engine name at start (right in RTL),
-            // تغییر سرور + arrow at end. No server name/flag/ping here.
-            Icon(GlassIcons.Bolt, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(18.dp))
-            Text(
-                active.engine.ifBlank { active.name },
-                style = NoirType.headline(16.sp),
-                color = c.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            // vc105 Home server capsule, app design system only:
+            // dotted/flag identity, full server name, engine/detail.
+            if (flag != null) NoirFlag(flag.country, size = 44.dp)
+            else Icon(GlassIcons.Bolt, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(active.name, style = NoirType.headline(16.sp), color = c.text,
+                    maxLines = 3, overflow = TextOverflow.Visible)
+                Text(listOfNotNull(active.engine.takeIf { it.isNotBlank() }, active.detail?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                    style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 3, overflow = TextOverflow.Visible)
+            }
             if (active.locked) {
                 Icon(GlassIcons.Lock, contentDescription = null, tint = c.text2, modifier = Modifier.size(14.dp))
             }
@@ -949,7 +948,7 @@ private fun ProxyChip(address: String, modifier: Modifier) {
             style = NoirType.caption(13.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible,
         )
     }
 }
@@ -1075,7 +1074,7 @@ private fun SpeedCard(
                 style = NoirType.eyebrow(10.5.sp),
                 color = c.text2,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Visible,
             )
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -1220,8 +1219,8 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                 style = NoirType.label(15.sp, FontWeight.SemiBold),
                 color = c.text,
                 // Long names stay readable on two lines.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 3,
+                overflow = TextOverflow.Visible,
             )
             // Country and protocol on their own separate line.
             val sub = listOfNotNull(
@@ -1234,7 +1233,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                     style = NoirType.caption(12.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -1331,7 +1330,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
                     style = NoirType.label(15.sp, FontWeight.SemiBold),
                     color = c.text,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
                 if (updated != null) {
                     Text(
@@ -1390,7 +1389,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
                 usageText + (fraction?.let { " · " + ltrIsolate("${(it * 100).toInt()}%") } ?: ""),
                 style = NoirType.label(14.sp, FontWeight.SemiBold),
                 color = if (alert) c.bad else c.text,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = 1, overflow = TextOverflow.Visible,
             )
         }
         if (alert && !expired && !exhausted) {
@@ -1460,7 +1459,7 @@ private fun ConnectionSheet(
                     style = NoirType.title(24.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.weight(1f),
                 )
                 NoirBadge(
@@ -1658,7 +1657,7 @@ private fun PassCard(
                                 style = NoirType.mono(10.sp).copy(letterSpacing = 0.12.em),
                                 color = c.text2,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                overflow = TextOverflow.Visible,
                             )
                         }
                     }
@@ -1711,14 +1710,14 @@ private fun PassField(label: String, value: String, mono: Boolean, modifier: Mod
             style = NoirType.eyebrow(9.5.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible,
         )
         Text(
             value,
             style = if (mono) NoirType.mono(12.sp) else NoirType.label(13.sp, FontWeight.SemiBold),
             color = c.text,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible,
         )
     }
 }
@@ -1810,14 +1809,14 @@ private fun RouteLine(
                     style = NoirType.label(15.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
                 Text(
                     NoirType.caps(stringResource(Res.string.noir_home_your_network)),
                     style = NoirType.eyebrow(9.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             if (middle.isNotBlank()) {
@@ -1827,7 +1826,7 @@ private fun RouteLine(
                     color = c.text2,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.weight(1f).padding(top = 3.dp, start = 6.dp, end = 6.dp),
                 )
             }
@@ -1841,7 +1840,7 @@ private fun RouteLine(
                     style = NoirType.label(15.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     textAlign = TextAlign.End,
                 )
                 Text(
@@ -1849,7 +1848,7 @@ private fun RouteLine(
                     style = NoirType.eyebrow(9.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -1992,7 +1991,7 @@ private fun FactRow(fact: NoirHomeFact) {
             style = NoirType.body(14.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible,
             modifier = Modifier.weight(0.42f),
         )
         Row(
@@ -2007,8 +2006,8 @@ private fun FactRow(fact: NoirHomeFact) {
                 if (fact.mono) ltrIsolate(fact.value) else fact.value,
                 style = if (fact.mono) NoirType.mono(13.5.sp) else NoirType.body(14.sp, FontWeight.Medium),
                 color = fact.tone ?: c.text,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 3,
+                overflow = TextOverflow.Visible,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -2038,7 +2037,7 @@ private fun SheetTools(tools: List<NoirHomeTool>, modifier: Modifier) {
                     style = NoirType.caption(12.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     textAlign = TextAlign.Center,
                 )
             }
