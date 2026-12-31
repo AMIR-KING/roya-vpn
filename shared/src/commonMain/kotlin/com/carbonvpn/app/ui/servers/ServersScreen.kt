@@ -1041,7 +1041,7 @@ fun ServersScreen(
                         onClick = { if (testing) PingCoordinator.cancel() else startRealPing() },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_PING),
                         enabled = !testing,
-                        size = 40.dp, iconSize = 19.dp,
+                        size = 48.dp, iconSize = 20.dp,
                         onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
                     )
                     com.carbonvpn.app.ui.glass.CarbonDropdownMenu(
@@ -1078,7 +1078,7 @@ fun ServersScreen(
                         painter = painterResource(Res.drawable.ic_info),
                         label = stringResource(Res.string.real_delay_note_title),
                         onClick = { showRealDelayNote = true },
-                        size = 40.dp, iconSize = 19.dp,
+                        size = 48.dp, iconSize = 20.dp,
                         onLongClick = { platform.toast("توضیح تست پینگ واقعی") },
                     )
                 }
@@ -1094,7 +1094,7 @@ fun ServersScreen(
                         label = stringResource(Res.string.servers_actions),
                         onClick = { overflowOpen = true },
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
-                        size = 40.dp, iconSize = 19.dp,
+                        size = 48.dp, iconSize = 20.dp,
                         onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
                     )
                 }
@@ -1141,17 +1141,15 @@ fun ServersScreen(
                     userServers.mapNotNull { it.countryCode?.uppercase()?.takeIf { c -> c.length == 2 } }
                         .distinct().sorted()
                 }
-                val filterRow = androidx.compose.foundation.lazy.rememberLazyListState()
-                androidx.compose.foundation.lazy.LazyRow(
-                    state = filterRow,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                // vc105 server-group chips wrap, no horizontal scroll;
+                // NoirChip is exact height48 radius24 in app colors.
+                androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
-                        .mouseDragScroll(filterRow)
-                        .mouseWheelScroll(filterRow),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(key = "qf-all") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (faF) "همه" else "All",
                             groupIndex == 0 && quickFilter == "all",
@@ -1165,21 +1163,21 @@ fun ServersScreen(
                             count = userServers.size,
                         )
                     }
-                    item(key = "qf-fast") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (faF) "سریع‌ترین" else "Fastest", quickFilter == "fastest",
                             { groupIndex = 0; quickFilter = "fastest"; filterPanel = null },
                             count = userServers.count { (it.lastPingMs ?: 0) > 0 },
                         )
                     }
-                    item(key = "qf-conn") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (faF) "متصل" else "Connected", quickFilter == "connected",
                             { groupIndex = 0; quickFilter = "connected"; filterPanel = null },
                             count = userServers.count { it.id == activeId },
                         )
                     }
-                    item(key = "qf-country") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (filterCountry.isNotBlank()) filterCountry else if (faF) "کشور" else "Country",
                             quickFilter == "country",
@@ -1187,7 +1185,7 @@ fun ServersScreen(
                             count = countries.size,
                         )
                     }
-                    item(key = "qf-proto") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol",
                             quickFilter == "protocol",
@@ -1195,7 +1193,7 @@ fun ServersScreen(
                             count = protocols.size,
                         )
                     }
-                    item(key = "qf-manual") {
+                    Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             if (faF) "دستی" else "Manual",
                             groupIndex == 1 && quickFilter == "all",
@@ -1204,7 +1202,7 @@ fun ServersScreen(
                         )
                     }
                     if (royaIndex >= 0) {
-                        item(key = "qf-roya") {
+                        Box {
                             com.carbonvpn.app.ui.noir.NoirChip(
                                 "Roya Server Free",
                                 groupIndex == royaIndex + 2 && quickFilter == "all",
@@ -1213,21 +1211,18 @@ fun ServersScreen(
                             )
                         }
                     }
-                    itemsIndexed(
-                        subscriptions.withIndex().filter {
-                            it.value.id != com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID &&
-                                (counts[it.value.id] ?: 0) > 0
-                        },
-                        key = { _, iv -> "qf-sub-" + iv.value.id },
-                    ) { _, iv ->
+                    subscriptions.withIndex().filter {
+                        it.value.id != com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID &&
+                            (counts[it.value.id] ?: 0) > 0
+                    }.forEach { iv -> Box {
                         com.carbonvpn.app.ui.noir.NoirChip(
                             iv.value.name,
                             groupIndex == iv.index + 2 && quickFilter == "all",
                             { groupIndex = iv.index + 2; quickFilter = "all"; filterPanel = null },
                             count = counts[iv.value.id] ?: 0,
                         )
-                    }
-                    item(key = "qf-manage") {
+                    } }
+                    Box {
                         ManageGroups(Modifier.tourTarget(TourTargets.SERVERS_SUBS)) { showSubs = true }
                     }
                 }
@@ -2779,15 +2774,18 @@ fun ServersScreen(
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
 @Composable
 private fun ManageGroups(modifier: Modifier, onClick: () -> Unit) {
-    // Shared seated icon button: opaque blue, border + shadow, both themes.
-    com.carbonvpn.app.ui.components.SeatedIconButton(
-        icon = com.carbonvpn.app.ui.glass.GlassIcons.Pencil,
-        label = stringResource(Res.string.subs_title),
-        onClick = onClick,
-        modifier = modifier,
-        size = 48.dp,
-        iconSize = 20.dp,
-    )
+    // vc105 sublink capsule exact height64 radius32, app seated blue.
+    Row(
+        modifier.height(64.dp).seated(shape = RoundedCornerShape(32.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(com.carbonvpn.app.ui.glass.GlassIcons.Pencil, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
+        Text(stringResource(Res.string.subs_title), color = androidx.compose.ui.graphics.Color.White,
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
 }
 
 @Composable
