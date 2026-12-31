@@ -303,3 +303,9 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMu
 ## vc104 Mihomo
 
 | libmihomo.so | SO رسمی MetaCubeX Mihomo v1.19.36 arm64 Android، GPL-3.0، بدون تغییر؛ asset SHA-256 `940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2` | CI از release رسمی می‌گیرد و در `app/src/main/jniLibs/arm64-v8a/libmihomo.so` می‌گذارد | کد هست ولی تست/اتصال ندارد |
+
+## vc105 Proton ProTUN / Stealth
+
+| me.proton.vpn:vpn-core-internal:6.0.2-1.0.64 | AAR رسمی Proton از Maven Central، GPL-3.0؛ SHA-256 `1e1e02f8b80c8544c639d3589bae7f650ff1db82a99bad1e1dc8029943c38b3f` | `app/build.gradle.kts` | کد هست ولی تست/اتصال ندارد |
+| me.proton.vpn:android-vpn-rust:1.0.64 | وابستگی رسمی ProTUN، GPL-3.0؛ SHA-256 `d760e1f4c95e90fa13c4b54120247237cfc0cd32328581599d3f11fda3690f6b`؛ کتابخانه بومی APK `libandroidvpnrust.so` است و libpvpnclient/ProTUN داخل آن است | transitive از vpn-core-internal | کد هست ولی تست/اتصال ندارد |
+| JNA 5.16.0 / AndroidX Work 2.9.1 | وابستگی‌های transitive رسمی Proton | Maven Central | کد هست ولی تست/اتصال ندارد |
