@@ -23,6 +23,9 @@ import com.carbonvpn.app.ui.settings.SettingsArts
 import com.carbonvpn.app.ui.settings.SettingsGroup
 import com.carbonvpn.app.ui.settings.SettingsMenuRow
 import com.carbonvpn.app.ui.settings.SettingsPageScaffold
+import com.carbonvpn.app.ui.EngineFlowScaffold
+import com.carbonvpn.app.ui.EngineSettingRow
+import com.carbonvpn.app.ui.EngineStep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -243,103 +246,125 @@ class CarbonGlobalText(val fa: Boolean) {
     }
 }
 
-/** Settings › Mozilla, styled natively across Material, Glass, Noir, and Roya. */
+/** Settings › Mozilla, on the shared EngineFlowScaffold (reference page). */
 @Composable
 fun CarbonGlobalPage(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
     val t = CarbonGlobalText.current()
     val s by CarbonGlobal.state.collectAsState()
     val options by CarbonGlobal.options.collectAsState()
     var confirmSignOut by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    SettingsPageScaffold(
-        title = t.title,
-        subtitle = t.summary,
-        art = SettingsArts.Global,
-        contentPadding = contentPadding,
-        modifier = modifier,
-    ) {
-        val platform = com.carbonvpn.app.ui.platform.LocalPlatform.current
-        if (s.signedIn) {
-            SettingsGroup(t.ready) {
-                com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.useAuto, summary = t.useAutoWhy, art = SettingsArts.Global) { CarbonGlobal.useAuto() }
-                com.carbonvpn.app.ui.settings.SettingsActionRow(
-                    title = s.email ?: t.account,
-                    summary = listOfNotNull(s.quota?.let { "${t.quota}: $it" }, t.cities(s.cities)).joinToString(" · "),
-                    art = SettingsArts.Privacy,
-                ) { CarbonGlobal.refresh() }
-                com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.refresh, art = SettingsArts.Update) { CarbonGlobal.refresh() }
-                com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.signOut) { confirmSignOut = true }
-            }
-        } else {
-            SettingsGroup { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.why, body = t.whyBody) }
-            SettingsGroup(t.activate) {
-                MozillaPreview(t) { CarbonGlobal.openSignIn() }
-            }
-            SettingsGroup {
-                com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.noAccount, body = t.noAccountBody)
-                com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.offerFree, summary = t.freeWhy, art = SettingsArts.Map) { CarbonGlobal.useFree() }
-            }
-        }
-        // Amir 2026-12-29: Mozilla accounts, real switching. Adding an
-        // account opens Mozilla's own sign-in page (password never in chat).
-        SettingsGroup(if (t.fa) "حساب‌های Mozilla" else "Mozilla accounts") {
-            if (s.accounts.isEmpty()) {
-                com.carbonvpn.app.ui.settings.SettingsInfoRow(
-                    title = if (t.fa) "هنوز حسابی ذخیره نشده" else "No saved account yet",
-                    body = if (t.fa) "با افزودن حساب، صفحه ورود خود Mozilla باز می‌شود و حساب جدا ذخیره می‌شود." else "Add an account on Mozilla's own sign-in page; it is stored separately.",
-                )
-            }
-            s.accounts.forEach { email ->
-                com.carbonvpn.app.ui.settings.SettingsActionRow(
+    var stepIndex by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0) }
+    val onBack = com.carbonvpn.app.ui.components.LocalPageBack.current ?: {}
+    val platform = com.carbonvpn.app.ui.platform.LocalPlatform.current
+    val tunnelOptions = if (s.signedIn) options.filter { it.group == "tunnel" } else emptyList()
+    val bridgeOptions = if (s.signedIn) options.filter { it.group == "bridge" } else emptyList()
+    val steps = listOf(
+        EngineStep(t.step1, t.step1Body),
+        EngineStep(t.step2, t.step2Body),
+        EngineStep(t.step3, t.step3Body),
+        EngineStep(t.step4, t.step4Body),
+    )
+    androidx.compose.foundation.layout.Box(modifier.padding(contentPadding)) {
+        EngineFlowScaffold(
+            title = t.title,
+            subtitle = t.summary,
+            onBack = onBack,
+            whyTitle = t.why,
+            whyText = t.whyBody,
+            guideSectionTitle = if (s.signedIn) "" else t.activate,
+            steps = if (s.signedIn) emptyList() else steps,
+            currentStep = stepIndex,
+            stepIllustration = {
+                androidx.compose.material3.Text("🦊", fontSize = 72.sp)
+            },
+            primaryButtonText = if (s.signedIn) "" else t.step1Action,
+            nextButtonText = if (s.signedIn) "" else if (stepIndex == steps.lastIndex) t.previewAgain else t.previewNext,
+            onPrimaryClick = { CarbonGlobal.openSignIn() },
+            onNextClick = { stepIndex = if (stepIndex == steps.lastIndex) 0 else stepIndex + 1 },
+            noAccountTitle = if (s.signedIn) "" else t.noAccount,
+            noAccountText = if (s.signedIn) "" else t.noAccountBody,
+            noAccountRowTitle = if (s.signedIn) "" else t.offerFree,
+            noAccountRowSubtitle = if (s.signedIn) "" else t.freeWhy,
+            onNoAccountClick = { CarbonGlobal.useFree() },
+            accountSectionTitle = if (s.signedIn) t.ready else "",
+            emailLabel = t.account,
+            emailValue = if (s.signedIn) s.email.orEmpty() else "",
+            volumeLabel = t.quota,
+            volumeValue = if (s.signedIn) s.quota.orEmpty() else "",
+            countLabel = t.servers,
+            countValue = if (s.signedIn) t.cities(s.cities) else "",
+            refreshButtonText = if (s.signedIn) t.refresh else "",
+            logoutButtonText = if (s.signedIn) t.signOut else "",
+            onRefreshClick = { CarbonGlobal.refresh() },
+            onLogoutClick = { confirmSignOut = true },
+            troubleshootingTitle = t.help,
+            troubleshootingText = t.helpBody,
+            settingsTitle = if (t.fa) "حساب‌های Mozilla" else "Mozilla accounts",
+            settings = s.accounts.map { email ->
+                EngineSettingRow(
                     title = email,
-                    summary = if (email.equals(s.email, ignoreCase = true)) {
+                    value = if (email.equals(s.email, ignoreCase = true)) {
                         if (t.fa) "حساب در حال استفاده" else "In use"
                     } else {
-                        if (t.fa) "برای رفتن به این حساب بزنید" else "Tap to switch to this account"
+                        if (t.fa) "برای رفتن به این حساب بزنید" else "Tap to switch"
                     },
-                    art = SettingsArts.Privacy,
-                ) { CarbonGlobal.switchAccount(email) }
-            }
-            com.carbonvpn.app.ui.settings.SettingsActionRow(
+                    onClick = { CarbonGlobal.switchAccount(email) },
+                )
+            } + EngineSettingRow(
                 title = if (t.fa) "افزودن حساب" else "Add account",
-                summary = if (t.fa) "ورود در صفحه خود Mozilla" else "Sign in on Mozilla's own page",
-                art = SettingsArts.Global,
-            ) { CarbonGlobal.addAccount() }
-            com.carbonvpn.app.ui.settings.SettingsInfoRow(
-                title = if (t.fa) "ورود از دستگاه دیگر" else "Sign in from another device",
-                body = if (t.fa) "کد QR یا کد ۶ نویسه‌ای Foxhole در Roya VPN کار نمی‌کند، چون آن کد فقط بین دستگاه‌های Foxhole است و سرور جفت‌سازی آن در دسترس Roya VPN نیست. برای این حساب، از «افزودن حساب» در صفحه خود Mozilla وارد شوید." else "A Foxhole QR or 6-character code does not work in Roya VPN: that pairing only works between Foxhole devices. Use Add account on Mozilla's own page instead.",
-            )
-        }
-        SettingsGroup { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.help, body = t.helpBody) }
-        // The knobs mean nothing before there is an account to use them with.
-        val tunnelOptions = if (s.signedIn) options.filter { it.group == "tunnel" } else emptyList()
-        if (tunnelOptions.isNotEmpty() || !s.liveStatus.isNullOrBlank()) {
-            SettingsGroup(t.tunnel) {
-                s.liveStatus?.takeIf { it.isNotBlank() }?.let { status ->
+                value = if (t.fa) "ورود در صفحه خود Mozilla" else "Sign in on Mozilla's own page",
+                onClick = { CarbonGlobal.addAccount() },
+            ),
+            extraContent = {
+                if (s.signedIn) {
+                    SettingsGroup(t.ready, inset = 0.dp) {
+                        com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.useAuto, summary = t.useAutoWhy, art = SettingsArts.Global) { CarbonGlobal.useAuto() }
+                    }
+                }
+                if (s.accounts.isEmpty()) {
+                    SettingsGroup(inset = 0.dp) {
+                        com.carbonvpn.app.ui.settings.SettingsInfoRow(
+                            title = if (t.fa) "هنوز حسابی ذخیره نشده" else "No saved account yet",
+                            body = if (t.fa) "با افزودن حساب، صفحه ورود خود Mozilla باز می‌شود و حساب جدا ذخیره می‌شود." else "Add an account on Mozilla's own sign-in page; it is stored separately.",
+                        )
+                    }
+                }
+                SettingsGroup(inset = 0.dp) {
                     com.carbonvpn.app.ui.settings.SettingsInfoRow(
-                        title = t.liveStatusTitle,
-                        body = status,
+                        title = if (t.fa) "ورود از دستگاه دیگر" else "Sign in from another device",
+                        body = if (t.fa) "کد QR یا کد ۶ نویسه‌ای Foxhole در Roya VPN کار نمی‌کند، چون آن کد فقط بین دستگاه‌های Foxhole است و سرور جفت‌سازی آن در دسترس Roya VPN نیست. برای این حساب، از «افزودن حساب» در صفحه خود Mozilla وارد شوید." else "A Foxhole QR or 6-character code does not work in Roya VPN: that pairing only works between Foxhole devices. Use Add account on Mozilla's own page instead.",
                     )
                 }
-                tunnelOptions.forEach { o -> NativeOptionRow(o, t) }
-            }
-        }
-        val bridgeOptions = options.filter { it.group == "bridge" }
-        if (bridgeOptions.isNotEmpty() && s.signedIn) {
-            SettingsGroup(t.bridge) {
-                com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.bridge, body = t.bridgeWhy)
-                bridgeOptions.forEach { o -> NativeOptionRow(o, t) }
-            }
-            SettingsGroup(t.bridgeGuideTitle) {
-                GuideSteps(listOf(
-                    GuideStep(t.relay1, t.relay1Body, action = t.relay1Action) { platform.openUri("https://dash.cloudflare.com/sign-up") },
-                    GuideStep(t.relay2, t.relay2Body),
-                    GuideStep(t.relay3, t.relay3Body, action = t.relay3Action) { CarbonGlobal.setOption("bridge_code", "") },
-                    GuideStep(t.relay4, t.relay4Body),
-                ))
-            }
-            SettingsGroup { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.relayHelp, body = t.relayHelpBody) }
-        }
-        com.carbonvpn.app.ui.settings.AboutFootnote(t.note)
+                // The knobs mean nothing before there is an account to use them with.
+                if (tunnelOptions.isNotEmpty() || !s.liveStatus.isNullOrBlank()) {
+                    SettingsGroup(t.tunnel, inset = 0.dp) {
+                        s.liveStatus?.takeIf { it.isNotBlank() }?.let { status ->
+                            com.carbonvpn.app.ui.settings.SettingsInfoRow(
+                                title = t.liveStatusTitle,
+                                body = status,
+                            )
+                        }
+                        tunnelOptions.forEach { o -> NativeOptionRow(o, t) }
+                    }
+                }
+                if (bridgeOptions.isNotEmpty()) {
+                    SettingsGroup(t.bridge, inset = 0.dp) {
+                        com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.bridge, body = t.bridgeWhy)
+                        bridgeOptions.forEach { o -> NativeOptionRow(o, t) }
+                    }
+                    SettingsGroup(t.bridgeGuideTitle, inset = 0.dp) {
+                        GuideSteps(listOf(
+                            GuideStep(t.relay1, t.relay1Body, action = t.relay1Action) { platform.openUri("https://dash.cloudflare.com/sign-up") },
+                            GuideStep(t.relay2, t.relay2Body),
+                            GuideStep(t.relay3, t.relay3Body, action = t.relay3Action) { CarbonGlobal.setOption("bridge_code", "") },
+                            GuideStep(t.relay4, t.relay4Body),
+                        ))
+                    }
+                    SettingsGroup(inset = 0.dp) { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.relayHelp, body = t.relayHelpBody) }
+                }
+                com.carbonvpn.app.ui.settings.AboutFootnote(t.note)
+            },
+        )
     }
     if (confirmSignOut) {
         androidx.compose.material3.AlertDialog(

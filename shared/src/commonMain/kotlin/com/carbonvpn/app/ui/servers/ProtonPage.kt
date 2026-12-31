@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.ui.EngineFlowScaffold
+import com.carbonvpn.app.ui.EngineStep
 import com.carbonvpn.app.data.net.Proton
 import com.carbonvpn.app.platform.tcpConnectMillis
 import com.carbonvpn.app.ui.components.seated
@@ -54,6 +56,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var freeOnly by remember { mutableStateOf(true) }
     var pinging by remember { mutableStateOf(false) }
     var connectingName by remember { mutableStateOf<String?>(null) }
+    var stepIndex by remember { mutableStateOf(0) }
 
     fun saveSession(value: Proton.Session?) {
         session = value
@@ -166,27 +169,59 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         }
     }
 
-    EnginePageScaffold(
+    val protonSteps = listOf(
+        EngineStep(
+            if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
+            if (fa) "نام کاربری و رمز Proton را در فرم پایین صفحه وارد کن؛ ورود واقعی با SRP است و رمز ارسال یا ذخیره نمی‌شود." else "Enter your Proton username and password in the form below; sign-in is real SRP and the password is neither sent nor stored.",
+        ),
+        EngineStep(
+            if (fa) "کد تأیید دومرحله‌ای" else "Two-factor code",
+            if (fa) "اگر حسابت تأیید دومرحله‌ای دارد، کد را هم در فرم وارد کن؛ اگر ندارد خالی بگذار." else "If your account uses 2FA, enter the code in the form too; otherwise leave it empty.",
+        ),
+        EngineStep(
+            if (fa) "سرور را انتخاب و وصل شو" else "Pick a server and connect",
+            if (fa) "سرورها از حساب خودت خوانده می‌شوند؛ یکی را انتخاب کن تا کانفیگ WireGuard واقعی ساخته و فعال شود، بعد دکمه اتصال را بزن." else "Servers come from your own account; pick one to register a real WireGuard config and activate it, then tap Connect.",
+        ),
+    )
+    EngineFlowScaffold(
         title = "Proton VPN",
         subtitle = if (session == null) {
             if (fa) "با حساب خودت وارد شو" else "Sign in with your own account"
         } else if (fa) "حساب متصل است" else "Account connected",
-        whyBody = if (fa) "ورود واقعی با SRP است؛ رمز نه ارسال می‌شود نه ذخیره، فقط توکن نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی UDP است. حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
-            else "Sign-in is real SRP; the password is neither sent nor stored, only the session token is kept encrypted on the phone. The tunnel is real WireGuard over UDP. Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted.",
-        status = session?.let { current -> EnginePageStatus(
-            title = current.username.takeIf { it.isNotBlank() } ?: "Proton",
-            body = if (servers.isNotEmpty()) {
-                if (fa) "${servers.size} سرور از حساب تو دریافت شده است." else "${servers.size} servers loaded from your account."
-            } else if (fa) "نشست روی گوشی ذخیره است؛ سرورها را به‌روزرسانی کن." else "Session saved on this phone; refresh the servers.",
-            action = if (fa) "به‌روزرسانی سرورها" else "Refresh servers",
-            onAction = { loadServers(current) },
-        ) },
-        activateTitle = if (session == null) (if (fa) "ورود به حساب" else "Sign in") else (if (fa) "سرورها" else "Servers"),
-        wrapContentInActivateCard = false,
-        onDismiss = onDismiss,
-    ) {
+        onBack = onDismiss,
+        whyTitle = if (fa) "چرا Proton؟" else "Why Proton?",
+        whyText = if (fa) "ورود واقعی با SRP است؛ رمز نه ارسال می‌شود نه ذخیره، فقط توکن نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی UDP است."
+            else "Sign-in is real SRP; the password is neither sent nor stored, only the session token is kept encrypted on the phone. The tunnel is real WireGuard over UDP.",
+        guideSectionTitle = if (session == null) (if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") else "",
+        steps = if (session == null) protonSteps else emptyList(),
+        currentStep = stepIndex,
+        stepIllustration = { Text("🛡️", fontSize = 72.sp) },
+        primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
+        nextButtonText = if (session == null) (if (stepIndex == protonSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
+        onPrimaryClick = { if (!busy) signIn() },
+        onNextClick = { stepIndex = if (stepIndex == protonSteps.lastIndex) 0 else stepIndex + 1 },
+        noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
+        noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Proton فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Proton بساز."
+            else "No; Proton servers work only with your own account and there is no shared account or ready key in the app. If you have no account, create one on the official Proton site from the button in the form below.") else "",
+        accountSectionTitle = if (session != null) (if (fa) "حساب و سرورها" else "Account and servers") else "",
+        emailLabel = if (fa) "حساب" else "Account",
+        emailValue = session?.username.orEmpty(),
+        countLabel = if (fa) "سرورها" else "Servers",
+        countValue = if (session != null && servers.isNotEmpty()) servers.size.toString() else "",
+        refreshButtonText = if (session != null) (if (fa) "به‌روزرسانی سرورها" else "Refresh servers") else "",
+        logoutButtonText = if (session != null) (if (fa) "خروج از حساب" else "Sign out") else "",
+        onRefreshClick = { session?.let { loadServers(it) } },
+        onLogoutClick = {
+            val current = session
+            saveSession(null); servers = emptyList(); password = ""
+            if (current != null) scope.launch { Proton.signOut(current) }
+        },
+        troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
+        troubleshootingText = if (fa) "حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود. اگر نشست منقضی شد، دوباره وارد شو."
+            else "Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted. If the session expires, sign in again.",
+        extraContent = {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -345,7 +380,8 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             }
             Spacer(Modifier.height(16.dp))
         }
-    }
+        },
+    )
 }
 
 private fun protonFlag(code: String): String {

@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.ui.EngineFlowScaffold
+import com.carbonvpn.app.ui.EngineStep
 import com.carbonvpn.app.data.net.TelegramProxy
 import com.carbonvpn.app.ui.platform.LocalPlatform
 import com.carbonvpn.app.ui.settings.AiLook
@@ -70,25 +72,45 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
     val look = AiLook.current()
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
+    var stepIndex by remember { mutableIntStateOf(0) }
 
-    // Same Mozilla scaffold as every engine page (in-activity, dock visible,
-    // status bar matches the page); the two tabs keep their own scroll.
-    EnginePageScaffold(
+    val proxySteps = listOf(
+        EngineStep(
+            if (fa) "پروکسی‌ها را دریافت کن" else "Fetch the proxies",
+            if (fa) "دکمه «دریافت» پایین صفحه را بزن تا لیست تازه از کانال‌ها گرفته و تکراری‌ها حذف شوند." else "Tap Fetch below to load a fresh list from the channels with duplicates removed.",
+        ),
+        EngineStep(
+            if (fa) "تست و مرتب‌سازی" else "Test and sort",
+            if (fa) "پروکسی‌ها روی گوشی تو تست می‌شوند؛ «تست همه» و «مرتب‌سازی» سریع‌ترین‌ها را اول می‌آورند." else "Proxies are tested on your phone; Test all and Sort bring the fastest first.",
+        ),
+        EngineStep(
+            if (fa) "در تلگرام وصل شو" else "Connect in Telegram",
+            if (fa) "روی «اتصال در تلگرام» بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند." else "Tap Connect in Telegram to open Telegram and add that exact proxy.",
+        ),
+    )
+    EngineFlowScaffold(
         title = if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
         subtitle = if (fa) "پروکسی آماده MTProto فقط برای تلگرام" else "Ready MTProto proxies for Telegram only",
-        whyBody = if (fa) "این پروکسی‌ها فقط داخل تلگرام کار می‌کنند و کل گوشی را از VPN رد نمی‌کنند. با «دریافت» لیست تازه گرفته، تکراری‌ها حذف و روی گوشی تو تست و مرتب می‌شوند."
+        onBack = onDismiss,
+        whyTitle = if (fa) "چرا پروکسی تلگرام؟" else "Why Telegram proxies?",
+        whyText = if (fa) "این پروکسی‌ها فقط داخل تلگرام کار می‌کنند و کل گوشی را از VPN رد نمی‌کنند. با «دریافت» لیست تازه گرفته، تکراری‌ها حذف و روی گوشی تو تست و مرتب می‌شوند."
             else "These proxies work inside Telegram only; they do not route the whole phone. Fetch loads a fresh list, removes duplicates, then tests and sorts it on your phone.",
-        activateTitle = if (fa) "دریافت پروکسی" else "Get proxies",
-        wrapContentInActivateCard = false,
-        helpTitle = if (fa) "بعد از انتخاب" else "After choosing",
-        helpBody = if (fa) "روی پروکسی بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند. اگر جواب نداد، پروکسی دیگری را انتخاب کن."
-            else "Tap a proxy to open Telegram and add that exact proxy. If it does not answer, choose another one.",
-        onDismiss = onDismiss,
-    ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ReadyProxiesTab(repository, fa)
-        }
-    }
+        guideSectionTitle = if (fa) "دریافت پروکسی، قدم به قدم" else "Get proxies, step by step",
+        steps = proxySteps,
+        currentStep = stepIndex,
+        stepIllustration = { Text("✈️", fontSize = 72.sp) },
+        nextButtonText = if (stepIndex == proxySteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
+        onNextClick = { stepIndex = if (stepIndex == proxySteps.lastIndex) 0 else stepIndex + 1 },
+        noAccountTitle = if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",
+        noAccountText = if (fa) "بله؛ پروکسی‌های آماده هیچ حسابی نمی‌خواهند. فقط دریافت کن و در تلگرام وصل شو. این‌ها فقط برای تلگرام‌اند و بقیه برنامه‌ها را رد نمی‌کنند."
+            else "Yes; the ready proxies need no account at all. Just fetch and connect in Telegram. They work for Telegram only and do not route other apps.",
+        troubleshootingTitle = if (fa) "بعد از انتخاب" else "After choosing",
+        troubleshootingText = if (fa) "روی پروکسی بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند. اگر جواب نداد، پروکسی دیگری را انتخاب کن. اگر دریافت زنده نشد، آخرین لیست ذخیره‌شده یا لیست داخلی نشان داده می‌شود."
+            else "Tap a proxy to open Telegram and add that exact proxy. If it does not answer, choose another one. If the live fetch fails, the last saved list or the bundled list is shown.",
+        extraContent = {
+            ReadyProxiesTab(repository, fa)
+        },
+    )
 }
 
 @Composable
@@ -154,7 +176,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
         }
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         // While fetching, only the loading card below is visible; the
         // top fetch/input card is hidden completely and restored after.
         if (!loading) ProxyCard(look) {

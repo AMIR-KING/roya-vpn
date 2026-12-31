@@ -1,0 +1,499 @@
+package com.carbonvpn.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+
+data class EngineStep(
+    val title: String = "",
+    val description: String = ""
+)
+
+data class EngineSettingRow(
+    val title: String = "",
+    val value: String = "",
+    val onClick: () -> Unit = {}
+)
+
+private val Bg = Color(0xFF070B14)
+private val CardBg = Color(0xFF141E30)
+private val InnerBg = Color(0xFF102544)
+private val Blue = Color(0xFF1493FF)
+private val BorderBlue = Color(0xFF2E6BD8)
+private val TextMain = Color.White
+private val TextSub = Color(0xFFC2CBE0)
+private val Green = Color(0xFF35C759)
+
+@Composable
+fun EngineFlowScaffold(
+    title: String = "",
+    subtitle: String = "",
+    onBack: () -> Unit = {},
+
+    whyTitle: String = "",
+    whyText: String = "",
+
+    guideSectionTitle: String = "",
+    steps: List<EngineStep> = emptyList(),
+    currentStep: Int = 0,
+    stepIllustration: @Composable () -> Unit = {},
+    primaryButtonText: String = "",
+    nextButtonText: String = "",
+    onPrimaryClick: () -> Unit = {},
+    onNextClick: () -> Unit = {},
+
+    noAccountTitle: String = "",
+    noAccountText: String = "",
+    noAccountRowTitle: String = "",
+    noAccountRowSubtitle: String = "",
+    onNoAccountClick: () -> Unit = {},
+
+    accountSectionTitle: String = "",
+    emailLabel: String = "",
+    emailValue: String = "",
+    volumeLabel: String = "",
+    volumeValue: String = "",
+    countLabel: String = "",
+    countValue: String = "",
+    refreshButtonText: String = "",
+    logoutButtonText: String = "",
+    onRefreshClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
+
+    showModal: Boolean = false,
+    modalTitle: String = "",
+    modalCloseText: String = "",
+    modalStepLabels: List<String> = listOf("", "", ""),
+    modalCurrentStep: Int = 0,
+    modalBannerText: String = "",
+    googleButtonText: String = "",
+    onGoogleClick: () -> Unit = {},
+    modalBodyTitle: String = "",
+    modalBodyText: String = "",
+    modalNumberedSteps: List<String> = emptyList(),
+    modalNoteText: String = "",
+    modalPrimaryButtonText: String = "",
+    modalSecondaryButtonText: String = "",
+    onModalPrimaryClick: () -> Unit = {},
+    onModalSecondaryClick: () -> Unit = {},
+    onModalClose: () -> Unit = {},
+
+    troubleshootingTitle: String = "",
+    troubleshootingText: String = "",
+    settingsTitle: String = "",
+    settings: List<EngineSettingRow> = emptyList(),
+
+    // بخش‌های واقعی صفحه که ردیف ساده نیستند (مثل تنظیمات تونل با ویرایشگر)
+    extraContent: @Composable () -> Unit = {}
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Bg)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            // هدر: دکمه برگشت + عنوان + زیرعنوان
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(58.dp)
+                        .background(Blue, CircleShape)
+                        .clickable { onBack() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("›", color = Color.White, fontSize = 34.sp)
+                }
+                Text(title, color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            }
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    subtitle,
+                    color = TextSub,
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(start = 72.dp)
+                )
+            }
+
+            // کارت چرا این موتور؟
+            if (whyTitle.isNotEmpty() || whyText.isNotEmpty()) {
+                EngineCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        Text(whyTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (whyText.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(whyText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                    }
+                }
+            }
+
+            // عنوان بخش قدم‌به‌قدم
+            if (guideSectionTitle.isNotEmpty()) SectionTitle(guideSectionTitle)
+
+            // کارت اسلایدر قدم‌به‌قدم
+            if (steps.isNotEmpty() || primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
+                EngineCard {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(300.dp)
+                            .background(InnerBg, RoundedCornerShape(24.dp))
+                            .padding(18.dp),
+                        contentAlignment = Alignment.Center
+                    ) { stepIllustration() }
+
+                    val step = steps.getOrNull(currentStep.coerceIn(0, (steps.size - 1).coerceAtLeast(0)))
+                    if (step != null) {
+                        Spacer(Modifier.height(20.dp))
+                        Text(step.title, color = TextMain, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        if (step.description.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(step.description, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                        }
+                    }
+
+                    if (steps.isNotEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            steps.forEachIndexed { index, _ ->
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 4.dp)
+                                        .width(if (index == currentStep) 34.dp else 10.dp)
+                                        .height(10.dp)
+                                        .background(
+                                            if (index == currentStep) Blue else Color(0xFF4A556E),
+                                            RoundedCornerShape(50)
+                                        )
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (primaryButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onPrimaryClick,
+                                modifier = Modifier.weight(1.25f).height(62.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                            ) { Text(primaryButtonText, color = Color.White, fontSize = 18.sp) }
+                        }
+                        if (nextButtonText.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = onNextClick,
+                                modifier = Modifier.weight(1f).height(62.dp),
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, BorderBlue)
+                            ) { Text(nextButtonText, color = TextMain, fontSize = 18.sp) }
+                        }
+                    }
+                }
+            }
+
+            // کارت بدون حساب می‌شود؟
+            if (noAccountTitle.isNotEmpty() || noAccountText.isNotEmpty() || noAccountRowTitle.isNotEmpty()) {
+                EngineCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        Text(noAccountTitle, color = TextMain, fontSize = 20.sp)
+                    }
+                    if (noAccountText.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(noAccountText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                    }
+                    if (noAccountRowTitle.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(color = BorderBlue)
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onNoAccountClick() },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(64.dp).background(Green, RoundedCornerShape(18.dp)),
+                                contentAlignment = Alignment.Center
+                            ) { Text("▦", color = Color.White, fontSize = 30.sp) }
+                            Column {
+                                Text(noAccountRowTitle, color = TextMain, fontSize = 20.sp)
+                                if (noAccountRowSubtitle.isNotEmpty())
+                                    Text(noAccountRowSubtitle, color = TextSub, fontSize = 16.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // کارت وضعیت حساب
+            if (accountSectionTitle.isNotEmpty()) SectionTitle(accountSectionTitle)
+            if (emailValue.isNotEmpty() || volumeValue.isNotEmpty() || countValue.isNotEmpty() ||
+                refreshButtonText.isNotEmpty() || logoutButtonText.isNotEmpty()
+            ) {
+                EngineCard {
+                    InfoRow(emailLabel, emailValue)
+                    InfoRow(volumeLabel, volumeValue)
+                    InfoRow(countLabel, countValue)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (refreshButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onRefreshClick,
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                            ) { Text(refreshButtonText, color = Color.White) }
+                        }
+                        if (logoutButtonText.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = onLogoutClick,
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, BorderBlue)
+                            ) { Text(logoutButtonText, color = TextMain) }
+                        }
+                    }
+                }
+            }
+
+            // کارت رفع مشکل
+            if (troubleshootingTitle.isNotEmpty() || troubleshootingText.isNotEmpty()) {
+                EngineCard {
+                    Text(troubleshootingTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    if (troubleshootingText.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(troubleshootingText, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
+                    }
+                }
+            }
+
+            // کارت تنظیمات
+            if (settingsTitle.isNotEmpty() || settings.isNotEmpty()) {
+                EngineCard {
+                    if (settingsTitle.isNotEmpty())
+                        Text(settingsTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    settings.forEach { row ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { row.onClick() }
+                                .padding(vertical = 15.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(row.title, color = TextMain, fontSize = 17.sp)
+                            Text(row.value, color = TextSub, fontSize = 15.sp)
+                        }
+                    }
+                }
+            }
+            extraContent()
+            Spacer(Modifier.height(70.dp))
+        }
+
+        // مودال سه‌مرحله‌ای ورود
+        if (showModal) {
+            Dialog(
+                onDismissRequest = onModalClose,
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Bg)
+                        .verticalScroll(rememberScrollState())
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(CardBg, RoundedCornerShape(26.dp))
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(modalTitle, color = TextMain, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            if (modalCloseText.isNotEmpty()) {
+                                Text(
+                                    modalCloseText,
+                                    color = Blue,
+                                    fontSize = 18.sp,
+                                    modifier = Modifier.clickable { onModalClose() }
+                                )
+                            }
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            repeat(3) { index ->
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(5.dp)
+                                            .background(
+                                                if (index <= modalCurrentStep) Blue else Color(0xFF3A465E),
+                                                RoundedCornerShape(50)
+                                            )
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        modalStepLabels.getOrElse(index) { "" },
+                                        color = if (index == modalCurrentStep) TextMain else TextSub,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        if (modalBannerText.isNotEmpty())
+                            Text(modalBannerText, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
+
+                        if (googleButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onGoogleClick,
+                                modifier = Modifier.fillMaxWidth().height(60.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                            ) {
+                                Text("G  ", color = Color(0xFF4285F4), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                                Text(googleButtonText, color = Color.Black, fontSize = 18.sp)
+                            }
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier.padding(horizontal = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
+                    ) {
+                        if (modalBodyTitle.isNotEmpty())
+                            Text(modalBodyTitle, color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        if (modalBodyText.isNotEmpty())
+                            Text(modalBodyText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+
+                        val persianNumbers = listOf("۱", "۲", "۳", "۴", "۵")
+                        modalNumberedSteps.forEachIndexed { index, text ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier.size(46.dp).background(InnerBg, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        persianNumbers.getOrElse(index) { "${index + 1}" },
+                                        color = Blue,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Text(text, color = TextMain, fontSize = 18.sp, lineHeight = 30.sp)
+                            }
+                        }
+
+                        if (modalNoteText.isNotEmpty())
+                            Text(modalNoteText, color = TextSub, fontSize = 15.sp)
+
+                        if (modalPrimaryButtonText.isNotEmpty()) {
+                            Button(
+                                onClick = onModalPrimaryClick,
+                                modifier = Modifier.fillMaxWidth().height(66.dp),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                            ) { Text(modalPrimaryButtonText, color = Color.White, fontSize = 20.sp) }
+                        }
+                        if (modalSecondaryButtonText.isNotEmpty()) {
+                            Text(
+                                modalSecondaryButtonText,
+                                color = Blue,
+                                fontSize = 19.sp,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .clickable { onModalSecondaryClick() }
+                                    .padding(10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(modifier = Modifier.size(12.dp).background(Blue, CircleShape))
+        Text(text, color = TextMain, fontSize = 21.sp)
+    }
+}
+
+@Composable
+private fun EngineCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CardBg, RoundedCornerShape(28.dp))
+            .border(1.dp, BorderBlue, RoundedCornerShape(28.dp))
+            .padding(20.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    if (label.isEmpty() && value.isEmpty()) return
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = TextSub, fontSize = 16.sp)
+        Text(value, color = TextMain, fontSize = 16.sp)
+    }
+}

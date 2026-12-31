@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.42/vc72** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.43/vc73** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -50,6 +50,12 @@
 | داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
 | URnetwork SDK رسمی | کد هست ولی تست/اتصال ندارد | `UrnetworkRemote/UrnetworkService (:urnetwork)`، `UrnetworkController.handle/startTunnel`، `UrnetworkPage`، `GoSeqLoader.load` | vc72 کرش صفحه: جداسازی پروسه vc71 کافی نبود چون `go.Seq.<clinit>` همیشه `libgojni.so` (zedcore) را هم در پروسه `:urnetwork` لود می‌کرد؛ حالا در بیلد آن فراخوانی به `GoSeqLoader.load()` بازنویسی می‌شود تا در `:urnetwork` فقط `liburnetwork.so` و در بقیه پروسه‌ها فقط `libgojni.so` لود شود، `CarbonApp` در `:urnetwork` هیچ init پروسه اصلی (از جمله Xray warm-up) را اجرا نمی‌کند، لود نیتیو تنبل/قابل‌تلاش‌مجدد است و refresh صفحه تک‌اجرا با خطای جداگانه هر بخش است؛ UI تغییر نکرد؛ SDK رسمی MPL-2.0 v2026.12.30؛ اثبات گوشی لازم (باز شدن صفحه بدون حساب و با حساب فعال)؛ پینگ سرور در SDK نیست، تأخیر API نمایش داده می‌شود |
 | Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/refresh/authed/servers/wireguardConfig`، `ProtonPage` | vc70 مدیریت توکن: انقضا/refresh خودکار/401 retry یک‌بار/ذخیره چرخشی/برگشت به ورود؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
+| انتقال صفحه Mozilla به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/EngineFlowScaffold.kt` (`EngineFlowScaffold`)، `ui/carbon/CarbonGlobal.kt` (`CarbonGlobalPage`) | 2026-12-31 کاربر انتقال موفق را گزارش کرد؛ اثبات روی گوشی (ورود/حساب/تنظیمات تونل و رله) هنوز ثبت نشده؛ نقاشی‌های MozillaPreview حذف و رنگ Scaffold ثابت تیره است |
+| انتقال صفحه URnetwork به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/UrnetworkPage.kt` (`UrnetworkPage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، فرم حساب/بازیابی/سوییچ‌های هسته/لیست سرورها دست‌نخورده در extraContent؛ بیلد و اثبات گوشی لازم، کرش باز شدن صفحه هنوز جداگانه بدهکار است |
+| انتقال صفحه Proton به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/ProtonPage.kt` (`ProtonPage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، فرم SRP/2FA/لیست سرورها دست‌نخورده در extraContent؛ بدون حساب جعلی و Stealth همچنان غیرفعال صادقانه؛ بیلد و اثبات گوشی لازم |
+| انتقال صفحه Windscribe به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/WindscribePage.kt` (`WindscribePage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، فرم ورود/کپچا/2FA/لیست سرورها دست‌نخورده در extraContent؛ بدون حساب جعلی؛ بیلد و اثبات گوشی لازم |
+| انتقال صفحه Telegram Proxy به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/TelegramProxyPage.kt` (`TelegramProxyPage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، دریافت/تست/مرتب‌سازی/اتصال در تلگرام دست‌نخورده در extraContent؛ بیلد و اثبات گوشی لازم |
+| انتقال بقیه صفحه‌های موتورها به EngineFlowScaffold | اصلاً پیاده نشده | Psiphon/Aether/DNS Tunnel/MasterDns/OpenConnect/IKEv2/SSH/OvpnCredential/ProxySystem/ProxyChain/CrossChain/ManualConfig/Subscriptions/ProfileEditor | کاربر 2026-12-31 گفت «اینا رو نه مرسی»؛ منتقل نشوند مگر خودش دوباره بخواهد |
 | armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
 

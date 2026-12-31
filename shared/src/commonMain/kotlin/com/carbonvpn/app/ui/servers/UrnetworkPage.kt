@@ -14,6 +14,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.ui.EngineFlowScaffold
+import com.carbonvpn.app.ui.EngineStep
 import com.carbonvpn.app.ui.components.seated
 import com.carbonvpn.app.ui.components.seatedCard
 import com.carbonvpn.app.ui.components.seatedTextFieldColors
@@ -48,6 +50,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
     var recoverText by remember { mutableStateOf("") }
     var showRecover by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(mapOf<String, Boolean>()) }
+    var stepIndex by remember { mutableStateOf(0) }
 
     fun parseLocations(raw: String) {
         val root = Json.parseToJsonElement(raw).jsonObject
@@ -112,27 +115,58 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         }
     }
 
-    EnginePageScaffold(
+    val urSteps = listOf(
+        EngineStep(
+            if (fa) "حساب مهمان بساز" else "Create a guest account",
+            if (fa) "با یک ضربه حساب مهمان با نام تصادفی ساخته می‌شود؛ ایمیل و رمز لازم نیست." else "One tap creates a guest account with a random name; no email or password needed.",
+        ),
+        EngineStep(
+            if (fa) "عبارت بازیابی را نگه دار" else "Keep the recovery phrase",
+            if (fa) "عبارت بازیابی فقط روی گوشی و رمزنگاری‌شده می‌ماند؛ با آن می‌توانی بعداً وارد همین حساب شوی." else "The recovery phrase stays encrypted on this phone; it signs you back into this account later.",
+        ),
+        EngineStep(
+            if (fa) "سرور را انتخاب و وصل شو" else "Pick a server and connect",
+            if (fa) "کشور یا شهر را از لیست واقعی سرورها انتخاب کن، بعد دکمه اتصال را بزن." else "Pick a country or city from the real server list, then tap Connect.",
+        ),
+    )
+    EngineFlowScaffold(
         title = "URnetwork",
         subtitle = if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده" else "30 GB free daily, distributed network",
-        whyBody = if (fa) "URnetwork شبکه توزیع‌شده است؛ حساب مهمان با یک ضربه ساخته می‌شود و سهمیه و سرورها از API واقعی خوانده می‌شوند. عبارت بازیابی فقط روی گوشی و رمزنگاری‌شده می‌ماند."
+        onBack = onDismiss,
+        whyTitle = if (fa) "چرا URnetwork؟" else "Why URnetwork?",
+        whyText = if (fa) "URnetwork شبکه توزیع‌شده است؛ حساب مهمان با یک ضربه ساخته می‌شود و سهمیه و سرورها از API واقعی خوانده می‌شوند. عبارت بازیابی فقط روی گوشی و رمزنگاری‌شده می‌ماند."
             else "URnetwork is a distributed network; one tap creates a guest account and quota and servers come from the real API. The recovery phrase stays encrypted on this phone.",
-        status = if (hasAccount) EnginePageStatus(
-            title = account.ifBlank { "URnetwork" },
-            body = quota?.let { (start, balance) ->
-                val used = (start - balance).coerceAtLeast(0)
-                if (fa) "${fmtBytes(used)} از ${fmtBytes(start)} سهمیه مصرف شده است."
-                else "${fmtBytes(used)} of ${fmtBytes(start)} allowance used."
-            } ?: if (fa) "حساب فعال است؛ سهمیه در حال دریافت است." else "Account active; loading allowance.",
-            action = if (fa) "به‌روزرسانی" else "Refresh",
-            onAction = { refresh() },
-        ) else null,
-        activateTitle = if (hasAccount) (if (fa) "حساب و سرورها" else "Account and servers") else (if (fa) "فعال‌سازی" else "Activate"),
-        wrapContentInActivateCard = false,
-        onDismiss = onDismiss,
-    ) {
+        guideSectionTitle = if (hasAccount) "" else if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step",
+        steps = if (hasAccount) emptyList() else urSteps,
+        currentStep = stepIndex,
+        stepIllustration = { Text("🌐", fontSize = 72.sp) },
+        primaryButtonText = if (hasAccount) "" else if (busy) "…" else if (fa) "ساخت حساب مهمان" else "Create guest account",
+        nextButtonText = if (hasAccount) "" else if (stepIndex == urSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
+        onPrimaryClick = { if (!busy) act { platform.urnetwork("create"); refresh() } },
+        onNextClick = { stepIndex = if (stepIndex == urSteps.lastIndex) 0 else stepIndex + 1 },
+        noAccountTitle = if (hasAccount) "" else if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",
+        noAccountText = if (hasAccount) "" else if (fa) "بله؛ حساب مهمان بدون ایمیل و رمز ساخته می‌شود و سهمیه روزانه دارد. اگر از قبل حساب داری، پایین صفحه با عبارت بازیابی وارد شو."
+            else "Yes; a guest account needs no email or password and has a daily allowance. If you already have an account, sign in with its recovery phrase below.",
+        accountSectionTitle = if (hasAccount) (if (fa) "حساب و سرورها" else "Account and servers") else "",
+        emailLabel = if (fa) "حساب" else "Account",
+        emailValue = if (hasAccount) account.ifBlank { "URnetwork" } else "",
+        volumeLabel = if (fa) "سهمیه" else "Allowance",
+        volumeValue = if (hasAccount) quota?.let { (start, balance) ->
+            val used = (start - balance).coerceAtLeast(0)
+            "${fmtBytes(used)} ${if (fa) "از" else "of"} ${fmtBytes(start)}"
+        }.orEmpty() else "",
+        countLabel = if (fa) "سرورها" else "Servers",
+        countValue = if (hasAccount) locations.size.toString() else "",
+        refreshButtonText = if (hasAccount) (if (fa) "به‌روزرسانی" else "Refresh") else "",
+        logoutButtonText = if (hasAccount) (if (fa) "تغییر حساب" else "Change account") else "",
+        onRefreshClick = { refresh() },
+        onLogoutClick = { act { platform.urnetwork("reset"); hasAccount = false; locations = emptyList(); quota = null; seedShown = null; platform.urnetworkSecure(false) } },
+        troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
+        troubleshootingText = if (fa) "عدد ms کنار لیست، تأخیر پاسخ API است نه پینگ سرور؛ SDK آدرس مستقیم سرورها را نمی‌دهد. اگر سهمیه امروز تمام شد تا تازه‌سازی روزانه صبر کن یا موتور دیگری را امتحان کن. اگر خطا دیدی، «تلاش دوباره» پایین صفحه را بزن."
+            else "The ms figure by the list is API response time, not server ping; the SDK exposes no direct server address. If today's allowance is used up, wait for the daily refresh or try another engine. On error, tap Retry below.",
+        extraContent = {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -306,7 +340,8 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
             }
             Spacer(Modifier.height(16.dp))
         }
-    }
+        },
+    )
 }
 
 @Composable

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carbonvpn.app.data.config.ConfigRepository
+import com.carbonvpn.app.ui.EngineFlowScaffold
+import com.carbonvpn.app.ui.EngineStep
 import com.carbonvpn.app.data.net.Windscribe
 import com.carbonvpn.app.platform.tcpConnectMillis
 import com.carbonvpn.app.ui.components.seated
@@ -71,6 +73,7 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
     var query by remember { mutableStateOf("") }
     var pinging by remember { mutableStateOf(false) }
     var connectingName by remember { mutableStateOf<String?>(null) }
+    var stepIndex by remember { mutableStateOf(0) }
 
     fun loadServers(hash: String) {
         busy = true; error = null
@@ -204,28 +207,64 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
         }
     }
 
-    EnginePageScaffold(
+    val windscribeSteps = listOf(
+        EngineStep(
+            if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
+            if (fa) "نام کاربری و رمز Windscribe را در فرم پایین صفحه وارد کن؛ رمز ذخیره نمی‌شود." else "Enter your Windscribe username and password in the form below; the password is never stored.",
+        ),
+        EngineStep(
+            if (fa) "کپچا و کد دومرحله‌ای" else "Captcha and 2FA",
+            if (fa) "اگر Windscribe کپچای لغزنده یا کد دومرحله‌ای خواست، همان‌جا در فرم انجامش بده و دوباره ورود را بزن." else "If Windscribe asks for the slider captcha or a 2FA code, do it right in the form and sign in again.",
+        ),
+        EngineStep(
+            if (fa) "سرور را انتخاب و وصل شو" else "Pick a server and connect",
+            if (fa) "سرورها از حساب خودت خوانده می‌شوند؛ یکی را انتخاب کن تا کانفیگ WireGuard واقعی ساخته و فعال شود، بعد دکمه اتصال را بزن." else "Servers come from your own account; pick one to build a real WireGuard config and activate it, then tap Connect.",
+        ),
+    )
+    EngineFlowScaffold(
         title = "Windscribe",
         subtitle = if (session == null) {
             if (fa) "با حساب خودت وارد شو" else "Sign in with your own account"
         } else if (fa) "حساب متصل است" else "Account connected",
-        whyBody = if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود. این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود."
-            else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes. This is not an official Windscribe client and may stop working or get the account restricted.",
-        status = if (session != null) EnginePageStatus(
-            title = account?.let { if (it.premium) (if (fa) "حساب Premium" else "Premium account") else (if (fa) "حساب رایگان" else "Free account") }
-                ?: (if (fa) "حساب متصل است" else "Account connected"),
-            body = if (servers.isNotEmpty()) {
-                if (fa) "${servers.size} سرور از حساب تو دریافت شده است." else "${servers.size} servers loaded from your account."
-            } else if (fa) "نشست روی گوشی ذخیره است؛ سرورها را به‌روزرسانی کن." else "Session saved on this phone; refresh the servers.",
-            action = if (fa) "به‌روزرسانی سرورها" else "Refresh servers",
-            onAction = { session?.let { loadServers(it) } },
-        ) else null,
-        activateTitle = if (session == null) (if (fa) "ورود به حساب" else "Sign in") else (if (fa) "سرورها" else "Servers"),
-        wrapContentInActivateCard = false,
-        onDismiss = onDismiss,
-    ) {
+        onBack = onDismiss,
+        whyTitle = if (fa) "چرا Windscribe؟" else "Why Windscribe?",
+        whyText = if (fa) "با حساب خودت وارد می‌شوی؛ رمز ذخیره نمی‌شود و فقط نشست به‌صورت رمزنگاری‌شده روی گوشی می‌ماند. اتصال WireGuard واقعی روی sing-box است و UDP هم رد می‌شود."
+            else "Sign in with your own account; the password is never stored and only the session is kept encrypted on the phone. The tunnel is real WireGuard on sing-box and UDP passes.",
+        guideSectionTitle = if (session == null) (if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") else "",
+        steps = if (session == null) windscribeSteps else emptyList(),
+        currentStep = stepIndex,
+        stepIllustration = { Text("🌬️", fontSize = 72.sp) },
+        primaryButtonText = if (session == null) (if (busy) "…" else if (fa) "ورود" else "Sign in") else "",
+        nextButtonText = if (session == null) (if (stepIndex == windscribeSteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next")) else "",
+        onPrimaryClick = { if (!busy) { if (captcha != null) finishSignIn() else signIn() } },
+        onNextClick = { stepIndex = if (stepIndex == windscribeSteps.lastIndex) 0 else stepIndex + 1 },
+        noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
+        noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Windscribe فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Windscribe بساز."
+            else "No; Windscribe servers work only with your own account and there is no shared account or ready key in the app. If you have no account, create one on the official Windscribe site from the button in the form below.") else "",
+        accountSectionTitle = if (session != null) (if (fa) "حساب و سرورها" else "Account and servers") else "",
+        emailLabel = if (fa) "حساب" else "Account",
+        emailValue = if (session != null) {
+            if (account?.premium == true) (if (fa) "حساب Pro" else "Pro account")
+            else if (account != null) (if (fa) "حساب رایگان" else "Free account")
+            else (if (fa) "حساب متصل است" else "Account connected")
+        } else "",
+        countLabel = if (fa) "سرورها" else "Servers",
+        countValue = if (session != null && servers.isNotEmpty()) servers.size.toString() else "",
+        refreshButtonText = if (session != null) (if (fa) "به‌روزرسانی سرورها" else "Refresh servers") else "",
+        logoutButtonText = if (session != null) (if (fa) "خروج از حساب" else "Sign out") else "",
+        onRefreshClick = { session?.let { loadServers(it) } },
+        onLogoutClick = {
+            val hash = session
+            session = null; account = null; servers = emptyList()
+            platform.setWindscribeSession(null)
+            if (hash != null) scope.launch { Windscribe.signOut(hash) }
+        },
+        troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
+        troubleshootingText = if (fa) "این اتصال رسمی Windscribe نیست و ممکن است بعداً قطع شود یا حسابت محدود شود. اگر کپچا خطا داد، کپچای تازه خودکار گرفته می‌شود و فرم پاک نمی‌شود. اگر به سرور Windscribe وصل نشد، یک بار با VPN دیگر و یک بار بدون آن تلاش کن."
+            else "This is not an official Windscribe client and may stop working or get the account restricted. If the captcha fails, a fresh one is fetched automatically and the form is kept. If Windscribe cannot be reached, try once with another VPN and once without.",
+        extraContent = {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -386,7 +425,8 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
             }
             Spacer(Modifier.height(16.dp))
         }
-    }
+        },
+    )
 }
 
 private fun windscribeFlag(code: String): String {
