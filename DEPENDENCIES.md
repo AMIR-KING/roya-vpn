@@ -299,3 +299,7 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMu
 
 ## خلاصه
 برنامه در عمل به هسته‌های بومی arm64 (Xray, Lantern, Geph, Tor, Aether, OpenConnect, SNI, hev, zedcore/libgojni, URnetwork SDK, AmneziaWG) و APIهای Kotlin (Proton, Windscribe, Mozilla/Foxhole, Psiphon, WARP/MASQUE) وابسته است. sing-box و Outline هسته/SDK جدا ندارند و فقط فرمت کانفیگ‌اند. تأیید گوشی فقط برای Lantern, Geph, Psiphon, WebTunnel و Mozilla ثبت شده؛ بقیه فعالِ بدون تست یا نیمه‌کاره‌اند و نباید «وصل می‌شود» اعلام شوند.
+
+## vc104 Mihomo
+
+| libmihomo.so | SO رسمی MetaCubeX Mihomo v1.19.36 arm64 Android، GPL-3.0، بدون تغییر؛ asset SHA-256 `940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2` | CI از release رسمی می‌گیرد و در `app/src/main/jniLibs/arm64-v8a/libmihomo.so` می‌گذارد | کد هست ولی تست/اتصال ندارد |
