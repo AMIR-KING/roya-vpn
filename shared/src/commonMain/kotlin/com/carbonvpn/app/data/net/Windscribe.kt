@@ -1,5 +1,6 @@
 package com.carbonvpn.app.data.net
 
+import com.carbonvpn.app.core.LogBus
 import com.carbonvpn.app.core.VpnManager
 import com.carbonvpn.app.platform.currentTimeMillis
 import com.carbonvpn.app.platform.httpJson
@@ -299,6 +300,7 @@ object Windscribe {
         val connConfig = conn["config"] as? JsonObject ?: conn
         val address = connConfig["Address"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         val dns = connConfig["DNS"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        LogBus.append("ROYA-LOG Windscribe: wg host=" + host + " initKeys=" + initConfig.keys + " connKeys=" + connConfig.keys + " endpoint=" + (connConfig["Endpoint"]?.jsonPrimitive?.contentOrNull ?: "-"))
         if (address.isEmpty()) throw ApiException("Windscribe WgConfigs/connect sent no tunnel address for $host")
         return com.carbonvpn.app.domain.config.WireGuardConfigBuilder.json(
             com.carbonvpn.app.domain.config.WireGuardConfigBuilder.Params(
