@@ -73,6 +73,11 @@ sealed interface ProfileSource {
     @SerialName("sing_box_config")
     data class SingBoxConfig(val json: String) : ProfileSource
 
+    /** Complete Clash/Mihomo YAML, executed by the bundled official Mihomo core. */
+    @Serializable
+    @SerialName("mihomo_config")
+    data class MihomoConfig(val yaml: String) : ProfileSource
+
     /** One of Carbon's own engines (Aether, Lantern, Serverless, DNS), run as a local proxy. */
     @Serializable
     @SerialName("carbon")
@@ -156,6 +161,8 @@ data class VpnProfile(
 
     val isSingBoxConfig: Boolean get() = source is ProfileSource.SingBoxConfig
 
+    val isMihomoConfig: Boolean get() = source is ProfileSource.MihomoConfig
+
     val engineLabel: String
         get() = if (linkServer?.protocol == Protocol.AMNEZIAWG) "AmneziaWG" else engineLabelOf(source)
 
@@ -198,7 +205,7 @@ data class VpnProfile(
 
     val isManagedTunnel: Boolean
         get() = isPsiphon || isDnsTunnel || isMasterDns || isTor || isSsh || isSniSpoof ||
-            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig
+            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig || isMihomoConfig
 
     val isDnsBasedTunnel: Boolean get() = isDnsTunnel || isMasterDns
 
@@ -292,6 +299,7 @@ data class VpnProfile(
 
         is ProfileSource.SingBox -> src.link ?: src.json
         is ProfileSource.SingBoxConfig -> src.json
+        is ProfileSource.MihomoConfig -> src.yaml
     }
 
     fun toXrayConfigJson(
@@ -371,6 +379,9 @@ data class VpnProfile(
         } else {
             throw IllegalStateException("sing-box configs run on the sing-box engine")
         }
+
+        is ProfileSource.MihomoConfig ->
+            throw IllegalStateException("Mihomo configs run on the Mihomo engine")
 
         is ProfileSource.SniSpoof -> if (CustomConfig.looksLikeCustomJson(src.settings.link)) {
             XrayJsonBuilder.normalizeRawJson(
@@ -532,6 +543,27 @@ data class VpnProfile(
             )
         }
 
+        fun fromMihomoConfig(
+            yaml: String,
+            id: String,
+            addedAt: Long,
+            name: String? = null,
+            subscriptionId: String = "",
+        ): VpnProfile {
+            val first = runCatching { ClashYaml.parse(yaml).firstOrNull()?.name }.getOrNull()
+            return VpnProfile(
+                id = id,
+                name = name?.takeIf { it.isNotBlank() } ?: first ?: "Mihomo config",
+                protocol = "MIHOMO",
+                address = "-",
+                port = 0,
+                transportLabel = "Mihomo",
+                source = ProfileSource.MihomoConfig(yaml),
+                addedAt = addedAt,
+                subscriptionId = subscriptionId,
+            )
+        }
+
         fun fromTor(id: String, addedAt: Long, name: String): VpnProfile = VpnProfile(
             id = id,
             name = name.ifBlank { "Tor" },
@@ -618,6 +650,7 @@ data class VpnProfile(
 
         fun engineLabelOf(source: ProfileSource): String = when (val src = source) {
             is ProfileSource.SingBox, is ProfileSource.SingBoxConfig -> ENGINE_SINGBOX
+            is ProfileSource.MihomoConfig -> "Mihomo"
             is ProfileSource.Link -> if (SingBoxLinks.handles(src.link)) ENGINE_SINGBOX else ENGINE_XRAY
             is ProfileSource.Tor -> "Tor"
             is ProfileSource.Psiphon -> "Psiphon"
@@ -658,6 +691,7 @@ data class VpnProfile(
                     return ProfileSource.SingBox(json = server.fragment, carrier = server.tag)
                 }
             }
+            if (ClashYaml.looksLike(text)) return ProfileSource.MihomoConfig(text)
             if (CustomConfig.looksLikeCustomJson(text)) return ProfileSource.RawJson(text)
             return runCatching { fromAnyLink(text, id = "sealed", addedAt = 0).source }.getOrNull()
         }
