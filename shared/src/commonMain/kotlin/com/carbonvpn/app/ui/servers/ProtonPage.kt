@@ -71,6 +71,8 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         val fetched = Proton.servers(current) { saveSession(it) }
                         ProtonCache.servers = fetched
                         return@runCatching fetched
+                    } catch (e: Proton.SessionExpiredException) {
+                        throw e
                     } catch (e: Throwable) {
                         last = e
                         if (attempt < 2) kotlinx.coroutines.delay(800L * (attempt + 1))
@@ -80,7 +82,12 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             }.onSuccess { servers = it }
                 .onFailure {
                     error = it.message
-                    if (servers.isEmpty()) saveSession(null)
+                    if (it is Proton.SessionExpiredException) {
+                        // Dead refresh token: clear encrypted session and
+                        // return to the sign-in form.
+                        servers = emptyList()
+                        saveSession(null)
+                    }
                 }
             busy = false
         }
@@ -148,7 +155,13 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                     else "Proton server added and activated; tap Connect",
                 )
                 onSaved()
-            }.onFailure { error = it.message }
+            }.onFailure {
+                error = it.message
+                if (it is Proton.SessionExpiredException) {
+                    servers = emptyList()
+                    saveSession(null)
+                }
+            }
             connectingName = null
         }
     }
@@ -223,7 +236,9 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                 }
                 if (error != null) {
                     val raw = error.orEmpty()
-                    val shown = if (fa && (raw.contains("two-factor", true) || raw.contains("2FA", true)))
+                    val shown = if (fa && raw.contains("session expired", true))
+                        "نشست Proton منقضی شده؛ دوباره وارد شو."
+                    else if (fa && (raw.contains("two-factor", true) || raw.contains("2FA", true)))
                         "Proton کد تأیید دومرحله‌ای می‌خواهد؛ کد را وارد کن و دوباره ورود را بزن."
                     else if (fa && (raw.contains("Can't reach", true) || raw.contains("non-JSON", true) ||
                             raw.contains("timeout", true) || raw.contains("Unable to resolve", true))

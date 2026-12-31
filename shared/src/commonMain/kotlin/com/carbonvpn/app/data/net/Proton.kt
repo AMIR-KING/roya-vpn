@@ -18,6 +18,8 @@ import kotlinx.serialization.json.putJsonObject
 import java.math.BigInteger
 import java.security.MessageDigest
 import java.security.SecureRandom
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Proton VPN with the user's own account (Roya VPN vc67).
@@ -47,7 +49,16 @@ object Proton {
     private const val APP_VERSION = "AndroidVPN_5.22.38.0"
     private const val UA = "ProtonVPN/5.22.38.0 (Android)"
 
-    class ApiException(message: String) : Exception(message)
+    open class ApiException(
+        message: String,
+        val httpCode: Int = 0,
+        val protonCode: Int = 0,
+    ) : Exception(message)
+
+    /** Refresh token is missing/invalid; UI must return to sign-in. */
+    class SessionExpiredException : ApiException(
+        "Proton session expired; sign in again", httpCode = 401, protonCode = 401,
+    )
 
     /** Stored encrypted by the platform; never contains the password. */
     data class Session(
@@ -59,10 +70,13 @@ object Proton {
         // reused so reconnecting does not register a new config each time.
         val certSeed: String = "",
         val certExpiry: Long = 0L,
+        // Epoch seconds when AccessToken expires; 0 = legacy/unknown.
+        val accessExpiresAt: Long = 0L,
     ) {
         fun encode(): String = buildJsonObject {
             put("uid", uid); put("access", accessToken); put("refresh", refreshToken)
             put("username", username); put("seed", certSeed); put("expiry", certExpiry)
+            put("accessExpiry", accessExpiresAt)
         }.toString()
 
         companion object {
@@ -74,6 +88,7 @@ object Proton {
                 return Session(
                     s("uid"), s("access"), s("refresh"), s("username"), s("seed"),
                     o["expiry"]?.jsonPrimitive?.longOrNull ?: 0L,
+                    o["accessExpiry"]?.jsonPrimitive?.longOrNull ?: 0L,
                 )
             }
         }
@@ -92,6 +107,14 @@ object Proton {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val random = SecureRandom()
+    private val refreshMutex = Mutex()
+    private var lastRefreshFrom: String = ""
+    private var lastRefreshedSession: Session? = null
+
+    private fun expiryFrom(response: JsonObject, fallback: Long = 0L): Long {
+        val expiresIn = response["ExpiresIn"]?.jsonPrimitive?.longOrNull ?: 0L
+        return if (expiresIn > 0L) System.currentTimeMillis() / 1000 + expiresIn else fallback
+    }
 
     // ---- HTTP -------------------------------------------------------
 
@@ -100,6 +123,9 @@ object Proton {
         path: String,
         body: JsonObject? = null,
         session: Session? = null,
+        // Refresh must not send the expired access token: Proton can
+        // reject the request with 401 before reading RefreshToken.
+        uidOnly: Boolean = false,
     ): JsonObject {
         var last: Throwable? = null
         // Same route policy as Windscribe: through the current VPN's
@@ -114,7 +140,10 @@ object Proton {
                     if (body != null) put("Content-Type", "application/json")
                     if (session != null) {
                         put("x-pm-uid", session.uid)
-                        put("Authorization", "Bearer ${session.accessToken}")
+                        if (!uidOnly && session.accessToken.isNotBlank()) {
+                            put("Authorization", "Bearer ${session.accessToken}")
+                            put("Cookie", "AUTH-${session.uid}=${session.accessToken}")
+                        }
                     }
                 }
                 val resp = httpJson(method, API + path, headers, body?.toString(), 15_000, 30_000, socksPort = socksPort)
@@ -125,7 +154,7 @@ object Proton {
                     val msg = obj["Error"]?.jsonPrimitive?.contentOrNull
                         ?: obj["error"]?.jsonPrimitive?.contentOrNull
                         ?: "HTTP ${resp.code}"
-                    throw ApiException("Proton: $msg (code $code)")
+                    throw ApiException("Proton: $msg (code $code)", resp.code, code)
                 }
                 return obj
             } catch (e: ApiException) {
@@ -237,7 +266,11 @@ object Proton {
         val anonSession = anon?.let {
             val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
             val token = it["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            if (uid.isNotEmpty() && token.isNotEmpty()) Session(uid, token, "") else null
+            if (uid.isNotEmpty() && token.isNotEmpty()) Session(
+                uid, token,
+                it["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                accessExpiresAt = expiryFrom(it),
+            ) else null
         }
         val info = call(
             "POST", "/core/v4/auth/info",
@@ -270,6 +303,7 @@ object Proton {
             accessToken = auth["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             refreshToken = auth["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             username = username.trim(),
+            accessExpiresAt = expiryFrom(auth),
         )
         if (session.uid.isEmpty() || session.accessToken.isEmpty()) {
             throw ApiException("Proton sign-in returned no session token")
@@ -287,61 +321,118 @@ object Proton {
                 session,
             )
             session = session.copy(
+                uid = two["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.uid } ?: session.uid,
                 accessToken = two["AccessToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.accessToken }
                     ?: session.accessToken,
                 refreshToken = two["RefreshToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.refreshToken }
                     ?: session.refreshToken,
+                accessExpiresAt = expiryFrom(two, session.accessExpiresAt),
             )
         }
         return session
     }
 
-    suspend fun refresh(session: Session): Session {
-        if (session.refreshToken.isBlank()) throw ApiException("Proton session expired; sign in again")
-        val r = call(
-            "POST", "/core/v4/auth/refresh",
-            buildJsonObject {
-                put("ResponseType", "token")
-                put("GrantType", "refresh_token")
-                put("RefreshToken", session.refreshToken)
-                put("RedirectURI", "http://protonmail.ch")
-            },
-            session,
-        )
-        return session.copy(
+    suspend fun refresh(session: Session): Session = refreshMutex.withLock {
+        if (session.refreshToken.isBlank()) throw SessionExpiredException()
+        // Concurrent callers holding the same rotated refresh token get
+        // the already-refreshed session instead of spending it twice.
+        lastRefreshedSession?.takeIf {
+            lastRefreshFrom == session.refreshToken && it.uid == session.uid
+        }?.let { cached ->
+            return@withLock cached.copy(
+                username = session.username.ifBlank { cached.username },
+                certSeed = session.certSeed.ifBlank { cached.certSeed },
+                certExpiry = maxOf(session.certExpiry, cached.certExpiry),
+            )
+        }
+        val r = try {
+            call(
+                "POST", "/core/v4/auth/refresh",
+                buildJsonObject {
+                    put("ResponseType", "token")
+                    put("GrantType", "refresh_token")
+                    put("RefreshToken", session.refreshToken)
+                    put("UID", session.uid)
+                    put("RedirectURI", "http://protonmail.ch")
+                },
+                session,
+                uidOnly = true,
+            )
+        } catch (e: ApiException) {
+            // Invalid/expired refresh token (400/401/403) means the
+            // stored session is dead; network errors stay retryable.
+            if (e.httpCode in setOf(400, 401, 403) || e.protonCode in setOf(400, 401, 403)) {
+                throw SessionExpiredException()
+            }
+            throw e
+        }
+        val access = r["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val refresh = r["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        if (access.isBlank() || refresh.isBlank()) throw SessionExpiredException()
+        val fresh = session.copy(
             uid = r["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.uid } ?: session.uid,
-            accessToken = r["AccessToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.accessToken }
-                ?: session.accessToken,
-            refreshToken = r["RefreshToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.refreshToken }
-                ?: session.refreshToken,
+            accessToken = access,
+            refreshToken = refresh,
+            accessExpiresAt = expiryFrom(r),
         )
+        lastRefreshFrom = session.refreshToken
+        lastRefreshedSession = fresh
+        fresh
     }
 
     suspend fun signOut(session: Session) {
         runCatching { call("DELETE", "/core/v4/auth", null, session) }
+        if (lastRefreshedSession?.uid == session.uid) {
+            lastRefreshFrom = ""
+            lastRefreshedSession = null
+        }
     }
 
-    /** One call, one automatic token refresh on an expired session. */
+    private fun ApiException.isUnauthorized(): Boolean =
+        httpCode == 401 || protonCode == 401 ||
+            message.orEmpty().contains("Invalid access token", true)
+
+    /**
+     * Auth interceptor equivalent for this repository layer:
+     * check expiry before the request, refresh first when expired (or
+     * legacy-unknown), save rotated tokens through [onRefreshed], and
+     * on a 401 refresh once and retry the original request exactly once.
+     * Returns the session that actually served the request so callers
+     * never overwrite refreshed tokens with their stale copy.
+     */
     private suspend fun authed(
         session: Session,
         onRefreshed: (Session) -> Unit,
         block: suspend (Session) -> JsonObject,
-    ): JsonObject = try {
-        block(session)
-    } catch (e: ApiException) {
-        val msg = e.message.orEmpty()
-        if (!msg.contains("401") && !msg.contains("Invalid access token", true) &&
-            !msg.contains("Session", true)
-        ) throw e
-        val fresh = refresh(session)
-        onRefreshed(fresh)
-        block(fresh)
+    ): Pair<Session, JsonObject> {
+        var current = session
+        val nowSec = System.currentTimeMillis() / 1000
+        val expiredOrUnknown = current.accessExpiresAt <= nowSec + 60
+        if (expiredOrUnknown && current.refreshToken.isNotBlank()) {
+            current = refresh(current)
+            onRefreshed(current)
+        } else if (current.accessExpiresAt in 1..nowSec && current.refreshToken.isBlank()) {
+            throw SessionExpiredException()
+        }
+        return try {
+            current to block(current)
+        } catch (e: ApiException) {
+            if (!e.isUnauthorized()) throw e
+            val fresh = refresh(current)
+            onRefreshed(fresh)
+            try {
+                fresh to block(fresh)
+            } catch (retry: ApiException) {
+                if (retry.isUnauthorized()) throw SessionExpiredException()
+                throw retry
+            }
+        }
     }
 
     // ---- Servers + certificate --------------------------------------
 
     suspend fun servers(session: Session, onRefreshed: (Session) -> Unit = {}): List<Server> {
-        val r = authed(session, onRefreshed) { call("GET", "/vpn/v1/logicals", null, it) }
+        val r = authed(session, onRefreshed) { call("GET", "/vpn/v1/logicals", null, it) }.second
         val logicals = r["LogicalServers"] as? JsonArray ?: return emptyList()
         val out = mutableListOf<Server>()
         for (el in logicals) {
@@ -396,7 +487,7 @@ object Proton {
         if (current.certExpiry <= nowSec + 3600) {
             val publicRaw = ed25519Public(seedBytes)
             val pem = pemPublicKey(publicRaw)
-            val cert = authed(current, onRefreshed) { s ->
+            val (servedSession, cert) = authed(current, onRefreshed) { s ->
                 call(
                     "POST", "/vpn/v1/certificate",
                     buildJsonObject {
@@ -418,7 +509,11 @@ object Proton {
             if (cert["Certificate"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) {
                 throw ApiException("Proton sent no WireGuard certificate")
             }
-            current = current.copy(
+            // Keep tokens from the session that served the request;
+            // copying from the stale pre-refresh session would restore
+            // the invalid access token over the rotated one.
+            current = servedSession.copy(
+                certSeed = current.certSeed,
                 certExpiry = cert["ExpirationTime"]?.jsonPrimitive?.longOrNull ?: (nowSec + 30L * 24 * 3600),
             )
         }

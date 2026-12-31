@@ -8,7 +8,7 @@
 > **کد هست ولی تست/اتصال ندارد** = کد و بیلد هست، اثبات گوشی/ترافیک واقعی نیست.
 > «بیلد موفق» یا «grep» به‌تنهایی تأییدشده نیست.
 
-- نسخه فعلی: **2.5.13.39/vc69** · پکیج `com.royavpn.android` · arm64-v8a
+- نسخه فعلی: **2.5.13.40/vc70** · پکیج `com.royavpn.android` · arm64-v8a
 - سورس و بیلد: ریپوی خصوصی `AMIR-KING/roya-vpn`، GitHub Actions
   (`.github/workflows/roya-vpn-release.yml`)، امضای v2+v3 با کلید همیشگی
   (گواهی با `9435e9af` شروع می‌شود)، تحویل فقط دو لینک Drive + GitHub خصوصی.
@@ -49,7 +49,7 @@
 | انتخاب برنامه‌ها (per-app) | کد هست ولی تست/اتصال ندارد | صفحه انتخاب برنامه‌ها | vc62/vc63 جمع‌وجور و مات ادعا شد؛ اثبات گوشی لازم |
 | داک لیکوئید گلس اپل‌موزیک | اصلاً پیاده نشده | فقط پیش‌نمایش Space | منتظر انتخاب/تنظیمات کاربر؛ در vc63–vc65 وارد نشد |
 | URnetwork SDK رسمی | کد هست ولی تست/اتصال ندارد | `UrnetworkController.handle/startTunnel`، `UrnetworkPage`، `CarbonVpnService.startUrnetwork` | vc68؛ SDK رسمی MPL-2.0 v2026.12.30، حساب مهمان/سهمیه/موقعیت‌ها/TUN IoLoop؛ اثبات گوشی لازم؛ پینگ سرور در SDK نیست، تأخیر API نمایش داده می‌شود |
-| Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/servers/wireguardConfig`، `ProtonPage` | vc67؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
+| Proton SRP/WireGuard | کد هست ولی تست/اتصال ندارد | `Proton.signIn/refresh/authed/servers/wireguardConfig`، `ProtonPage` | vc70 مدیریت توکن: انقضا/refresh خودکار/401 retry یک‌بار/ذخیره چرخشی/برگشت به ورود؛ اثبات گوشی لازم؛ Stealth غیرفعال (بدون ProTUN) |
 | armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
 
@@ -119,3 +119,11 @@
 - Engine servers tagged engine:windscribe / engine:proton (URnetwork/Geph already engineId), never in Xray subscription/manual sections.
 
 - vc69 build fixed 2026-12-31: root cause `return` prohibited in signIn lambda (WindscribePage.kt:147) after forward-reference fix; restructured to if/else, UI unchanged. GitHub Actions run 52881519489 success, commit 4658b130, private release v2.5.13.39-vc69, APK 200,423,521 bytes SHA-256 2d97fac8…, zipalign OK, v2+v3 same key 9435e9af, markers AndroidVPN_5.22.38.0/engine:windscribe/engine:proton/ConfigDecryptor in final dex. Drive id 15Hk02IdMGbKJy67tdbiuSwzI--vKLSeX. Phone proof owed: decryptor samples, Proton login, Windscribe captcha, engine sections.
+
+## vc70 — Proton auth token management
+- Status: کد هست ولی تست/اتصال ندارد (phone proof owed: sign in, wait/force access expiry or invalid access token, servers/certificate recover by refresh without re-login; invalid refresh returns to sign-in).
+- `Proton.Session` stores UID + AccessToken + RefreshToken + `accessExpiresAt` (from `ExpiresIn`) in the existing encrypted `roya_proton` EncryptedSharedPreferences; legacy sessions without expiry refresh once before the first authed request.
+- `Proton.authed` is the repository auth interceptor: expiry check before request, proactive refresh, rotated tokens saved via `onRefreshed`, 401 refresh + original request retry exactly once, second 401 -> `SessionExpiredException`.
+- Refresh sends `x-pm-uid` + RefreshToken/UID body without the expired Authorization/Cookie; authed calls send `Authorization: Bearer`, `x-pm-uid`, and `Cookie: AUTH-<uid>=<access>`.
+- Refresh 400/401/403 or missing rotated tokens -> `SessionExpiredException`; `ProtonPage` clears encrypted session/servers and shows sign-in again. Network refresh errors remain retryable.
+- Root-cause fix: `wireguardConfig` keeps tokens from the session that served certificate request, so saving cert seed/expiry cannot overwrite rotated tokens with stale ones. UI unchanged.
