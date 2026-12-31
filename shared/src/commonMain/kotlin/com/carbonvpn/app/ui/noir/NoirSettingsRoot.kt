@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -404,9 +406,39 @@ internal fun NoirSettingsRoot(
                 onClick = onAbout,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).noirSettingsRise(0),
             )
+            // vc105 quick square cards, Roya/Carbon appearance only:
+            // رابط کاربری / حالت / مسیریابی / تست سرعت / هوش مصنوعی / به‌روزرسانی.
+            val quick = listOf(
+                Triple(stringResource(Res.string.title_ui_settings), if (fa) "تم و زبان" else "Theme & language", SettingsArts.Ui) to { onOpen(SettingsPage.Ui) },
+                Triple(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode) to { onOpen(SettingsPage.Mode) },
+                Triple(stringResource(Res.string.routing_title), routingName, SettingsArts.Routing) to { onOpen(SettingsPage.Routing) },
+                Triple(stringResource(Res.string.title_speedtest), if (fa) "پینگ و سرعت" else "Ping & speed", SettingsArts.SpeedTest) to { onOpen(SettingsPage.SpeedTest) },
+                Triple(stringResource(Res.string.ai_title), if (hasAi) (if (fa) "آماده" else "Ready") else (if (fa) "غیرفعال" else "Off"), SettingsArts.Ai) to { if (hasAi) onOpen(SettingsPage.Ai) },
+                Triple(stringResource(Res.string.update_check_title), if (checking) stringResource(Res.string.update_checking) else AppInfo.versionName, SettingsArts.Update) to { if (!checking) { checking = true; checkTrigger++ } },
+            )
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                quick.chunked(3).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { (item, action) ->
+                            Column(
+                                Modifier.weight(1f).widthIn(max = 112.dp).aspectRatio(1f)
+                                    .seated(shape = RoundedCornerShape(24.dp))
+                                    .clickable { action() }.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                NoirSettingsKeyBadge(item.third.key, fallback = item.third.icon)
+                                Text(item.first, style = NoirType.body(14.sp).copy(fontWeight = FontWeight.ExtraBold, lineHeight = 17.sp),
+                                    color = c.text, maxLines = 2, overflow = TextOverflow.Visible)
+                                Text(item.second, style = NoirType.body(11.sp).copy(lineHeight = 14.sp),
+                                    color = c.text3, maxLines = 2, overflow = TextOverflow.Visible)
+                            }
+                        }
+                    }
+                }
+            }
             sections.forEachIndexed { i, section ->
                 val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
-                val collapsible = section.entries.size > 5
+                val collapsible = true // vc105 every section collapsed by default, open state not persisted
                 val open = !collapsible || openSection == i
                 val bringIntoView = remember { BringIntoViewRequester() }
                 androidx.compose.runtime.LaunchedEffect(open) {
@@ -521,9 +553,9 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                         value,
                         style = NoirType.mono(12.sp),
                         color = c.text2,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 132.dp),
+                        maxLines = 3,
+                        overflow = TextOverflow.Visible,
+                        modifier = Modifier.widthIn(max = 180.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                 }
