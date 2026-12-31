@@ -98,6 +98,7 @@ object VpnManager {
     /** AmneziaWG on the official amneziawg-android GoBackend only. */
     const val KIND_AWG = "amneziawg"
     const val KIND_URNETWORK = "urnetwork"
+    const val KIND_MIHOMO = "mihomo"
 
     fun onStarting(remark: String) {
         LogBus.log(LogSource.App, 'I', "ROYA-LOG: connect start -> $remark")
