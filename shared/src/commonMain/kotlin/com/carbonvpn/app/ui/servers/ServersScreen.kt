@@ -160,6 +160,7 @@ fun ServersScreen(
 
     personalization: Personalization = Personalization.Default,
     reduceMotion: Boolean = false,
+    screenTransition: com.carbonvpn.app.domain.model.ScreenTransition = com.carbonvpn.app.domain.model.ScreenTransition.Push,
     detectServerLocation: Boolean = false,
     onDetectServerLocation: ((Boolean) -> Unit)? = null,
     // WebTunnel: null = built-in Tor bridges, otherwise the user's own webtunnel bridge line.
@@ -1706,10 +1707,9 @@ fun ServersScreen(
                             ReorderableItem(reorderState, key = profile.id) {
                                 Box(
 
-                                    // No per-card entrance alpha/scale: seated
-                                    // shadow stays constant, never pops/blinks
-                                    // or replays on entry.
-                                    Modifier
+                                    // vc105 card entrance = selected page
+                                    // transition system/timing/easing.
+                                    Modifier.cardEntrance(position, entranceStart, !reduceMotion, screenTransition)
                                         .animateItem(
                                             placementSpec = com.carbonvpn.app.ui.components.ExpandableCardMotion.placementSpec(),
                                         )
@@ -3253,26 +3253,48 @@ private object JsonEditor {
 private data class OvpnPrompt(val text: String, val name: String)
 
 @Composable
-private fun Modifier.springEntrance(index: Int, startedAt: Long, enabled: Boolean): Modifier {
-    if (!enabled || System.currentTimeMillis() - startedAt > ENTRANCE_WINDOW_MS) return this
-    val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(index.coerceAtMost(ENTRANCE_STAGGER_LIMIT) * ENTRANCE_STEP_MS)
-        reveal.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 380f))
+private fun Modifier.cardEntrance(
+    index: Int, startedAt: Long, enabled: Boolean,
+    style: com.carbonvpn.app.domain.model.ScreenTransition,
+): Modifier {
+    if (!enabled || index > 11 || System.currentTimeMillis() - startedAt > ENTRANCE_WINDOW_MS) return this
+    val reveal = remember(style) { androidx.compose.animation.core.Animatable(0f) }
+    val sign = com.carbonvpn.app.ui.motion.layoutSign().toFloat()
+    LaunchedEffect(style) {
+        kotlinx.coroutines.delay(index.coerceAtMost(8) * 18L)
+        val spec: androidx.compose.animation.core.AnimationSpec<Float> = when (style) {
+            com.carbonvpn.app.domain.model.ScreenTransition.Elastic ->
+                androidx.compose.animation.core.spring(
+                    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                    stiffness = androidx.compose.animation.core.Spring.StiffnessLow,
+                )
+            com.carbonvpn.app.domain.model.ScreenTransition.Flip -> androidx.compose.animation.core.tween(360)
+            else -> androidx.compose.animation.core.tween(220)
+        }
+        reveal.animateTo(1f, spec)
     }
     return graphicsLayer {
-        val v = reveal.value
-        alpha = v.coerceIn(0f, 1f)
-        translationY = (1f - v) * 26.dp.toPx()
-        val s = 0.96f + 0.04f * v
-        scaleX = s
-        scaleY = s
+        val v = reveal.value.coerceIn(0f, 1f); val rest = 1f - v
+        when (style) {
+            com.carbonvpn.app.domain.model.ScreenTransition.Fade -> alpha = v
+            com.carbonvpn.app.domain.model.ScreenTransition.Slide -> translationX = sign * rest * size.width / 6f
+            com.carbonvpn.app.domain.model.ScreenTransition.Push -> translationX = sign * rest * size.width / 3f
+            com.carbonvpn.app.domain.model.ScreenTransition.Depth -> { val sc = 0.88f + 0.12f * v; scaleX = sc; scaleY = sc }
+            com.carbonvpn.app.domain.model.ScreenTransition.Elastic -> {
+                translationY = rest * size.height / 8f
+                val sc = 0.9f + 0.1f * reveal.value; scaleX = sc; scaleY = sc
+            }
+            com.carbonvpn.app.domain.model.ScreenTransition.Curtain -> translationY = rest * size.height / 4f
+            com.carbonvpn.app.domain.model.ScreenTransition.Flip -> {
+                rotationY = 78f * sign * rest
+                cameraDistance = 14f * density
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (sign > 0) 0.15f else 0.85f, 0.5f)
+            }
+        }
     }
 }
 
-private const val ENTRANCE_WINDOW_MS = 800L
-private const val ENTRANCE_STAGGER_LIMIT = 12
-private const val ENTRANCE_STEP_MS = 45L
+private const val ENTRANCE_WINDOW_MS = 900L
 
 private fun singBoxFormLinkOf(profile: VpnProfile): String? {
     val source = profile.source as? com.carbonvpn.app.domain.config.ProfileSource.SingBox ?: return null
