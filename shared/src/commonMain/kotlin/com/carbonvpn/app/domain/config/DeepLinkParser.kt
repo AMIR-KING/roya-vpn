@@ -203,6 +203,7 @@ data class DeepLinkPreview(
             is ProfileSource.SingBox -> "sing-box"
             is ProfileSource.SingBoxConfig -> "sing-box config"
             is ProfileSource.MihomoConfig -> "Mihomo config"
+            is ProfileSource.ProtonStealth -> "Proton Stealth"
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed -> "Config"
         }
     }
