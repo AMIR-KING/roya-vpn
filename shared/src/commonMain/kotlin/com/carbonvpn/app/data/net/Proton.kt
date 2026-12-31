@@ -136,7 +136,7 @@ object Proton {
         // Refresh must not send the expired access token: Proton can
         // reject the request with 401 before reading RefreshToken.
         uidOnly: Boolean = false,
-    ): JsonObject {
+    ): CallResult {
         var last: Throwable? = null
         // Through the connected tunnel only; never a silent direct
         // bypass (see ApiNet).
