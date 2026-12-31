@@ -1,0 +1,8 @@
+{
+  "packageName": "com.royavpn.android",
+  "versionCode": 107,
+  "versionName": "2.5.13.77",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.77-vc107/RoyaVPN-2.5.13.77-vc107.apk",
+  "changelog": "طلوع کشورها، اصلاح رابط کاربری و داک رنگی، اصلاح ورود Proton و آپدیت Roya VPN",
+  "mandatory": false
+}

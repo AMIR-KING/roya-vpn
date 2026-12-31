@@ -456,3 +456,8 @@
 ## vc106 delivered 2027-01-01
 - 2.5.13.76/vc106, GitHub run 241 success, size 233943174, SHA256 36d466fc6f5d24faf0dfde923bcb4ab19353f1f497c0072bfed92c7bd38d7fb1, MD5 f36688ff079a46da8feda41840aae89f, Drive id 1lAy5NyMml--tRzhHs6l2-VZEhgzxthqs identical size/MD5.
 - Country Sunrise + vc105 screenshot geometry fixes + iOS27 colorful equal dock. Status: کد هست ولی تست/اتصال ندارد. No emulator available for live render screenshots.
+
+## vc107 Proton 401 + Roya-only updater (2027-01-01)
+- Proton: کد هست ولی تست/اتصال ندارد. Session stores apiBase from anonymous/auth response; authed calls stay on same Proton host, unknown expiry no longer forces refresh, server list uses latest saved session. Phone proof owed: fresh sign-in, servers, Stealth data.
+- Updater: کد هست ولی تست/اتصال ندارد. Carbon update source removed; only https://raw.githubusercontent.com/AMIR-KING/roya-vpn/main/update.json, package com.royavpn.android and Roya release URL validated, versionCode comparison. Phone proof owed.
+- ABI/Windows stages: armeabi-v7a اصلاً پیاده نشده (native bundle arm64 only), Universal اصلاً پیاده نشده, Windows اصلاً پیاده نشده as Roya release; desktop code exists upstream but Roya branding/engines/installer-portable x64+ARM64 not proven. No x86.

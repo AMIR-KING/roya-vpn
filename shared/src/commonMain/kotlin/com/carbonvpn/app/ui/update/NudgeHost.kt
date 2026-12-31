@@ -83,7 +83,7 @@ fun NudgeHost(
             socks,
             settings.language.tag ?: "en",
         ) ?: return@LaunchedEffect
-        if (UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) <= 0) return@LaunchedEffect
+        if (info.versionCode <= AppInfo.versionCode) return@LaunchedEffect
         val snoozed = info.versionName == settings.dismissedUpdateVersion &&
             now - settings.dismissedUpdateAtMs < NudgePolicy.UPDATE_DISMISS_SNOOZE_MS
         if (!snoozed) pendingUpdate = info
@@ -220,7 +220,7 @@ fun ManualUpdateCheckHost(
         )
         when {
             info == null -> platform.toast(failed)
-            UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) > 0 -> found = info
+            info.versionCode > AppInfo.versionCode -> found = info
             else -> platform.toast(upToDate)
         }
         onFinished()

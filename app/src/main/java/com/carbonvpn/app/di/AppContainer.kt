@@ -35,6 +35,7 @@ class AppContainer(context: Context) {
         com.carbonvpn.app.core.SshHostKeys.attach(AndroidKeyValueStore(context, "carbon_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME
+        AppInfo.versionCode = BuildConfig.VERSION_CODE
 
         DeviceIdentity.id = runCatching {
             android.provider.Settings.Secure.getString(

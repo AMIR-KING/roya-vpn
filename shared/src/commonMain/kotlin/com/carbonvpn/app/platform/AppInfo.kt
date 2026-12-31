@@ -6,6 +6,7 @@ import kotlin.random.Random
 object AppInfo {
     @Volatile
     var versionName: String = "3.0.9"
+    @Volatile var versionCode: Int = 0
 
     val userAgent: String get() = "Roya VPN/$versionName"
 }

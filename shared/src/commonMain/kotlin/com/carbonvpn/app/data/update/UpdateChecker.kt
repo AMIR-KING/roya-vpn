@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 object PlayStore {
-    const val PACKAGE = "com.carbon.vpn"
+    const val PACKAGE = "com.royavpn.android"
 
     const val MARKET_URL = "market://details?id=$PACKAGE"
     const val WEB_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
@@ -22,16 +22,16 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub }
 
 object GitHubReleases {
-    // Roya VPN has no Amir-controlled update channel yet, so there is no
-    // repository to check: Carbon's releases must never be offered here.
-    const val REPO = ""
-    const val PROJECT_URL = ""
-    const val LATEST_URL = ""
-    const val LATEST_API = ""
+    // Roya VPN only: Amir-controlled public manifest in the Roya repo.
+    const val REPO = "AMIR-KING/roya-vpn"
+    const val PROJECT_URL = "https://github.com/AMIR-KING/roya-vpn"
+    const val LATEST_URL = "https://raw.githubusercontent.com/AMIR-KING/roya-vpn/main/update.json"
+    const val LATEST_API = LATEST_URL
 }
 
 data class UpdateInfo(
     val versionName: String,
+    val versionCode: Int = 0,
     val releaseNotes: String,
     val downloadUrl: String? = null,
     val assets: Map<String, String> = emptyMap(),
@@ -48,18 +48,23 @@ object UpdateChecker {
 
     private const val NOTES_WINDOW = 8_000
 
-    // Roya VPN: Carbon's update channel is disabled; no fake updates.
+    // Roya VPN only manifest; fail safely, never offer another app.
     suspend fun fetchLatest(
         distribution: Distribution,
         abis: List<String>,
         socksPort: Int?,
         lang: String,
-    ): UpdateInfo? {
-        com.carbonvpn.app.core.LogBus.append(
-            "D/roya update check requested (distribution=$distribution); update channel disabled in Roya VPN, no check sent",
-        )
-        return null
-    }
+    ): UpdateInfo? = runCatching {
+        val resp = httpJson("GET", GitHubReleases.LATEST_URL, mapOf("Accept" to "application/json", "User-Agent" to AppInfo.userAgent), null, 10_000, 20_000, socksPort = socksPort)
+        if (resp.code !in 200..299) return@runCatching null
+        val o = Json.parseToJsonElement(resp.body) as? JsonObject ?: return@runCatching null
+        fun str(k:String)=(o[k] as? JsonPrimitive)?.content.orEmpty()
+        fun int(k:String)=str(k).toIntOrNull() ?: 0
+        val pkg=str("packageName"); val code=int("versionCode"); val name=str("versionName"); val url=str("apkUrl")
+        com.carbonvpn.app.core.LogBus.append("D/roya update source=${GitHubReleases.LATEST_URL} remoteCode=$code localCode=${AppInfo.versionCode} packageOk=${pkg=="com.royavpn.android"}")
+        if (pkg != "com.royavpn.android" || code <= 0 || name.isBlank() || !url.startsWith("https://github.com/AMIR-KING/roya-vpn/releases/download/")) return@runCatching null
+        UpdateInfo(name, code, str("changelog"), url, mapOf("arm64-v8a" to url))
+    }.getOrNull()
 
     /** The lines of [notes] in the reader's language: a release says everything twice, in Persian and in English. */
     fun notesIn(notes: String, persian: Boolean): List<String> {
