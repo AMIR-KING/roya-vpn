@@ -281,6 +281,7 @@ object Proton {
                 "POST", "/core/v4/auth/info",
                 buildJsonObject { put("Username", username.trim()) },
                 effectiveAnon,
+                uidOnly = true,
             )
         } catch (e: ApiException) {
             if (effectiveAnon == null || (e.httpCode != 401 && e.protonCode != 401)) throw e
@@ -307,6 +308,7 @@ object Proton {
                 put("SRPSession", info["SRPSession"]?.jsonPrimitive?.contentOrNull.orEmpty())
             },
             effectiveAnon,
+            uidOnly = true,
         )
         val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
         if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {
