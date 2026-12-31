@@ -50,6 +50,16 @@ jobs:
           test -s app/geo/geoip.dat
           test -s app/geo/geosite.dat
 
+      - name: Fetch official Mihomo core
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          curl -fL -o /tmp/mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-android-arm64-v8-v1.19.36.gz
+          echo "940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2  /tmp/mihomo.gz" | sha256sum -c -
+          gzip -dc /tmp/mihomo.gz > app/src/main/jniLibs/arm64-v8a/libmihomo.so
+          chmod +x app/src/main/jniLibs/arm64-v8a/libmihomo.so
+          test -s app/src/main/jniLibs/arm64-v8a/libmihomo.so
+
       - name: Fetch official URnetwork SDK AAR
         run: |
           set -euo pipefail
@@ -91,6 +101,9 @@ jobs:
             echo "keyAlias=$ROYA_KEY_ALIAS"
           } > keystore.properties
 
+      - name: Targeted Mihomo config test
+        run: ./gradlew --no-daemon :app:testReleaseUnitTest --tests '*MihomoConfigBuilderTest*'
+
       - name: Build release APK (arm64)
         run: ./gradlew --no-daemon :app:assembleRelease
 
@@ -111,6 +124,7 @@ jobs:
           "$BT/aapt2" dump badging "$out" > badging.txt
           grep -q "package: name='com.royavpn.android' versionCode='$C' versionName='$V'" badging.txt
           grep -q "native-code: 'arm64-v8a'" badging.txt
+          unzip -l "$out" | grep -q 'lib/arm64-v8a/libmihomo.so'
           "$BT/aapt2" dump xmltree "$out" --file AndroidManifest.xml > /dev/null
           "$BT/aapt2" dump resources "$out" > /dev/null
           "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 24 "$out" > certs.txt
