@@ -38,8 +38,8 @@ import kotlinx.coroutines.sync.withPermit
  * Proton VPN with the user's own account (vc67): real SRP sign-in
  * (2FA when Proton asks), server list from the account API with
  * flags/search/ping, one tap registers a real WireGuard certificate
- * and activates the config. Stealth (TLS 443) is honestly disabled:
- * it needs Proton's ProTUN core, which is not bundled.
+ * and activates the config. Stealth (TLS 443) runs on Proton's
+ * official ProTUN core with the same account session.
  */
 @Composable
 internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onSaved: () -> Unit) {
@@ -59,6 +59,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var servers by remember { mutableStateOf<List<Proton.Server>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var freeOnly by remember { mutableStateOf(true) }
+    var stealth by remember { mutableStateOf(true) }
     var pinging by remember { mutableStateOf(false) }
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
@@ -155,13 +156,30 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         connectingName = server.name; error = null
         scope.launch {
             runCatching {
-                val (updated, config) = Proton.wireguardConfig(current, server) { saveSession(it) }
-                saveSession(updated)
-                val before = repository.profiles.value.map { it.id }.toSet()
-                repository.importText(config, "engine:proton").getOrThrow()
-                val added = repository.profiles.value.firstOrNull { it.id !in before }
-                    ?: repository.profiles.value.firstOrNull { it.address == server.endpoint && it.port == 51820 }
-                if (added != null) repository.setActive(added.id)
+                if (stealth) {
+                    // Register/refresh the persistent certificate now so a
+                    // dead session fails here, not after tapping Connect.
+                    val key = Proton.stealthKey(current) { saveSession(it) }
+                    saveSession(key.session)
+                    val added = repository.addProtonStealth(
+                        settings = com.carbonvpn.app.domain.config.ProtonStealthProfile(
+                            endpoint = server.endpoint,
+                            publicKey = server.publicKey,
+                            serverName = server.endpoint,
+                            countryCode = server.countryCode,
+                        ),
+                        name = "Proton Stealth " + server.name,
+                    )
+                    repository.setActive(added.id)
+                } else {
+                    val (updated, config) = Proton.wireguardConfig(current, server) { saveSession(it) }
+                    saveSession(updated)
+                    val before = repository.profiles.value.map { it.id }.toSet()
+                    repository.importText(config, "engine:proton").getOrThrow()
+                    val added = repository.profiles.value.firstOrNull { it.id !in before }
+                        ?: repository.profiles.value.firstOrNull { it.address == server.endpoint && it.port == 51820 }
+                    if (added != null) repository.setActive(added.id)
+                }
             }.onSuccess {
                 platform.toast(
                     if (fa) "سرور Proton افزوده و فعال شد؛ برای اتصال دکمه اتصال را بزن"
@@ -282,8 +300,8 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             if (current != null) scope.launch { Proton.signOut(current) }
         },
         troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
-        troubleshootingText = if (fa) "حالت Stealth (TLS 443) در این نسخه غیرفعال است، چون هسته ProTUN پروتون داخل برنامه نیست؛ اتصال جعلی ساخته نمی‌شود. این اتصال رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود. اگر نشست منقضی شد، دوباره وارد شو."
-            else "Stealth (TLS 443) is disabled in this build because Proton's ProTUN core is not bundled; no fake connection is made. This is not an official Proton client and may stop working or get the account restricted. If the session expires, sign in again.",
+        troubleshootingText = if (fa) "Stealth با هسته رسمی ProTUN پروتون روی TLS 443 کار می‌کند و از همان حساب و گواهی پایدار تو استفاده می‌کند. اگر داده رد نشود، برنامه متصل اعلام نمی‌کند و مرحله خطا را در لاگ Roya/Proton می‌نویسد. این برنامه رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود. اگر نشست منقضی شد، دوباره وارد شو."
+            else "Stealth uses Proton's official ProTUN core over TLS 443 with your account and persistent certificate. If no data passes, Roya does not claim connected and logs the failing stage under Roya/Proton. This is not an official Proton client and may stop working or get the account restricted. If the session expires, sign in again.",
         extraContent = {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -377,6 +395,19 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         colors = seatedTextFieldColors(),
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (fa) "Stealth (TLS 443)" else "Stealth (TLS 443)",
+                                style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
+                            )
+                            Text(
+                                if (fa) "هسته رسمی ProTUN پروتون" else "Official Proton ProTUN core",
+                                style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                            )
+                        }
+                        Switch(checked = stealth, onCheckedChange = { stealth = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             if (fa) "فقط سرورهای رایگان" else "Free servers only",
                             style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,
@@ -439,7 +470,9 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         ) {
                             Text(
                                 if (connectingName == server.name) "…"
-                                else if (fa) "افزودن و فعال‌کردن (WireGuard)" else "Add & activate (WireGuard)",
+                                else if (stealth) {
+                                    if (fa) "افزودن و فعال‌کردن (Stealth)" else "Add & activate (Stealth)"
+                                } else if (fa) "افزودن و فعال‌کردن (WireGuard)" else "Add & activate (WireGuard)",
                             )
                         }
                     }
