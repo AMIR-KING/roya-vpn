@@ -246,7 +246,7 @@ fun EngineFlowScaffold(
                 }
             }
             // vc105 explanations collapsed by default, never huge first cards.
-            EngineExpandable(if (whyTitle.isNotEmpty()) whyTitle else "توضیحات") {
+            EngineExpandable("راهنما") { // vc105 max one compact help row/sheet, no explanation cards
             // کارت چرا این موتور؟
             if (whyTitle.isNotEmpty() || whyText.isNotEmpty()) {
                 EngineCard {
@@ -335,8 +335,7 @@ fun EngineFlowScaffold(
                 }
             }
 
-            }
-            EngineExpandable(if (troubleshootingTitle.isNotEmpty()) troubleshootingTitle else "رفع مشکل") {
+            // troubleshooting inside same single help sheet
             // کارت رفع مشکل
             if (troubleshootingTitle.isNotEmpty() || troubleshootingText.isNotEmpty()) {
                 EngineCard {
