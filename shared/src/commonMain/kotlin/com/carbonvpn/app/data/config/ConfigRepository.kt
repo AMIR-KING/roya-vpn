@@ -631,6 +631,31 @@ class ConfigRepository(private val store: KeyValueStore) {
         profile
     }
 
+    fun addProtonStealth(
+        settings: com.carbonvpn.app.domain.config.ProtonStealthProfile,
+        name: String,
+        subscriptionId: String = "engine:proton",
+    ): VpnProfile {
+        val existing = _profiles.value.firstOrNull {
+            val s = it.protonStealthSettings()
+            s != null && s.endpoint == settings.endpoint && s.publicKey == settings.publicKey
+        }
+        val profile = VpnProfile.fromProtonStealth(
+            settings = settings,
+            id = existing?.id ?: newId(),
+            addedAt = existing?.addedAt ?: currentTimeMillis(),
+            name = name,
+            subscriptionId = subscriptionId,
+        ).let { carryOver(existing, it) }
+        _profiles.value = if (existing != null) {
+            _profiles.value.map { if (it.id == profile.id) profile else it }
+        } else {
+            _profiles.value + profile
+        }
+        persistProfiles()
+        return profile
+    }
+
     fun updateSingBox(id: String, json: String): Result<VpnProfile> = runCatching {
         val existing = profile(id) ?: throw IllegalArgumentException("unknown profile")
         val rebuilt = when (existing.source) {
