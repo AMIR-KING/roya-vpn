@@ -157,7 +157,12 @@ object SingBoxConvert {
     }
 
     private fun JsonObjectBuilder.pins(s: ServerConfig) {
-        pinsOf(s)?.takeIf { it.isNotEmpty() }?.let { list -> putJsonArray("certificate_sha256") { list.forEach { add(it) } } }
+        // sing-box has no certificate-DER pin field: certificate_sha256 is
+        // not a valid outbound TLS key, and certificate_public_key_sha256
+        // is a different hash (SPKI), so converting pinSHA256 into either
+        // breaks the handshake. Keep the link's insecure flag only; the
+        // exact DER pin is enforced on the default Xray Hysteria path.
+        pinsOf(s)
     }
 
     /**
@@ -276,7 +281,7 @@ object SingBoxConvert {
                     put("enabled", true)
                     s.tls.sni?.trim()?.takeIf { it.isNotEmpty() }?.let { put("server_name", it) }
                     if (s.tls.allowInsecure) put("insecure", true)
-                    alpnOf(s)?.let { alpn -> putJsonArray("alpn") { alpn.forEach { add(it) } } }
+                    putJsonArray("alpn") { (alpnOf(s) ?: listOf("h3")).forEach { add(it) } }
                     pins(s)
                     ech(s)
                 }

@@ -355,7 +355,8 @@ object ConfigParser {
             portHopping = p.query["mport"]?.takeIf { it.isNotBlank() } ?: multiPort,
             hopInterval = (p.query["hopInterval"] ?: p.query["hop_interval"] ?: p.query["mportHopInt"])
                 ?.trim()?.removeSuffix("s")?.takeIf { it.isNotBlank() },
-            pinnedCertSha256 = p.query["pinSHA256"]?.takeIf { it.isNotBlank() },
+            pinnedCertSha256 = listOf("pinSHA256", "pinSha256", "pinsha256", "pcs", "pinnedPeerCertSha256")
+                .firstNotNullOfOrNull { p.query[it]?.takeIf { v -> v.isNotBlank() } },
             bandwidthUp = p.query["upmbps"]?.takeIf { it.isNotBlank() },
             bandwidthDown = p.query["downmbps"]?.takeIf { it.isNotBlank() },
         )

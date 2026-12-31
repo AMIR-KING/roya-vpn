@@ -869,6 +869,10 @@ class CarbonVpnService : VpnService() {
                 (0 until a.length()).joinToString(",") { a.optString(it) }
             }.orEmpty()
             val warp = stream?.optJSONObject("masqueSettings")?.optJSONObject("warp")
+            val hysteria = stream?.optJSONObject("hysteriaSettings")
+            val pin = tls?.optString("pinnedPeerCertSha256").orEmpty()
+            val sockoptKeys = stream?.optJSONObject("sockopt")?.keys()?.asSequence()?.sorted()?.joinToString(",").orEmpty()
+            val finalmaskKeys = stream?.optJSONObject("finalmask")?.keys()?.asSequence()?.sorted()?.joinToString(",").orEmpty()
             val hostType = when {
                 address.isEmpty() -> "no-address"
                 address.all { it.isDigit() || it == '.' } -> "ipv4"
@@ -878,7 +882,8 @@ class CarbonVpnService : VpnService() {
             parts += "$protocol/$network endpoint=$hostType:$port" +
                 (if (alpn.isNotEmpty()) " alpn=$alpn" else "") +
                 (if (sni.isNotEmpty()) " sni=$sni" else "") +
-                (if (warp != null) " warpKeys=${warp.optString("privateKey").isNotEmpty()}/${warp.optString("publicKey").isNotEmpty()} warpAddr=${warp.optJSONArray("address")?.length() ?: 0}" else "")
+                (if (warp != null) " warpKeys=${warp.optString("privateKey").isNotEmpty()}/${warp.optString("publicKey").isNotEmpty()} warpAddr=${warp.optJSONArray("address")?.length() ?: 0}" else "") +
+                (if (protocol == "hysteria") " hy2 authLen=${hysteria?.optString("auth")?.length ?: 0} pin=${pin.isNotEmpty()}/${pin.length} vcn=${tls?.optString("verifyPeerCertByName")?.isNotEmpty() == true} sockopt=$sockoptKeys finalmask=$finalmaskKeys log=${root.optJSONObject("log")?.optString("logLevel").orEmpty()}" else "")
         }
         parts.joinToString(" | ").ifBlank { "no proxy outbound" }
     }.getOrDefault("unreadable config")

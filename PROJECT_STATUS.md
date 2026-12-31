@@ -414,3 +414,8 @@
 
 ## vc101 sing-box WG (2026-12-31)
 - sing-box WireGuard endpoint JSON: کد هست ولی تست/اتصال ندارد — converts to WG/AWG profile on official core, DNS 1.1.1.1/1.0.0.1 inside tunnel when export has none, MTU/keepalive/allowed_ips/reserved/AWG preserved, handshake+rx proof required. Note: WARP WG without reserved/client_id may still not answer; phone proof owed.
+
+## vc101 Hysteria2 root fix (2026-12-31)
+- Hysteria2: کد هست ولی تست/اتصال ندارد — Tokyo link tunnel-up/no-data on vc96; vc101 Xray path now logs at info, normalizes pinSHA256 to Xray hex pinnedPeerCertSha256, emits verifyPeerCertByName with SNI for insecure+pin links, and no longer forces TCP keepalive/user-timeout sockopts onto UDP/QUIC underlay. sing-box path no longer emits invalid certificate_sha256 (DER pin cannot become SPKI pin), keeps insecure + ALPN h3. Redacted stage log: auth length/pin presence+length/vcn/sockopt keys/finalmask keys/log level, never auth/pin/endpoint. Behavioral parser/config test added (`HysteriaConfigTest`) and one redacted structure check passed. Phone proof owed: same Tokyo Hysteria2 link passes data/DNS/UDP and exit IP changes.
+- Build errors fixed for vc101 delivery: AwgEngine backend declared outside synchronized block; URnetwork OTP SDK types (`verifyOtpNumeric` Boolean + `authVerify`). GitHub Actions run 211 success before Hysteria rebuild; final vc101 rebuild/release verification recorded in delivery report.
+- Mihomo core: اصلاً پیاده نشده. Proton ProTUN/Stealth core: اصلاً پیاده نشده. Windscribe: اصلاً پیاده نشده (deleted completely, card included).

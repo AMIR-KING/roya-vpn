@@ -311,9 +311,11 @@ object XrayJsonBuilder {
 
         val configDns = server.dnsServers.mapNotNull(::dnsServerAddress)
         var withDns = if (configDns.isEmpty()) options else options.copy(serverDns = configDns)
-        // MASQUE/WARP failures were invisible (one "started" line): keep the
-        // core log at info so handshake/dial errors reach the in-app log.
-        if (server.protocol == Protocol.MASQUE && withDns.logLevel == "warning") {
+        // MASQUE/Hysteria failures were invisible (one "started" line): keep
+        // the core log at info so handshake/dial/auth errors reach the log.
+        if ((server.protocol == Protocol.MASQUE || server.protocol == Protocol.HYSTERIA) &&
+            withDns.logLevel == "warning"
+        ) {
             withDns = withDns.copy(logLevel = "info")
         }
         return assemble(socksPort, withDns, forSpeedtest) { add(proxyOutbound(server, withDns)) }
@@ -1096,13 +1098,15 @@ object XrayJsonBuilder {
     ) {
         val pin = pinsServerHost(s, options)
         putJsonObject("sockopt") {
-            // Xray TCP strengthening: keepalive probes detect a dead/reset
-            // path in ~60 s instead of hanging, and a user timeout drops a
-            // connection whose peer stopped ACKing so the app can retry.
-            put("tcpKeepAliveIdle", 30)
-            put("tcpKeepAliveInterval", 10)
-            put("tcpKeepAliveCount", 3)
-            put("tcpUserTimeout", 30000)
+            // TCP options only on TCP transports. Hysteria/MASQUE/WireGuard
+            // dial UDP/QUIC sockets; forcing TCP keepalive/user-timeout
+            // sockopts onto them is invalid for the underlay socket.
+            if (!s.protocol.isUdpBased) {
+                put("tcpKeepAliveIdle", 30)
+                put("tcpKeepAliveInterval", 10)
+                put("tcpKeepAliveCount", 3)
+                put("tcpUserTimeout", 30000)
+            }
             if (dialerProxy != null) put("dialerProxy", dialerProxy)
             if (pin) {
                 put("domainStrategy", "UseIP")
@@ -2065,6 +2069,25 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         return buildJsonObject { pairs.forEach { (k, v) -> put(k, v) } }
     }
 
+    /**
+     * Xray pinnedPeerCertSha256 is comma-separated lowercase hex of the
+     * certificate DER SHA-256. Links/panels also emit colon-separated hex
+     * and base64 of the same 32 bytes; normalize all three to Xray hex.
+     */
+    internal fun normalizePinnedCertSha256(raw: String?): String? {
+        val parts = raw?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        if (parts.isEmpty()) return null
+        val normalized = parts.map { part ->
+            val hex = part.replace(":", "").replace(" ", "").lowercase()
+            if (hex.length == 64 && hex.all { it.isDigit() || it in 'a'..'f' }) return@map hex
+            val bytes = runCatching {
+                java.util.Base64.getDecoder().decode(part.replace('-', '+').replace('_', '/'))
+            }.getOrNull()
+            if (bytes?.size == 32) bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) } else return null
+        }
+        return normalized.joinToString(",")
+    }
+
     private fun tlsSettingsOf(
         s: ServerConfig,
         serverName: String?,
@@ -2077,11 +2100,11 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             s.tls.fingerprint?.lowercase()?.takeIf { fp -> fp == "unsafe" || fp in PRESET_FINGERPRINTS || fp.startsWith("hello") }
                 ?.let { put("fingerprint", it) }
         }
-        val pinned = s.pinnedCertSha256?.takeIf { it.isNotBlank() }
+        val pinned = normalizePinnedCertSha256(s.pinnedCertSha256)
         if (pinned != null) put("pinnedPeerCertSha256", pinned)
         val vcn = s.tls.verifyPeerCertByName?.takeIf { it.isNotBlank() }
         if (vcn != null) put("verifyPeerCertByName", vcn)
-        else if (pinned == null && s.tls.allowInsecure && serverName != null) put("verifyPeerCertByName", serverName)
+        else if (s.tls.allowInsecure && serverName != null) put("verifyPeerCertByName", serverName)
         s.tls.cipherSuites?.takeIf { it.isNotBlank() }?.let { put("cipherSuites", it) }
         val alpn = alpnOverride ?: s.tls.alpn?.split(",")?.map(String::trim)?.filter(String::isNotEmpty)
         if (!alpn.isNullOrEmpty()) putJsonArray("alpn") { alpn.forEach { add(it) } }
