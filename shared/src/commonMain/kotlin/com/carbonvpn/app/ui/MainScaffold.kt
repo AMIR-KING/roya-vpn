@@ -357,6 +357,9 @@ fun MainScaffold(
       ) {
       run {
         val sign = com.carbonvpn.app.ui.motion.layoutSign()
+        var prevDest by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(current) }
+        val pageForward = orderOf(current) >= orderOf(prevDest)
+        androidx.compose.runtime.LaunchedEffect(current) { prevDest = current }
         AnimatedContent(
             targetState = current,
             transitionSpec = {
@@ -373,7 +376,7 @@ fun MainScaffold(
 
             val decoration = transitionDecoration(
                 style = settings.screenTransition,
-                forward = orderOf(transition.targetState) >= orderOf(transition.initialState),
+                forward = pageForward,
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
