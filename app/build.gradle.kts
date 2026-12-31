@@ -389,6 +389,8 @@ dependencies {
     implementation(files(urnetworkAar).builtBy(renameUrnetworkLib))
     // Roya vc56: official AmneziaWG engine (Apache-2.0), AWG only.
     implementation(project(":amneziawg-tunnel"))
+    // vc105: official Proton ProTUN core (GPL-3.0), Stealth TLS443.
+    implementation("me.proton.vpn:vpn-core-internal:6.0.2-1.0.64")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
