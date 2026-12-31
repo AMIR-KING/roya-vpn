@@ -198,7 +198,7 @@ internal fun PixelHome(
                     ) {
                         Column(Modifier.fillMaxWidth()) {
                             PortalTopBar(ui.state, animate, onSecretUnlocked, onShowLogs)
-                            val health = if (live) info.fault else null
+                            val health: com.carbonvpn.app.core.ConnectionFault? = null // never beside ONLINE
                             AnimatedVisibility(visible = health != null) {
                                 health?.let {
                                     Box(Modifier.padding(horizontal = 16.dp)) {
@@ -673,7 +673,7 @@ private fun PixelErrorCard(
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                stringResource(if (known) faultTitle(fault!!.cause) else Res.string.state_error),
+                stringResource(if (known) faultTitle(fault!!.cause) else Res.string.fault_heading_connect),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 textAlign = TextAlign.Center,
             )

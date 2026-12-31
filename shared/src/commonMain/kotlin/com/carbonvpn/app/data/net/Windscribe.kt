@@ -1,7 +1,6 @@
 package com.carbonvpn.app.data.net
 
 import com.carbonvpn.app.core.LogBus
-import com.carbonvpn.app.core.VpnManager
 import com.carbonvpn.app.platform.currentTimeMillis
 import com.carbonvpn.app.platform.httpJson
 import com.carbonvpn.app.platform.md5
@@ -77,15 +76,14 @@ object Windscribe {
         assets: Boolean = false,
     ): kotlinx.serialization.json.JsonElement {
         var last: Throwable? = null
-        // vc62-windscribe-route-v1: try through the current VPN's local
-        // SOCKS first (when connected), then direct; a TLS/parse failure
-        // (e.g. an HTML block page instead of JSON) falls through to the
-        // next route/domain instead of failing the whole sign-in.
-        val routes = listOf(VpnManager.activeSocksPort, null).distinct()
+        // Through the connected tunnel only; never a silent direct
+        // bypass (see ApiNet). A TLS/parse failure still falls through
+        // to the next API domain on the same route.
+        val routes = ApiNet.routes("Windscribe")
         for (socksPort in routes) {
         for (candidate in listOf(domain, "windscribe.com", "totallyacdn.com").distinct()) {
+            val host = (if (assets) "assets." else "api.") + candidate
             try {
-                val host = (if (assets) "assets." else "api.") + candidate
                 val headers = buildMap {
                     put("User-Agent", UA)
                     if (bearer != null) put("Authorization", "Bearer $bearer")
@@ -110,11 +108,12 @@ object Windscribe {
                 if (e.message?.startsWith("HTTP ") != true) throw e
                 last = e
             } catch (e: Throwable) {
+                ApiNet.logFailure("Windscribe", method, host, if (socksPort != null) "tunnel-socks" else "direct", e)
                 last = e
             }
         }
         }
-        throw ApiException("Can't reach the Windscribe API (TLS/network): ${last?.message ?: "network error"}")
+        throw ApiException(ApiNet.failureMessage("Windscribe", "api.$domain", last))
     }
 
     private fun bodyOf(vararg pairs: Pair<String, Any?>): JsonObject =

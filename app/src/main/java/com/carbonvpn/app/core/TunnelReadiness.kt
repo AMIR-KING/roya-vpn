@@ -51,7 +51,8 @@ object TunnelReadiness {
             input.read() >= 0
         }
     }.getOrElse {
-        Log.w(TAG, "readiness probe via 127.0.0.1:$socksPort failed: ${it.message}")
+        Log.w(TAG, "readiness probe via 127.0.0.1:$socksPort failed: ${it.javaClass.simpleName}: ${it.message}")
+        LogBus.append("E/roya validation probe failed: ${it.javaClass.simpleName}: ${it.message}")
         false
     }
 

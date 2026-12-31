@@ -405,7 +405,7 @@ internal fun NoirHome(
                             onPing = onRefreshPing,
                         )
                     }
-                    val fault = if (live) info.fault else null
+                    val fault: ConnectionFault? = null // never beside ONLINE (see HomeScreen)
                     val faultKeep = remember { arrayOfNulls<ConnectionFault>(1) }
                     if (fault != null) faultKeep[0] = fault
                     val shownFault = fault ?: faultKeep[0]
@@ -802,7 +802,7 @@ private fun ErrorCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            stringResource(cause?.let { faultTitle(it) } ?: Res.string.state_error),
+            stringResource(cause?.let { faultTitle(it) } ?: Res.string.fault_heading_connect),
             style = NoirType.title(20.sp),
             color = c.text,
         )

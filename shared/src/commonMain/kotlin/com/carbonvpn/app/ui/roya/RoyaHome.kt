@@ -82,6 +82,7 @@ import com.carbonvpn.app.shared.resources.roya_no_server
 import com.carbonvpn.app.shared.resources.roya_no_server_hint
 import com.carbonvpn.app.shared.resources.copied
 import com.carbonvpn.app.shared.resources.fault_open_logs
+import com.carbonvpn.app.shared.resources.fault_heading_connect
 import com.carbonvpn.app.shared.resources.fault_unknown
 import com.carbonvpn.app.shared.resources.home_download
 import com.carbonvpn.app.shared.resources.home_local_proxy
@@ -287,7 +288,7 @@ internal class HomeMore(
 /** What went wrong and the way out of it, above everything else. */
 @Composable
 internal fun RoyaHomeTrouble(ui: ConnectionUiState, info: NetworkInfo, onRetry: () -> Unit, onOtherServer: () -> Unit, onShowLogs: () -> Unit) {
-    val health = if (ui.state == ConnectionState.Connected) info.fault else null
+    val health: com.carbonvpn.app.core.ConnectionFault? = null // never beside «متصل»
     AnimatedVisibility(visible = health != null) {
         health?.let { RoyaFaultStrip(it, onShowLogs) }
     }
@@ -689,7 +690,7 @@ private fun RoyaErrorCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            stringResource(if (known) faultTitle(fault!!.cause) else Res.string.state_error),
+            stringResource(if (known) faultTitle(fault!!.cause) else Res.string.fault_heading_connect),
             style = RoyaType.title(24.sp),
             color = c.coral.content,
         )

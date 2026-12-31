@@ -1211,7 +1211,7 @@
     <string name="fault_server_key_mismatch_hint">کلید سرور با اثر انگشتی که برایش ثبت شده یکی نیست. شاید کسی اتصال را شنود می‌کند.</string>
     <string name="fault_transport">ترنسپورت ناجور است</string>
     <string name="fault_transport_hint">سرور پاسخ داد، ولی نه با ترنسپورتی که این کانفیگ انتظار دارد. احتمالاً path، هدر host یا نام سرویس اشتباه است.</string>
-    <string name="fault_unknown">اتصال ناموفق بود</string>
+    <string name="fault_unknown">علت دقیق مشخص نشد؛ لاگ را ببین یا سرور دیگری را امتحان کن.</string>
     <string name="fault_no_traffic">تونل بالا آمد ولی داده‌ای رد نشد</string>
     <string name="fault_no_traffic_hint">دست‌دادن یا ترافیک داخل تونل رد نشد. سرور، پورت یا شبکه دیگری را امتحان کنید؛ مرحله دقیق خرابی در لاگ نوشته شده است.</string>
     <string name="fault_port_busy">پورت در حال استفاده است</string>

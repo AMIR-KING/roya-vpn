@@ -34,7 +34,10 @@ internal actual fun httpGetResponse(
     connectTimeoutMs: Int,
     readTimeoutMs: Int,
 ): HttpTextResponse {
-    if (socksPort != null && JvmRuntime.resolvesThroughProxy) {
+    if (socksPort != null) {
+        // Raw SOCKS with the hostname sent to the tunnel (remote DNS).
+        // HttpURLConnection+Proxy resolves the hostname locally first,
+        // which fails or leaks on filtered DNS even with a working VPN.
         val response = rawHttpViaSocks("GET", url, mapOf("User-Agent" to userAgent), null, socksPort, connectTimeoutMs, readTimeoutMs)
         if (response.code !in 200..299) throw IllegalStateException("HTTP ${response.code}")
         return HttpTextResponse(response.code, response.body, response.headers)
@@ -84,7 +87,8 @@ internal actual suspend fun httpJson(
     readTimeoutMs: Int,
     socksPort: Int?,
 ): HttpTextResponse = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-    if (socksPort != null && JvmRuntime.resolvesThroughProxy) {
+    if (socksPort != null) {
+        // Raw SOCKS, remote DNS, TLS verification in tlsOver (see above).
         val response = rawHttpViaSocks(method, url, headers, body?.encodeToByteArray(), socksPort, connectTimeoutMs, readTimeoutMs)
         return@withContext HttpTextResponse(response.code, response.body, response.headers)
     }

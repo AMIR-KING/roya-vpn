@@ -3,6 +3,7 @@ package com.carbonvpn.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carbonvpn.app.core.ConnectionFault
+import com.carbonvpn.app.core.LogBus
 import com.carbonvpn.app.core.CoreProbe
 import com.carbonvpn.app.data.net.GeoPreference
 import com.carbonvpn.app.data.net.NetworkInfo
@@ -140,6 +141,7 @@ class HomeViewModel(
         if (outcome.ok) {
             current.copy(pingMs = outcome.ms.toInt(), fault = null)
         } else {
+            LogBus.append("W/roya health probe failed while connected: ${outcome.error}")
             current.copy(fault = faultOf(outcome.error))
         }
 

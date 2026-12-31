@@ -123,6 +123,10 @@ object UrnetworkRemote {
                             connection = this
                         }
                         service.linkToDeath({
+                            // The isolated SDK process died: native crash
+                            // or the system killed it. Log it as such
+                            // instead of a generic "engine closed".
+                            LogBus.append("E/roya URnetwork: SDK process died (native crash or killed by system)")
                             synchronized(lock) {
                                 if (binder === service) binder = null
                             }
@@ -131,6 +135,7 @@ object UrnetworkRemote {
                     }
 
                     override fun onServiceDisconnected(name: ComponentName?) {
+                        LogBus.append("E/roya URnetwork: SDK service disconnected (process died or was killed)")
                         synchronized(lock) { binder = null }
                     }
 
@@ -206,7 +211,7 @@ object UrnetworkRemote {
 
     suspend fun startTunnel(context: Context, descriptor: ParcelFileDescriptor, locationId: String) {
         val remote = bind(context)
-        withTimeout(30_000) {
+        withTimeout(60_000) {
             kotlinx.coroutines.withContext(Dispatchers.IO) {
                 val error = transact(
                     remote,
@@ -221,6 +226,9 @@ object UrnetworkRemote {
             }
         }
     }
+
+    /** True while the isolated URnetwork SDK process is alive. */
+    fun isAlive(): Boolean = binder?.isBinderAlive == true
 
     fun stopTunnel(context: Context) {
         val remote = binder ?: return

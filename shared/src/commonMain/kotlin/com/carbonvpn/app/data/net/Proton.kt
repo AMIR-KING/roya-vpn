@@ -2,7 +2,6 @@ package com.carbonvpn.app.data.net
 
 import com.carbonvpn.app.core.LogBus
 import com.carbonvpn.app.core.LogSource
-import com.carbonvpn.app.core.VpnManager
 import com.carbonvpn.app.platform.httpJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -130,9 +129,9 @@ object Proton {
         uidOnly: Boolean = false,
     ): JsonObject {
         var last: Throwable? = null
-        // Same route policy as Windscribe: through the current VPN's
-        // local SOCKS first (when connected), then direct.
-        for (socksPort in listOf(VpnManager.activeSocksPort, null).distinct()) {
+        // Through the connected tunnel only; never a silent direct
+        // bypass (see ApiNet).
+        for (socksPort in ApiNet.routes("Proton")) {
             LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true))
             try {
                 val headers = buildMap {
@@ -167,11 +166,11 @@ object Proton {
                 if (!e.message.orEmpty().contains("non-JSON")) throw e
                 last = e
             } catch (e: Throwable) {
-                LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: $method $path transport error: ${e.message}")
+                ApiNet.logFailure("Proton", method, "vpn-api.proton.me", if (socksPort != null) "tunnel-socks" else "direct", e)
                 last = e
             }
         }
-        throw ApiException("Can't reach the Proton API (network/TLS): ${last?.message ?: "network error"}")
+        throw ApiException(ApiNet.failureMessage("Proton", "vpn-api.proton.me", last))
     }
 
     // ---- SRP --------------------------------------------------------

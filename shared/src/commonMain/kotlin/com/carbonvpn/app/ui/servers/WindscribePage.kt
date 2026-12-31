@@ -104,8 +104,9 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
             }.onSuccess { servers = it }
                 .onFailure {
                     error = it.message
-                    // A dead session should not trap the user on an empty page.
-                    if (servers.isEmpty()) { session = null; platform.setWindscribeSession(null) }
+                    // Keep the previously loaded server list and the
+                    // session; a network/TLS failure is retryable and
+                    // must not wipe what already loaded.
                 }
             busy = false
         }
@@ -411,11 +412,12 @@ internal fun WindscribePage(repository: ConfigRepository, onDismiss: () -> Unit,
                 if (error != null) {
                     // vc62-windscribe-error-fa-v1: Persian, honest, retryable.
                     val raw = error.orEmpty()
-                    val shown = if (fa && (raw.contains("TLS", true) || raw.contains("SSL", true) ||
+                    val shown = if (fa && raw.contains("مرحله")) raw
+                    else if (fa && (raw.contains("TLS", true) || raw.contains("SSL", true) ||
                             raw.contains("Can't reach", true) || raw.contains("non-JSON", true) ||
                             raw.contains("HTTP ", true) || raw.contains("parse", true) ||
                             raw.contains("timeout", true) || raw.contains("Unable to resolve", true))
-                    ) "به سرور Windscribe وصل نشد (خطای شبکه/TLS). اگر VPN دیگری روشن است یک بار با آن و یک بار بدون آن تلاش کن، بعد دوباره بزن."
+                    ) "به سرور Windscribe وصل نشد (خطای شبکه/TLS). اول با سایفون وصل شو، بعد دوباره تلاش کن."
                     else raw
                     Text(shown, color = MaterialTheme.colorScheme.error, style = look.body)
                     OutlinedButton(

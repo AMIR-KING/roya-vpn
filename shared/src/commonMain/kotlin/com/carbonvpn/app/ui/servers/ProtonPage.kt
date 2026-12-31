@@ -89,8 +89,8 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                     error = it.message
                     if (it is Proton.SessionExpiredException) {
                         // Dead refresh token: clear encrypted session and
-                        // return to the sign-in form.
-                        servers = emptyList()
+                        // return to the sign-in form. The previously
+                        // loaded server list stays visible.
                         saveSession(null)
                     }
                 }
@@ -166,7 +166,6 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             }.onFailure {
                 error = it.message
                 if (it is Proton.SessionExpiredException) {
-                    servers = emptyList()
                     saveSession(null)
                 }
             }
@@ -345,7 +344,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         "Proton کد تأیید دومرحله‌ای می‌خواهد؛ کد را وارد کن و دوباره ورود را بزن."
                     else if (fa && (raw.contains("Can't reach", true) || raw.contains("non-JSON", true) ||
                             raw.contains("timeout", true) || raw.contains("Unable to resolve", true))
-                    ) "به سرور Proton وصل نشد (خطای شبکه/TLS). اگر VPN دیگری روشن است یک بار با آن و یک بار بدون آن تلاش کن، بعد دوباره بزن."
+                    ) "به سرور Proton وصل نشد (خطای شبکه/TLS). اول با سایفون وصل شو، بعد دوباره تلاش کن."
                     else raw
                     Text(shown, color = MaterialTheme.colorScheme.error, style = look.body)
                     OutlinedButton(

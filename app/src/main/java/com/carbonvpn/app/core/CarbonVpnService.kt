@@ -98,6 +98,7 @@ class CarbonVpnService : VpnService() {
     private var retryDelayMs = RETRY_FIRST_MS
 
     private var connected = false
+    @Volatile private var validatingMark = -1
 
     private var proxyOnly = false
     private var localAuth: com.carbonvpn.app.domain.config.LocalProxyAuth.Credentials? = null
@@ -266,6 +267,7 @@ class CarbonVpnService : VpnService() {
         userStop = false
         killSwitchActive = false
         connected = false
+        validatingMark = -1
         showSpeed = settings.speedInNotification
         livePromotion = settings.liveNotification
         notifChip = settings.notifChip
@@ -404,7 +406,7 @@ class CarbonVpnService : VpnService() {
                 }
                 if (st.handshake > 0 && st.rx > 0) {
                     LogBus.append("I/roya AWG handshake+traffic proven rx=${st.rx} tx=${st.tx}")
-                    finishConnected()
+                    finishConnected(trafficProven = true)
                     startStatsLoop()
                     return@launch
                 }
@@ -423,7 +425,7 @@ class CarbonVpnService : VpnService() {
             try {
                 val peer = runCatching { JSONObject(configJson).optString("peer") }.getOrDefault("")
                 UrnetworkRemote.startTunnel(this@CarbonVpnService, descriptor, peer)
-                finishConnected(); startStatsLoop()
+                finishConnected(trafficProven = true); startStatsLoop()
             } catch (e: Exception) {
                 Log.e(TAG, "URnetwork start failed", e)
                 onTunnelFailed("URnetwork: ${e.message ?: "اتصال ناموفق بود"}")
@@ -1410,7 +1412,85 @@ class CarbonVpnService : VpnService() {
         else -> ""
     }
 
-    private fun finishConnected() {
+    /**
+     * «Connected» is declared ONLY after real data passes (vc95 root fix).
+     * Before this, finishConnected() set Connected immediately and ran the
+     * HTTP probe afterwards in the background, so the home screen showed
+     * «متصل»/ONLINE with zero traffic next to the «مهلت تمام شد» fault card
+     * for up to ~36s, and forever when no SOCKS port existed.
+     *
+     * [trafficProven] is only for engines that already proved bytes before
+     * calling: AmneziaWG (handshake + rx>0) and URnetwork (SDK connect +
+     * tunnel + remote-ingress packet bytes, waited for in its process).
+     * Every other engine must pass an HTTP request through its local SOCKS
+     * inbound (which routes through the tunnel outbound); OpenConnect,
+     * which has no SOCKS inbound, must show real received bytes from the
+     * gateway. Failure stops the core and this service and lands in the
+     * failed state — an error card and a connected state never coexist.
+     */
+    private fun finishConnected(trafficProven: Boolean = false) {
+        if (sealed || stopRequests.get() != startMark) {
+            dropLateStart()
+            return
+        }
+        if (connected) return
+        val mark = startMark
+        if (validatingMark == mark) return
+        validatingMark = mark
+        advance(VpnNotifications.Stage.Tunnel)
+        stageLog("validation start kind=$kind trafficProven=$trafficProven socks=${VpnManager.activeSocksPort}")
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val proven = trafficProven || validateTraffic()
+            if (sealed || stopRequests.get() != mark || userStop) return@launch
+            if (proven) {
+                stageLog("validation OK kind=$kind; declaring connected")
+                declareConnected()
+            } else {
+                val up = if (kind == VpnManager.KIND_SINGBOX) singBox?.uplinkTotal ?: 0L else -1L
+                val down = if (kind == VpnManager.KIND_SINGBOX) singBox?.downlinkTotal ?: 0L else -1L
+                val counts = if (up >= 0) " (ارسال $up بایت، دریافت $down بایت)" else ""
+                val reason = "تونل بالا آمد ولی هیچ داده‌ای رد نشد$counts. " +
+                    "مرحله خراب: دست‌دادن/ترافیک یا DNS داخل تونل. احتمالاً UDP یا پورت سرور روی این شبکه بسته است، " +
+                    "سرور پربار است، یا MTU کانفیگ با خط نمی‌خواند. پورت جایگزین (اگر کنار سرور هست)، سرور دیگر یا شبکه دیگر را امتحان کنید."
+                LogBus.append("E/roya validation failed kind=$kind; stopping core and service")
+                onTunnelFailed(reason)
+            }
+        }
+    }
+
+    /** Real HTTP through the tunnel SOCKS inbound, with timeouts and retries. */
+    private fun validateTraffic(): Boolean {
+        val port = VpnManager.activeSocksPort
+        if (port != null) {
+            val slow = kind in setOf(VpnManager.KIND_DNS_TUNNEL, VpnManager.KIND_MASTERDNS, VpnManager.KIND_TOR)
+            val ok = TunnelReadiness.verify(
+                port,
+                timeoutMs = if (slow) 15_000 else 7_000,
+                attempts = if (slow) 2 else 3,
+            )
+            stageLog("validation HTTP via socks $port -> $ok")
+            return ok
+        }
+        if (kind == VpnManager.KIND_OPENCONNECT) {
+            val deadline = System.currentTimeMillis() + 20_000
+            while (System.currentTimeMillis() < deadline) {
+                val (rx, tx) = openConnect?.traffic() ?: (0L to 0L)
+                if (rx > 0) {
+                    stageLog("validation OpenConnect received bytes rx=$rx tx=$tx")
+                    return true
+                }
+                Thread.sleep(500)
+            }
+            stageLog("validation OpenConnect: no received bytes in 20s")
+            return false
+        }
+        // No SOCKS inbound and no byte proof from the engine itself:
+        // declaring connected here would be a fake connection.
+        stageLog("validation cannot run kind=$kind: no socks port and no engine byte proof")
+        return false
+    }
+
+    private fun declareConnected() {
         if (sealed || stopRequests.get() != startMark) {
             dropLateStart()
             return
@@ -1429,7 +1509,6 @@ class CarbonVpnService : VpnService() {
         stage = VpnNotifications.Stage.Connected
         connectWhen = System.currentTimeMillis()
         LogBus.append("I/roya مرحله: متصل — $remark")
-        validateTrafficOrFail()
         watchNotificationSettings()
         VpnManager.onConnected(remark)
         notify(connectedNotification(0, 0, 0, 0))
@@ -1438,83 +1517,6 @@ class CarbonVpnService : VpnService() {
         watchNetworkType()
         syncUnderlyingNetworks()
         watchUnderlyingNetwork()
-    }
-
-    /**
-     * «Connected» must mean data really passes. After the tunnel is up we
-     * fetch a connectivity-check page THROUGH the local SOCKS inbound
-     * (which routes through the tunnel outbound) and log the result with
-     * byte counts. Two failed probes = no fake Connected: a clear Persian
-     * reason naming the stage, then disconnect.
-     */
-    private fun validateTrafficOrFail() {
-        if (proxyOnly) { stageLog("validation skipped (proxy only)"); return }
-        if (kind != VpnManager.KIND_SINGBOX && kind != VpnManager.KIND_XRAY) {
-            // Aether/Carbon engines proved real bytes before CONNECTED was
-            // declared (CarbonEngineController byte gate); log the count.
-            val proven = carbon?.validationBytes ?: 0L
-            LogBus.append("I/roya مرحله: اعتبارسنجی بایت — $proven بایت پیش از اعلام اتصال از تونل رد شد")
-            return
-        }
-        val port = VpnManager.activeSocksPort
-        if (port == null) { stageLog("validation cannot run: no active socks port"); return }
-        stageLog("validation probe start via socks $port -> http://1.1.1.1/cdn-cgi/trace")
-        val mark = startMark
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            var lastError = ""
-            repeat(3) { attempt ->
-                if (sealed || stopRequests.get() != mark || !connected) return@launch
-                val started = System.currentTimeMillis()
-                val result = runCatching {
-                    val proxy = java.net.Proxy(
-                        java.net.Proxy.Type.SOCKS,
-                        java.net.InetSocketAddress("127.0.0.1", port),
-                    )
-                    // IP-literal probe: a hostname here would be resolved
-                    // locally (fake/filtered DNS on his line) before the
-                    // SOCKS connect, failing validation even when the
-                    // tunnel itself passes data.
-                    val conn = java.net.URL("http://1.1.1.1/cdn-cgi/trace")
-                        .openConnection(proxy) as java.net.HttpURLConnection
-                    conn.connectTimeout = 10_000
-                    conn.readTimeout = 10_000
-                    conn.instanceFollowRedirects = false
-                    val code = conn.responseCode
-                    val bytes = conn.inputStream.readBytes().size
-                    conn.disconnect()
-                    code to bytes
-                }
-                val ms = System.currentTimeMillis() - started
-                val up = if (kind == VpnManager.KIND_SINGBOX) singBox?.uplinkTotal ?: 0L else -1L
-                val down = if (kind == VpnManager.KIND_SINGBOX) singBox?.downlinkTotal ?: 0L else -1L
-                result.onSuccess { (code, bytes) ->
-                    stageLog("validation OK attempt ${attempt + 1}: HTTP $code, $bytes bytes in ${ms}ms (tunnel up=$up down=$down)")
-                    return@launch
-                }.onFailure { e ->
-                    lastError = e.message ?: e.toString()
-                    stageLog("validation attempt ${attempt + 1} FAILED after ${ms}ms: $lastError (tunnel up=$up down=$down)")
-                }
-                kotlinx.coroutines.delay(3_000)
-            }
-            if (sealed || stopRequests.get() != mark || !connected) return@launch
-            val up = if (kind == VpnManager.KIND_SINGBOX) singBox?.uplinkTotal ?: 0L else -1L
-            val down = if (kind == VpnManager.KIND_SINGBOX) singBox?.downlinkTotal ?: 0L else -1L
-            val fa = resources.configuration.locales[0].language == "fa"
-            val countsFa = if (up >= 0) " (ارسال $up بایت، دریافت $down بایت)" else ""
-            val countsEn = if (up >= 0) " (up $up bytes, down $down bytes)" else ""
-            val reason = if (fa) {
-                "تونل بالا آمد ولی هیچ داده‌ای رد نشد$countsFa. " +
-                    "مرحله خراب: دست‌دادن/ترافیک یا DNS داخل تونل. احتمالاً UDP یا پورت سرور روی این شبکه بسته است، " +
-                    "سرور پربار است، یا MTU کانفیگ با خط نمی‌خواند. پورت جایگزین (اگر کنار سرور هست)، سرور دیگر یا شبکه دیگر را امتحان کنید."
-            } else {
-                "Tunnel is up but no data passed$countsEn. " +
-                    "Failed stage: handshake/traffic or in-tunnel DNS. The server UDP port may be blocked on this " +
-                    "network, the server may be overloaded, or the config MTU may not fit this line."
-            }
-            LogBus.append("E/roya no-traffic disconnect: $reason [$lastError]")
-            VpnManager.onError(reason)
-            stopEverything()
-        }
     }
 
     private fun syncUnderlyingNetworks(network: android.net.Network? = UnderlyingNetwork.current(this)) {
@@ -1763,6 +1765,8 @@ class CarbonVpnService : VpnService() {
                     VpnManager.KIND_SSH -> ssh?.isRunning == true
                     VpnManager.KIND_OPENCONNECT -> openConnect?.isRunning == true
                     VpnManager.KIND_SINGBOX -> singBox?.isRunning == true
+                    VpnManager.KIND_URNETWORK -> UrnetworkRemote.isAlive()
+                    VpnManager.KIND_AWG -> AwgEngine.readState(this@CarbonVpnService).let { it.error.isBlank() && it.handshake > 0 }
 
                     VpnManager.KIND_CROSS_CHAIN ->
                         engineAlive(crossInnerKind, outer = false) && engineAlive(crossOuterKind, outer = true)
@@ -1773,7 +1777,7 @@ class CarbonVpnService : VpnService() {
                     // spawning) is not a disconnect: only a sustained death
                     // ends the session, and then with a stated reason.
                     if (++deadTicks < DEAD_TICKS) continue
-                    LogBus.append("E/roya مرحله: قطع با علت — موتور $deadTicks ثانیه پاسخ نداد")
+                    LogBus.append("E/roya مرحله: قطع با علت — موتور kind=$kind $deadTicks ثانیه پاسخ نداد (singBox=${singBox?.isRunning} urnetworkBinder=${UrnetworkRemote.isAlive()} xray=${XrayController.isRunning})")
                     onTunnelFailed("موتور اتصال پاسخ نداد و بسته شد؛ سرور یا شبکه دیگری را امتحان کنید.")
                     break
                 }
@@ -1815,6 +1819,9 @@ class CarbonVpnService : VpnService() {
 
                     // Mozilla's direct relay has no core of ours in between; the tunnel itself counts.
                     VpnManager.KIND_CARBON -> dev.amirzr.flutter_v2ray_client.v2ray.core.HevTunCore.readTrafficDelta()
+
+                    // Separate-process engines: count this app uid's real bytes.
+                    VpnManager.KIND_URNETWORK, VpnManager.KIND_AWG -> uidTrafficDelta()
 
                     else -> XrayController.readTrafficDelta()
                 }
@@ -2108,6 +2115,7 @@ class CarbonVpnService : VpnService() {
         statsJob?.cancel()
         statsJob = null
         connected = false
+        validatingMark = -1
         connectWhen = 0L
         crossInnerKind = null
         carrierOnFront = false
@@ -2384,6 +2392,7 @@ class CarbonVpnService : VpnService() {
         }
         LogBus.append("I/Kill switch: reconnecting")
         reconnecting = true
+        validatingMark = -1
         startMark = stopRequests.get()
         attemptStartedAt = android.os.SystemClock.elapsedRealtime()
         attemptJob?.cancel()

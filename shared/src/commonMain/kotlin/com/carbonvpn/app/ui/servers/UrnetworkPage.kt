@@ -338,17 +338,24 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
                         colors = seatedTextFieldColors(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { refresh() }, enabled = !busy,
-                            modifier = Modifier.weight(1f).height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
-                        ) { Text(if (busy) "…" else if (fa) "تست و به‌روزرسانی" else "Test & refresh") }
-                        OutlinedButton(
-                            onClick = { locations = emptyList(); refresh() }, enabled = !busy,
-                            modifier = Modifier.weight(1f).height(48.dp),
-                        ) { Text(if (fa) "بازنشانی لیست" else "Reset list") }
+                    // Full-width stacked buttons: at half width the
+                    // Persian «تست و به‌روزرسانی» label was clipped.
+                    Button(
+                        onClick = { refresh() }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) {
+                        Text(
+                            if (busy) "…" else if (fa) "تست و به‌روزرسانی" else "Test & refresh",
+                            maxLines = 1, softWrap = false,
+                        )
                     }
+                    OutlinedButton(
+                        onClick = { locations = emptyList(); refresh() }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) { Text(if (fa) "بازنشانی لیست" else "Reset list", maxLines = 1, softWrap = false) }
                 }
                 if (busy && locations.isEmpty()) {
                     repeat(4) {

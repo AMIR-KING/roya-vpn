@@ -40,6 +40,11 @@ object UrnetworkController {
     @Volatile private var space: NetworkSpace? = null
     @Volatile private var device: DeviceLocal? = null
     @Volatile private var ioLoop: IoLoop? = null
+    private val connectUp = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val tunnelUp = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val offline = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val remoteIngressBytes = java.util.concurrent.atomic.AtomicLong(0)
+    private val remoteEgressBytes = java.util.concurrent.atomic.AtomicLong(0)
 
     private fun prefs(context: Context) = runCatching {
         val key = androidx.security.crypto.MasterKey.Builder(context.applicationContext)
@@ -101,6 +106,17 @@ object UrnetworkController {
             createdManager.setActiveNetworkSpace(created)
             prefs(appContext)?.getString("jwt", null)?.takeIf { it.isNotBlank() }
                 ?.let { created.api.setByJwt(it) }
+            // The SDK refreshes the network JWT in the background; the
+            // refreshed value must replace the stored one or the next
+            // start reuses an expired token and every call is 401.
+            runCatching {
+                created.api.addJwtRefreshListener { refreshed ->
+                    if (!refreshed.isNullOrBlank()) {
+                        prefs(appContext)?.edit()?.putString("jwt", refreshed)?.apply()
+                        Log.d(TAG, "jwt refreshed by SDK and stored")
+                    }
+                }
+            }.onFailure { Log.d(TAG, "jwt refresh listener failed: ${it.javaClass.simpleName}") }
             manager = createdManager
             space = created
             Log.d(TAG, "NetworkSpace ready")
@@ -118,6 +134,57 @@ object UrnetworkController {
         val a = listOf("captain", "silver", "quiet", "rapid", "amber", "cosmic", "velvet", "solar")
         val b = listOf("radio", "falcon", "harbor", "comet", "willow", "orbit", "ember", "signal")
         return "${a.random()}-${b.random()}-${Random.nextInt(10, 99)}"
+    }
+
+    private fun isUnauthorized(t: Throwable): Boolean {
+        val m = t.message.orEmpty()
+        return m.contains("401") || m.contains("Unauthorized", ignoreCase = true)
+    }
+
+    /**
+     * Refresh the network JWT through the official SDK (vc95). The old
+     * code stored the guest JWT once and reused it forever, so once it
+     * expired every quota/locations/connect call failed with
+     * "401 Unauthorized" and nothing ever refreshed it. On failure the
+     * account and recovery phrase are kept untouched and the user is
+     * asked to sign in again.
+     */
+    private fun refreshJwt(context: Context) {
+        val prefs = prefs(context) ?: error("ذخیره امن روی این گوشی در دسترس نیست")
+        val api = networkSpace(context).api
+        Log.d(TAG, "refreshing jwt via SDK")
+        val result = runCatching { api.refreshJwtSync() }
+            .getOrElse {
+                Log.d(TAG, "jwt refresh threw ${it.javaClass.simpleName}: ${it.message}")
+                error("نشست URnetwork تمام شده؛ دوباره وارد شو (حساب و عبارت بازیابی پاک نشده‌اند)")
+            }
+        val fresh = result?.byJwt?.takeIf { it.isNotBlank() }
+        if (fresh == null) {
+            Log.d(TAG, "jwt refresh rejected: ${result?.error?.message}")
+            error("نشست URnetwork تمام شده؛ دوباره وارد شو (حساب و عبارت بازیابی پاک نشده‌اند)")
+        }
+        prefs.edit().putString("jwt", fresh).remove("clientJwt").apply()
+        api.setByJwt(fresh)
+        Log.d(TAG, "jwt refreshed and stored")
+    }
+
+    /** Run [block]; on 401 refresh the token once and retry exactly once. */
+    private suspend fun <T> withAuthRetry(context: Context, stage: String, block: suspend () -> T): T {
+        return try {
+            block()
+        } catch (t: Throwable) {
+            if (!isUnauthorized(t)) throw t
+            Log.d(TAG, "$stage got 401; refreshing token and retrying once")
+            refreshJwt(context)
+            try {
+                block()
+            } catch (retry: Throwable) {
+                if (isUnauthorized(retry)) {
+                    error("نشست URnetwork تمام شده؛ دوباره وارد شو (حساب و عبارت بازیابی پاک نشده‌اند)")
+                }
+                throw retry
+            }
+        }
     }
 
     suspend fun handle(context: Context, action: String, arg: String): String {
@@ -188,7 +255,7 @@ object UrnetworkController {
                 space?.api?.setByJwt("")
                 "{}"
             }
-            "quota" -> suspendCancellableCoroutine { cont ->
+            "quota" -> withAuthRetry(context, "quota") { suspendCancellableCoroutine { cont ->
                 api.subscriptionBalance { result, err ->
                     when {
                         err != null -> if (cont.isActive) cont.resumeWithException(err)
@@ -201,8 +268,8 @@ object UrnetworkController {
                         }.toString())
                     }
                 }
-            }
-            "locations" -> suspendCancellableCoroutine { cont ->
+            } }
+            "locations" -> withAuthRetry(context, "locations") { suspendCancellableCoroutine { cont ->
                 // Server removed /network/find-locations (commit 978e15eb);
                 // use FindProviders2 with a best-available spec and build
                 // the location list from the returned providers.
@@ -251,7 +318,7 @@ object UrnetworkController {
                         }
                     }
                 }
-            }
+            } }
             "settings" -> JSONObject().apply {
                 put("allowDirect", prefs.getBoolean("allowDirect", false))
                 put("postQuantum", prefs.getBoolean("postQuantum", true))
@@ -299,23 +366,42 @@ object UrnetworkController {
             val space = networkSpace(context)
             space.api.setByJwt(jwt)
             // DeviceLocal needs a client JWT (client_id claim); the
-            // stored guest JWT is a network JWT. Exchange it first.
-            val clientJwt = prefs.getString("clientJwt", null)?.takeIf { it.isNotBlank() } ?: run {
+            // stored guest JWT is a network JWT. Exchange it fresh on
+            // every start: the old code cached the client JWT forever,
+            // so an expired one was reused until the engine died.
+            // A 401 here refreshes the network JWT once and retries once.
+            fun exchangeClientJwt(): String {
                 val res = space.api.authNetworkClientSync(AuthNetworkClientArgs().apply {
                     deviceDescription = "Roya VPN"
                     deviceSpec = Build.MODEL ?: "Android"
                 })
-                val cj = res?.byClientJwt?.takeIf { it.isNotBlank() }
+                return res?.byClientJwt?.takeIf { it.isNotBlank() }
                     ?: error("URnetwork client token برنگشت: " + (res?.error?.message ?: "unknown"))
-                prefs.edit().putString("clientJwt", cj).apply()
-                cj
             }
+            val clientJwt = try {
+                exchangeClientJwt()
+            } catch (t: Throwable) {
+                if (!isUnauthorized(t)) throw t
+                Log.d(TAG, "client token exchange got 401; refreshing and retrying once")
+                refreshJwt(context)
+                try {
+                    exchangeClientJwt()
+                } catch (retry: Throwable) {
+                    if (isUnauthorized(retry)) {
+                        error("نشست URnetwork تمام شده؛ دوباره وارد شو (حساب و عبارت بازیابی پاک نشده‌اند)")
+                    }
+                    throw retry
+                }
+            }
+            prefs.edit().putString("clientJwt", clientJwt).apply()
             stopTunnelLocked()
             var instanceId = prefs.getString("instanceId", null)
             if (instanceId.isNullOrBlank()) {
                 instanceId = Sdk.newId().idStr
                 prefs.edit().putString("instanceId", instanceId).apply()
             }
+            connectUp.set(false); tunnelUp.set(false); offline.set(false)
+            remoteIngressBytes.set(0); remoteEgressBytes.set(0)
             var dev: DeviceLocal? = null
             var rawFd = -1
             var loop: IoLoop? = null
@@ -326,10 +412,29 @@ object UrnetworkController {
                     false, null, 64L * 1024 * 1024,
                 )
                 dev.setRouteLocal(false) // kill switch: stop rather than leak
-                LogBus.append("ROYA-LOG URnetwork: device created, clientId=" + runCatching { dev.clientId?.idStr }.getOrNull())
-                dev.addConnectChangeListener { c -> LogBus.append("ROYA-LOG URnetwork: connectChanged=" + c) }
-                dev.addTunnelChangeListener { t -> LogBus.append("ROYA-LOG URnetwork: tunnelChanged=" + t) }
-                dev.addOfflineChangeListener { off, _ -> LogBus.append("ROYA-LOG URnetwork: offlineChanged=" + off) }
+                LogBus.append("ROYA-LOG URnetwork: device created")
+                dev.addConnectChangeListener { c ->
+                    connectUp.set(c)
+                    LogBus.append("ROYA-LOG URnetwork: connectChanged=" + c)
+                }
+                dev.addTunnelChangeListener { t ->
+                    tunnelUp.set(t)
+                    LogBus.append("ROYA-LOG URnetwork: tunnelChanged=" + t)
+                }
+                dev.addOfflineChangeListener { off, _ ->
+                    offline.set(off)
+                    LogBus.append("ROYA-LOG URnetwork: offlineChanged=" + off)
+                }
+                runCatching {
+                    dev.addPacketStatsChangeListener { stats ->
+                        val ingress = runCatching { stats.remoteIngressByteCount }.getOrDefault(0L)
+                        val egress = runCatching { stats.remoteEgressByteCount }.getOrDefault(0L)
+                        remoteIngressBytes.set(ingress)
+                        remoteEgressBytes.set(egress)
+                    }
+                }.onFailure {
+                    LogBus.append("E/roya URnetwork: packet stats listener failed: ${it.javaClass.simpleName}: ${it.message}")
+                }
                 applyProfile(context, dev)
                 val location = ConnectLocation().apply {
                     connectLocationId = ConnectLocationId().apply {
@@ -355,7 +460,25 @@ object UrnetworkController {
                 if (ioLoop === loop) ioLoop = null
                 throw t
             }
-            LogBus.append("ROYA-LOG URnetwork: tunnel started location=${if (locationId.isBlank()) "best" else "selected"}")
+            // «Connected» only after the SDK itself reports connect +
+            // tunnel up and real remote-ingress bytes. Before this the
+            // tunnel was declared connected the instant IoLoop existed,
+            // then the stats loop killed it seconds later as
+            // "engine did not respond" with zero traffic.
+            val deadline = System.currentTimeMillis() + 45_000
+            while (System.currentTimeMillis() < deadline) {
+                if (connectUp.get() && tunnelUp.get() && remoteIngressBytes.get() > 0) break
+                Thread.sleep(250)
+            }
+            LogBus.append(
+                "ROYA-LOG URnetwork: proof connect=${connectUp.get()} tunnel=${tunnelUp.get()} " +
+                    "offline=${offline.get()} remoteIngress=${remoteIngressBytes.get()}B remoteEgress=${remoteEgressBytes.get()}B",
+            )
+            if (!(connectUp.get() && tunnelUp.get() && remoteIngressBytes.get() > 0)) {
+                stopTunnelLocked()
+                error("URnetwork وصل نشد؛ داده‌ای از تونل رد نشد. سرور یا شبکه دیگری را امتحان کن")
+            }
+            LogBus.append("ROYA-LOG URnetwork: tunnel proven location=${if (locationId.isBlank()) "best" else "selected"}")
         }
     }
 
@@ -364,6 +487,12 @@ object UrnetworkController {
     }
 
     private fun stopTunnelLocked() {
+        if (ioLoop != null || device != null) {
+            LogBus.append(
+                "ROYA-LOG URnetwork: stopping tunnel connect=${connectUp.get()} tunnel=${tunnelUp.get()} " +
+                    "offline=${offline.get()} remoteIngress=${remoteIngressBytes.get()}B",
+            )
+        }
         val loop = ioLoop
         val dev = device
         ioLoop = null

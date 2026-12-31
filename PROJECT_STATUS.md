@@ -341,3 +341,24 @@
 - vc93: URnetwork connect/tunnel/offline stage logging (vc92 phone: connected Sundsvall then 6s engine timeout).
 
 - vc94: Windscribe WG config stage logging (host/keys/endpoint).
+
+- vc95 (2.5.13.65): چهار فیکس ریشه‌ای — (۱) «متصل» فقط بعد از رد شدن داده واقعی
+  اعلام می‌شود: CarbonVpnService.finishConnected اول اعتبارسنجی HTTP از SOCKS
+  تونل (با timeout/retry) یا اثبات بایت خود موتور (AWG handshake+rx،
+  URnetwork connect+tunnel+remote-ingress bytes) را می‌خواهد و در شکست هسته و
+  سرویس را کامل می‌بندد و حالت failed می‌شود؛ کارت خطا کنار ONLINE در هر چهار
+  تم خانه حذف شد (خطای health فقط لاگ می‌شود). علت قبلی: Connected قبل از
+  اعتبارسنجی پس‌زمینه‌ای ست می‌شد. (۲) URnetwork: توکن با refreshJwtSync رسمی
+  SDK رفرش و ذخیره می‌شود (listener هم)، روی 401 یک بار رفرش + یک بار retry،
+  بعد پیام فارسی ورود دوباره بدون پاک کردن حساب/عبارت بازیابی؛ client JWT هر
+  شروع تازه گرفته می‌شود؛ علت «engine did not respond» این بود که حلقه آمار
+  URnetwork/AWG را نداشت و به چک Xray (false) می‌افتاد و بعد از ۶ تیک موتور را
+  مرده اعلام می‌کرد — حالا binder زنده بودن و ترافیک uid چک می‌شود و مرگ پروسه
+  SDK (native crash/killed) لاگ می‌شود. (۳) Proton/Windscribe: API وقتی VPN
+  وصل است فقط از تونل (SOCKS خام با DNS راه دور، TLS verification روشن) می‌رود
+  و bypass مستقیم ساکت حذف شد؛ بدون SOCKS پیام «اول با سایفون وصل شو»؛ هر خطا
+  با کلاس exception، پیام، host، route و مرحله DNS/TCP/TLS/HTTP لاگ می‌شود؛
+  لیست سرور قبلی در شکست refresh می‌ماند. (۴) دکمه «تست و به‌روزرسانی»
+  تمام‌عرض شد تا بریده نشود؛ «اتصال ناموفق بود» تکراری حذف شد (fault_unknown
+  فارسی و عنوان کارت). وضعیت همه: کد هست ولی تست/اتصال ندارد — اثبات گوشی
+  بدهکار است.

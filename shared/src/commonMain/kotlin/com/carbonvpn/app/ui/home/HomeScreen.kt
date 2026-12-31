@@ -359,7 +359,10 @@ fun HomeScreen(
                     ui.state == ConnectionState.Error ->
                         ui.error?.takeIf { it.isNotBlank() }
                             ?.let { com.carbonvpn.app.core.ConnectionFault.classify(it) }
-                    ui.state == ConnectionState.Connected -> info.fault
+                    // Never an error card beside «متصل»/ONLINE: a health
+                    // probe failure while connected is logged, and a
+                    // tunnel that carries nothing now fails validation
+                    // before Connected is ever declared.
                     else -> null
                 }
                 AnimatedVisibility(visible = fault != null) {
