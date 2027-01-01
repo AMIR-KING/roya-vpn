@@ -25,9 +25,9 @@ object PingService {
     var probeOptions: () -> com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions =
         { com.carbonvpn.app.domain.config.XrayJsonBuilder.BuildOptions() }
 
-    private const val TCP_TIMEOUT_MS = 1_500 // vc62-ping-fast-v1
+    private const val TCP_TIMEOUT_MS = 1_200 // vc127 fast real TCP
 
-    private const val REAL_PING_CONCURRENCY = 24 // bounded parallel, progressive onResult, stale generation cancelled in PingCoordinator
+    private const val REAL_PING_CONCURRENCY = 32 // vc127 bounded parallel real delay, progressive UI, cancel via PingCoordinator
 
     private const val GEO_CONCURRENCY = 4
 
@@ -35,7 +35,7 @@ object PingService {
 
     private const val PRECHECK_TIMEOUT_MS = 1_500
 
-    private const val PROBE_TIMEOUT_MS = 6_000L
+    private const val PROBE_TIMEOUT_MS = 5_000L
 
     private const val QUICK_FAILURE_MS = 3_000L
 
