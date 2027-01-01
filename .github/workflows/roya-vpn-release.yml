@@ -30,7 +30,7 @@ jobs:
       # vc161 architecture variants: Carbon cores (tor/bridges/hev/openconnect/
       # snispoof/zedscan/zeptun + zedcore sing-box AAR) exist for all four ABIs.
       - name: Fetch Carbon cores for every ABI
-        run: ./tools/get-cores.sh android
+        run: bash tools/get-cores.sh android
 
       # Custom Roya native engines are not in git and are not fetched by
       # tools/get-cores.sh. They ship as one bundle on a private release of
