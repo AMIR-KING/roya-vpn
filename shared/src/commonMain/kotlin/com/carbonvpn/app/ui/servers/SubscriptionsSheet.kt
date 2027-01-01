@@ -219,10 +219,45 @@ fun SubscriptionsPanel(
                     }
                 }
                 Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
+                // vc137 simple form: advanced (User-Agent) collapsed by default.
+                var advancedOpen by remember { mutableStateOf(false) }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) { advancedOpen = !advancedOpen }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        if (faAdd) "تنظیمات پیشرفته" else "Advanced",
+                        style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                        color = look.text, modifier = Modifier.weight(1f), maxLines = 1,
+                    )
+                    Chevron(advancedOpen, look.soft)
+                }
+                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = advancedOpen) {
+                    UserAgentPicker(userAgent) { userAgent = it }
+                }
+                // Group creation is its own separate collapsed section.
                 Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-                UserAgentPicker(userAgent) { userAgent = it }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-                NewGroupForm(look) { repository.addGroup(it); openPanel = null }
+                var groupOpen by remember { mutableStateOf(false) }
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) { groupOpen = !groupOpen }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        if (faAdd) "گروه تازه" else "New group",
+                        style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                        color = look.text, modifier = Modifier.weight(1f), maxLines = 1,
+                    )
+                    Chevron(groupOpen, look.soft)
+                }
+                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
+                    NewGroupForm(look) { repository.addGroup(it); openPanel = null }
+                }
             }
         }
         problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }

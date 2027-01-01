@@ -922,12 +922,17 @@ private fun ServerLine(
             if (active.locked) {
                 Icon(GlassIcons.Lock, contentDescription = null, tint = c.text2, modifier = Modifier.size(14.dp))
             }
-            Text(
-                if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
-                style = NoirType.caption(13.sp, FontWeight.SemiBold),
-                color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                maxLines = 1,
-            )
+            Box(
+                Modifier.clip(NoirShapes.pill).background(c.raised2)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            ) {
+                Text(
+                    if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
+                    style = NoirType.caption(13.sp, FontWeight.SemiBold),
+                    color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                    maxLines = 1,
+                )
+            }
         }
         Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
     }
@@ -1219,7 +1224,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
     Row(
         Modifier
             .fillMaxWidth()
-            .height(height)
+            .heightIn(min = height)
             .noirPress(interaction, 0.98f)
             .seated(shape = shape, fill = c.raised)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
@@ -1252,7 +1257,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                     sub,
                     style = NoirType.caption(12.sp),
                     color = c.text2,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Visible,
                 )
             }
@@ -1344,13 +1349,22 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    sub.title?.takeIf { it.isNotBlank() }
-                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) }
-                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").ifBlank { sub.name },
+                    // vc137 clean subscription name on Home: never raw URL.
+                    run {
+                        val raw = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
+                        when {
+                            raw.equals("Subscription", true) || raw == "اشتراک" -> if (faPlan) "اشتراک" else "Subscription"
+                            raw.startsWith("http://") || raw.startsWith("https://") ->
+                                raw.substringAfter("://").substringBefore("/").substringBefore(":")
+                                    .removePrefix("raw.").substringBefore(".")
+                                    .replaceFirstChar { it.uppercase() }.ifBlank { if (faPlan) "اشتراک" else "Subscription" }
+                            else -> raw
+                        }
+                    },
                     style = NoirType.label(15.sp, FontWeight.SemiBold),
                     color = c.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
                 )
                 if (updated != null) {
                     Text(

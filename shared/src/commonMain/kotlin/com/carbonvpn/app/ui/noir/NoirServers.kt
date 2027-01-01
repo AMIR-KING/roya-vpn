@@ -1211,47 +1211,69 @@ private fun ServersDetails(
         profile.transportLabel.removeSuffix(NoirServersSingBox)
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // vc62-expanded-one-row-v1: address (tap copies, readable) and
-        // last-connection share one row; duplicate ping chip removed
-        // (ping already shows on the collapsed row).
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            serversEndpoint(profile)?.let { endpoint ->
-                Box(
-                    Modifier.weight(1f, fill = false)
-                        .clickable(role = Role.Button) { platform.copyToClipboard(endpoint) },
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    ServersInfo(ltrIsolate(maskedEndpoint(endpoint)), GlassIcons.Copy)
-                }
+        // vc137 clean expanded details: no duplicate summary/protocol chips,
+        // no truncated chips; label/value rows wrap fully.
+        @Composable
+        fun DetailRow(label: String, value: String, icon: ImageVector, onClick: (() -> Unit)? = null) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(NoirShapes.small()).background(Noir.colors.raised3)
+                    .then(if (onClick != null) Modifier.clickable(role = Role.Button) { onClick() } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(icon, contentDescription = null, tint = Noir.colors.text3, modifier = Modifier.size(16.dp))
+                Text(label, style = NoirType.caption(12.sp, FontWeight.SemiBold), color = Noir.colors.text3, maxLines = 1)
+                Text(
+                    value, style = NoirType.caption(13.sp, FontWeight.SemiBold), color = Noir.colors.text,
+                    maxLines = 3, overflow = TextOverflow.Visible, modifier = Modifier.weight(1f),
+                )
             }
-            if (subscription != null) {
-                ServersInfo(subscription, GlassIcons.Subscriptions, mono = false)
+        }
+        DetailRow(if (faDetails) "پروتکل" else "Protocol", tech, GlassIcons.Shield)
+        if (subscription != null) DetailRow(if (faDetails) "سابلینک" else "Sublink", subscription, GlassIcons.Subscriptions)
+        serversEndpoint(profile)?.let { endpoint ->
+            DetailRow(if (faDetails) "آدرس" else "Address", ltrIsolate(maskedEndpoint(endpoint)), GlassIcons.Copy) {
+                platform.copyToClipboard(endpoint)
             }
-            ServersInfo(text = (if (faDetails) "پروتکل · " else "Protocol · ") + tech, icon = GlassIcons.Shield, mono = false)
         }
-        // vc105 expanded summary + real stored traffic, app colors.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            ServersInfo(text = (if (faDetails) "خلاصه · " else "Summary · ") + (subscription ?: tech), icon = GlassIcons.Server, mono = false)
-            ServersInfo(text = "↓ " + ltrIsolate(formatBytes(profile.bytesDown)) + "  ↑ " + ltrIsolate(formatBytes(profile.bytesUp)), icon = GlassIcons.Bolt, mono = false)
-        }
+        DetailRow(
+            if (faDetails) "ترافیک" else "Traffic",
+            "↓ " + ltrIsolate(formatBytes(profile.bytesDown)) + "  ↑ " + ltrIsolate(formatBytes(profile.bytesUp)),
+            GlassIcons.Bolt,
+        )
         ServersUse(active, connection) {
             haptics.confirm()
             onUse()
         }
-        Row(Modifier.fillMaxWidth()) {
-            tools.filter { !it.danger }.forEachIndexed { i, tool -> ServersToolCell(tool, i, Modifier.weight(1f)) }
+        // Equal action buttons in balanced rows; labels wrap, never ellipsis.
+        val actions = tools.filter { !it.danger }
+        val rowCount = (actions.size + 2) / 3
+        var rest = actions
+        for (r in 0 until rowCount) {
+            val take = (rest.size + (rowCount - r) - 1) / (rowCount - r)
+            val row = rest.take(take); rest = rest.drop(take)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEachIndexed { i, tool -> ServersToolCell(tool, i, Modifier.weight(1f)) }
+            }
         }
-        // vc105 delete separated from every other action.
+        // Delete separated, full-width red pill.
         Box(Modifier.fillMaxWidth().height(1.dp).background(Noir.colors.line))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            tools.filter { it.danger }.forEachIndexed { i, tool -> ServersToolCell(tool, i, Modifier.width(96.dp)) }
+        tools.filter { it.danger }.forEach { tool ->
+            Row(
+                Modifier.fillMaxWidth().height(48.dp)
+                    .seated(shape = NoirShapes.pill, fill = if (Noir.colors.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
+                    .clickable(role = Role.Button) { tool.onClick() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            ) {
+                Icon(tool.icon, contentDescription = null, tint = Noir.colors.bad, modifier = Modifier.size(18.dp))
+                Text(stringResource(tool.label), style = NoirType.label(15.sp, FontWeight.Bold), color = Noir.colors.bad, maxLines = 1)
+            }
         }
     }
 }
@@ -1393,11 +1415,11 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
             stringResource(tool.label),
             style = NoirType.caption(11.sp, FontWeight.SemiBold),
             color = if (tool.danger) c.bad else c.text2,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            softWrap = true,
+            overflow = TextOverflow.Visible,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 2.dp),
+            modifier = Modifier.padding(horizontal = 2.dp).heightIn(min = 28.dp),
         )
     }
 }

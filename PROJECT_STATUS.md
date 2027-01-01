@@ -505,3 +505,4 @@
 - تنظیمات: کارت سریع هم‌ارتفاع، هدر بخش آیکون+فلش واضح (`NoirSettingsRoot.kt`).
 - داک: علت نیامدن RoyaDock شرط `roya=false` بود؛ NoirDockChrome/CarbonNavBar از مسیر رندر حذف، فقط RoyaDock (`MainScaffold.kt`).
 - اثبات گوشی همه موارد بدهکار است.
+- vc136 same one version also: expanded server card clean details/no duplicates/equal actions/delete separated (`NoirServers.kt`), Home quick/subscription clean names + change-server pill (`NoirHome.kt`), Add Sublink advanced User-Agent collapsed + group separate (`SubscriptionsSheet.kt`), AI privacy collapsed + key redacted from errors/never logged (`AiAssistantPage.kt`), Interface icon grid no horizontal scroll (`SettingsScreen.kt`). UI appearance preserved, only confirmed fixes.
