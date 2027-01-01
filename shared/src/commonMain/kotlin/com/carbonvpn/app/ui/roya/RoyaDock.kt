@@ -58,7 +58,8 @@ private fun dockColor(dest: TopDestination): Color = when (dest) {
     TopDestination.Home -> Color(0xFF0A84FF)
     TopDestination.Servers -> Color(0xFFBF5AF2)
     TopDestination.Map -> Color(0xFF30D158)
-    TopDestination.Settings -> Color(0xFFFF9F0A)
+    TopDestination.Settings -> Color(0xFF0A84FF)
+    TopDestination.Subscriptions -> Color(0xFF0A84FF)
     else -> Color(0xFF0A84FF)
 }
 
@@ -128,7 +129,7 @@ fun RoyaDock(
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(
                                     if (selected) Brush.verticalGradient(
-                                        if (dark) listOf(Color(0xFF256FFB), Color(0xFF1D4ED8)) else listOf(Color(0xFFE6F0FF), Color(0xFFE6F0FF)),
+                                        listOf(color.copy(alpha = if (dark) 0.34f else 0.16f), color.copy(alpha = if (dark) 0.22f else 0.10f)),
                                     ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                                 )
                                 .semantics { contentDescription = label; this.selected = selected }
@@ -145,66 +146,35 @@ fun RoyaDock(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 // vc118 dock icons: subscription white card quota bar + clock badge;
                                 // settings gear glass circle + blue dot; others colorful iOS tiles.
-                                Box(contentAlignment = Alignment.Center) {
-                                    when (dest) {
-                                        TopDestination.Subscriptions -> Column(
-                                            Modifier.size(width = 46.dp, height = 34.dp)
-                                                .clip(RoundedCornerShape(12.dp)).background(Color.White)
-                                                .padding(horizontal = 7.dp, vertical = 6.dp),
-                                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                                        ) {
-                                            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFFE5EAF2))) {
-                                                Box(Modifier.fillMaxWidth(0.72f).fillMaxHeight().clip(RoundedCornerShape(999.dp)).background(color))
-                                            }
-                                            Box(Modifier.padding(top = 5.dp).fillMaxWidth(0.62f).height(5.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFFD6DEEA)))
-                                        }
-                                        TopDestination.Settings -> Box(
-                                            Modifier.size(34.dp).clip(RoundedCornerShape(999.dp))
-                                                .background(if (dark) Color(0xFF2A2F3A) else Color(0xFFEAF2FB))
-                                                .border(1.dp, Color.White.copy(alpha = if (dark) 0.28f else 0.75f), RoundedCornerShape(999.dp)),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(com.carbonvpn.app.ui.glass.GlassIcons.Gear, null,
-                                                tint = Color(0xFF0A84FF), modifier = Modifier.size(24.dp))
-                                        }
-                                        else -> Box(
-                                            Modifier.size(width = 46.dp, height = 34.dp)
-                                                .clip(RoundedCornerShape(15.dp))
-                                                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)))),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(
-                                                when (dest) {
-                                                    TopDestination.Home -> com.carbonvpn.app.ui.glass.GlassIcons.Shield
-                                                    TopDestination.Servers -> com.carbonvpn.app.ui.glass.GlassIcons.Box
-                                                    TopDestination.Map -> com.carbonvpn.app.ui.glass.GlassIcons.MapFill
-                                                    TopDestination.SpeedTest -> com.carbonvpn.app.ui.glass.GlassIcons.Speed
-                                                    TopDestination.Logs -> com.carbonvpn.app.ui.glass.GlassIcons.Logs
-                                                    TopDestination.Routing -> com.carbonvpn.app.ui.glass.GlassIcons.Routing
-                                                    TopDestination.Apps -> com.carbonvpn.app.ui.glass.GlassIcons.Apps
-                                                    TopDestination.Vault -> com.carbonvpn.app.ui.glass.GlassIcons.Lock
-                                                    else -> com.carbonvpn.app.ui.glass.GlassIcons.Box
-                                                },
-                                                null, tint = Color.White, modifier = Modifier.size(26.dp),
-                                            )
-                                        }
-                                    }
-                                    if (dest == TopDestination.Subscriptions) {
-                                        Box(
-                                            Modifier.align(Alignment.TopEnd).size(16.dp).clip(RoundedCornerShape(999.dp))
-                                                .background(color).border(1.5.dp, Color.White, RoundedCornerShape(999.dp)),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Icon(com.carbonvpn.app.ui.glass.GlassIcons.Timer, null, tint = Color.White, modifier = Modifier.size(10.dp))
-                                        }
-                                    }
+                                Box(
+                                    Modifier.size(width = 46.dp, height = 34.dp)
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)))),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        when (dest) {
+                                            TopDestination.Home -> com.carbonvpn.app.ui.glass.GlassIcons.Shield
+                                            TopDestination.Servers -> com.carbonvpn.app.ui.glass.GlassIcons.Box
+                                            TopDestination.Subscriptions -> com.carbonvpn.app.ui.glass.GlassIcons.Cloud
+                                            TopDestination.Settings -> com.carbonvpn.app.ui.glass.GlassIcons.Gear
+                                            TopDestination.Map -> com.carbonvpn.app.ui.glass.GlassIcons.MapFill
+                                            TopDestination.SpeedTest -> com.carbonvpn.app.ui.glass.GlassIcons.Speed
+                                            TopDestination.Logs -> com.carbonvpn.app.ui.glass.GlassIcons.Logs
+                                            TopDestination.Routing -> com.carbonvpn.app.ui.glass.GlassIcons.Routing
+                                            TopDestination.Apps -> com.carbonvpn.app.ui.glass.GlassIcons.Apps
+                                            TopDestination.Vault -> com.carbonvpn.app.ui.glass.GlassIcons.Lock
+                                            else -> com.carbonvpn.app.ui.glass.GlassIcons.Box
+                                        },
+                                        null, tint = Color.White, modifier = Modifier.size(24.dp),
+                                    )
                                 }
                                 Text(
                                     label,
                                     fontFamily = misansFamily(),
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (selected) { if (dark) Color.White else Color(0xFF2563EB) } else if (dark) Color(0xFF98A2B3) else Color(0xFF667085),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) color else if (dark) Color(0xFF98A2B3) else Color(0xFF667085),
                                     maxLines = 2,
                                     lineHeight = 13.sp,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -212,7 +182,7 @@ fun RoyaDock(
                                 )
                                 Box(
                                     Modifier.padding(top = 2.dp).size(4.dp).clip(RoundedCornerShape(999.dp))
-                                        .background(if (selected) { if (dark) Color.White else Color(0xFF2563EB) } else Color.Transparent),
+                                        .background(if (selected) color else Color.Transparent),
                                 )
                             }
                         }
