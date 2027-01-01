@@ -9,5 +9,10 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
 }
 gradle.buildFinished {
-    failure?.let { println("::error title=BUILDFAIL::" + it.message?.replace("\n", " | ")?.take(1500)) }
+    failure?.let {
+        var msg = it.message ?: ""
+        var cause = it.cause
+        while (cause != null) { msg += " | CAUSE: " + (cause.message ?: cause.toString()); cause = cause.cause }
+        println("::error title=BUILDFAIL::" + msg.replace("\n", " | ").take(3000))
+    }
 }
