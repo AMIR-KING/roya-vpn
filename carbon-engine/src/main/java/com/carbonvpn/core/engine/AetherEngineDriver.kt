@@ -21,7 +21,8 @@ class AetherEngineDriver(
     private val workDir: File,
     private val onLog: (String) -> Unit = {},
     private val onUnexpectedExit: (Int) -> Unit = {},
-    private val trackGlobalProcesses: Boolean = true
+    private val trackGlobalProcesses: Boolean = true,
+    private val nativeResolver: (String) -> File? = { null }
 ) : IEngineDriver {
     override val type: EngineType = EngineType.CUSTOM
 
@@ -94,8 +95,8 @@ class AetherEngineDriver(
             .orEmpty()
 
         val nativeLibDir = binary.parentFile ?: workDir
-        val lanternBin = File(nativeLibDir, "liblantern.so")
-        val xrayBin = File(nativeLibDir, "libxray.so")
+        val lanternBin = nativeResolver("liblantern.so") ?: File(nativeLibDir, "liblantern.so")
+        val xrayBin = nativeResolver("libxray.so") ?: File(nativeLibDir, "libxray.so")
 
         lanternCountryOf(rawProtocol)?.let { country ->
             if (lanternBin.isFile) {
@@ -107,13 +108,13 @@ class AetherEngineDriver(
                 startLanternEngine(lanternBin, localSocksPort, country) { startJob?.isActive == false }
                 return@withContext
             }
-            onLog("Roya/Lantern: native core not bundled for this ABI; falling back to Aether core")
+            throw MissingCoreBinaryException("هسته لنترن هنوز دانلود نشده؛ از افزودن سرور ← هسته‌های دانلودی دانلودش کن.")
         }
 
         when (rawProtocol) {
             "geph" -> {
-                val gephBin = File(nativeLibDir, "libgeph.so")
-                if (!gephBin.isFile) throw MissingCoreBinaryException("Geph binary is missing: ${gephBin.absolutePath}")
+                val gephBin = nativeResolver("libgeph.so") ?: File(nativeLibDir, "libgeph.so")
+                if (!gephBin.isFile) throw MissingCoreBinaryException("هسته گف هنوز دانلود نشده؛ از افزودن سرور ← هسته‌های دانلودی دانلودش کن.")
                 if (rawPeer.isEmpty() || (!rawPeer.startsWith("secret:") && secondaryDns.isEmpty())) throw IllegalStateException("Geph needs your own Geph account")
                 startGephEngine(gephBin, localSocksPort, rawPeer, secondaryDns)
                 return@withContext
@@ -123,7 +124,7 @@ class AetherEngineDriver(
                     startLanternEngine(lanternBin, localSocksPort)
                     return@withContext
                 }
-                onLog("Roya/Lantern: native core not bundled for this ABI; falling back to Aether core")
+                throw MissingCoreBinaryException("هسته لنترن هنوز دانلود نشده؛ از افزودن سرور ← هسته‌های دانلودی دانلودش کن.")
             }
             "serverless-lead" -> {
                 if (xrayBin.isFile) {
@@ -195,7 +196,7 @@ class AetherEngineDriver(
 
         if (!binary.isFile) {
             onLog("Roya/Aether: core binary not found at ${binary.absolutePath}; aborting")
-            throw MissingCoreBinaryException("Aether core binary is missing: ${binary.absolutePath}")
+            throw MissingCoreBinaryException("هسته اتر هنوز دانلود نشده؛ از افزودن سرور ← هسته‌های دانلودی دانلودش کن.")
         }
 
         val cmd = mutableListOf<String>()
