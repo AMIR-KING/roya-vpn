@@ -375,10 +375,10 @@ fun NoirSwitch(
     val progress by animateFloatAsState(if (checked) 1f else 0f, m.bouncy(), label = "noir-switch")
     val stretch by animateFloatAsState(if (pressed && enabled) 1f else 0f, m.snappy(), label = "noir-switch-press")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val trackOff = c.raised3
-    val trackOn = c.accent
-    val thumbOff = c.text2
-    val thumbOn = c.onAccent
+    val trackOff = if (c.dark) Color(0xFF334155) else Color(0xFFD1D5DB)
+    val trackOn = Color(0xFF2563EB)
+    val thumbOff = Color.White
+    val thumbOn = Color.White
     val border = c.line2
     Box(
         modifier
