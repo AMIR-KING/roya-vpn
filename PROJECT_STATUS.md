@@ -549,3 +549,7 @@
 - vc162: Mihomo engine/core deleted completely (card/page/controller/config builder/YAML profile type removed; Clash YAML now imports as individual Xray/sing-box profiles, old Mihomo profiles are dropped by salvage on load); macOS darwin-aarch64 libandroidvpnrust.dylib excluded from Android packaging, Proton/Mozilla Android libandroidvpnrust.so preserved. Status: کد هست ولی تست/اتصال ندارد until final APK proof + Amir phone test.
 
 - vc162 Proton 401: anonymous-session token rejected at auth stage now retries whole SRP once clean unauthenticated (no UID/Authorization), Cookie header removed, masked diagnostics endpoint/method/status/Code/Error/header-presence/host only. Real login/server proof owed on Amir phone.
+
+- vc162 icon picker: original icon system/order/size restored, only inside whitened and orange tip recolored to own color family, black icon intact, no redraw. Phone proof owed.
+
+- vc162 status bar: icons follow actual page ground (white on dark, dark on light) in every design, frosted blur tint strengthened for readability, safe inset preserved. Light/dark screenshot proof owed (emulator اجرا نشد if unavailable).
