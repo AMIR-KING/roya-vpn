@@ -527,3 +527,6 @@
 
 ## vc141 — Roya logo
 - Status: کد هست ولی تست/اتصال ندارد. All-blue faceted R white inside, no orange; launcher all densities + foreground/background/monochrome + in-app/splash/notification logos replaced in workflow from tools/roya-logo.png.b64; old ic_launcher_ice deleted.
+
+## vc142 — final Roya logo reference
+- Status: کد هست ولی تست/اتصال ندارد. Reference media-generation-edit-the-first-image-keep-ever-0-6f3f9ffb-ec54-4c1d-98ff-03207ce3b753.webp copied exactly: white inside, orange tip in own color family, all-blue R; launcher + in-app replaced, old deleted.
