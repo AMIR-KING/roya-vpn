@@ -91,7 +91,7 @@ fun RoyaDock(
                     .height(84.dp)
                     .shadow(0.dp, shape)
                     .clip(shape)
-                    .background((if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)).copy(alpha = 0.96f)),
+                    .background((if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)).copy(alpha = 0.72f)), // vc117 liquid glass transparency (no backdrop blur in Compose; lightweight)
             ) {
                 // Static matte layer (instead of live blur)
                 Box(
@@ -111,14 +111,14 @@ fun RoyaDock(
                     Modifier.matchParentSize().background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.00f),
+                                Color.White.copy(alpha = if (dark) 0.10f else 0.35f),
                                 Color.White.copy(alpha = 0.00f),
                                 Color.Transparent,
                             ),
                         ),
                     ),
                 )
-                Box(Modifier.matchParentSize().border(0.dp, Color(0xFF0A84FF).copy(alpha = 0.15f), shape))
+                Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = if (dark) 0.18f else 0.55f), shape))
                 Row(Modifier.fillMaxSize().padding(6.dp)) {
                     tabs.forEach { dest ->
                         val selected = dest == current
@@ -177,6 +177,10 @@ fun RoyaDock(
                                     fontWeight = FontWeight.Bold,
                                     color = if (selected) Color.White else if (dark) Color.White else Color(0xFF0B1220),
                                     maxLines = 1,
+                                )
+                                Box(
+                                    Modifier.padding(top = 2.dp).size(5.dp).clip(RoundedCornerShape(999.dp))
+                                        .background(if (selected) Color.White else Color.Transparent),
                                 )
                             }
                         }
