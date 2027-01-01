@@ -614,13 +614,14 @@ fun NoirServersRow(
                     // Pin/share/QR/edit/rename/favorite live in three-dot menu;
                     // details stay collapsed until chosen there.
                     NoirSwitch(checked = active, onCheckedChange = { onClick() })
+                    // vc133 expand/collapse chevron replaces three-dot; actions inside expanded details/menu.
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).background(c.raised3)
-                            .clickable(role = Role.Button) { menuOpen = true },
+                            .clickable(role = Role.Button) { onExpandedChange(!expanded) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(GlassIcons.More, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "گزینه‌های سرور" else "Server options",
-                            tint = c.text, modifier = Modifier.size(20.dp))
+                        Icon(GlassIcons.ChevronRight, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جزئیات سرور" else "Server details",
+                            tint = c.text, modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = if (expanded) 270f else 90f })
                     }
                 }
             }
