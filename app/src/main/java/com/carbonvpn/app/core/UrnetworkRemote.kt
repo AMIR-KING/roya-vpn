@@ -187,6 +187,19 @@ object UrnetworkRemote {
     }
 
     suspend fun handle(context: Context, action: String, arg: String): String {
+        var last: Throwable? = null
+        repeat(3) { attempt ->
+            try { return handleOnce(context, action, arg) } catch (t: Throwable) {
+                last = t
+                if (t !is android.os.DeadObjectException && t !is android.os.RemoteException) throw t
+                synchronized(lock) { binder = null }
+                kotlinx.coroutines.delay(400L * (attempt + 1))
+            }
+        }
+        throw IllegalStateException("سرویس URnetwork قطع شد؛ دوباره تلاش کن", last)
+    }
+
+    private suspend fun handleOnce(context: Context, action: String, arg: String): String {
         val remote = bind(context)
         return withTimeout(45_000) {
             kotlinx.coroutines.withContext(Dispatchers.IO) {
