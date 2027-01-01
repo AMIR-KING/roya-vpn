@@ -378,7 +378,7 @@ private fun EditorFieldRow(field: EdField, fa: Boolean, texts: SnapshotStateMap<
                         onValueChange = { texts[field.key] = it },
                         placeholder = { Text(field.hint ?: label) },
                         minLines = 4,
-                        textStyle = look.body.copy(fontSize = 13.sp, fontFamily = FontFamily.Monospace),
+                        textStyle = look.body.copy(fontSize = 13.sp, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                         visualTransformation = if (field.secret && !reveal) {
                             PasswordVisualTransformation()
                         } else {
