@@ -563,3 +563,5 @@
 - vc162 solid status bar title system: status band solid theme ground (no transparency), readable icons, safe inset, page titles preserved. Phone proof owed.
 
 - vc162 quota/traffic: SubscriptionUsage whole composable replaced (not layered) with bold colorful data-driven card, real remaining/used/total/percent/days only. Replace-not-layer applied to Home capsule, expanded actions, quota; old UI deleted in those paths. Phone proof owed.
+
+- vc162 Aurora Soft blue inputs/switches: shared seatedTextFieldColors and NoirSwitch replaced tokens (blue #2563EB focus/cursor/icons/switch-on, white thumb, gray off, soft light/dark containers), not layered. Phone proof owed.
