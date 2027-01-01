@@ -1315,7 +1315,7 @@ fun ServersScreen(
                         if (filterPanel == "country") {
                             countries.forEachIndexed { index, code ->
                                 com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                    text = code + " · " + countryName(code), icon = null, glassIcon = null, flagCode = code,
+                                    text = countryName(code), icon = null, glassIcon = null, flagCode = code,
                                     checked = filterCountry == code, divider = index < countries.lastIndex,
                                     onClick = {
                                         filterCountry = code; groupIndex = 0
@@ -2913,20 +2913,19 @@ fun ServersScreen(
 /** Ends the row of groups: where links and groups are added and changed. It is no group itself, so it has no name there. */
 @Composable
 private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0, onClick: () -> Unit) {
-    // vc105 sublink capsule exact height64 radius32, app seated blue.
+    // vc168 exact preview: paddingVertical 8dp, title 17sp, radius 15dp,
+    // cloud 22dp; small سابلینک label above title removed.
     Row(
-        modifier.heightIn(min = 56.dp).seated(shape = RoundedCornerShape(28.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
+        modifier.background(androidx.compose.ui.graphics.Color(0xFF0A84FF), RoundedCornerShape(15.dp))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(com.carbonvpn.app.ui.glass.GlassIcons.Cloud, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
-        Column(Modifier.weight(1f)) {
-            Text(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابلینک" else "Sublink", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-            Text(if (label.isBlank() || label.startsWith("http")) stringResource(Res.string.subs_title) else label, color = androidx.compose.ui.graphics.Color.White,
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
-        }
+        Text(if (label.isBlank() || label.startsWith("http")) stringResource(Res.string.subs_title) else label, color = androidx.compose.ui.graphics.Color.White,
+            fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Visible, modifier = Modifier.weight(1f))
         if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, true)
         Icon(com.carbonvpn.app.ui.glass.GlassIcons.Pencil, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
     }
@@ -3498,3 +3497,4 @@ private fun JsonCapsule(label: String, onClick: () -> Unit, modifier: Modifier =
         )
     }
 }
+
