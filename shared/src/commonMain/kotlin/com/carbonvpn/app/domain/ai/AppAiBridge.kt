@@ -304,7 +304,6 @@ class AppAiBridge(
         is ProfileSource.SniSpoof -> "snispoof"
         is ProfileSource.AutoSelect -> "autoselect"
         is ProfileSource.SingBox, is ProfileSource.SingBoxConfig -> "singbox"
-        is ProfileSource.MihomoConfig -> "mihomo"
         is ProfileSource.ProtonStealth -> "proton-stealth"
         else -> "xray"
     }
