@@ -177,9 +177,9 @@ fun <T> GlassListRow(
         // Accordion inside the same card (Amir vc56), clipped to its
         // animated bounds so it never overlaps or jumps over rows below.
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open && enabled) {
+            // Whole page scrolls as one: no nested inner scroll.
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 320.dp)
-                    .verticalScroll(rememberScrollState())
+                Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 options.forEachIndexed { index, (value, label) ->
