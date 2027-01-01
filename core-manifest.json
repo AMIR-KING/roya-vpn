@@ -1,7 +1,7 @@
 {
   "packageName": "com.royavpn.android",
-  "versionName": "2.5.13.133",
-  "versionCode": 163,
+  "versionName": "2.5.13.134",
+  "versionCode": 164,
   "essential": [
     "sing-box",
     "xray",
@@ -12,175 +12,175 @@
       "id": "lantern",
       "abi": "arm64-v8a",
       "split": "core_lantern",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-lantern-arm64-v8a.apk",
       "sizeBytes": 24166620,
-      "sha256": "26a389dee24088a994c4650e9f2736b7aafcf271d6da16151a6a4c4eb0ddbaf6",
+      "sha256": "f635ce37353051db5e9e7e5c1371eb3bdd6846f3de4a987cc1ac2e916ae937d5",
       "libs": [
         "liblantern.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-lantern-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-lantern-arm64-v8a.apk"
       ]
     },
     {
       "id": "geph",
       "abi": "arm64-v8a",
       "split": "core_geph",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-geph-arm64-v8a.apk",
       "sizeBytes": 9736409,
-      "sha256": "d1fb7de333ab9cbf65ce560f89e141e5bc9dba889bf94895d72264a5f973f9ca",
+      "sha256": "4ddfeb8fd146b9b0f259cf4e07c1c2fe191d63a34627da77fadf494a0c51b9ce",
       "libs": [
         "libgeph.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-geph-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-geph-arm64-v8a.apk"
       ]
     },
     {
       "id": "aether",
       "abi": "arm64-v8a",
       "split": "core_aether",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-aether-arm64-v8a.apk",
       "sizeBytes": 9068763,
-      "sha256": "b8d9a0913adba743549ddb2a938aa8da865fc47cfe40251f7c6a59148bb115ef",
+      "sha256": "49b83fa08eb84cc5fd160961d46cfb98664e418fa3e8f51bd932158b695165a6",
       "libs": [
         "libaether.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-aether-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-aether-arm64-v8a.apk"
       ]
     },
     {
       "id": "urnetwork",
       "abi": "arm64-v8a",
       "split": "core_urnetwork",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-urnetwork-arm64-v8a.apk",
       "sizeBytes": 25280734,
-      "sha256": "4c90ca9d8f33f3e42604bdacff793ef688d911ef2f7be741dffc72406eddc68e",
+      "sha256": "baebd63c88a6a43f264f4f47c9a9a4576c960d6e1a508cfd7df0a8d6680f3548",
       "libs": [
         "liburnetwork.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-urnetwork-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-urnetwork-arm64-v8a.apk"
       ]
     },
     {
       "id": "urnetwork",
       "abi": "armeabi-v7a",
       "split": "core_urnetwork",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-urnetwork-armeabi-v7a.apk",
       "sizeBytes": 25759968,
-      "sha256": "2a7aa59d94cee0c32c1d802ca6360bfe6a83e6e6c6d6c2af4548a15e99cf850e",
+      "sha256": "2c663d81e7b07921027724b9b9ec75c6e15ae98ab58461861c48bcc642501e2f",
       "libs": [
         "liburnetwork.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-urnetwork-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-urnetwork-armeabi-v7a.apk"
       ]
     },
     {
       "id": "urnetwork",
       "abi": "x86_64",
       "split": "core_urnetwork",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-urnetwork-x86_64.apk",
       "sizeBytes": 26738907,
-      "sha256": "ad9e1468fab188629bf57977b2bcbbf220a3a61467756101dd2835789819c3e3",
+      "sha256": "c684b235cf3ef8d6df798545bb093b638346f3f56ebe7fd0680341338c16b759",
       "libs": [
         "liburnetwork.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-urnetwork-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-urnetwork-x86_64.apk"
       ]
     },
     {
       "id": "proton",
       "abi": "arm64-v8a",
       "split": "core_proton",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-proton-arm64-v8a.apk",
       "sizeBytes": 4608299,
-      "sha256": "1b67766b8014e463a13bf9ee8775d5febb310e9c8297069d098c07ec14f97bc5",
+      "sha256": "36650e7981e0b3bfcd9d7c735e107c144d97211df0ccb14a537b220e9dc70b54",
       "libs": [
         "libandroidvpnrust.so",
         "libspake2.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-proton-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-proton-arm64-v8a.apk"
       ]
     },
     {
       "id": "proton",
       "abi": "armeabi-v7a",
       "split": "core_proton",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-proton-armeabi-v7a.apk",
       "sizeBytes": 3850543,
-      "sha256": "c25a78bd63e35421da824f70cda7ddbd72180701f2f01d1373953b559718fca2",
+      "sha256": "97f7b8335d3099aeb3d6f6718e9a5c0f639306f435e155c8c4faa11bc77c5059",
       "libs": [
         "libandroidvpnrust.so",
         "libspake2.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-proton-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-proton-armeabi-v7a.apk"
       ]
     },
     {
       "id": "proton",
       "abi": "x86",
       "split": "core_proton",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-proton-x86.apk",
       "sizeBytes": 4268319,
-      "sha256": "d30eb4540d36966da3e9b38e641c7a7e777b8856ec6dd292aefddb8691e11f45",
+      "sha256": "0f7f20fe2d2dfa692383bccafbf960670b2626a0eb62397b58f250be4697f33b",
       "libs": [
         "libandroidvpnrust.so",
         "libspake2.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-proton-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-proton-x86.apk"
       ]
     },
     {
       "id": "proton",
       "abi": "x86_64",
       "split": "core_proton",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-proton-x86_64.apk",
       "sizeBytes": 4776229,
-      "sha256": "dd376bbd6a71582b440c19597c172cdf1187a72fb687ce35e663a655f1a53c9d",
+      "sha256": "f9bd5aa649cdc22f13f6f40171e7bb0276c827e4d01d91f64863b122728b9d61",
       "libs": [
         "libandroidvpnrust.so",
         "libspake2.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-proton-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-proton-x86_64.apk"
       ]
     },
     {
       "id": "tor",
       "abi": "arm64-v8a",
       "split": "core_tor",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-tor-arm64-v8a.apk",
       "sizeBytes": 22598072,
-      "sha256": "ca4558a4aee6c4557c4da16d0ca37a1cd8c0e03dcc46f63c930bdbf718b85b9b",
+      "sha256": "8efa55d080bc689e46a953fa46739579f60512e5e7ab13a9fbd4143049ca2aa1",
       "libs": [
         "libtor.so",
         "libobfs4proxy.so",
@@ -188,18 +188,18 @@
         "libconjure.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-tor-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-tor-arm64-v8a.apk"
       ]
     },
     {
       "id": "tor",
       "abi": "armeabi-v7a",
       "split": "core_tor",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-tor-armeabi-v7a.apk",
       "sizeBytes": 23069120,
-      "sha256": "c6e5aca4e3a6b35080271abfef786f24ce8b17e4247f04a69374d9e15f2ddf22",
+      "sha256": "cf8893cc38681cad3cdf9b0409a6dfa396ff2c9d4e1e604134c3fffaccf597ee",
       "libs": [
         "libtor.so",
         "libobfs4proxy.so",
@@ -207,18 +207,18 @@
         "libconjure.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-tor-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-tor-armeabi-v7a.apk"
       ]
     },
     {
       "id": "tor",
       "abi": "x86",
       "split": "core_tor",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-tor-x86.apk",
       "sizeBytes": 24842656,
-      "sha256": "2a8d37ca4c3a6324043d8a746fd18341bc6548b240f4313cc1d0fa3e6538ff9e",
+      "sha256": "82cdb4f281cfc0330c7125e28d89ed521f2fead99b7126a8a9950cba2f38dd7f",
       "libs": [
         "libtor.so",
         "libobfs4proxy.so",
@@ -226,18 +226,18 @@
         "libconjure.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-tor-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-tor-x86.apk"
       ]
     },
     {
       "id": "tor",
       "abi": "x86_64",
       "split": "core_tor",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-tor-x86_64.apk",
       "sizeBytes": 24297900,
-      "sha256": "7d27084a67dad0812361e66cf13c369afcafcf02ff2fe2153feafd8e8c2e6d07",
+      "sha256": "5b1a054e42ffbbf30a55ca97bf42fdc97717fad5d86b9919d20a8bea7b39f81d",
       "libs": [
         "libtor.so",
         "libobfs4proxy.so",
@@ -245,267 +245,267 @@
         "libconjure.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-tor-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-tor-x86_64.apk"
       ]
     },
     {
       "id": "openconnect",
       "abi": "arm64-v8a",
       "split": "core_openconnect",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-openconnect-arm64-v8a.apk",
       "sizeBytes": 1749216,
-      "sha256": "27a30f14127d08ae340ed2d428bf7a57c8cd30a9d9e1b7fec43655df3d5ab5a7",
+      "sha256": "a177d21c7cbb4d8d27fda3668f0bebecb432bcb68aa4efff2540bc23bccf9af5",
       "libs": [
         "libopenconnect.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-openconnect-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-openconnect-arm64-v8a.apk"
       ]
     },
     {
       "id": "openconnect",
       "abi": "armeabi-v7a",
       "split": "core_openconnect",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-openconnect-armeabi-v7a.apk",
       "sizeBytes": 1650914,
-      "sha256": "b87b261737cdb852075934a4593879157aa1569186c8730f6e4eb4ed875bd411",
+      "sha256": "328ee98eaa074ce4d3560f1045464223992778da02540ad134f2b33d0ee7762a",
       "libs": [
         "libopenconnect.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-openconnect-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-openconnect-armeabi-v7a.apk"
       ]
     },
     {
       "id": "openconnect",
       "abi": "x86",
       "split": "core_openconnect",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-openconnect-x86.apk",
       "sizeBytes": 1790170,
-      "sha256": "dff777082e409d4fcb8d514bd779f7bf9af714627b7ff2e485b80f1462090545",
+      "sha256": "bc0f38a6445d1f78d02c7079a92b1f1a2b543dd4ec6ecda86b2af480b6c07951",
       "libs": [
         "libopenconnect.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-openconnect-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-openconnect-x86.apk"
       ]
     },
     {
       "id": "openconnect",
       "abi": "x86_64",
       "split": "core_openconnect",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-openconnect-x86_64.apk",
       "sizeBytes": 1888477,
-      "sha256": "fc75e8c87549a607b088b882183ffe9e1752cdfa528c95d03474b01c239f8aef",
+      "sha256": "4c8dc6314793c1ae3962c91c68436e7a153cb1a70e775a9a90855da5e66e060b",
       "libs": [
         "libopenconnect.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-openconnect-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-openconnect-x86_64.apk"
       ]
     },
     {
       "id": "snispoof",
       "abi": "arm64-v8a",
       "split": "core_snispoof",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-snispoof-arm64-v8a.apk",
       "sizeBytes": 3313885,
-      "sha256": "912b11439366f041b75a0134845fb7c2c990a7c0eeb014e3f2ef36bbe99e99f6",
+      "sha256": "40504ef61dd30dce2bf581476175a78fd55a57513cf94c299ebcfb21fd023a74",
       "libs": [
         "libsnispoof.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-snispoof-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-snispoof-arm64-v8a.apk"
       ]
     },
     {
       "id": "snispoof",
       "abi": "armeabi-v7a",
       "split": "core_snispoof",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-snispoof-armeabi-v7a.apk",
       "sizeBytes": 3539167,
-      "sha256": "08d2be0d4c74e5b50bedda556cf06330240efce09934fbab848571f3c7af2eeb",
+      "sha256": "5a29dd583a68a18629ffe3c40f6898c5c6b006c3dc293affb71fed1a65980441",
       "libs": [
         "libsnispoof.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-snispoof-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-snispoof-armeabi-v7a.apk"
       ]
     },
     {
       "id": "snispoof",
       "abi": "x86",
       "split": "core_snispoof",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-snispoof-x86.apk",
       "sizeBytes": 3784919,
-      "sha256": "6116e570ce1d38067e56dd69e9995c61cc9aee6d4b5d75982933706fdde9ff02",
+      "sha256": "11e3b4cb5f579b9ead0b4fe0a8332db4da1ac3df13323f06bcb36c4da0b6c1eb",
       "libs": [
         "libsnispoof.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-snispoof-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-snispoof-x86.apk"
       ]
     },
     {
       "id": "snispoof",
       "abi": "x86_64",
       "split": "core_snispoof",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-snispoof-x86_64.apk",
       "sizeBytes": 3621082,
-      "sha256": "de50209939a8f4c044d9d503ea65b9b0d66d884f4ef2e82869b877abf4f81bd5",
+      "sha256": "d24dccdf16bd6c8b443d15cc5240708e1cbb8856d304e1de62c57c39352791dc",
       "libs": [
         "libsnispoof.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-snispoof-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-snispoof-x86_64.apk"
       ]
     },
     {
       "id": "zedscan",
       "abi": "arm64-v8a",
       "split": "core_zedscan",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zedscan-arm64-v8a.apk",
       "sizeBytes": 2138409,
-      "sha256": "6ad380bd34a2b5b14d8826dbe36de3c236e666efbc794636bae510062e9bd710",
+      "sha256": "3aeff805888b61603f490f3934b52bc7a0bea6cfdce530b6017832663492f8a8",
       "libs": [
         "libzedscan.so",
         "libzedscan_cli.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zedscan-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zedscan-arm64-v8a.apk"
       ]
     },
     {
       "id": "zedscan",
       "abi": "armeabi-v7a",
       "split": "core_zedscan",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zedscan-armeabi-v7a.apk",
       "sizeBytes": 1634605,
-      "sha256": "10923c6f4349ea821b95e317b55d9391922edc86f842b3321d88b27b23e771b5",
+      "sha256": "ebc4a850dfdc8dcbb81074e66652408fbe5d867e5a8a5f660c7ef89ccd9f5e7b",
       "libs": [
         "libzedscan.so",
         "libzedscan_cli.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zedscan-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zedscan-armeabi-v7a.apk"
       ]
     },
     {
       "id": "zedscan",
       "abi": "x86",
       "split": "core_zedscan",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zedscan-x86.apk",
       "sizeBytes": 2040093,
-      "sha256": "1cbb075c3d1583327f113d4bb5b9ee0260a213acffed373c89f5dbb09d891676",
+      "sha256": "2110c1c8679ead0c28451b366b508b3fdd7048f1286a42056347738745dfffd1",
       "libs": [
         "libzedscan.so",
         "libzedscan_cli.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zedscan-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zedscan-x86.apk"
       ]
     },
     {
       "id": "zedscan",
       "abi": "x86_64",
       "split": "core_zedscan",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zedscan-x86_64.apk",
       "sizeBytes": 2306339,
-      "sha256": "4a0cc1c1d9f7f063292ab4287251ff277bc01493f58c62a2a1f8352e290acdd4",
+      "sha256": "21a5e9999d3eb5a7f4aa4efb06789cce7737596e9d77ad36febdb63e530e2161",
       "libs": [
         "libzedscan.so",
         "libzedscan_cli.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zedscan-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zedscan-x86_64.apk"
       ]
     },
     {
       "id": "zeptun",
       "abi": "arm64-v8a",
       "split": "core_zeptun",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zeptun-arm64-v8a.apk",
       "sizeBytes": 147679,
-      "sha256": "3acc13ea3fc1391ab1a52297f25a8b8032aba84ab21df5ea9363491cf0dc1aaa",
+      "sha256": "3a9c3b870128a6cebcbf5df2f212c221124251c429649a35ab5fa8eb639100a0",
       "libs": [
         "libzeptun-jni.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zeptun-arm64-v8a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zeptun-arm64-v8a.apk"
       ]
     },
     {
       "id": "zeptun",
       "abi": "armeabi-v7a",
       "split": "core_zeptun",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zeptun-armeabi-v7a.apk",
       "sizeBytes": 151777,
-      "sha256": "c8bc79b286cc6984c5152363a58145685620df288faf101c1363cc28a96fb2c6",
+      "sha256": "7f6ced7ca2d3ee661b4ba4d4c63c2ce6170387e0cad67b37a0b5947db940ea8a",
       "libs": [
         "libzeptun-jni.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zeptun-armeabi-v7a.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zeptun-armeabi-v7a.apk"
       ]
     },
     {
       "id": "zeptun",
       "abi": "x86",
       "split": "core_zeptun",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zeptun-x86.apk",
       "sizeBytes": 151769,
-      "sha256": "2455cb7933f43ee3d6f23b670982567f1f3f9a73304a26e0693f15c7de75fbd4",
+      "sha256": "b9f5ec7d8bb87f6a3a0aec6a9f17ffc613c66b82c7b23460b2db1d311cbc86a1",
       "libs": [
         "libzeptun-jni.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zeptun-x86.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zeptun-x86.apk"
       ]
     },
     {
       "id": "zeptun",
       "abi": "x86_64",
       "split": "core_zeptun",
-      "version": "2.5.13.133",
-      "versionCode": 163,
+      "version": "2.5.13.134",
+      "versionCode": 164,
       "file": "RoyaCore-zeptun-x86_64.apk",
       "sizeBytes": 147676,
-      "sha256": "682e48942dc4d037ed7a28187bd49dc67ac50cff0938fc4b9e0f8845610a3974",
+      "sha256": "026ef214cf1bb8c6d9c34d5792c3da3e18daeaa6b99ff508e316f7434b6cce85",
       "libs": [
         "libzeptun-jni.so"
       ],
       "urls": [
-        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaCore-zeptun-x86_64.apk"
+        "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaCore-zeptun-x86_64.apk"
       ]
     }
   ]
