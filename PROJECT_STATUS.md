@@ -567,3 +567,5 @@
 - vc162 Aurora Soft blue inputs/switches: shared seatedTextFieldColors and NoirSwitch replaced tokens (blue #2563EB focus/cursor/icons/switch-on, white thumb, gray off, soft light/dark containers), not layered. Phone proof owed.
 
 - vc162 error card Minimal Outline: FaultBanner no shadow, thin blue outline, dark #12162A/light white, bold title, blue action. All architectures/future versions carry confirmed picks. Phone proof owed.
+
+- vc162 engine log: blue #2563EB buttons, dark #0B1220, redaction via LogBus.clean preserved. All arch/future. Phone proof owed.
