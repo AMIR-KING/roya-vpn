@@ -292,6 +292,38 @@ class ConfigRepository(private val store: KeyValueStore) {
             throw IllegalArgumentException("no usable ssh:// config found")
         }
 
+        // vc130 aether://host:port?protocol=wg&scan=balanced&ip=v4&psiphon=chain&psiphon_mode=direct&region=US#name
+        if (trimmed.startsWith("aether://", ignoreCase = true)) {
+            val body = trimmed.substringAfter("://")
+            val name = body.substringAfter('#', "").let { java.net.URLDecoder.decode(it, "UTF-8") }.ifBlank { "Aether" }
+            val main = body.substringBefore('#')
+            val authority = main.substringBefore('?')
+            val query = main.substringAfter('?', "").split('&').mapNotNull {
+                val k = it.substringBefore('=', ""); val v = it.substringAfter('=', "")
+                if (k.isBlank()) null else k.lowercase() to java.net.URLDecoder.decode(v, "UTF-8")
+            }.toMap()
+            val host = authority.substringBeforeLast(':').trim('[', ']')
+            val port = authority.substringAfterLast(':', "").toIntOrNull()?.takeIf { it in 1..65535 }
+            require(host.isNotBlank()) { "invalid aether:// link" }
+            val settings = com.carbonvpn.app.domain.config.AetherSettings(
+                protocol = query["protocol"]?.lowercase()?.takeIf { it in setOf("masque","wg","wiw","mim","wg-masque") } ?: "masque",
+                scan = query["scan"]?.lowercase()?.takeIf { it in setOf("turbo","balanced","thorough","verified","ironclad") } ?: "balanced",
+                address = host,
+                port = port?.toString() ?: "",
+                ipVersion = query["ip"]?.lowercase()?.takeIf { it in setOf("v4","v6","both") } ?: "both",
+                psiphonChain = when {
+                    query["psiphon"]?.lowercase() == "chain" && query["psiphon_mode"]?.lowercase() == "direct" -> "warp-psiphon"
+                    query["psiphon"]?.lowercase() == "chain" -> "psiphon-warp"
+                    query["psiphon"]?.lowercase() == "only" -> "psiphon-only"
+                    else -> "off"
+                },
+                exitLoc = query["region"]?.uppercase() ?: "",
+            )
+            addAether(name, settings)
+            LogBus.append("I/roya aether:// imported protocol=${settings.protocol} scan=${settings.scan}")
+            return@runCatching 1
+        }
+
         if (CarbonLink.isCarbonLink(trimmed)) return@runCatching importCarbonLink(trimmed)
 
         if (SniSpoofLink.isSniSpoofLink(trimmed)) {

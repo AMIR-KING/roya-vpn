@@ -723,7 +723,7 @@ fun MainScaffold(
 
 
 
-    if (noir) {
+    if (noir && !dock) { // vc130 one dock only: RoyaDock wins, old Noir dock duplicate deleted from render path
         com.carbonvpn.app.ui.noir.NoirDockChrome(
             tabs = tabs,
             current = current,
