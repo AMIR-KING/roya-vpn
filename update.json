@@ -1,13 +1,13 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 135,
-  "versionName": "2.5.13.105",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.105-vc135/RoyaVPN-2.5.13.105-vc135.apk",
-  "apkUrls": ["https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.105-vc135/RoyaVPN-2.5.13.105-vc135.apk"],
-  "sha256": "5e7323ed5bd967a9e5c59c22b132d4ecb0049dc925bba5035a80c66fa62c9133",
-  "sizeBytes": 233942127,
+  "versionCode": 136,
+  "versionName": "2.5.13.106",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.106-vc136/RoyaVPN-2.5.13.106-vc136.apk",
+  "apkUrls": ["https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.106-vc136/RoyaVPN-2.5.13.106-vc136.apk", "https://drive.google.com/uc?id=1qS7uVAvkxAgml0EoRxHNSrQwv-wTLTYA&export=download"],
+  "sha256": "5ab7425efdc66e484b1614fc944d12e351dfe13cdc86bcdd005443c2af16f5af",
+  "sizeBytes": 233946001,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
-  "changelog": ["منوی کپسولی سابلینک‌ها ۲/۳ ستونه تم‌محور", "حذف نوار جستجوی سرورها و دکمه‌های شیشه‌ای بالا", "کارت سرور تمیز با سوییچ و فلش بازشو", "خانه و داک Liquid Glass آیکن‌های جدید", "دانلود آپدیت داخل برنامه با ادامه و بررسی امضا", "پینگ TCP و تأخیر واقعی سریع همه سرورها", "ایمپورت aether:// و حذف داک تکراری"]
+  "changelog": ["داک فقط RoyaDock شد و داک قدیمی از مسیر رندر حذف شد","صفحه سابسکریپشن تمیز با منوی سه‌نقطه واقعی","افزودن سرور و موتورهای آماده یکدست بدون راهنما","رفع بررسی آپدیت و تنظیمات و خانه","کارت بازشده سرور بدون تکرار و حذف جدا","فرم سابلینک ساده و حریم خصوصی هوش مصنوعی بسته","صفحه‌های تنظیمات بدون متن بریده با ظاهر حفظ‌شده"]
 }
