@@ -273,13 +273,14 @@ internal fun AddServerSheet(
                                 Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(12.dp))
                             }
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+                                Box(Modifier.size(38.dp).clip(RoundedCornerShape(14.dp))
                                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
                                     contentAlignment = Alignment.Center) {
                                     Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
                                 }
-                                Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
+                                Text(option.title, style = look.body.copy(fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                                     color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                Text(option.why, style = look.body.copy(fontSize = 12.sp, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()), color = Noir.colors.text3, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -340,7 +341,7 @@ internal fun AddServerSheet(
                     // with its own colorful icon, subtitle and option count.
                     // Tapping opens options inside this same card; only one
                     // card stays open. Group padding keeps shadow unclipped.
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(18.dp))
                     Group(look) {
                         Row(
                             Modifier.fillMaxWidth()
@@ -349,11 +350,11 @@ internal fun AddServerSheet(
                                     indication = null,
                                     role = Role.Button,
                                 ) { openCategory = if (openCategory == key) null else key }
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                .heightIn(min = 58.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp))
                                     .background(
                                         androidx.compose.ui.graphics.Brush.verticalGradient(
                                             listOf(category.color.copy(alpha = 0.82f), category.color, category.color.copy(alpha = 0.9f)),
@@ -368,7 +369,7 @@ internal fun AddServerSheet(
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     category.title,
-                                    style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                                    style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                                     color = Noir.colors.text,
                                     maxLines = 2,
                                     overflow = TextOverflow.Visible,
@@ -388,7 +389,7 @@ internal fun AddServerSheet(
                             ) {
                                 Text(
                                     if (fa) "${totalItems.size} گزینه" else "${totalItems.size} options",
-                                    style = look.body.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                                    style = look.body.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                                     color = category.color,
                                     maxLines = 1,
                                 )
@@ -564,7 +565,7 @@ private fun Heading(look: AiLook, text: String, top: androidx.compose.ui.unit.Dp
 
 @Composable
 private fun Group(look: AiLook, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
-    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 28.dp, borderWidth = 1.4.dp, content = content)
+    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 24.dp, borderWidth = 1.4.dp, content = content)
 
 @Composable
 private fun Entry(
@@ -585,8 +586,8 @@ private fun Entry(
         description = why,
         enabled = enabled,
         verticalPadding = 13.dp,
-        titleSize = 16.5.sp,
-        descriptionSize = 12.5.sp,
+        titleSize = 15.sp,
+        descriptionSize = 12.sp,
         modifier = Modifier.noirSettingsClick(enabled, onClick = onClick),
         leading = {
             Box(
