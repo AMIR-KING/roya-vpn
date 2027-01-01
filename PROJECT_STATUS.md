@@ -553,3 +553,5 @@
 - vc162 icon picker: original icon system/order/size restored, only inside whitened and orange tip recolored to own color family, black icon intact, no redraw. Phone proof owed.
 
 - vc162 status bar: icons follow actual page ground (white on dark, dark on light) in every design, frosted blur tint strengthened for readability, safe inset preserved. Light/dark screenshot proof owed (emulator اجرا نشد if unavailable).
+
+- vc162 capsule circular buttons: Home quick (one capsule, side by side, one-line labels below), Servers top (one capsule, larger colored circles), expanded server + subscription actions inside one capsule with colored circles/labels below. Engine pages keep their scaffold (activate flow untouched) — partial, phone proof owed.
