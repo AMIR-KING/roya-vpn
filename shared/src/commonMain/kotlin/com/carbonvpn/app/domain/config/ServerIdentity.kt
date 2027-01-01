@@ -31,7 +31,6 @@ object ServerIdentity {
         is ProfileSource.ProxyChain,
         is ProfileSource.CrossChain,
         is ProfileSource.AutoSelect,
-        is ProfileSource.MihomoConfig,
         is ProfileSource.ProtonStealth,
         -> null
         else -> CarbonLink.build("", src)
