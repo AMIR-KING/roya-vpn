@@ -308,7 +308,8 @@ class CarbonEngineController(
 
     private fun launch(configJson: String, reportFailure: Boolean = true): AetherEngineDriver? {
         val engine = AetherEngineDriver(
-            binary = File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            binary = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            nativeResolver = { lib -> com.carbonvpn.app.core.CorePacks.file(context, lib) },
             workDir = File(context.noBackupFilesDir, "carbon-engine").apply { mkdirs() },
             onLog = { line ->
                 LogBus.append("I/carbon $line")
@@ -484,7 +485,8 @@ class CarbonEngineController(
                 // from the identity and the gateway the main engine already knows work.
                 shareState(from = mainDir, to = pingDir)
                 val engine = AetherEngineDriver(
-                    binary = File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+                    binary = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            nativeResolver = { lib -> com.carbonvpn.app.core.CorePacks.file(context, lib) },
                     workDir = pingDir,
                     trackGlobalProcesses = false,
                     onLog = { line -> android.util.Log.d("RoyaPing", "$scheme | $line") },
