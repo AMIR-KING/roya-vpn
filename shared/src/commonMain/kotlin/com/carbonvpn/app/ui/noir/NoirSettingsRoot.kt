@@ -555,11 +555,11 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                 if (value != null) {
                     Text(
                         value,
-                        style = NoirType.mono(12.sp),
-                        color = c.text2,
+                        style = NoirType.body(12.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontWeight = FontWeight.Bold),
+                        color = Color(0xFF0A84FF),
+                        modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF).copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 3.dp).widthIn(max = 104.dp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 104.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                 }
@@ -570,7 +570,7 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                 }
             }
         },
-        minHeight = 60.dp,
+        minHeight = 58.dp,
     )
 }
 
