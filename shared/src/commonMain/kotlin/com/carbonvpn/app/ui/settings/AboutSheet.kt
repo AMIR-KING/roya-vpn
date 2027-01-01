@@ -96,8 +96,8 @@ private fun AboutHero() {
         // Exact copy of the Home wordmark: Archivo ExtraBold 44sp/-1.5sp, Roya bright, VPN blue, always LTR.
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Row {
-                Text("Roya ", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = if (c.dark) Color.White else Color(0xFF111827), maxLines = 1)
-                Text("VPN", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = Color(0xFF0A84FF), maxLines = 1)
+                Text("Roya ", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp), color = if (c.dark) Color.White else Color(0xFF111827), maxLines = 1)
+                Text("VPN", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp), color = Color(0xFF0A84FF), maxLines = 1)
             }
         }
         Box(

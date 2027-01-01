@@ -1196,7 +1196,7 @@ fun ServersScreen(
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     if (faF) "سابلینک‌ها" else "Sublinks",
-                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                                     color = if (darkMenu) Color(0xFFF2F5FA) else Color(0xFF16181D),
                                     modifier = Modifier.weight(1f),
                                 )

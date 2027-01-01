@@ -708,7 +708,7 @@ private fun RoyaSplash(dark: Boolean) {
                 androidx.compose.foundation.layout.Row {
                     val splashNameStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(),
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                         fontSize = 34.sp,
                         letterSpacing = (-1.5).sp,
                     )

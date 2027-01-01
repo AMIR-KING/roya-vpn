@@ -346,7 +346,7 @@ private fun OnbBrandCentered() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             val style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(
                 fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 letterSpacing = (-1.5).sp,
             )
             Text("Roya ", style = style, color = if (dark) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF111827), maxLines = 1)

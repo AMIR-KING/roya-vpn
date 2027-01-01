@@ -170,8 +170,8 @@ fun misansFamily() = FontFamily(
     Font(Res.font.misans_medium, FontWeight.Medium),
     Font(Res.font.misans_semibold, FontWeight.SemiBold),
     Font(Res.font.misans_semibold, FontWeight.Bold),
-    Font(Res.font.misans_semibold, FontWeight.ExtraBold),
-    Font(Res.font.misans_semibold, FontWeight.Black),
+    Font(Res.font.misans_semibold, FontWeight.SemiBold),
+    Font(Res.font.misans_semibold, FontWeight.SemiBold),
 )
 
 /** Exact picked MiSans typography, app-wide. Letter spacing is English-only, never Persian. */

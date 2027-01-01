@@ -624,12 +624,12 @@ private fun Header(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Roya", fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1) // vc63-title-40-20
+                Text("Roya", fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = 0.sp, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1) // vc63-title-40-20
                 Row {
                     "VPN".forEachIndexed { i, ch ->
                         val idx = ((phase + i).toInt()) % cycle.size
                         val col by androidx.compose.animation.animateColorAsState(cycle[idx], androidx.compose.animation.core.tween(4500 / cycle.size.coerceAtLeast(1)), label = "roya-vpn-$i")
-                        Text(ch.toString(), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp, color = col, maxLines = 1)
+                        Text(ch.toString(), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = 0.sp, color = col, maxLines = 1)
                     }
                 }
             }

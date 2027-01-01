@@ -852,7 +852,7 @@ private fun SubscriptionUsage(
                     Text(
                         ltrIsolate(formatBytes((total - used).coerceAtLeast(0))),
                         color = Color.White, style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1,
                     )
                     Text(
                         if (fa) "باقی‌مانده از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
@@ -860,7 +860,7 @@ private fun SubscriptionUsage(
                         color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall, maxLines = 2,
                     )
                 } else if (used != null) {
-                    Text(ltrIsolate(formatBytes(used)), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text(ltrIsolate(formatBytes(used)), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Text(if (fa) "مصرف‌شده · نامحدود" else "used · unlimited", color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -870,7 +870,7 @@ private fun SubscriptionUsage(
                         progress = { fraction }, modifier = Modifier.size(72.dp),
                         color = Color(0xFF22D3EE), trackColor = Color.White.copy(alpha = 0.18f), strokeWidth = 7.dp,
                     )
-                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }

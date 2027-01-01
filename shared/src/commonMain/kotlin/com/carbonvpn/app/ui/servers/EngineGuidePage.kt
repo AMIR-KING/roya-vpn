@@ -235,7 +235,7 @@ private fun EngineCollapsed(title: String, content: @Composable ColumnScope.() -
         SettingsSegment {
             Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold), color = look.text, modifier = Modifier.weight(1f))
+                Text(title, style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = look.text, modifier = Modifier.weight(1f))
                 Text(if (open) "⌃" else "⌄", style = look.body.copy(fontSize = 20.sp), color = look.soft)
             }
         }

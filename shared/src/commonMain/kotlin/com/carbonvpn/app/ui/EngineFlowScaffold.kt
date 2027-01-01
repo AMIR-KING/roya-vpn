@@ -171,7 +171,7 @@ fun EngineFlowScaffold(
                     Text("›", color = Color.White, fontSize = 28.sp)
                 }
                 Text(
-                    title, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
+                    title, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 64.dp),
                 )
@@ -223,7 +223,7 @@ fun EngineFlowScaffold(
             if (settingsTitle.isNotEmpty() || settings.isNotEmpty()) {
                 EngineCard {
                     if (settingsTitle.isNotEmpty())
-                        Text(settingsTitle, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(settingsTitle, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     settings.forEach { row ->
                         Row(
                             modifier = Modifier
@@ -444,7 +444,7 @@ private fun EngineExpandable(title: String, content: @Composable ColumnScope.() 
             .border(1.dp, palette.borderBlue, RoundedCornerShape(24.dp))
             .clickable { open = !open }.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = palette.textMain, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(title, color = palette.textMain, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(if (open) "⌃" else "⌄", color = palette.textSub, fontSize = 20.sp)
         }
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
