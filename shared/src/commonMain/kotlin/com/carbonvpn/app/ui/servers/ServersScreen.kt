@@ -89,6 +89,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -191,7 +197,8 @@ fun ServersScreen(
     var filterProtocol by rememberSaveable { mutableStateOf("") }
     var filterCountry by rememberSaveable { mutableStateOf("") }
     var filterPanel by rememberSaveable { mutableStateOf<String?>(null) }
-    var subMenuOpen by rememberSaveable { mutableStateOf(false) }
+    // vc161: never restored open after tab/process return; closed by default.
+    var subMenuOpen by remember { mutableStateOf(false) }
     var subCols by rememberSaveable { mutableIntStateOf(2) }
     var noirOpenId by rememberSaveable { mutableStateOf<String?>(null) }
     val noirConnection = if (noir) com.carbonvpn.app.ui.noir.rememberNoirServersConnection()
@@ -473,6 +480,9 @@ fun ServersScreen(
     var deleteTarget by remember { mutableStateOf<VpnProfile?>(null) }
     var updating by remember { mutableStateOf(false) }
     var pingMenu by remember { mutableStateOf(false) }
+    // vc161: per-server delay test in flight, profileId -> "tcp"/"real"
+    // (same loading state the Subscription page shows).
+    var pingTesting by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     val pingProgress by PingCoordinator.progress.collectAsStateWithLifecycle()
     val testing = pingProgress != null
@@ -524,7 +534,12 @@ fun ServersScreen(
         }
     }
     var wasAddPageOpen by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(anyAddPageOpen, showAddSheet) { AddPageUi.open = anyAddPageOpen || showAddSheet }
+    // vc161: dock stays fixed on the Subscription page too, so opening it
+    // (manage sublinks / overflow / Add) never hides the dock; every other
+    // Add page keeps the old dock-hiding behaviour.
+    androidx.compose.runtime.LaunchedEffect(anyAddPageOpen, showAddSheet, showSubs) {
+        AddPageUi.open = (anyAddPageOpen || showAddSheet) && !showSubs
+    }
     // Dock must never vanish: if Servers leaves composition (tab switch,
     // process recreation) while an Add page was open, AddPageUi.open stayed
     // true forever and hid the dock on Home until force-stop (Amir 2026-12-29).
@@ -1137,14 +1152,31 @@ fun ServersScreen(
                 // vc112: ONE سابلینک‌ها button; tapping opens a large rounded
                 // dropdown (like the ⋯ menu screenshot), theme-aware, with
                 // sublink capsules inside, 2 or 3 per row adjustable.
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).zIndex(9f)) {
+                var subMenuAnchorH by remember { mutableIntStateOf(0) }
+                BoxWithConstraints(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).zIndex(9f)
+                        .onSizeChanged { subMenuAnchorH = it.height },
+                ) {
                     val subMenuWidth = maxWidth
                     ManageGroups(Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_SUBS),
                         label = if (faF) "سابلینک‌ها" else "Sublinks",
                         count = userServers.size) { subMenuOpen = !subMenuOpen }
                     if (subMenuOpen) {
                         val darkMenu = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f
-                        val subMenuOffsetY = with(LocalDensity.current) { 62.dp.roundToPx() }
+                        // vc161: floating overlay anchored to the measured
+                        // button box (its height includes the 6dp vertical
+                        // padding, so the menu starts 6dp below the button
+                        // even when its label wraps) — it never pushes or
+                        // overlaps the button/cards layout, it floats over.
+                        val subMenuOffsetY = if (subMenuAnchorH > 0) subMenuAnchorH
+                            else with(LocalDensity.current) { 68.dp.roundToPx() }
+                        // Menu scrolling must not drive the Servers dock
+                        // hide/show underneath it.
+                        val subMenuScrollGate = remember {
+                            object : NestedScrollConnection {
+                                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = consumed
+                            }
+                        }
                         Popup(
                             alignment = Alignment.TopCenter,
                             offset = IntOffset(0, subMenuOffsetY),
@@ -1152,22 +1184,28 @@ fun ServersScreen(
                             properties = PopupProperties(focusable = true, usePlatformDefaultWidth = false),
                         ) {
                         Column(
-                            Modifier.width(subMenuWidth)
+                            Modifier.width(subMenuWidth).nestedScroll(subMenuScrollGate)
+                                .shadow(14.dp, RoundedCornerShape(28.dp))
                                 .background(if (darkMenu) androidx.compose.ui.graphics.Color(0xFF101A2C) else androidx.compose.ui.graphics.Color.White, RoundedCornerShape(28.dp))
                                 .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.55f), RoundedCornerShape(28.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (faF) "سابلینک‌ها" else "Sublinks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                                Text(
+                                    if (faF) "سابلینک‌ها" else "Sublinks",
+                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                                    color = if (darkMenu) Color(0xFFF2F5FA) else Color(0xFF16181D),
+                                    modifier = Modifier.weight(1f),
+                                )
                                 listOf(2, 3).forEach { n ->
                                     Box(
-                                        Modifier.size(36.dp).clip(CircleShape)
+                                        Modifier.size(48.dp).clip(CircleShape)
                                             .background(if (subCols == n) androidx.compose.ui.graphics.Color(0xFF0A84FF) else androidx.compose.ui.graphics.Color.Transparent)
                                             .clickable(role = androidx.compose.ui.semantics.Role.Button) { subCols = n },
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text(n.toString(), color = if (subCols == n) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                        Text(n.toString(), color = if (subCols == n) Color.White else if (darkMenu) Color(0xFFF2F5FA) else Color(0xFF16181D), fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -1183,34 +1221,94 @@ fun ServersScreen(
                                     add(Triple(nm, counts[sub.id] ?: 0) { groupIndex = idx + 2; quickFilter = "all"; filterPanel = null; subMenuOpen = false })
                                 }
                             }
+                            // vc161: internal scroll viewport is an exact
+                            // whole number of measured capsule rows (labels
+                            // may wrap, so rows are not one fixed height) —
+                            // no clipped half-row at rest or at the bottom.
+                            // Manage-sublinks below stays pinned outside it.
+                            val capsuleRows = capsules.chunked(subCols)
+                            var capsuleRowH by remember(subCols, capsules.size) {
+                                mutableStateOf<Map<Int, Int>>(emptyMap())
+                            }
+                            val menuDensity = LocalDensity.current
+                            val capsuleViewportPx = run {
+                                if (capsuleRows.isEmpty() || capsuleRowH.size < capsuleRows.size) return@run null
+                                val gapPx = with(menuDensity) { 8.dp.roundToPx() }
+                                val capPx = with(menuDensity) { 260.dp.roundToPx() }
+                                var used = 0
+                                var whole = 0
+                                for (i in capsuleRows.indices) {
+                                    val next = used + (if (i == 0) 0 else gapPx) + (capsuleRowH[i] ?: 0)
+                                    if (next > capPx && i > 0) break
+                                    used = next
+                                    whole = used
+                                }
+                                whole.takeIf { it > 0 }
+                            }
                             Column(
-                                Modifier.fillMaxWidth().heightIn(max = 292.dp).clip(RoundedCornerShape(21.dp)).verticalScroll(rememberScrollState()),
+                                Modifier.fillMaxWidth()
+                                    .then(
+                                        if (capsuleViewportPx != null) {
+                                            Modifier.height(with(menuDensity) { capsuleViewportPx.toDp() })
+                                        } else {
+                                            Modifier.heightIn(max = 260.dp)
+                                        },
+                                    )
+                                    .clip(RoundedCornerShape(21.dp)).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                capsules.chunked(subCols).forEach { rowItems ->
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                capsuleRows.forEachIndexed { rowIndex, rowItems ->
+                                    Row(
+                                        Modifier.fillMaxWidth().onSizeChanged { size ->
+                                            if (capsuleRowH[rowIndex] != size.height) {
+                                                capsuleRowH = capsuleRowH + (rowIndex to size.height)
+                                            }
+                                        },
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
                                         rowItems.forEach { (label, count, act) ->
-                                            com.carbonvpn.app.ui.noir.NoirChip(label, false, act, modifier = Modifier.weight(1f), count = count)
+                                            SublinkCapsule(label, count, act, Modifier.weight(1f))
                                         }
                                         repeat(subCols - rowItems.size) { Spacer(Modifier.weight(1f)) }
                                     }
                                 }
                             }
-                            Text(
-                                if (faF) "مدیریت سابلینک‌ها" else "Manage sublinks",
-                                color = androidx.compose.ui.graphics.Color(0xFF0A84FF), fontWeight = FontWeight.Bold,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) { subMenuOpen = false; showSubs = true }.padding(6.dp),
-                            )
+                            Box(
+                                Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                    .seated(shape = RoundedCornerShape(28.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { subMenuOpen = false; showSubs = true }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    if (faF) "مدیریت سابلینک‌ها" else "Manage sublinks",
+                                    color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
                         }
                     }
                 }
-                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
+                // vc161: country/protocol panel is a floating overlay like the
+                // sublink menu; it never pushes the server cards down.
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                val filterWidth = maxWidth
+                if (filterPanel != null) {
+                    val darkFilter = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f
+                    Popup(
+                        alignment = Alignment.TopCenter,
+                        // Anchor sits directly under the sublink button box,
+                        // so 0 = same 6dp gap as the sublink menu.
+                        offset = IntOffset(0, 0),
+                        onDismissRequest = { filterPanel = null },
+                        properties = PopupProperties(focusable = true, usePlatformDefaultWidth = false),
+                    ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                            .seatedCard().padding(horizontal = 8.dp, vertical = 6.dp)
-                            // vc102: 34-country panel must scroll itself;
-                            // parent column does not scroll.
+                        Modifier.width(filterWidth)
+                            .background(if (darkFilter) Color(0xFF101A2C) else Color.White, RoundedCornerShape(28.dp))
+                            .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.55f), RoundedCornerShape(28.dp))
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
                             .heightIn(max = 340.dp)
                             .verticalScroll(rememberScrollState()),
                     ) {
@@ -1238,6 +1336,8 @@ fun ServersScreen(
                             }
                         }
                     }
+                    }
+                }
                 }
             }
 
@@ -1384,22 +1484,39 @@ fun ServersScreen(
                     }
                     val onMoveGroup = { moveTarget = profile }
                     val onPingTcp: () -> Unit = {
-                        scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                            repository.clearPings(listOf(profile.id), persist = false)
-                            val ms = PingService.tcpPing(profile.address, profile.port)
-                            val cc = if (ms > 0 && detectServerLocation) PingService.exitCountry(profile) else null
-                            repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
+                        if (profile.id !in pingTesting) {
+                            pingTesting = pingTesting + (profile.id to "tcp")
+                            scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                                try {
+                                    repository.clearPings(listOf(profile.id), persist = false)
+                                    val ms = runCatching { PingService.tcpPing(profile.address, profile.port) }.getOrDefault(-1L)
+                                    val cc = if (ms > 0 && detectServerLocation) runCatching { PingService.exitCountry(profile) }.getOrNull() else null
+                                    repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
+                                } finally {
+                                    pingTesting = pingTesting - profile.id
+                                }
+                            }
                         }
                     }
                     val onPingReal: () -> Unit = {
-                        scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                            repository.clearPings(listOf(profile.id), persist = false)
-                            val ms = PingService.realDelay(
-                                profile,
-                                url = delayTestUrl.ifBlank { com.carbonvpn.app.data.net.NetworkInfoRepository.DELAY_TEST_URL },
-                            )
-                            val cc = if (ms > 0 && detectServerLocation) PingService.exitCountry(profile) else null
-                            repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
+                        if (profile.id !in pingTesting) {
+                            pingTesting = pingTesting + (profile.id to "real")
+                            scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                                try {
+                                    repository.clearPings(listOf(profile.id), persist = false)
+                                    val ms = runCatching {
+                                        PingService.realDelay(
+                                            profile,
+                                            url = delayTestUrl.ifBlank { com.carbonvpn.app.data.net.NetworkInfoRepository.DELAY_TEST_URL },
+                                            chainConfig = repository::chainProbeConfig,
+                                        )
+                                    }.getOrDefault(-1L)
+                                    val cc = if (ms > 0 && detectServerLocation) runCatching { PingService.exitCountry(profile) }.getOrNull() else null
+                                    repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
+                                } finally {
+                                    pingTesting = pingTesting - profile.id
+                                }
+                            }
                         }
                     }
                     val onDelete = {
@@ -1444,6 +1561,7 @@ fun ServersScreen(
                             ).joinToString(" · ").takeIf { it.isNotBlank() },
                             onTogglePin = { repository.togglePin(profile.id) },
                             onToggleCdnDecoy = { repository.toggleCdnDecoy(profile.id) },
+                            pingTestingKind = pingTesting[profile.id],
                         ) { close ->
                             ServerMenuItems(
                                 profile = profile,
@@ -1914,7 +2032,7 @@ fun ServersScreen(
                             it.id.startsWith(com.carbonvpn.app.domain.config.CarbonBuiltIns.ID_PREFIX + "lantern-")
                     }
                     EngineServerListSection(
-                        title = if (fa) "کشورهای لنترن" else "Lantern countries",
+                        title = if (fa) "کشورهای لنترن (${lanternProfiles.size} کشور)" else "Lantern countries (${lanternProfiles.size})",
                         rows = lanternProfiles.map(::profileRow),
                         emptyText = if (fa) "موتور Lantern روی این گوشی در دسترس نیست." else "The Lantern engine is not available on this phone.",
                         onPick = { row ->
@@ -1977,7 +2095,9 @@ fun ServersScreen(
                 }
             }
             AiButton(
-                if (fa) "فعال‌سازی $title" else "Activate $title",
+                if (engine == "lantern") {
+                    if (fa) "فعال‌سازی لنترن (بهترین کشور خودکار)" else "Activate Lantern (best country, automatic)"
+                } else if (fa) "فعال‌سازی $title" else "Activate $title",
                 primary = true, enabled = true, modifier = Modifier.fillMaxWidth(),
             ) { activate() }
         }
@@ -2037,8 +2157,8 @@ fun ServersScreen(
             whyBody = if (fa) "سرورهای رایگان گف آی‌پی خارج می‌دهند و موتور واقعی Geph داخل برنامه است. اکانت‌های رایگان جدید گف نام کاربری ندارند؛ یک «کلید محرمانه اکانت» دارند." else "Its free servers give an IP abroad and the real Geph engine is inside the app. New free Geph accounts have no username; they have an account secret.",
             account = EngineAccountSection(
                 title = if (fa) "ساخت اکانت رایگان Geph" else "Create a free Geph account",
-                body = if (fa) "همین‌جا با یک دکمه اکانت رایگان Geph ساخته و فعال می‌شود؛ کلید محرمانه‌ای که می‌دهد تنها راه ورود است، حتماً نگهش دارید. اکانت قبلی دارید؟ کلیدش را در فرم پایین بچسبانید." else "One tap here creates and activates a free Geph account; the secret it gives is the only way in, keep it safe. Already have an account? Paste its secret in the form below.",
-                action = if (fa) "ساخت اکانت رایگان Geph داخل برنامه" else "Create a free Geph account in-app",
+                body = if (fa) "یک دکمه: اکانت رایگان ساخته و فعال می‌شود. کلید محرمانه‌اش تنها راه ورود است؛ نگهش دارید." else "One tap: a free account is created and activated. Its secret is the only way in; keep it safe.",
+                action = if (fa) "ساخت اکانت رایگان Geph" else "Create a free Geph account",
                 onAction = {
                     if (platform.supportsGephRegistration) createGephAccount()
                     else platform.openOfficialPage("https://geph.io/en/accounts/signup")
@@ -2062,16 +2182,48 @@ fun ServersScreen(
                         }
                         gephError?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error) }
                         Text(
-                            if (fa) "با زدن این دکمه یک اکانت رایگان Geph با موتور رسمی داخل برنامه ساخته می‌شود؛ ساخت خودکار یا انبوه نیست. کلید محرمانه بعد از ساخت در کادر پایین دیده می‌شود؛ حتماً نگهش دارید، تنها راه ورود است. اگر اکانت Geph قبلی دارید، ساخت جدید جای کلید ذخیره‌شده را می‌گیرد."
-                            else "This creates one free Geph account with the official in-app engine; no automated or bulk creation. The secret appears below after creation; keep it, it is the only way in. If you already have a Geph profile, the new secret replaces the stored one.",
+                            if (fa) "کلید ساخته‌شده در کادر پایین می‌آید و جای کلید قبلی را می‌گیرد."
+                            else "The new secret appears below and replaces any stored one.",
                         )
                     }
                     Spacer(Modifier.height(12.dp))
+                    Text(if (fa) "کلید محرمانه اکانت Geph" else "Geph account secret", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = gephSecret, onValueChange = { gephSecret = it }, singleLine = true,
-                        placeholder = { Text(if (fa) "کلید محرمانه اکانت Geph" else "Geph account secret") }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
+                        placeholder = { Text(if (fa) "کلید را اینجا بچسبانید" else "Paste the secret here") },
+                        trailingIcon = {
+                            TextButton(
+                                onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { gephSecret = it.trim() } },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(if (fa) "چسباندن" else "Paste") }
+                        },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     Spacer(Modifier.height(12.dp))
-                    Text(if (fa) "اکانت قدیمی دارید؟ نام کاربری و رمز:" else "Old account? Username and password:")
-                    Spacer(Modifier.height(12.dp))
+                    // Old username/password account: collapsed by default on
+                    // every entry (expandable-card rule), animated chevron.
+                    var gephOldOpen by remember { mutableStateOf(false) }
+                    val gephChevron by androidx.compose.animation.core.animateFloatAsState(
+                        if (gephOldOpen) 180f else 0f,
+                        com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
+                        label = "geph-old-account",
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { gephOldOpen = !gephOldOpen }
+                            .padding(horizontal = 4.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            if (fa) "اکانت قدیمی (نام کاربری و رمز)" else "Old account (username and password)",
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("⌄", modifier = Modifier.graphicsLayer { rotationZ = gephChevron })
+                    }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = gephOldOpen) {
+                    Column {
+                    Spacer(Modifier.height(4.dp))
                     OutlinedTextField(value = gephUser, onValueChange = { gephUser = it }, singleLine = true,
                         placeholder = { Text(if (fa) "نام کاربری Geph" else "Geph username") }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     Spacer(Modifier.height(8.dp))
@@ -2079,9 +2231,11 @@ fun ServersScreen(
                         placeholder = { Text(if (fa) "رمز Geph" else "Geph password") },
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
+                    }
+                    }
                     val gephProfiles = profiles.filter { it.carbonSettings()?.protocol == "geph" }
                     EngineServerListSection(
-                        title = if (fa) "سرور گف (Geph)" else "Geph server",
+                        title = if (fa) "سرورهای گف (Geph)" else "Geph servers",
                         rows = gephProfiles.map(::profileRow),
                         emptyText = if (fa) "هنوز اکانت گف فعال نشده؛ خروجی‌ها را خود موتور Geph انتخاب می‌کند و لیست کشور جداگانه‌ای ندارد."
                         else "No Geph account is active yet; the Geph engine picks its exits itself and has no separate country list.",
@@ -2094,7 +2248,7 @@ fun ServersScreen(
                         },
                     )
                     AiButton(
-                        if (fa) "فعال کن" else "Activate",
+                        if (fa) "فعال‌سازی گف (Geph)" else "Activate Geph",
                         primary = true, enabled = true, modifier = Modifier.fillMaxWidth(),
                     ) { activateGeph() }
         }
@@ -2165,7 +2319,7 @@ fun ServersScreen(
             "webtunnel" -> null
             "outline" -> EngineAccountSection(
                 title = if (fa) "دریافت کلید دسترسی Outline" else "Get an Outline access key",
-                body = if (fa) "Outline اکانت کاربری ندارد؛ کلید ss:// را مدیر سرور می‌دهد، یا خودتان با Outline Manager سرور بسازید و کلید بگیرید. کلید را در فرم پایین بچسبانید." else "Outline has no user account; the ss:// key comes from the server manager, or you set up your own server with Outline Manager and take a key. Paste the key below.",
+                body = if (fa) "کلید ss:// سرور خودتان را در فرم پایین بچسبانید." else "Paste your own server ss:// key in the form below.",
                 action = if (fa) "ساخت سرور در سایت رسمی Outline" else "Set up a server on the official Outline site",
                 onAction = { platform.openOfficialPage("https://getoutline.org/get-started/") },
             )
@@ -2221,7 +2375,7 @@ fun ServersScreen(
                         val engineProfiles = profiles.filter { profile ->
                             profile.name.contains("outline", ignoreCase = true)
                         }
-                        EngineServerListSection(
+                        if (engineProfiles.isNotEmpty()) EngineServerListSection(
                             title = if (fa) "سرورهای $title شما" else "Your $title servers",
                             rows = engineProfiles.map(::profileRow),
                             emptyText = if (fa) "هنوز سروری برای $title اضافه نشده؛ با فرم پایین اضافه کنید تا اینجا بیاید."
@@ -2239,11 +2393,14 @@ fun ServersScreen(
 
 
                     if (true) {
-                        Spacer(Modifier.height(12.dp))
-                        OutlinedTextField(value = configText, onValueChange = { configText = it }, minLines = if (engine == "outline" || engine == "webtunnel") 2 else 4, maxLines = 8,
-                            placeholder = { Text(fieldLabel) }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(value = configText, onValueChange = { configText = it }, minLines = 2, maxLines = 6,
+                            label = { Text(fieldLabel) }, modifier = Modifier.fillMaxWidth().seated(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                         Row {
-                            TextButton(onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { configText = it } }) {
+                            TextButton(
+                                onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { configText = it } },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
                                 Text(if (fa) "چسباندن" else "Paste")
                             }
                             if (engine != "webtunnel" && engine != "outline") {
@@ -2253,9 +2410,11 @@ fun ServersScreen(
                             }
                         }
                         AiButton(
-                            if (engine == "webtunnel") (if (fa) "فعال کن" else "Activate")
-                            else (if (fa) "افزودن و فعال‌کردن" else "Add and activate"),
-                            primary = true, enabled = true, modifier = Modifier.fillMaxWidth(),
+                            if (engine == "webtunnel") (if (fa) "فعال‌سازی WebTunnel" else "Activate WebTunnel")
+                            else (if (fa) "افزودن و فعال‌کردن Outline" else "Add and activate Outline"),
+                            primary = true,
+                            enabled = engine == "webtunnel" || configText.trim().startsWith("ss://"),
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                         ) {
                             when {
                                 engine == "webtunnel" -> activateTorWebTunnel()
@@ -2382,6 +2541,8 @@ fun ServersScreen(
         SubscriptionsSheet(
             repository = repository,
             onDismiss = { showSubs = false },
+            delayTestUrl = delayTestUrl,
+            detectServerLocation = detectServerLocation,
         )
     }
 
@@ -2754,7 +2915,7 @@ fun ServersScreen(
 private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0, onClick: () -> Unit) {
     // vc105 sublink capsule exact height64 radius32, app seated blue.
     Row(
-        modifier.height(56.dp).seated(shape = RoundedCornerShape(28.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
+        modifier.heightIn(min = 56.dp).seated(shape = RoundedCornerShape(28.dp), fill = androidx.compose.ui.graphics.Color(0xFF0A84FF))
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2764,90 +2925,10 @@ private fun ManageGroups(modifier: Modifier, label: String = "", count: Int = 0,
         Column(Modifier.weight(1f)) {
             Text(if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابلینک" else "Sublink", color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
             Text(if (label.isBlank() || label.startsWith("http")) stringResource(Res.string.subs_title) else label, color = androidx.compose.ui.graphics.Color.White,
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
         }
         if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, true)
         Icon(com.carbonvpn.app.ui.glass.GlassIcons.Pencil, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-private fun GroupTab(
-    modifier: Modifier = Modifier,
-    label: String,
-    count: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-    onMenu: (() -> Unit)? = null,
-) {
-    if (com.carbonvpn.app.ui.noir.Noir.active) {
-        com.carbonvpn.app.ui.noir.NoirChip(
-            label = label,
-            // Amir 2026-12-29: real server count beside each sublink
-            // that has servers; empty sublinks show no number.
-            count = count.takeIf { it > 0 },
-            selected = selected,
-            onClick = onClick,
-            onLongClick = onMenu,
-            modifier = modifier.then(if (onMenu != null) Modifier.onSecondaryClick(onMenu) else Modifier),
-        )
-        return
-    }
-    if (com.carbonvpn.app.ui.glass.Glass.active) {
-        com.carbonvpn.app.ui.glass.GlassGroupChip(
-            label = label,
-            count = count.takeIf { it > 0 },
-            selected = selected,
-            onClick = onClick,
-            onLongClick = onMenu,
-            modifier = if (onMenu != null) Modifier.onSecondaryClick(onMenu) else Modifier,
-        )
-        return
-    }
-    if (com.carbonvpn.app.ui.roya.Roya.active) {
-        com.carbonvpn.app.ui.roya.RoyaChip(
-            label = label,
-            selected = selected,
-            onClick = onClick,
-            onLongClick = onMenu,
-            trailing = count.takeIf { it > 0 }?.toString(),
-            modifier = if (onMenu != null) Modifier.onSecondaryClick(onMenu) else Modifier,
-        )
-        return
-    }
-    // Shared seated chip surface: opaque fill, seated shadow + border.
-    Box(
-        modifier = modifier
-            .seated(
-                shape = RoundedCornerShape(50),
-                fill = if (selected) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                    else if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current)
-                        androidx.compose.ui.graphics.Color(0xFF182131)
-                    else androidx.compose.ui.graphics.Color.White,
-            )
-            .combinedClickable(onClick = onClick, onLongClick = onMenu)
-            .then(if (onMenu != null) Modifier.onSecondaryClick(onMenu) else Modifier),
-    ) {
-        Row(
-            Modifier.height(48.dp).padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.5.sp),
-                fontWeight = FontWeight.SemiBold,
-                color = if (selected) androidx.compose.ui.graphics.Color.White
-                else if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current)
-                    androidx.compose.ui.graphics.Color(0xFFF2F5FA)
-                else androidx.compose.ui.graphics.Color(0xFF16181D),
-                maxLines = 1,
-                overflow = TextOverflow.Visible,
-                softWrap = false,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, selected)
-        }
     }
 }
 
@@ -2912,8 +2993,8 @@ private fun ServerCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
                 )
                 val subtle = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 
@@ -2937,8 +3018,8 @@ private fun ServerCard(
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = if (personalization.monospaceAddress) FontFamily.Monospace else null,
                     color = subtle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
                 )
                 if (personalization.showServerUsage && (profile.bytesDown > 0 || profile.bytesUp > 0)) {
                     Spacer(Modifier.height(2.dp))
@@ -2950,8 +3031,8 @@ private fun ServerCard(
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = subtle.copy(alpha = 0.6f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
+                        overflow = TextOverflow.Visible,
                     )
                 }
             }
@@ -3042,7 +3123,7 @@ private fun SpeedDialAction(
                 color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shadowElevation = 4.dp,
-                modifier = Modifier.size(44.dp).clickable(onClick = onClick),
+                modifier = Modifier.size(48.dp).clickable(onClick = onClick),
             border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(22.dp))
@@ -3147,34 +3228,21 @@ private fun RawJsonSheet(
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (!keyboardOpen) EngineAccountCard(
-                inset = 0.dp,
-                section = EngineAccountSection(
-                    title = if (fa) "اکانت و کانفیگ سرور شما" else "Your server account and config",
-                    body = if (fa) "کانفیگ JSON سرور خودتان را اینجا بچسبانید." else "Paste your own server JSON config here.",
-                ),
+            if (!keyboardOpen) Text(
+                if (fa) "کانفیگ JSON سرور خودتان را اینجا بچسبانید." else "Paste your own server JSON config here.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             )
 
-            if (!keyboardOpen) androidx.compose.foundation.layout.FlowRow(
+            if (!keyboardOpen) Row(
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                com.carbonvpn.app.ui.components.SeatedChip(
-                    selected = true,
-                    onClick = { parsed.getOrNull()?.let { text = JsonEditor.pretty.encodeToString(it) } },
-                    label = { Text(stringResource(Res.string.json_format)) })
-                com.carbonvpn.app.ui.components.SeatedChip(
-                    selected = true,
-                    onClick = { parsed.getOrNull()?.let { text = JsonEditor.json.encodeToString(it) } },
-                    label = { Text(stringResource(Res.string.json_minify)) })
-                com.carbonvpn.app.ui.components.SeatedChip(
-                    selected = true,
-                    onClick = { platform.copyToClipboard(text) },
-                    label = { Text(stringResource(Res.string.action_copy)) })
-                com.carbonvpn.app.ui.components.SeatedChip(
-                    selected = true,
-                    onClick = { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { text = it } },
-                    label = { Text(stringResource(Res.string.json_paste)) })
+                JsonCapsule(stringResource(Res.string.json_format), { parsed.getOrNull()?.let { text = JsonEditor.pretty.encodeToString(it) } }, Modifier.weight(1f))
+                JsonCapsule(stringResource(Res.string.json_minify), { parsed.getOrNull()?.let { text = JsonEditor.json.encodeToString(it) } }, Modifier.weight(1f))
+                JsonCapsule(stringResource(Res.string.action_copy), { platform.copyToClipboard(text) }, Modifier.weight(1f))
+                JsonCapsule(stringResource(Res.string.json_paste), { platform.readClipboard()?.takeIf { it.isNotBlank() }?.let { text = it } }, Modifier.weight(1f))
             }
 
             // Amir 2026-12-29: hint stays inside the box, the error
@@ -3215,9 +3283,9 @@ private fun RawJsonSheet(
             Button(
                 onClick = { saveError = onSave(text.trim()) },
                 enabled = usable,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -3325,16 +3393,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
             onClick = { close(); toggle() },
         )
     }
-    onTogglePin?.let { toggle ->
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = if (androidx.compose.ui.text.intl.Locale.current.language == "fa")
-                if (profile.pinned) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها"
-            else if (profile.pinned) "Remove favorite" else "Add favorite",
-            icon = null,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Star,
-            onClick = { close(); toggle() },
-        )
-    }
     com.carbonvpn.app.ui.glass.CarbonMenuItem(
         text = stringResource(Res.string.action_share),
         icon = Res.drawable.ic_ios_share,
@@ -3365,8 +3423,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
     )
     // Carbon: no group move here.
 
+    // vc161: per-server delay tests are real menu entries again (the old
+    // disabled duplicate is deleted); same onPingTcp/onPingReal wiring as
+    // the expanded-card buttons and the Subscription page.
     if ((!profile.isManagedTunnel || profile.isSingBoxConfig) && !profile.isDnsBasedTunnel) {
-        if (false) com.carbonvpn.app.ui.glass.CarbonMenuItem( // Carbon: no per-server delay test
+        com.carbonvpn.app.ui.glass.CarbonMenuItem(
+            text = stringResource(Res.string.ping_tcp),
+            icon = Res.drawable.ic_speed,
+            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Speed,
+            onClick = { close(); onPingTcp() },
+        )
+        com.carbonvpn.app.ui.glass.CarbonMenuItem(
             text = stringResource(Res.string.ping_real),
             icon = Res.drawable.ic_bolt,
             glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Bolt,
@@ -3385,3 +3452,49 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
 }
 
 
+
+/** vc161 sublink capsule: equal width, >=52dp, full wrapping centered label,
+ * count badge only when there really are servers (never an empty/zero badge). */
+@Composable
+private fun SublinkCapsule(label: String, count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    Row(
+        modifier.heightIn(min = 52.dp)
+            .seated(shape = RoundedCornerShape(28.dp), fill = if (dark) Color(0xFF182131) else Color.White)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.5.sp),
+            fontWeight = FontWeight.SemiBold,
+            color = if (dark) Color(0xFFF2F5FA) else Color(0xFF16181D),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (count > 0) com.carbonvpn.app.ui.components.ServerCountBadge(count, false)
+    }
+}
+
+/** vc161 JSON action capsule: equal width/height, centered full label. */
+@Composable
+private fun JsonCapsule(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    Box(
+        modifier.heightIn(min = 52.dp)
+            .seated(shape = RoundedCornerShape(28.dp), fill = if (dark) Color(0xFF1D3A5F) else Color(0xFFE8F3FF))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            fontWeight = FontWeight.SemiBold,
+            color = if (dark) Color(0xFF6FB6FF) else Color(0xFF0A5FCC),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
