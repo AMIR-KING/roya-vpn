@@ -574,7 +574,7 @@ fun NoirServersRow(
                             style = NoirType.headline(metrics.name),
                             color = c.text,
                             modifier = Modifier.weight(1f),
-                            minSize = 13.sp,
+                            minSize = 11.sp,
                         )
                         if (profile.pinned) {
                             Icon(GlassIcons.Pin, contentDescription = null, tint = c.text, modifier = Modifier.size(13.dp))
@@ -582,7 +582,6 @@ fun NoirServersRow(
                         if (tag != null) {
                             ServersTag(text = tag, color = c.text, container = c.raised3)
                         }
-                        Spacer(Modifier.weight(1f))
                         Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 8.dp, vertical = 4.dp)) {
                             if (pingTestingKind != null) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -846,35 +845,37 @@ fun NoirServersAutoCard(
         modifier
             .fillMaxWidth()
             .noirPress(interaction, 0.975f)
-            .seated()
+            .clip(RoundedCornerShape(24.dp))
+            .background(fill)
+            .border(1.5.dp, c.line, RoundedCornerShape(24.dp))
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button) {
                 haptics.confirm()
                 onSelect()
             }
-            .heightIn(min = 76.dp)
-            .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(44.dp).serversHalo(tone, live), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).serversHalo(tone, live), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().clip(CircleShape).background(tone))
             Icon(GlassIcons.Bolt, contentDescription = null, tint = NoirPalette.onColor(tone), modifier = Modifier.size(20.dp))
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     title,
-                    style = NoirType.headline(17.sp),
+                    style = NoirType.headline(16.sp).copy(fontWeight = FontWeight.Normal),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (active) {
                     ServersTag(stringResource(Res.string.config_active), color = c.onAccent, container = c.accent)
                 }
             }
-            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
         }
         // vc62-info-blue-v1: blue seated circle, white i, same 44dp size
         // and shadow as the lightning circle; never gray/clipped.
@@ -882,7 +883,7 @@ fun NoirServersAutoCard(
             icon = GlassIcons.Info,
             label = stringResource(Res.string.auto_details),
             onClick = onDetails,
-            size = 44.dp,
+            size = 40.dp,
             iconSize = 20.dp,
             tint = Color.White,
             container = Color(0xFF0A84FF),
@@ -1025,8 +1026,8 @@ private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, li
             plain,
             style = NoirType.body(size),
             color = c.text2,
-            maxLines = 2,
-            softWrap = true,
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Visible,
             modifier = Modifier.weight(1f),
         )
@@ -1238,20 +1239,11 @@ private fun ServersDetails(
     val canPing = (!profile.isManagedTunnel || profile.isSingBoxConfig) && !profile.isDnsBasedTunnel
     val ping = profile.lastPingMs
     val tools = buildList {
-        // Carbon: pin instead of the per-server delay test and the group move.
-        if (onTogglePin != null) {
-            add(NoirServersTool(GlassIcons.Pin, if (profile.pinned) Res.string.carbon_unpin else Res.string.carbon_pin, onTogglePin))
-        }
-        if (canShare) {
-            add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))
-            add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
-        }
-        // Only a server behind Cloudflare's own certificate can be reached at another of its addresses.
-        if (onToggleCdnDecoy != null && profile.source is com.carbonvpn.app.domain.config.ProfileSource.Link && (profile.cdnDecoy || profile.linkServer?.tls?.security == "tls")) {
-            add(NoirServersTool(if (profile.cdnDecoy) GlassIcons.Check else GlassIcons.Globe, if (profile.cdnDecoy) Res.string.carbon_cdn_on else Res.string.carbon_cdn, onToggleCdnDecoy))
-        }
-        if (profile.isEditable) add(NoirServersTool(GlassIcons.Sliders, Res.string.action_edit, onEdit))
+        if (canShare) add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
+        if (canShare) add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))
+        if (onTogglePin != null) add(NoirServersTool(GlassIcons.Pin, if (profile.pinned) Res.string.carbon_unpin else Res.string.carbon_pin, onTogglePin))
         add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
+        if (profile.isEditable) add(NoirServersTool(GlassIcons.Sliders, Res.string.action_edit, onEdit))
         add(NoirServersTool(GlassIcons.Trash, Res.string.action_delete, onDelete, danger = true))
     }
     val platform = LocalPlatform.current
@@ -1311,38 +1303,18 @@ private fun ServersDetails(
             ServersDelayButton("tcp", Res.string.ping_tcp, GlassIcons.Speed, pingTestingKind) { haptics.tick(); onPingTcp() }
             ServersDelayButton("real", Res.string.ping_real, GlassIcons.Bolt, pingTestingKind) { haptics.tick(); onPingReal() }
         }
-        // vc167 exact preview values picked by Amir (replaces old grid):
-        // circleSize=48.dp, labelSize=12.sp, rowGap=6.dp, cardRadius=22.dp,
-        // titleTopPadding=14.dp; equal columns, row2 centered (3+2),
-        // labels blue bold, maxLines=1, no clipping.
-        val actions = tools.filter { !it.danger }
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        // vc168: six actions in ONE capsule row (QR/share/pin/rename/edit/delete),
+        // compact top-capsule style: circle 40dp, label 11sp, gap 2dp, radius 26dp.
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
                 .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
-                .border(1.5.dp, Noir.colors.line, RoundedCornerShape(22.dp))
-                .padding(horizontal = 10.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .border(1.5.dp, Noir.colors.line, RoundedCornerShape(26.dp))
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-        actions.chunked(3).forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth()) {
-                if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
-                row.forEachIndexed { i, tool -> ServersToolCell(tool, rowIndex * 3 + i, Modifier.weight(1f)) }
-                if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
-            }
-        }
-        }
-        // Delete separated, full-width red pill.
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Noir.colors.line))
-        tools.filter { it.danger }.forEach { tool ->
-            Row(
-                Modifier.fillMaxWidth().height(48.dp)
-                    .seated(shape = NoirShapes.pill, fill = if (Noir.colors.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
-                    .clickable(role = Role.Button) { tool.onClick() },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            ) {
-                Icon(tool.icon, contentDescription = null, tint = Noir.colors.bad, modifier = Modifier.size(18.dp))
-                Text(stringResource(tool.label), style = NoirType.label(15.sp, FontWeight.Bold), color = Noir.colors.bad, maxLines = 1)
+            tools.forEachIndexed { i, tool ->
+                if (i > 0) Box(Modifier.width(1.dp).height(44.dp).background(Noir.colors.line))
+                ServersToolCell(tool, i, Modifier.weight(1f))
             }
         }
     }
@@ -1463,29 +1435,29 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
                 haptics.tick()
                 tool.onClick()
             }
-            .padding(horizontal = 4.dp, vertical = 4.dp),
+            .padding(horizontal = 1.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Box(
             Modifier
-                .size(48.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            listOf(Color(0xFF0A84FF), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFFFF375F), Color(0xFF64D2FF))[index % 6].copy(alpha = 0.85f),
-                            listOf(Color(0xFF0A84FF), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFFFF375F), Color(0xFF64D2FF))[index % 6],
+                            listOf(Color(0xFF30D158), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFFFF375F), Color(0xFFFF9F0A), Color(0xFFEF4337))[index % 6].copy(alpha = 0.85f),
+                            listOf(Color(0xFF30D158), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFFFF375F), Color(0xFFFF9F0A), Color(0xFFEF4337))[index % 6],
                         ),
                     ),
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(tool.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(tool.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Text(
             stringResource(tool.label),
-            style = NoirType.caption(12.sp, FontWeight.Bold),
+            style = NoirType.caption(11.sp, FontWeight.Bold),
             color = if (tool.danger) c.bad else if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
             maxLines = 1,
             softWrap = false,
@@ -1560,5 +1532,6 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
         }
     }
 }
+
 
 
