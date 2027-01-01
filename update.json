@@ -1,22 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 162,
-  "versionName": "2.5.13.132",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.132-vc162/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 163,
+  "versionName": "2.5.13.133",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.132-vc162/RoyaVPN-arm64-v8a.apk",
-    "https://drive.google.com/uc?id=1o-UaHz6CFDn08PUJ4USyzqSwpPAHzU2t&export=download"
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaVPN-arm64-v8a.apk",
+    "https://drive.google.com/uc?id=1QSbtLX_74RbAxHJ_pS2qoSkAH3sH0W7t&export=download"
   ],
-  "sha256": "ae20df54cbece74e0da548d7ac27953cf05bb15b3c096c70ffb3087161455534",
-  "sizeBytes": 210744114,
+  "sha256": "da4e3bbaa0df937e28d656c8fd4718aae1886f76a3267d0e9ae168127c21778a",
+  "sizeBytes": 99867210,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "موتور و هسته Mihomo و فایل اضافی macOS حذف شدند؛ حجم کمتر شد",
-    "اصلاح ورود Proton و خطای 401",
-    "آیکون‌ها با سیستم اصلی و داخل سفید",
-    "دکمه‌های کپسولی دایره‌ای و داک آبی",
-    "نوار وضعیت خوانا در روشن و تاریک"
+    "حجم پایه از ۲۱۰ مگ به ۹۹٫۸۷ مگ رسید؛ sing-box و Xray و WireGuard داخل برنامه‌اند",
+    "بقیه هسته‌های سنگین دانلودی شخصی شدند: از افزودن سرور ← هسته‌های دانلودی",
+    "زنجیره Aether اول و Proton WireGuard خروجی، با اسکن دوباره SNI",
+    "هسته‌ها بعد از آپدیت می‌مانند و حجم دقیق هر هسته قبل دانلود دیده می‌شود",
+    "فایل‌های RoyaCore را دستی نصب نکن؛ فقط از داخل برنامه دانلود می‌شوند"
   ]
 }
