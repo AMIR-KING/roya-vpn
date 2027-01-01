@@ -594,3 +594,16 @@
   `ROYA-BUILD-MARKER-vc163-core-packs-essential`.
 - اثبات گوشی لازم: نصب پک، اتصال واقعی هر موتور بعد از دانلود، حذف پک،
   آپدیت پایه با پک نصب‌شده، Proton/Aether ترافیک واقعی.
+
+### vc163 زنجیره Aether + Proton (همین نسخه)
+- وضعیت: کد هست ولی تست/اتصال ندارد. Aether carrier در زنجیره متقاطع قابل انتخاب شد
+  (`VpnProfile.isAetherCarrier`، `canCarryChain`/`carrierRelaysUdp`)؛ اول Aether وصل و
+  ترافیک واقعی SOCKS ثابت می‌شود، بعد exit (Proton WireGuard روی sing-box endpoint با
+  dialer carrier SOCKS در `StartPlanner.buildCrossChainWrapper`) وصل می‌شود؛ خروجی نهایی Proton.
+- اگر Aether ترافیک رد نکند: یک بار اسکن دوباره SNI/نقطه اتصال (scan=thorough، endpoint
+  پین‌شده پاک) در `CarbonVpnService.startCrossOuter` KIND_CARBON؛ باز هم نشد، exit شروع
+  نمی‌شود و خطای صادقانه. قطع: `stopEngines` هر دو لایه (carbon + Xray) را می‌بندد.
+- Proton Stealth در زنجیره نمی‌آید (ProTUN تونل خودش را می‌سازد، upstream proxy ندارد)؛
+  در UI زنجیره صریح نوشته شد. Windscribe همچنان کامل حذف است (grep خالی).
+- اثبات گوشی بدهکار: زنجیره Aether→Proton ترافیک واقعی + IP/کشور خروجی Proton، اسکن
+  دوباره، قطع هر دو لایه. مارکر: `ROYA-BUILD-MARKER-vc163-core-packs-aether-proton-chain`.
