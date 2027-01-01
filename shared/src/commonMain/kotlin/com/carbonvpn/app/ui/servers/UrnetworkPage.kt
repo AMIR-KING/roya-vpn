@@ -49,6 +49,8 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
     var seedShown by remember { mutableStateOf<String?>(null) }
     var recoverText by remember { mutableStateOf("") }
     var showRecover by remember { mutableStateOf(false) }
+    var showPersonal by remember { mutableStateOf(false) } // vc122 collapsed default
+    var showCore by remember { mutableStateOf(false) }
     var personal by remember { mutableStateOf(false) }
     var loginUser by remember { mutableStateOf("") }
     var loginPass by remember { mutableStateOf("") }
@@ -300,8 +302,10 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) { Text(if (fa) "خروج از حساب شخصی (بازگشت به مهمان)" else "Sign out personal account (back to guest)") }
                 } else {
-                    Text(if (fa) "ورود با حساب شخصی URnetwork" else "Sign in with personal URnetwork account",
-                        style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text)
+                    OutlinedButton(onClick = { showPersonal = !showPersonal }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(999.dp)) {
+                        Text((if (fa) "ورود با حساب شخصی URnetwork" else "Sign in with personal URnetwork account") + if (showPersonal) "  ⌃" else "  ⌄")
+                    }
+                    if (showPersonal) {
                     OutlinedTextField(
                         loginUser, { loginUser = it }, singleLine = true,
                         label = { Text(if (fa) "ایمیل یا نام کاربری" else "Email or username") },
@@ -336,6 +340,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
                     ) { Text(if (fa) "ورود حساب شخصی" else "Sign in") }
                 }
+                }
                 if (error != null) {
                     Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = look.body)
                     OutlinedButton(onClick = { refresh() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp)) {
@@ -346,7 +351,10 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
 
             if (hasAccount) {
                 Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (fa) "تنظیمات هسته" else "Core settings", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
+                    OutlinedButton(onClick = { showCore = !showCore }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(999.dp)) {
+                        Text((if (fa) "تنظیمات هسته" else "Core settings") + if (showCore) "  ⌃" else "  ⌄")
+                    }
+                    if (showCore) {
                     listOf(
                         "postQuantum" to (if (fa) "رمزنگاری پساکوانتومی" else "Post-quantum encryption"),
                         "allowDirect" to (if (fa) "مسیر مستقیم (IP واقعی دیده می‌شود)" else "Allow direct (real IP visible)"),
@@ -367,6 +375,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                     }
                 }
 
+                }
                 Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -406,13 +415,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) { Text(if (fa) "بازنشانی لیست" else "Reset list", maxLines = 1, softWrap = false) }
                 }
-                if (busy && locations.isEmpty()) {
-                    repeat(4) {
-                        Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp)) {
-                            Text("···", color = look.soft, style = look.body)
-                        }
-                    }
-                }
+                // vc122 no empty rows.
                 UrRow("🌐", if (fa) "خودکار" else "Automatic", "URnetwork · best available", null, look) {
                     repository.addUrnetwork("best", if (fa) "URnetwork · خودکار" else "URnetwork · Automatic", null)
                     platform.toast(if (fa) "افزوده و فعال شد؛ دکمه اتصال را بزن" else "Added and activated; tap Connect")
