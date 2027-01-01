@@ -237,8 +237,8 @@ fun NoirServersTopBar(
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 44.dp,
-                    iconSize = 20.dp,
+                    size = 48.dp,
+                    iconSize = 22.dp,
                     tint = Color.White,
                     container = Color(0xFFFF9F0A),
                     outline = null,
@@ -248,7 +248,7 @@ fun NoirServersTopBar(
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
@@ -269,8 +269,8 @@ fun NoirServersTopBar(
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 44.dp,
-                    iconSize = 20.dp,
+                    size = 48.dp,
+                    iconSize = 22.dp,
                     tint = Color.White,
                     container = Color(0xFFBF5AF2),
                     outline = null,
@@ -1310,11 +1310,19 @@ private fun ServersDetails(
         }
         // Equal action buttons in balanced rows; labels wrap, never ellipsis.
         val actions = tools.filter { !it.danger }
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
+                .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(28.dp))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
         actions.chunked(3).forEachIndexed { rowIndex, row ->
             Row(Modifier.fillMaxWidth().heightIn(min = 88.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { i, tool -> ServersToolCell(tool, rowIndex * 3 + i, Modifier.weight(1f)) }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
+        }
         }
         // Delete separated, full-width red pill.
         Box(Modifier.fillMaxWidth().height(1.dp).background(Noir.colors.line))
@@ -1454,17 +1462,19 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
     ) {
         Box(
             Modifier
-                .size(42.dp)
-                .seated(
-                    shape = CircleShape,
-                    fill = if (tool.danger) {
-                        if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
-                    } else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
-                    borderColor = if (tool.danger && !c.dark) Color(0xFFF3B8B2) else null,
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            listOf(Color(0xFF0A84FF), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFFFF375F), Color(0xFF64D2FF))[index % 6].copy(alpha = 0.85f),
+                            listOf(Color(0xFF0A84FF), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFFFF375F), Color(0xFF64D2FF))[index % 6],
+                        ),
+                    ),
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(tool.icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            Icon(tool.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
         }
         Text(
             stringResource(tool.label),
