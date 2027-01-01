@@ -204,7 +204,7 @@ internal class FoxyFastPath(
             File(context.noBackupFilesDir, "carbon-engine").listFiles { f -> f.name.startsWith("aether") && f.name.endsWith(".toml") && "lastconn" !in f.name }
                 ?.forEach { src -> File(dir, src.name).let { if (!it.exists()) runCatching { src.copyTo(it) } } }
             val driver = AetherEngineDriver(
-                binary = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"), nativeResolver = { lib -> com.carbonvpn.app.core.CorePacks.file(context, lib) }, workDir = dir,
+                binary = com.carbonvpn.app.core.BundledCores.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"), nativeResolver = { lib -> com.carbonvpn.app.core.BundledCores.file(context, lib) }, workDir = dir,
                 onLog = {}, onUnexpectedExit = { if (road != null) lost() }, trackGlobalProcesses = false,
             )
             val json = JSONObject().put("protocol", if (way == "h2") "masque-h2" else "masque-h3").put("localSocksPort", port).put("prefer_v6", v6)
