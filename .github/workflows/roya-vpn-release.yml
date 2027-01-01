@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,6 +28,26 @@ jobs:
         run: |
           echo "name=$(grep '^carbon.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "code=$(grep '^carbon.versionCode=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      # vc164: restore early-morning original app icons exactly.
+      # Regenerated facet PNGs are deleted from the build tree and
+      # replaced byte-for-byte from the vc111 tag (4353beb); hash gate
+      # proves shape/colors/black intact, no redraw/shrink/pale.
+      - name: Restore original app icons (vc164)
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          for name in blue green purple red gold black pink turquoise orange white mask; do
+            git show "v2.5.13.81-vc111:shared/src/commonMain/composeResources/drawable/ic_roya_facet_${name}.png" > "shared/src/commonMain/composeResources/drawable/ic_roya_facet_${name}.png"
+            git show "v2.5.13.81-vc111:app/src/main/res/drawable-nodpi/ic_roya_facet_${name}.png" > "app/src/main/res/drawable-nodpi/ic_roya_facet_${name}.png"
+          done
+          git show "v2.5.13.81-vc111:shared/src/commonMain/composeResources/drawable/ic_roya_bird.png" > shared/src/commonMain/composeResources/drawable/ic_roya_bird.png
+          git show "v2.5.13.81-vc111:app/src/main/res/drawable-nodpi/ic_roya_bird.png" > app/src/main/res/drawable-nodpi/ic_roya_bird.png
+          echo "e9cd5af33c24740373265cb9561da47b94e3895d1ec5b69194548daf05879971  shared/src/commonMain/composeResources/drawable/ic_roya_facet_blue.png" | sha256sum -c -
+          echo "ae6ef6060eb3d0584e5303c5663c9e6d2434d9f57584994921049d88f0e7de0b  shared/src/commonMain/composeResources/drawable/ic_roya_facet_black.png" | sha256sum -c -
+          echo "e9cd5af33c24740373265cb9561da47b94e3895d1ec5b69194548daf05879971  app/src/main/res/drawable-nodpi/ic_roya_facet_blue.png" | sha256sum -c -
+          echo "ae6ef6060eb3d0584e5303c5663c9e6d2434d9f57584994921049d88f0e7de0b  app/src/main/res/drawable-nodpi/ic_roya_facet_black.png" | sha256sum -c -
+          sha256sum shared/src/commonMain/composeResources/drawable/ic_roya_facet_*.png shared/src/commonMain/composeResources/drawable/ic_roya_bird.png
 
       # vc161 architecture variants: Carbon cores (tor/bridges/hev/openconnect/
       # snispoof/zedscan/zeptun + zedcore sing-box AAR) exist for all four ABIs.
@@ -180,7 +202,7 @@ jobs:
           ARM_SIZE=$(stat -c%s dist/RoyaVPN-arm64-v8a.apk)
           echo "arm64 base bytes: $ARM_SIZE"
           test "$ARM_SIZE" -lt 200000000
-          mkdir -p /tmp/marker && cd /tmp/marker && unzip -qo "$GITHUB_WORKSPACE/dist/RoyaVPN-arm64-v8a.apk" 'classes*.dex' && grep -a -o 'ROYA-BUILD-MARKER-vc' classes*.dex | head -1 && grep -a -o 'core-packs-aether-proton-chain' classes*.dex | head -1 && cd "$GITHUB_WORKSPACE"
+          mkdir -p /tmp/marker && cd /tmp/marker && unzip -qo "$GITHUB_WORKSPACE/dist/RoyaVPN-arm64-v8a.apk" 'classes*.dex' && grep -a -o 'ROYA-BUILD-MARKER-vc' classes*.dex | head -1 && grep -a -o 'capsule-icons-original-playprotect' classes*.dex | head -1 && cd "$GITHUB_WORKSPACE"
           ls -l dist
 
       - name: Build signed downloadable core packs (vc163)
@@ -259,7 +281,7 @@ jobs:
           V='${{ steps.v.outputs.name }}'
           C='${{ steps.v.outputs.code }}'
           tag="v$V-vc$C"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — هسته اصلی sing-box و Xray و WireGuard داخل برنامه؛ بقیه هسته‌های سنگین دانلودی شخصی شدند و حجم پایه زیر ۲۰۰ مگابایت شد. زنجیره Aether (carrier) + Proton WireGuard (خروجی) با اسکن دوباره SNI اضافه شد. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — دکمه‌های کپسولی خانه و سرورها تمام‌عرض و برابر و شبیه شات تأییدشده شدند؛ آیکون‌های برنامه به سیستم اصلی صبح برگشتند با ترتیب و حلقه انتخاب و مشکی سالم؛ هسته اصلی داخل برنامه و بقیه هسته‌های سنگین دانلودی شخصی ماندند؛ زنجیره Aether و Proton حفظ شد. فایل RoyaCore را دستی نصب نکنید؛ فقط از داخل برنامه نصب می‌شود. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
           gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Commit core manifest mirror
