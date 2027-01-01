@@ -80,7 +80,7 @@ fun CrossChainSheet(
     EngineGuidePage(
         title = stringResource(Res.string.crosschain_add_title),
         subtitle = if (fa) "یک موتور از داخل موتور دیگر" else "One engine inside another",
-        whyBody = if (fa) "زنجیره متقاطع یک موتور را از داخل موتور دیگر رد می‌کند؛ مثلاً Xray از داخل تور، تا هر دو لایه با هم کار کنند." else "A cross chain runs one engine inside another, for example Xray inside Tor, so both layers work together.",
+        whyBody = if (fa) "زنجیره متقاطع یک موتور را از داخل موتور دیگر رد می‌کند؛ مثلاً Aether اول راه را باز می‌کند و Proton WireGuard از داخل آن وصل می‌شود تا خروجی نهایی Proton باشد. Proton Stealth در زنجیره نمی‌آید چون هسته‌اش تونل خودش را می‌سازد؛ برای زنجیره از Proton WireGuard استفاده کن." else "A cross chain runs one engine inside another, for example Aether opens the road first and Proton WireGuard connects through it so the final exit is Proton. Proton Stealth cannot chain (its core owns its tunnel); use Proton WireGuard for chains.",
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "موتور بیرونی و خروجی را انتخاب کنید" else "Pick the carrier and the exit", if (fa) "اول موتوری که راه را باز می‌کند، بعد سرور خروجی را انتخاب کنید." else "First pick the engine that opens the road, then the exit server."),
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "ذخیره و وصل شوید" else "Save and connect", if (fa) "ذخیره را بزنید، بعد در خانه وصل کنید." else "Tap Save, then connect from Home."),
