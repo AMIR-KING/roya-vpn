@@ -49,7 +49,7 @@ import com.carbonvpn.app.ui.theme.misansFamily
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-val RoyaDockHeight: Dp = 84.dp
+val RoyaDockHeight: Dp = 72.dp
 val RoyaDockMargin: Dp = 14.dp
 
 // Liquid-glass dock, exact picked code (2026-12-29): static matte glass,
@@ -81,15 +81,15 @@ fun RoyaDock(
             enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeIn(),
             exit = slideOutVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeOut(),
         ) {
-            val shape = RoundedCornerShape(36.dp) // vc120 dock corners گرد all four
+            val shape = RoundedCornerShape(24.dp) // vc162 blue dock exact
             Box(
                 Modifier.fillMaxWidth()
                     .padding(horizontal = 14.dp)
                     .padding(bottom = 14.dp)
-                    .height(84.dp)
+                    .height(72.dp)
                     .shadow(0.dp, shape)
                     .clip(shape)
-                    .background(if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)), // vc138 solid: content never shows through
+                    .background(if (dark) Color(0xFF151B2E) else Color(0xFFFFFFFF)), // vc138 solid: content never shows through
             ) {
                 // Static matte layer (instead of live blur)
                 Box(
@@ -97,9 +97,9 @@ fun RoyaDock(
                         Brush.horizontalGradient(
                             listOf(
                                 Color(0xFF0A84FF).copy(alpha = 0.18f),
-                                Color(0xFFBF5AF2).copy(alpha = 0.14f),
-                                Color(0xFF30D158).copy(alpha = 0.14f),
-                                Color(0xFFFF9F0A).copy(alpha = 0.14f),
+                                Color(0xFF2563EB).copy(alpha = 0.10f),
+                                Color(0xFF2563EB).copy(alpha = 0.08f),
+                                Color(0xFF2563EB).copy(alpha = 0.06f),
                             ),
                         ),
                     ),
@@ -117,7 +117,7 @@ fun RoyaDock(
                     ),
                 )
                 Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = if (dark) 0.18f else 0.55f), shape))
-                Row(Modifier.fillMaxSize().padding(6.dp)) {
+                Row(Modifier.fillMaxSize().padding(8.dp)) {
                     tabs.forEach { dest ->
                         val selected = dest == current
                         val color = dockColor(dest)
@@ -125,10 +125,10 @@ fun RoyaDock(
                         Box(
                             Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp, vertical = 3.dp)
                                 .tourTarget(TourTargets.nav(dest.name))
-                                .clip(RoundedCornerShape(999.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .background(
                                     if (selected) Brush.verticalGradient(
-                                        listOf(lerp(color, Color.White, 0.18f), color, lerp(color, Color.Black, 0.14f)),
+                                        if (dark) listOf(Color(0xFF256FFB), Color(0xFF1D4ED8)) else listOf(Color(0xFFE6F0FF), Color(0xFFE6F0FF)),
                                     ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                                 )
                                 .semantics { contentDescription = label; this.selected = selected }
@@ -202,17 +202,17 @@ fun RoyaDock(
                                 Text(
                                     label,
                                     fontFamily = misansFamily(),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (selected) Color.White else if (dark) Color.White else Color(0xFF0B1220),
+                                    color = if (selected) { if (dark) Color.White else Color(0xFF2563EB) } else if (dark) Color(0xFF98A2B3) else Color(0xFF667085),
                                     maxLines = 2,
                                     lineHeight = 13.sp,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
                                 )
                                 Box(
-                                    Modifier.padding(top = 2.dp).size(5.dp).clip(RoundedCornerShape(999.dp))
-                                        .background(if (selected) Color.White else Color.Transparent),
+                                    Modifier.padding(top = 2.dp).size(4.dp).clip(RoundedCornerShape(999.dp))
+                                        .background(if (selected) { if (dark) Color.White else Color(0xFF2563EB) } else Color.Transparent),
                                 )
                             }
                         }
