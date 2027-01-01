@@ -507,9 +507,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(max = 140.dp)
-                                    .appVerticalScroll(noteScroll)
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                                                                                            .padding(horizontal = 16.dp, vertical = 12.dp),
                             )
                         }
                     }
