@@ -166,15 +166,6 @@ interface Platform {
 
     val distribution: Distribution get() = Distribution.GitHub
 
-    /** Personalized downloadable heavy-core packs (vc163). Essential
-     * sing-box/Xray/WireGuard stay bundled; every other heavy core is a
-     * signed split-APK pack the user downloads only if they use it. */
-    val corePacks: kotlinx.coroutines.flow.StateFlow<List<CorePackUi>>
-        get() = noCorePacks
-    fun refreshCorePacks() {}
-    fun installCorePack(id: String) {}
-    fun cancelCorePack(id: String) {}
-    fun deleteCorePack(id: String) {}
 
     val deviceAbis: List<String> get() = emptyList()
 
@@ -212,22 +203,7 @@ interface AdminAccess {
 data class FilePick(val name: String, val bytes: ByteArray)
 
 private val noDrops = kotlinx.coroutines.flow.MutableStateFlow<List<FilePick>>(emptyList())
-private val noCorePacks = kotlinx.coroutines.flow.MutableStateFlow<List<CorePackUi>>(emptyList())
 
-enum class CorePackState { NotDownloaded, Downloading, Installing, Installed, UpdateAvailable, Error }
-
-data class CorePackUi(
-    val id: String,
-    val titleFa: String,
-    val titleEn: String,
-    val version: String = "",
-    val installedVersion: String = "",
-    val sizeBytes: Long = 0,
-    val storageBytes: Long = 0,
-    val state: CorePackState = CorePackState.NotDownloaded,
-    val progress: Float = 0f,
-    val errorFa: String = "",
-)
 
 data class InstalledApp(
     val packageName: String,
