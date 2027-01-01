@@ -14,14 +14,14 @@ android {
             cmake {
                 arguments += "-DANDROID_PACKAGE_NAME=com.royavpn.android"
                 arguments += "-DGRADLE_USER_HOME=${project.gradle.gradleUserHomeDir}"
-                abiFilters("arm64-v8a")
+                abiFilters("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
                 // Official tunnel targets: without libwg-go.so here AGP
                 // neither builds nor packages the Go core.
                 targets("libwg-go.so", "libwg.so", "libwg-quick.so")
             }
         }
         ndk {
-            abiFilters += "arm64-v8a"
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
         }
     }
 
