@@ -401,7 +401,7 @@ internal fun AetherCustomizePage(
                         Text(
                             AetherCommand.preview(s),
                             style = MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                                 textDirection = TextDirection.Ltr,
                             ),
                             color = look.soft,
@@ -418,7 +418,7 @@ internal fun AetherCustomizePage(
                         Text(
                             logTail.ifBlank { t("No log yet", "هنوز لاگی نیست") },
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                                 textDirection = TextDirection.Ltr,
                             ),
                             color = look.soft,
