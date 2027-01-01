@@ -511,20 +511,12 @@ class ConfigRepository(private val store: KeyValueStore) {
         }
 
         if (ClashYaml.looksLike(trimmed)) {
-            // vc104: complete YAML runs on the bundled official Mihomo
-            // core. Converting proxies to links/sing-box lost groups,
-            // rules, providers and unsupported proxy types.
+            // vc162: YAML proxies become individual Xray/sing-box profiles;
+            // no bundled Clash core is shipped any more.
             val items = ClashYaml.parse(trimmed)
             if (items.isEmpty()) throw IllegalArgumentException("no supported proxies in this Clash config")
-            val existing = _profiles.value.firstOrNull {
-                it.subscriptionId == subscriptionId && it.rawPayload() == trimmed
-            }
-            if (existing != null) {
-                lastImportDuplicates = 1
-                return@runCatching 1
-            }
-            addMihomoConfig(trimmed, subscriptionId = subscriptionId).getOrThrow()
-            return@runCatching 1
+            val added = importClash(items, subscriptionId)
+            return@runCatching maxOf(added, 1)
         }
 
         val bodies = buildList {
@@ -687,21 +679,6 @@ class ConfigRepository(private val store: KeyValueStore) {
         require(SingBoxJson.shapeOf(json) != SingBoxJson.Shape.None) { "not a sing-box config" }
         val profile = VpnProfile.fromSingBoxConfig(
             json = json,
-            id = newId(),
-            addedAt = currentTimeMillis(),
-            name = name,
-            subscriptionId = subscriptionId,
-        )
-        _profiles.value = if (subscriptionId.isBlank()) listOf(profile) + _profiles.value else _profiles.value + profile
-        persistProfiles()
-        if (_activeId.value == null) setActive(profile.id)
-        profile
-    }
-
-    fun addMihomoConfig(yaml: String, name: String? = null, subscriptionId: String = ""): Result<VpnProfile> = runCatching {
-        require(ClashYaml.looksLike(yaml)) { "not a Mihomo YAML config" }
-        val profile = VpnProfile.fromMihomoConfig(
-            yaml = yaml,
             id = newId(),
             addedAt = currentTimeMillis(),
             name = name,
