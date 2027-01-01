@@ -123,6 +123,12 @@ private fun AboutHero() {
         Box(Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF)).padding(horizontal = 12.dp, vertical = 4.dp)) {
             Text(version, style = com.carbonvpn.app.ui.noir.NoirType.body(13.sp).copy(fontWeight = FontWeight.Bold), color = Color.White)
         }
+        // Proof marker (Amir 2027-01-01): unique visible build marker, grows every build.
+        Text(
+            "ROYA-BUILD-MARKER-vc${AppInfo.versionCode}-arch-pages-dock-scroll",
+            style = com.carbonvpn.app.ui.noir.NoirType.caption(11.sp),
+            color = c.text3,
+        )
         // Developed block exactly as Amir picked (2026-12-29).
         Column(
             Modifier.fillMaxWidth().padding(top = 22.dp).offset(x = 0.dp),
