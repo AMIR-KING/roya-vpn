@@ -582,7 +582,7 @@ private fun RootPage(
             trigger = checkTrigger,
             onFinished = { checking = false },
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -1014,7 +1014,7 @@ private fun UiPage(
                 val iconDesign = iconId!!.substringBefore("|")
                 SettingsGroup(title = if (faIcon) "آیکون برنامه" else "App icon") {
                     // vc136: equal icon grid, no horizontal scroll.
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                       listOf(
                             "blue" to Res.drawable.ic_roya_facet_blue,
                             "green" to Res.drawable.ic_roya_facet_green,
@@ -1129,13 +1129,9 @@ private fun UiPage(
                     onSelect = { style -> onUpdate { it.copy(screenTransition = style) } },
                 )
             }
-        }
-
-        SettingsGroup {
             SettingsActionRow(
                 title = stringResource(Res.string.nav_style_title),
                 summary = navTabsSummary(s),
-                art = SettingsArts.Mode,
                 onClick = { onOpen(SettingsPage.NavBar) },
             )
         }
