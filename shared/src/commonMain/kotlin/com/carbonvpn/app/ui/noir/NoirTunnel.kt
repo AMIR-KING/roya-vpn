@@ -284,7 +284,7 @@ internal fun NoirTunnelHero(
             val live = running
             val stars = prefs.stars
             val flash = prefs.arrivalFlash
-            val topInset = with(LocalDensity.current) { 46.dp.toPx() }
+            val topInset = 0f // vc125 image fills whole card top to bottom, no empty strip; capsules overlay inside
             Spacer(
                 Modifier
                     .fillMaxSize()
