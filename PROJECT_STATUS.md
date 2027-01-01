@@ -524,3 +524,6 @@
 - Status: کد هست ولی تست/اتصال ندارد — phone proof owed.
 - Pages: Aether, Geph, Lantern, TelegramProxies, URnetwork, Proton, ManualAdd, WebTunnel, Outline, JSON, SSH, Tor, Psiphon, SOCKS, HTTP, MasterDNS, DNSTunnel, IKEv2, OpenConnect.
 - Shared fixes: EngineFlowScaffold bottom dock clearance 104dp + full InfoRow/settings text; TelegramProxyPage theme background + 104dp bottom + full proxy host; ProxySystem/Proton/URnetwork full names/hosts (no ellipsis); EngineServerListSection full title/subtitle + exact 8-row 432dp internal list; Aether Psiphon mode/region pickers wired to core flags + full log; JSON hint/error full text. Guide/next/no-account cards remain deleted in shared scaffolds. UI preserved.
+
+## vc141 — Roya logo
+- Status: کد هست ولی تست/اتصال ندارد. All-blue faceted R white inside, no orange; launcher all densities + foreground/background/monochrome + in-app/splash/notification logos replaced in workflow from tools/roya-logo.png.b64; old ic_launcher_ice deleted.

@@ -408,3 +408,35 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
 }
+
+// vc141 Roya logo: all-blue faceted R, white inside, no orange.
+// Decodes tools/roya-logo.png.b64 and replaces launcher + in-app logos.
+val applyRoyaLogo by tasks.registering {
+    doLast {
+        val b64 = rootProject.file("tools/roya-logo.png.b64").readText().replace("\\s".toRegex(), "")
+        val bytes = java.util.Base64.getDecoder().decode(b64)
+        val src = javax.imageio.ImageIO.read(ByteArrayInputStream(bytes))
+        fun save(path: String, size: Int) {
+            val out = java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            val g = out.createGraphics()
+            g.color = java.awt.Color.WHITE; g.fillRect(0, 0, size, size)
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g.drawImage(src, 0, 0, size, size, null); g.dispose()
+            val f = file(path); f.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(out, "png", f)
+        }
+        listOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192).forEach { (d, s) ->
+            save("src/main/res/mipmap-$d/ic_launcher.png", s)
+            save("src/main/res/mipmap-$d/ic_launcher_round.png", s)
+        }
+        listOf("ic_roya_logo.png", "ic_roya_logo_rounded.png", "ic_roya_logo_small.png", "ic_splash_logo.png", "ic_launcher_transparent.png", "ic_roya_logo_notification.png")
+            .forEach { save("src/main/res/drawable-nodpi/$it", 512) }
+        save("src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png", 432)
+        save("src/main/res/drawable-xxxhdpi/ic_launcher_monochrome.png", 432)
+        val bg = java.awt.image.BufferedImage(432, 432, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        val g = bg.createGraphics(); g.color = java.awt.Color.WHITE; g.fillRect(0, 0, 432, 432); g.dispose()
+        javax.imageio.ImageIO.write(bg, "png", file("src/main/res/drawable-xxxhdpi/ic_launcher_background.png"))
+        file("src/main/res/drawable-nodpi/ic_launcher_ice.jpg").delete()
+    }
+}
+tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
