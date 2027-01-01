@@ -33,7 +33,7 @@ class TorController(
             extractAsset("bridges_default.lst", torDir)
 
             val dataDir = File(context.filesDir, "tor_data").apply { mkdirs() }
-            val torBin = CorePacks.requireFile(context, "libtor.so")
+            val torBin = com.carbonvpn.app.core.CorePacks.requireFile(context, "libtor.so")
             val nativeLibDir = torBin.parentFile?.absolutePath ?: context.applicationInfo.nativeLibraryDir
             val torrc = File(torDir, "torrc").apply {
                 writeText(TorConfigBuilder.build(settings, nativeLibDir, torDir, dataDir, upstreamSocksPort, socksPort = socksPort))
