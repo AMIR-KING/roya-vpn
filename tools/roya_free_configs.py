@@ -26,7 +26,7 @@ DOMAINS = ["https://hibchr.com", "https://hisball.com", "https://bitphox.com",
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) RoyaVPN"}
 
 
-def http(method, url, body=None, headers=None, timeout=20):
+def http(method, url, body=None, headers=None, timeout=45):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={**UA, "Content-Type": "application/json", **(headers or {})})
@@ -82,12 +82,18 @@ def health_https_proxy(host, port, user, password):
 
 
 def generate(expiry_days=1):
-    base = race_domain()
-    _, launch = http("POST", base + "/v3/launch/", {
-        "udid": _os.urandom(18).hex(), "appVersion": "5.0.3", "platform": "firefox",
-        "platformVersion": UA["User-Agent"], "timeZone": "Asia/Tehran",
-        "deviceName": "Roya VPN"})
-    token = launch.get("access", "")
+    base, token = None, ""
+    for candidate in [race_domain()] + DOMAINS:
+        try:
+            _, launch = http("POST", candidate + "/v3/launch/", {
+                "udid": _os.urandom(18).hex(), "appVersion": "5.0.3", "platform": "firefox",
+                "platformVersion": UA["User-Agent"], "timeZone": "Asia/Tehran",
+                "deviceName": "Roya VPN"}, timeout=25)
+        except Exception:
+            continue
+        if launch.get("access"):
+            base, token = candidate, launch["access"]
+            break
     if not token:
         raise SystemExit("نشست مهمان ساخته نشد")
     auth = {"Authorization": "Bearer " + token}
