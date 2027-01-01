@@ -150,25 +150,58 @@ fun RoyaDock(
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(
-                                    Modifier.size(width = 46.dp, height = 38.dp)
-                                        .clip(RoundedCornerShape(15.dp))
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)),
-                                            ),
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        when (dest) {
-                                            TopDestination.Home -> com.carbonvpn.app.ui.glass.GlassIcons.Shield
-                                            TopDestination.Servers -> com.carbonvpn.app.ui.glass.GlassIcons.Box
-                                            TopDestination.Map -> com.carbonvpn.app.ui.glass.GlassIcons.Cloud
-                                            else -> com.carbonvpn.app.ui.glass.GlassIcons.Gear
-                                        },
-                                        null, tint = Color.White, modifier = Modifier.size(26.dp),
-                                    )
+                                // vc118 dock icons: subscription white card quota bar + clock badge;
+                                // settings gear glass circle + blue dot; others colorful iOS tiles.
+                                Box(contentAlignment = Alignment.Center) {
+                                    when (dest) {
+                                        TopDestination.Map -> Column(
+                                            Modifier.size(width = 46.dp, height = 38.dp)
+                                                .clip(RoundedCornerShape(12.dp)).background(Color.White)
+                                                .padding(horizontal = 7.dp, vertical = 6.dp),
+                                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                                        ) {
+                                            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFFE5EAF2))) {
+                                                Box(Modifier.fillMaxWidth(0.72f).fillMaxHeight().clip(RoundedCornerShape(999.dp)).background(color))
+                                            }
+                                            Box(Modifier.padding(top = 5.dp).fillMaxWidth(0.62f).height(5.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFFD6DEEA)))
+                                        }
+                                        TopDestination.Settings -> Box(
+                                            Modifier.size(38.dp).clip(RoundedCornerShape(999.dp))
+                                                .background(Color.White.copy(alpha = if (dark) 0.16f else 0.55f))
+                                                .border(1.dp, Color.White.copy(alpha = if (dark) 0.28f else 0.75f), RoundedCornerShape(999.dp)),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(com.carbonvpn.app.ui.glass.GlassIcons.Gear, null,
+                                                tint = if (dark) Color.White else Color(0xFF334155), modifier = Modifier.size(24.dp))
+                                        }
+                                        else -> Box(
+                                            Modifier.size(width = 46.dp, height = 38.dp)
+                                                .clip(RoundedCornerShape(15.dp))
+                                                .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)))),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                if (dest == TopDestination.Home) com.carbonvpn.app.ui.glass.GlassIcons.Shield
+                                                else com.carbonvpn.app.ui.glass.GlassIcons.Box,
+                                                null, tint = Color.White, modifier = Modifier.size(26.dp),
+                                            )
+                                        }
+                                    }
+                                    if (dest == TopDestination.Map) {
+                                        Box(
+                                            Modifier.align(Alignment.TopEnd).size(16.dp).clip(RoundedCornerShape(999.dp))
+                                                .background(color).border(1.5.dp, Color.White, RoundedCornerShape(999.dp)),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(com.carbonvpn.app.ui.glass.GlassIcons.Timer, null, tint = Color.White, modifier = Modifier.size(10.dp))
+                                        }
+                                    }
+                                    if (dest == TopDestination.Settings) {
+                                        Box(
+                                            Modifier.align(Alignment.TopEnd).size(10.dp).clip(RoundedCornerShape(999.dp))
+                                                .background(Color(0xFF0A84FF)).border(1.5.dp, Color.White, RoundedCornerShape(999.dp)),
+                                        )
+                                    }
                                 }
                                 Text(
                                     label,
