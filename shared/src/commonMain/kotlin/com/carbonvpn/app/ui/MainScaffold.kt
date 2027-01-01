@@ -738,10 +738,10 @@ fun MainScaffold(
                             backdrop = noirBackdrop,
                             shape = { androidx.compose.ui.graphics.RectangleShape },
                             effects = { blur(blurPx) },
-                            onDrawSurface = { drawRect(ground.copy(alpha = 0.72f)) },
+                            onDrawSurface = { drawRect(ground.copy(alpha = 1f)) },
                         )
                     } else {
-                        Modifier.background(ground.copy(alpha = 0.92f))
+                        Modifier.background(ground.copy(alpha = 1f))
                     },
                 ),
             )
