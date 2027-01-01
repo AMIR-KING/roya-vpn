@@ -8,6 +8,3 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.compose.multiplatform) apply false
 }
-gradle.buildFinished {
-    failure?.let { println("::error title=BUILDFAIL::" + it.message?.replace("\n", " | ")?.take(1500)) }
-}
