@@ -186,15 +186,7 @@ fun EngineFlowScaffold(
                 )
             }
 
-            // vc105 EngineSetupScreen: compact status/action first.
-            if (primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
-                EngineCard {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (primaryButtonText.isNotEmpty()) Button(onClick = onPrimaryClick, modifier = Modifier.weight(1.25f).height(52.dp), shape = RoundedCornerShape(26.dp), colors = ButtonDefaults.buttonColors(containerColor = Blue)) { Text(primaryButtonText, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-                        if (nextButtonText.isNotEmpty()) OutlinedButton(onClick = onNextClick, modifier = Modifier.weight(1f).height(52.dp), shape = RoundedCornerShape(26.dp), border = BorderStroke(1.dp, BorderBlue)) { Text(nextButtonText, color = TextMain, fontSize = 16.sp) }
-                    }
-                }
-            }
+            // vc121 clean engine pages: no مرحله بعد / primary guide row.
             // کارت وضعیت حساب
             if (accountSectionTitle.isNotEmpty()) SectionTitle(accountSectionTitle)
             if (emailValue.isNotEmpty() || volumeValue.isNotEmpty() || countValue.isNotEmpty() ||
@@ -246,108 +238,7 @@ fun EngineFlowScaffold(
                     }
                 }
             }
-            // vc105 explanations collapsed by default, never huge first cards.
-            EngineExpandable("راهنما") { // vc105 max one compact help row/sheet, no explanation cards
-            // کارت چرا این موتور؟
-            if (whyTitle.isNotEmpty() || whyText.isNotEmpty()) {
-                EngineCard {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
-                        Text(whyTitle, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    }
-                    if (whyText.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-                        Text(whyText, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
-                    }
-                }
-            }
-
-            // عنوان بخش قدم‌به‌قدم
-            if (guideSectionTitle.isNotEmpty()) SectionTitle(guideSectionTitle)
-
-            // کارت مراحل شماره‌دار مثل صفحه گف (Geph): هر سه مرحله با
-            // دایره شماره و خط جداکننده، بدون باکس پیش‌نمایش بزرگ.
-            if (steps.isNotEmpty() || primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
-                EngineCard {
-                    steps.forEachIndexed { index, step ->
-                        if (index > 0) {
-                            Spacer(Modifier.height(16.dp))
-                            HorizontalDivider(color = BorderBlue)
-                            Spacer(Modifier.height(16.dp))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(
-                                modifier = Modifier.size(46.dp)
-                                    .background(CardBg, CircleShape)
-                                    .border(1.dp, BorderBlue, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("${index + 1}", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(step.title, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                                if (step.description.isNotEmpty()) {
-                                    Spacer(Modifier.height(8.dp))
-                                    Text(step.description, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // کارت بدون حساب می‌شود؟
-            if (noAccountTitle.isNotEmpty() || noAccountText.isNotEmpty() || noAccountRowTitle.isNotEmpty()) {
-                EngineCard {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
-                        Text(noAccountTitle, color = TextMain, fontSize = 20.sp)
-                    }
-                    if (noAccountText.isNotEmpty()) {
-                        Spacer(Modifier.height(12.dp))
-                        Text(noAccountText, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
-                    }
-                    if (noAccountRowTitle.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        HorizontalDivider(color = BorderBlue)
-                        Spacer(Modifier.height(16.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clickable { onNoAccountClick() },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.size(64.dp).background(Green, RoundedCornerShape(18.dp)),
-                                contentAlignment = Alignment.Center
-                            ) { Text("▦", color = Color.White, fontSize = 30.sp) }
-                            Column {
-                                Text(noAccountRowTitle, color = TextMain, fontSize = 20.sp)
-                                if (noAccountRowSubtitle.isNotEmpty())
-                                    Text(noAccountRowSubtitle, color = TextSub, fontSize = 16.sp)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // troubleshooting inside same single help sheet
-            // کارت رفع مشکل
-            if (troubleshootingTitle.isNotEmpty() || troubleshootingText.isNotEmpty()) {
-                EngineCard {
-                    Text(troubleshootingTitle, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    if (troubleshootingText.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(troubleshootingText, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
-                    }
-                }
-            }
-
+            // vc121 راهنما card deleted from all engine pages.
             }
         }
 
