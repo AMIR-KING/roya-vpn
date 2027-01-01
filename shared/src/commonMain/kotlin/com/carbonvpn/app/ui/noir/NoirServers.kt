@@ -212,28 +212,28 @@ fun NoirServersTopBar(
         label = "boltRotation",
     )
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)) { // vc167 titleTopPadding=14.dp exact preview, no clip/overlap
-        // vc165 approved compact capsule: title on its own row, then
-        // ONE full-width capsule, three equal halves, subtle
-        // dividers, equal 48dp circles, blue one-line labels below.
+        // vc167 exact top capsule picked by Amir: circle=40.dp, label=11.sp
+        // blue bold one-line, padV=6.dp, gap=2.dp, radius=26.dp, equal
+        // columns with dividers. Dock and title untouched.
         NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.fillMaxWidth())
         Spacer(Modifier.height(10.dp))
         val faTop = androidx.compose.ui.text.intl.Locale.current.language == "fa"
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(26.dp))
                 .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
-                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(30.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(26.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 NoirIconButton(
                     icon = GlassIcons.Bolt,
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 48.dp,
+                    size = 40.dp,
                     iconSize = 22.dp,
                     tint = Color.White,
                     container = Color(0xFFFF9F0A),
@@ -244,7 +244,7 @@ fun NoirServersTopBar(
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(40.dp),
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
@@ -256,17 +256,17 @@ fun NoirServersTopBar(
                     content = pingMenu,
                 )
             }
-            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(12.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
+            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
             Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Box {
                 NoirIconButton(
                     icon = GlassIcons.More,
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 48.dp,
+                    size = 40.dp,
                     iconSize = 22.dp,
                     tint = Color.White,
                     container = Color(0xFFBF5AF2),
@@ -274,10 +274,10 @@ fun NoirServersTopBar(
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                 )
             }
-            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(12.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
+            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
             Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             NoirIconButton(
                 icon = GlassIcons.Plus,
                 label = stringResource(Res.string.servers_add),
@@ -290,11 +290,11 @@ fun NoirServersTopBar(
                 tint = Color.White,
                 container = Color(0xFF30D158),
                 outline = null,
-                size = 48.dp,
+                size = 40.dp,
                 iconSize = 22.dp,
                 modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
             )
-            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(12.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
+            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
         }
         Row(
