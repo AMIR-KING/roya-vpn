@@ -663,7 +663,7 @@ private fun BoxScope.HeroOverlay(
             .align(Alignment.TopStart)
             .fillMaxWidth()
             // In the window the title bar comes first.
-            .padding(start = 14.dp, end = 14.dp, top = 14.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 18.dp), // vc129 capsules fully visible
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HeroChip {
@@ -733,7 +733,7 @@ private fun BoxScope.HeroOverlay(
 private fun HeroChip(onClick: (() -> Unit)? = null, clickLabel: String? = null, content: @Composable () -> Unit) {
     Row(
         Modifier
-            .height(28.dp)
+            .height(34.dp)
             .clip(NoirShapes.pill)
             .background(if (Noir.colors.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.78f))
             .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)

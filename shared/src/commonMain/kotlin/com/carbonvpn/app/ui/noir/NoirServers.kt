@@ -226,8 +226,8 @@ fun NoirServersTopBar(
                 Modifier.clip(RoundedCornerShape(28.dp))
                     .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.65f))
                     .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), // vc129 spaced labels padded from capsule edges
                 verticalAlignment = Alignment.CenterVertically,
             ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
