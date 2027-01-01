@@ -481,8 +481,8 @@ fun HomeScreen(
                                 platform.toast(copied)
                             },
                             shape = MaterialTheme.shapes.extraLarge,
-                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF12162A) else androidx.compose.ui.graphics.Color.White,
+                        shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF3B82F6).copy(alpha = 0.55f))) {
                             Text(
                                 text = stringResource(Res.string.home_local_proxy, localProxyAddress),
                                 style = MaterialTheme.typography.labelLarge,
@@ -498,9 +498,9 @@ fun HomeScreen(
                         Spacer(Modifier.height(16.dp))
                         Surface(
                             shape = MaterialTheme.shapes.large,
-                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
+                            color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF12162A) else androidx.compose.ui.graphics.Color.White,
                             modifier = Modifier.fillMaxWidth(),
-                        shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+                        shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF3B82F6).copy(alpha = 0.55f))) {
                             NoteText(
                                 text = lockedNote,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -854,13 +854,13 @@ internal fun FaultBanner(
     var expanded by remember(fault.raw) { mutableStateOf(false) }
     val known = fault.cause != com.carbonvpn.app.core.ConnectionFault.Cause.Unknown
     Surface(
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-        shape = RoundedCornerShape(16.dp),
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF12162A) else androidx.compose.ui.graphics.Color.White,
+        shape = RoundedCornerShape(20.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 10.dp)
             .clickable { expanded = !expanded },
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF3B82F6).copy(alpha = 0.55f))) {
         Column(
             Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -875,8 +875,8 @@ internal fun FaultBanner(
             if (known) {
                 Text(
                     stringResource(faultTitle(fault.cause)),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Text(
@@ -901,8 +901,8 @@ internal fun FaultBanner(
                 stringResource(Res.string.fault_open_logs),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.clickable(onClick = onShowLogs).padding(top = 2.dp),
+                color = androidx.compose.ui.graphics.Color(0xFF2563EB),
+                modifier = Modifier.clickable(onClick = onShowLogs).padding(top = 6.dp),
             )
         }
     }
@@ -974,7 +974,7 @@ private fun StatusChip(state: ConnectionState) {
 
     Surface(
         shape = CircleShape,
-        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
+        color = if (MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF12162A) else androidx.compose.ui.graphics.Color.White,
         modifier = Modifier
             .graphicsLayer {
                 translationX = dragX.value
@@ -1002,7 +1002,7 @@ private fun StatusChip(state: ConnectionState) {
                     },
                 )
             },
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF3B82F6).copy(alpha = 0.55f))) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1582,7 +1582,7 @@ private fun ActiveConfigCard(
 
         color = personalization.configCardColor ?: MaterialTheme.colorScheme.primaryContainer,
         modifier = modifier.fillMaxWidth().scale(scale),
-    shadowElevation = 7.dp, border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f))) {
+    shadowElevation = 0.dp, border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFF3B82F6).copy(alpha = 0.55f))) {
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
