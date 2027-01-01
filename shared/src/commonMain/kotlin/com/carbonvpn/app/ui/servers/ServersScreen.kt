@@ -2746,7 +2746,9 @@ fun ServersScreen(
                         singleLine = true,
                         label = { androidx.compose.material3.Text("رمز لینک (خالی = عمومی)") },
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().seated(),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        colors = com.carbonvpn.app.ui.components.seatedTextFieldColors(),
                     )
                     linkError?.let {
                         androidx.compose.material3.Text(it, color = MaterialTheme.colorScheme.error)
@@ -2771,6 +2773,8 @@ fun ServersScreen(
                     androidx.compose.material3.Text("لغو")
                 }
             },
+            containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
+            tonalElevation = 7.dp,
         )
     }
 

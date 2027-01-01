@@ -25,6 +25,7 @@ import com.carbonvpn.app.domain.config.DeepLinkPreview
 import com.carbonvpn.app.domain.config.DeepLinkRequest
 import com.carbonvpn.app.shared.resources.Res
 import com.carbonvpn.app.shared.resources.*
+import com.carbonvpn.app.ui.components.seated
 import com.carbonvpn.app.ui.platform.LocalPlatform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -88,6 +89,9 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                         singleLine = true,
                         label = { Text("رمز لینک") },
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = androidx.compose.ui.Modifier.seated(),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                        colors = com.carbonvpn.app.ui.components.seatedTextFieldColors(),
                     )
                 }
                 royaError?.let {
