@@ -508,7 +508,8 @@ object RoyaTgProxy {
             val host = "kws${kotlin.math.abs(dc).coerceIn(1, 5)}.web.telegram.org"
             val raw = Socket()
             raw.connect(InetSocketAddress(host, 443), 10_000)
-            val ssl = javax.net.ssl.SSLSocketFactory.getDefault()
+            val ssl = (javax.net.ssl.SSLSocketFactory.getDefault()
+                as javax.net.ssl.SSLSocketFactory)
                 .createSocket(raw, host, 443, true) as javax.net.ssl.SSLSocket
             ssl.startHandshake()
             socket = ssl
