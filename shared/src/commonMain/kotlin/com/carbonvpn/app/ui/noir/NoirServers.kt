@@ -610,30 +610,17 @@ fun NoirServersRow(
                 if (selecting) {
                     Spacer(Modifier.width(6.dp))
                 } else {
-                    // vc105 connect44 + favorite44 + details44, Carbon blue/app colors.
+                    // vc114 clean card: flag/name/ping/switch only.
+                    // Pin/share/QR/edit/rename/favorite live in three-dot menu;
+                    // details stay collapsed until chosen there.
+                    NoirSwitch(checked = active, onCheckedChange = { onClick() })
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape)
-                            .background(Color(0xFF0A84FF).copy(alpha = if (active) 0.20f else 0.12f))
-                            .clickable(role = Role.Button, onClick = onClick),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            if (active) GlassIcons.Check else GlassIcons.Bolt,
-                            contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "اتصال" else "Connect",
-                            tint = Color(0xFF0A84FF), modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    if (onTogglePin != null) Box(
                         Modifier.size(40.dp).clip(CircleShape).background(c.raised3)
-                            .clickable(role = Role.Button, onClick = onTogglePin),
+                            .clickable(role = Role.Button) { menuOpen = true },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(GlassIcons.Star, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "علاقه‌مندی" else "Favorite",
-                            tint = if (profile.pinned) Color(0xFFFFB800) else c.text3, modifier = Modifier.size(20.dp))
-                    }
-                    ServersChevron(open) {
-                        haptics.tick()
-                        onExpandedChange(!expanded)
+                        Icon(GlassIcons.More, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "گزینه‌های سرور" else "Server options",
+                            tint = c.text, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -669,6 +656,12 @@ fun NoirServersRow(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
             ) {
+                com.carbonvpn.app.ui.glass.CarbonMenuItem(
+                    text = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جزئیات" else "Details",
+                    icon = null,
+                    glassIcon = GlassIcons.Info,
+                    onClick = { menuOpen = false; onExpandedChange(!expanded) },
+                )
                 menu { menuOpen = false }
             }
         }

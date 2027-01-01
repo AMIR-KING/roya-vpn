@@ -3314,6 +3314,16 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
             onClick = { close(); toggle() },
         )
     }
+    onTogglePin?.let { toggle ->
+        com.carbonvpn.app.ui.glass.CarbonMenuItem(
+            text = if (androidx.compose.ui.text.intl.Locale.current.language == "fa")
+                if (profile.pinned) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها"
+            else if (profile.pinned) "Remove favorite" else "Add favorite",
+            icon = null,
+            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Star,
+            onClick = { close(); toggle() },
+        )
+    }
     com.carbonvpn.app.ui.glass.CarbonMenuItem(
         text = stringResource(Res.string.action_share),
         icon = Res.drawable.ic_ios_share,
