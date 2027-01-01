@@ -631,8 +631,13 @@ fun NoirServersRow(
                             .clickable(role = Role.Button) { onExpandedChange(!expanded) },
                         contentAlignment = Alignment.Center,
                     ) {
+                        val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (expanded) 270f else 90f,
+                            animationSpec = androidx.compose.animation.core.tween(280),
+                            label = "server-chevron",
+                        )
                         Icon(GlassIcons.ChevronRight, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جزئیات سرور" else "Server details",
-                            tint = c.text, modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = if (expanded) 270f else 90f })
+                            tint = c.text, modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = chevronRotation })
                     }
                 }
             }
