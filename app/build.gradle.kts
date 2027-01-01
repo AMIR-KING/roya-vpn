@@ -115,12 +115,10 @@ android {
     packaging {
         jniLibs {
             // Roya VPN: Tor + bridges (obfs4/Snowflake/Conjure) ship in the APK like ZedSecure.
-            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so", "**/libmihomo.so",
-                // vc163 downloadable core packs: only essential sing-box/Xray/WireGuard (+hev TUN helper) stay bundled.
-                "**/libaether.so", "**/libandroidvpnrust.so", "**/libspake2.so", "**/libconjure.so",
-                "**/libgeph.so", "**/liblantern.so", "**/libobfs4proxy.so", "**/libopenconnect.so",
-                "**/libsnispoof.so", "**/libsnowflake.so", "**/libtor.so", "**/liburnetwork.so",
-                "**/libzedscan.so", "**/libzedscan_cli.so", "**/libzeptun-jni.so")
+            // vc165: every engine core is bundled in the base APK again
+            // (no downloadable split packs); only duplicate geo copies,
+            // the deleted Mihomo core and the unused zeptun.so stay out.
+            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so", "**/libmihomo.so")
             // URnetwork native lib renamed to liburnetwork.so in CI so it coexists with zedcore libgojni.so (vc68).
         }
         resources {
@@ -467,9 +465,19 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
             val f = file(path); if (!f.exists()) return
             val srcFile = file(sourcePath).takeIf { it.exists() } ?: f
             val img = ImageIO.read(srcFile) ?: return
-            val out = BufferedImage(img.width, img.height, BufferedImage.TYPE_INT_ARGB)
-            for (y in 0 until img.height) for (x in 0 until img.width) {
-                val argb = img.getRGB(x, y)
+            // vc165 size: facet icons display at <=72dp; 256px stays
+            // sharp on the phone and keeps arm64 under 200MB with all
+            // cores bundled. Same shape/colors/order, only resampled.
+            val scale = if (maxOf(img.width, img.height) > 256) 256.0 / maxOf(img.width, img.height) else 1.0
+            val outW = (img.width * scale).toInt().coerceAtLeast(1)
+            val outH = (img.height * scale).toInt().coerceAtLeast(1)
+            val scaled = BufferedImage(outW, outH, BufferedImage.TYPE_INT_ARGB)
+            val sg = scaled.createGraphics()
+            sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            sg.drawImage(img, 0, 0, outW, outH, null); sg.dispose()
+            val out = BufferedImage(outW, outH, BufferedImage.TYPE_INT_ARGB)
+            for (y in 0 until outH) for (x in 0 until outW) {
+                val argb = scaled.getRGB(x, y)
                 val a = (argb ushr 24) and 0xFF
                 var r = (argb shr 16) and 0xFF; var g = (argb shr 8) and 0xFF; var b = argb and 0xFF
                 val hsb = AwtColor.RGBtoHSB(r, g, b, null)
