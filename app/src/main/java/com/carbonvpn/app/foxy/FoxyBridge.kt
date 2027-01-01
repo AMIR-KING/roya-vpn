@@ -203,7 +203,8 @@ internal class FoxyBridge(private val context: Context) {
         // Not the cache dir: Android trims it, and a Lantern without its bootstrap data starts cold.
         val workDir = File(context.noBackupFilesDir, "foxy-bridge/$protocol").apply { mkdirs() }
         val driver = AetherEngineDriver(
-            binary = File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            binary = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            nativeResolver = { lib -> com.carbonvpn.app.core.CorePacks.file(context, lib) },
             workDir = workDir,
             onLog = {},
             onUnexpectedExit = {},
