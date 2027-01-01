@@ -370,7 +370,7 @@ class AndroidPlatform(
     }
 
     override val supportsGephRegistration: Boolean
-        get() = com.carbonvpn.app.core.CorePacks.file(context, "libgeph.so") != null
+        get() = com.carbonvpn.app.core.BundledCores.file(context, "libgeph.so") != null
 
     // Proton session (UID + tokens + certificate seed, never the
     // password), encrypted with an Android Keystore master key.
@@ -414,11 +414,11 @@ class AndroidPlatform(
 
     override suspend fun registerGephAccount(onProgress: (Double) -> Unit): String =
         com.carbonvpn.core.engine.GephRegistrar(
-            com.carbonvpn.app.core.CorePacks.requireFile(context, "libgeph.so"),
+            com.carbonvpn.app.core.BundledCores.requireFile(context, "libgeph.so"),
             java.io.File(context.noBackupFilesDir, "carbon-engine"),
         ) { line -> com.carbonvpn.app.core.AppLog.i("GephRegister", line) }.register(onProgress)
 
-    private fun aetherBin() = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: java.io.File(context.applicationInfo.nativeLibraryDir, "libaether.so")
+    private fun aetherBin() = com.carbonvpn.app.core.BundledCores.file(context, "libaether.so") ?: java.io.File(context.applicationInfo.nativeLibraryDir, "libaether.so")
     private fun aetherWorkDir() = java.io.File(context.noBackupFilesDir, "carbon-engine").apply { mkdirs() }
 
     override suspend fun aetherNewWarpKeys(): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -650,7 +650,7 @@ class AndroidPlatform(
 
     private val scanner by lazy {
         com.carbonvpn.app.scan.NativeScanBackend.create(
-            load = { com.carbonvpn.app.core.CorePacks.loadLibrary(context, "zedscan") },
+            load = { com.carbonvpn.app.core.BundledCores.loadLibrary(context, "zedscan") },
             protector = { fd -> com.carbonvpn.app.core.VpnSocketGuard.protect(fd) },
         )
     }
@@ -658,7 +658,7 @@ class AndroidPlatform(
     override val dnsScanner: com.carbonvpn.app.scan.ScanBackend? get() = scanner
 
     private val rootCli: java.io.File
-        get() = com.carbonvpn.app.core.CorePacks.file(context, "libzedscan_cli.so") ?: java.io.File(context.applicationInfo.nativeLibraryDir, "libzedscan_cli.so")
+        get() = com.carbonvpn.app.core.BundledCores.file(context, "libzedscan_cli.so") ?: java.io.File(context.applicationInfo.nativeLibraryDir, "libzedscan_cli.so")
 
     override val rootScanner: com.carbonvpn.app.scan.ScanBackend?
         get() = rootCli.takeIf { it.isFile }?.let {
@@ -766,12 +766,6 @@ class AndroidPlatform(
 
     override val deviceAbis: List<String> get() = android.os.Build.SUPPORTED_ABIS.toList()
 
-    private val corePackManager by lazy { com.carbonvpn.app.core.CorePackManager(context.applicationContext) }
-    override val corePacks get() = corePackManager.packs
-    override fun refreshCorePacks() = corePackManager.refresh()
-    override fun installCorePack(id: String) = corePackManager.install(id)
-    override fun cancelCorePack(id: String) = corePackManager.cancel(id)
-    override fun deleteCorePack(id: String) = corePackManager.delete(id)
 
     @Suppress("DEPRECATION")
     private fun signingCertSha256(): String? = runCatching {
