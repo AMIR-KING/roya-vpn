@@ -103,8 +103,8 @@ android {
         abi {
             isEnable = !buildingBundle
             reset()
-            include("arm64-v8a")
-            isUniversalApk = false // Carbon 3 shipped a universal APK too
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = false // vc161: universal merged from arm64+armeabi splits in CI
         }
     }
 
@@ -180,8 +180,9 @@ val renameUrnetworkLib = tasks.register("renameUrnetworkLib") {
                 val entries = zin.entries()
                 while (entries.hasMoreElements()) {
                     val e = entries.nextElement()
-                    if (e.name.startsWith("jni/") && e.name != "jni/arm64-v8a/libgojni.so" && e.name != "jni/arm64-v8a/liburnetwork.so") continue
-                    val name = if (e.name == "jni/arm64-v8a/libgojni.so") "jni/arm64-v8a/liburnetwork.so" else e.name
+                    // vc161: keep every ABI the SDK ships (arm64/armeabi/x86_64), rename each.
+                    val name = if (e.name.startsWith("jni/") && e.name.endsWith("/libgojni.so"))
+                        e.name.removeSuffix("libgojni.so") + "liburnetwork.so" else e.name
                     zout.putNextEntry(ZipEntry(name))
                     zin.getInputStream(e).copyTo(zout)
                     zout.closeEntry()
