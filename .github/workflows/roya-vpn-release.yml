@@ -191,20 +191,31 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           AJ=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
           # Proton/Mozilla native libs come from the Maven AAR Gradle fetched.
-          PROTON_AAR=$(find ~/.gradle/caches -path '*vpn-core-internal*' -name '*.aar' | head -1)
-          echo "proton aar: $PROTON_AAR"
-          test -s "$PROTON_AAR"
-          python3 - "$PROTON_AAR" <<'PYEOF'
-          import zipfile, pathlib, sys
-          z = zipfile.ZipFile(sys.argv[1])
-          for abi in ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]:
-              for lib in ["libandroidvpnrust.so", "libspake2.so"]:
-                  for name in [f"jni/{abi}/{lib}", f"lib/{abi}/{lib}"]:
-                      if name in z.namelist():
-                          out = pathlib.Path(f"/tmp/core-aar/{abi}/{lib}")
-                          out.parent.mkdir(parents=True, exist_ok=True)
-                          out.write_bytes(z.read(name))
+          python3 - <<'PYEOF'
+          import zipfile, pathlib
+          # Find every cached AAR that really contains the Proton libs,
+          # whatever its cache path/name; extract by abi/lib suffix.
+          found = 0
+          for aar in pathlib.Path.home().glob(".gradle/caches/**/*.aar"):
+              try:
+                  z = zipfile.ZipFile(aar)
+              except Exception:
+                  continue
+              for name in z.namelist():
+                  for abi in ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]:
+                      for lib in ["libandroidvpnrust.so", "libspake2.so"]:
+                          if name.endswith(f"/{abi}/{lib}"):
+                              out = pathlib.Path(f"/tmp/core-aar/{abi}/{lib}")
+                              out.parent.mkdir(parents=True, exist_ok=True)
+                              data = z.read(name)
+                              if not out.exists() or out.stat().st_size < len(data):
+                                  out.write_bytes(data)
+                              found += 1
+                              print("proton lib", aar.name, name, len(data))
+          print("proton libs extracted:", found)
           PYEOF
+          ls -lR /tmp/core-aar || true
+          test -s /tmp/core-aar/arm64-v8a/libandroidvpnrust.so
           STORE_PW=$(grep '^storePassword=' keystore.properties | cut -d= -f2-) \
           KEY_PW=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-) \
           python3 tools/make-core-packs.py --staging /tmp/core-staging --aar /tmp/core-aar \
@@ -221,6 +232,11 @@ jobs:
             grep -qi 'SHA-256 digest: 9435e9af' certs.txt
             "$BT/aapt2" dump badging "$pack" | head -2
             sha256sum "$pack" | tee "$pack.sha256"
+          done
+          # Gate: every heavy core must have an arm64 pack; a silently
+          # skipped pack would leave that engine dead on the phone.
+          for id in lantern geph aether urnetwork proton tor openconnect snispoof zedscan zeptun; do
+            test -s "dist/RoyaCore-$id-arm64-v8a.apk" || { echo "missing core pack $id arm64"; exit 1; }
           done
           cat dist/core-manifest.json
           ls -l dist
@@ -243,7 +259,7 @@ jobs:
           V='${{ steps.v.outputs.name }}'
           C='${{ steps.v.outputs.code }}'
           tag="v$V-vc$C"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — هسته اصلی sing-box و Xray و WireGuard داخل برنامه؛ بقیه هسته‌های سنگین دانلودی شخصی شدند و حجم پایه زیر ۲۰۰ مگابایت شد. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — هسته اصلی sing-box و Xray و WireGuard داخل برنامه؛ بقیه هسته‌های سنگین دانلودی شخصی شدند و حجم پایه زیر ۲۰۰ مگابایت شد. زنجیره Aether (carrier) + Proton WireGuard (خروجی) با اسکن دوباره SNI اضافه شد. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
           gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Commit core manifest mirror
