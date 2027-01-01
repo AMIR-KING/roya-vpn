@@ -591,7 +591,7 @@ private val flickerFadeIn = fadeIn(
 )
 
 private val consoleStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
+    fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
     fontWeight = FontWeight.Medium,
     fontSize = 12.sp,
     lineHeight = 14.sp,
