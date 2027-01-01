@@ -1,13 +1,26 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 159,
-  "versionName": "2.5.13.129",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.129-vc159/RoyaVPN-2.5.13.129-vc159.apk",
-  "apkUrls": ["https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.129-vc159/RoyaVPN-2.5.13.129-vc159.apk", "https://drive.google.com/uc?id=10kapYoJzCILma1Vo4b6Q7sCMgJ9-1mZM&export=download"],
-  "sha256": "a2f583e802351596245d0dae1fb87bf92dd639a67f2eaeaea949d0bd739007c1",
-  "sizeBytes": 233909374,
+  "versionCode": 160,
+  "versionName": "2.5.13.130",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.130-vc160/RoyaVPN-2.5.13.130-vc160.apk",
+  "apkUrls": [
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.130-vc160/RoyaVPN-2.5.13.130-vc160.apk",
+    "https://drive.google.com/uc?id=1K3K9jQTIOGBRgyHc_pNL4j5JqiY10aEq&export=download"
+  ],
+  "sha256": "89d76e369af04d4317d7c2d1edac399dcdbd0835d29ea40cfaa9e338959b34b4",
+  "sizeBytes": 231446575,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
-  "changelog": ["کارت سابسکریپشن با فلش باز و بسته می‌شود","منوی سابلینک شناور شد و کارت‌ها را هل نمی‌دهد","دکمه‌های کارت سرور هم‌اندازه و کامل شدند","داک هم‌اندازه و توپر شد و داک قدیمی حذف شد","اتر با سایفون داخلی مثل PattNG وصل می‌شود","صفحه‌های موتورها تمیز و بدون متن بریده شدند","لوگوی جدید رویا روی برنامه و داخل برنامه"]
+  "changelog": [
+    "لوگوی تمام‌آبی رویا روی سفید، بدون نارنجی، همه‌جا",
+    "آیکون‌های برنامه داخل سفید و نوک هم‌رنگ خودشون",
+    "Roya TG بالای موتورهای آماده",
+    "Roya WARP با هسته واقعی وارپ و سایفون",
+    "کارت سابسکریپشن با فلش باز و بسته می‌شود",
+    "منوی سابلینک شناور و کارت‌ها را هل نمی‌دهد",
+    "داک هم‌اندازه و توپر، داک قدیمی حذف شد",
+    "اتر با سایفون داخلی و اسم تمیز",
+    "صفحه‌های موتورها بدون متن بریده"
+  ]
 }
