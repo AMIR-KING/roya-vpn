@@ -134,13 +134,13 @@ internal class UpdateOffer(val info: UpdateInfo, private val platform: Platform,
 
     fun take() {
         if (busy) return
-        if (installable && !failed) {
+        // vc113: always download inside the app; never open browser/GitHub.
+        if (installable) {
+            failed = false
             progress = 0f
             scope.launch { platform.installUpdate(info) { done -> progress = done }.onFailure { progress = null; failed = true } }
         } else {
-            val url = info.downloadUrl
-            if (url != null) platform.openUri(url) else platform.openStorePage()
-            dismiss()
+            failed = true
         }
     }
 }
@@ -177,7 +177,7 @@ internal fun UpdateCard(offer: UpdateOffer) {
 @Composable private fun haveText() = if (fa()) "نسخهٔ شما ${ltrIsolate(AppInfo.versionName)}" else "You have ${AppInfo.versionName}"
 
 @Composable private fun title() = stringResource(Res.string.update_available_title)
-@Composable private fun takeText(o: UpdateOffer) = stringResource(if (o.failed) Res.string.update_open_page else Res.string.update_action_update)
+@Composable private fun takeText(o: UpdateOffer) = stringResource(Res.string.update_action_update)
 @Composable private fun laterText() = stringResource(Res.string.update_action_later)
 @Composable private fun workText(done: Float) =
     if (done >= 1f) stringResource(Res.string.update_verifying) else stringResource(Res.string.update_downloading, ltrIsolate("${(done * 100).toInt()}%"))

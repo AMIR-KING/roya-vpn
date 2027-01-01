@@ -215,6 +215,75 @@ class AndroidPlatform(
             .onFailure { ZsxSharing.shareText(context, "carbon-export.txt", text) }
     }
 
+    // vc113: update APK downloads INSIDE the app (progress in the update
+    // sheet), verified package/version, then system installer. Never browser.
+    override fun canInstallUpdate(info: com.carbonvpn.app.data.update.UpdateInfo): Boolean =
+        !info.downloadUrl.isNullOrBlank()
+
+    override suspend fun installUpdate(
+        info: com.carbonvpn.app.data.update.UpdateInfo,
+        progress: (Float) -> Unit,
+    ): Result<Unit> = runCatching {
+        val url = info.downloadUrl ?: error("no download url")
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val dir = java.io.File(context.cacheDir, "shared/updates").apply { mkdirs() }
+            val out = java.io.File(dir, "RoyaVPN-${info.versionName}-vc${info.versionCode}.apk")
+            var conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 20_000; conn.readTimeout = 60_000
+            conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
+            var hops = 0
+            while (conn.responseCode in 301..308 && hops < 6) {
+                val loc = conn.getHeaderField("Location") ?: break
+                conn.disconnect()
+                conn = java.net.URL(loc).openConnection() as java.net.HttpURLConnection
+                conn.instanceFollowRedirects = false
+                conn.connectTimeout = 20_000; conn.readTimeout = 60_000
+                conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
+                hops++
+            }
+            check(conn.responseCode in 200..299) { "download HTTP ${conn.responseCode}" }
+            val total = conn.contentLengthLong
+            conn.inputStream.use { input ->
+                out.outputStream().use { output ->
+                    val buf = ByteArray(64 * 1024); var done = 0L
+                    while (true) {
+                        val n = input.read(buf); if (n < 0) break
+                        output.write(buf, 0, n); done += n
+                        if (total > 0) withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            progress((done.toFloat() / total).coerceIn(0f, 0.99f))
+                        }
+                    }
+                }
+            }
+            conn.disconnect()
+            check(out.length() > 1_000_000) { "downloaded file too small" }
+            val archive = context.packageManager.getPackageArchiveInfo(out.absolutePath, 0)
+                ?: error("invalid APK")
+            check(archive.packageName == "com.royavpn.android") { "wrong package" }
+            val code = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode.toInt()
+                else @Suppress("DEPRECATION") archive.versionCode
+            check(info.versionCode <= 0 || code == info.versionCode) { "wrong versionCode $code" }
+            withContext(kotlinx.coroutines.Dispatchers.Main) { progress(1f) }
+            if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+                val settings = Intent(
+                    AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + context.packageName),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(settings)
+                error("install permission needed")
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                context, context.packageName + ".fileprovider", out,
+            )
+            val install = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(install)
+        }
+    }
+
     override fun openUri(url: String) {
         runCatching {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
