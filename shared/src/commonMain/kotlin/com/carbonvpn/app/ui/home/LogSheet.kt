@@ -485,7 +485,7 @@ private fun LogRow(entry: LogEntry, showSource: Boolean, dark: Boolean, glass: B
         'D', 'V' -> muted
         else -> base
     }
-    val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, lineHeight = 16.sp)
+    val mono = TextStyle(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontSize = 11.5.sp, lineHeight = 16.sp)
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
         Text(LogBus.clock(entry.time).substring(0, 8), style = mono, color = muted, maxLines = 1)
         Spacer(Modifier.width(8.dp))
@@ -664,7 +664,7 @@ private fun NoirLogBody(
 
 @Composable
 private fun noirLogStyle(): TextStyle {
-    val family = if (Noir.prefs.font == NoirFont.System) FontFamily.Monospace else geistMonoFamily()
+    val family = if (Noir.prefs.font == NoirFont.System) com.carbonvpn.app.ui.theme.misansFamily() else geistMonoFamily()
     return TextStyle(fontFamily = family, fontSize = 11.5.sp, lineHeight = 16.sp)
 }
 
