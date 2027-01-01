@@ -983,9 +983,7 @@ private fun LockedNote(note: String) {
             color = c.text2,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 140.dp)
-                .appVerticalScroll(noteScroll)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                                .padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
 }
@@ -1164,49 +1162,109 @@ private fun QuickBlock(
     modifier: Modifier,
 ) {
     val haptics = rememberNoirHaptics()
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    // Real best: lowest measured ping among the healthy picks that are
+    // not already connected (picks arrive ping-tested, failures excluded
+    // upstream); falls back to the connected pick, never a fake target.
+    val bestPick = picks.filter { !it.connected }
+        .minByOrNull { it.pingMs?.takeIf { ping -> ping > 0 } ?: Int.MAX_VALUE }
+        ?: picks.firstOrNull()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (picks.isNotEmpty()) {
-            val best = picks.firstOrNull { !it.connected } ?: picks.first()
-            NoirEyebrow(
-                stringResource(Res.string.noir_home_quick),
-                Modifier.padding(horizontal = 4.dp),
-                color = Noir.colors.text2,
-                trailing = {
-                    // Best server: fastest healthy pick, one tap.
-                    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(
-                        Modifier
-                            .clip(NoirShapes.pill)
-                            .background(Noir.colors.raised3)
-                            .clickable(role = Role.Button) { haptics.tick(); onPick(best.id) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            if (fa) "بهترین سرور" else "Best server",
-                            style = NoirType.caption(12.sp, FontWeight.SemiBold),
-                            color = Noir.colors.accent,
-                            maxLines = 1,
-                        )
-                    }
-                    // vc134 more-servers pill beside best label, old row removed.
-                    Box(
-                        Modifier.clip(NoirShapes.pill).background(Noir.colors.raised3)
-                            .clickable(role = Role.Button) { haptics.tick(); onBrowse() }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Text(if (fa) "سرورهای بیشتر" else "More servers", style = NoirType.caption(12.sp, FontWeight.SemiBold),
-                            color = Noir.colors.accent, maxLines = 1)
-                    }
-                    }
-                },
-            )
+        // vc161 approved screenshot: section title at the start, then the
+        // two equal colourful circles (Servers add-option style) with
+        // their labels below — no card/pill behind them. The old pill
+        // buttons in the eyebrow trailing slot are deleted, not layered.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Row(
+                Modifier.weight(1f).height(52.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF0A84FF)))
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    stringResource(Res.string.noir_home_quick),
+                    style = NoirType.headline(),
+                    color = if (Noir.colors.dark) Color.White else Color(0xFF0B1220),
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickCircleButton(
+                    icon = GlassIcons.Bolt,
+                    label = if (fa) "بهترین\nسرور" else "Best\nserver",
+                    color = Color(0xFFFF9500),
+                    enabled = bestPick != null,
+                ) {
+                    bestPick?.let { haptics.tick(); onPick(it.id) }
+                }
+                QuickCircleButton(
+                    icon = GlassIcons.Server,
+                    label = if (fa) "سرورهای\nبیشتر" else "More\nservers",
+                    color = Color(0xFF0A84FF),
+                    enabled = true,
+                ) {
+                    haptics.tick(); onBrowse()
+                }
+            }
         }
-        // vc116: best server only, one large card + more.
-        val bestPick = picks.firstOrNull { !it.connected } ?: picks.firstOrNull()
         if (bestPick != null) {
             QuickRow(bestPick, showLocation) { haptics.tick(); onPick(bestPick.id) }
         }
+    }
+}
+
+/** One equal-size quick circle: 52dp disc, centred two-line label below, no card behind. */
+@Composable
+private fun QuickCircleButton(
+    icon: ImageVector,
+    label: String,
+    color: Color,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        Modifier
+            .width(72.dp)
+            .noirPress(interaction, 0.96f)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClickLabel = label.replace("\n", " "),
+                onClick = onClick,
+            )
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(color.copy(alpha = 0.82f), color, color.copy(alpha = 0.9f)),
+                    ),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+        }
+        Text(
+            label,
+            style = NoirType.caption(12.sp, FontWeight.SemiBold),
+            color = if (Noir.colors.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Visible,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
