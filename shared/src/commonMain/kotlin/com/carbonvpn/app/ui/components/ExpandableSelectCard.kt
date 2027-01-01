@@ -48,9 +48,10 @@ fun <T> ExpandableSelectCard(
             ExpandableSelectState.openKey = if (expanded) null else key
         }
         ExpandableCardContent(visible = expanded) {
+            // Whole page scrolls as one: options expand full-height in
+            // the card, no nested inner scroll trapping the finger.
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 320.dp)
-                    .verticalScroll(rememberScrollState())
+                Modifier.fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 options.forEachIndexed { index, (value, optionText) ->
