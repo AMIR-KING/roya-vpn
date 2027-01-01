@@ -8,6 +8,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -117,7 +120,7 @@ fun Ikev2Sheet(
         whyBody = if (fa) "IKEv2/IPsec وی‌پی‌ان استاندارد سازمانی است و روی بیشتر شبکه‌ها پایدار وصل می‌شود." else "IKEv2/IPsec is the standard company VPN and connects steadily on most networks.",
         account = EngineAccountSection(
             title = if (fa) "اکانت سرور IKEv2 شما" else "Your IKEv2 server account",
-            body = if (fa) "اکانت را شرکت، دانشگاه یا مدیر سرور می‌دهد؛ ساخت اکانت مرکزی وجود ندارد. نشانی سرور و نام کاربری و رمز یا گواهی همان اکانت را در فرم پایین بنویسید." else "The account comes from your company, university or server admin; there is no central signup. Write the server address and that account username and password, or its certificate, below.",
+            body = if (fa) "مشخصات سرور و اکانت سازمانی خودتان را در فرم پایین بنویسید." else "Write your company server and account details in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "نشانی سرور را بنویسید" else "Write the server address", if (fa) "نشانی سرور IKEv2 و نوع احراز هویت را انتخاب کنید." else "Enter the IKEv2 server address and pick the authentication type."),
@@ -126,10 +129,11 @@ fun Ikev2Sheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Field(name, Res.string.ikev2_profile_name) { name = it }
             Field(server, Res.string.ikev2_server, placeholder = "vpn.example.com") { server = it }
 
-            PickerField(
+            CompactChoice(
                 label = stringResource(Res.string.ikev2_vpn_type),
                 options = listOf(
                     Ikev2Auth.EAP_MSCHAPV2 to stringResource(Res.string.ikev2_type_eap),
@@ -140,7 +144,7 @@ fun Ikev2Sheet(
                 onSelect = { authType = it },
             )
 
-            PickerField(
+            CompactChoice(
                 label = stringResource(Res.string.ikev2_engine),
                 options = listOf(
                     Ikev2Engine.SYSTEM to stringResource(
@@ -295,17 +299,20 @@ fun Ikev2Sheet(
                 onClear = { caCertPem = ""; caCertLabel = ""; caError = null },
             )
 
-            Field(name, Res.string.ikev2_profile_name) { name = it }
-
-            TextButton(onClick = { advancedOpen = !advancedOpen }) {
+            TextButton(
+                onClick = { advancedOpen = !advancedOpen },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
                 Text(
                     stringResource(
                         if (advancedOpen) Res.string.ikev2_advanced_title else Res.string.ikev2_show_advanced,
                     ),
+                    modifier = Modifier.weight(1f),
                 )
+                Text(if (advancedOpen) "⌃" else "⌄")
             }
             AnimatedVisibility(advancedOpen) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Field(
                         remoteId,
                         Res.string.ikev2_server_identity,
@@ -363,8 +370,9 @@ fun Ikev2Sheet(
                     )
                 },
                 enabled = valid,
-                modifier = Modifier.fillMaxWidth(),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -412,7 +420,8 @@ private fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(if (numeric) it.filter { c -> c.isDigit() } else it) },
-        placeholder = { Text(placeholder ?: stringResource(labelRes)) },
+        label = { Text(stringResource(labelRes)) },
+        placeholder = placeholder?.let { { Text(it) } },
         supportingText = supporting?.let { { Text(it) } },
         singleLine = true,
         visualTransformation = if (isPassword) {
@@ -422,4 +431,53 @@ private fun Field(
         },
         modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
+}
+
+/** vc161: equal Roya capsules replacing the tall expandable picker for short
+ * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
+@Composable
+private fun <T> CompactChoice(
+    label: String?,
+    options: List<Pair<T, String>>,
+    selected: T,
+    perRow: Int = options.size,
+    onSelect: (T) -> Unit,
+) {
+    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null) Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowOptions.forEach { (value, text) ->
+                    val on = value == selected
+                    androidx.compose.material3.Button(
+                        onClick = { onSelect(value) },
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
+                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
+                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
+                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
+                    ) {
+                        Text(
+                            text, fontWeight = FontWeight.SemiBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
 }
