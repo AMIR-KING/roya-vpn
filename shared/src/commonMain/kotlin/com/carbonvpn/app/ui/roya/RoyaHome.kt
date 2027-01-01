@@ -700,7 +700,7 @@ private fun RoyaErrorCard(
         if (fault != null && fault.raw.isNotBlank()) {
             Text(
                 fault.raw,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, textDirection = TextDirection.Ltr),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), textDirection = TextDirection.Ltr),
                 color = c.coral.content.copy(alpha = 0.7f),
                 maxLines = if (rawOpen) 10 else 2,
                 overflow = TextOverflow.Ellipsis,
