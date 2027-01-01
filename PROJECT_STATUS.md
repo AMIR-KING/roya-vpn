@@ -575,3 +575,5 @@
 - vc162 empty state blue: NoirServersEmptyState blue accent add button, secondary paste, light/dark, all arch/future. Phone proof owed.
 
 - vc162 square engine cards selected blue + Add Server primary bold blue confirmed pick, all arch/future. Phone proof owed.
+
+- vc162 settings sections expandable collapsed default, dock hidden on Settings, all arch/future. Phone proof owed.
