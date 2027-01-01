@@ -2169,6 +2169,7 @@ class CarbonVpnService : VpnService() {
         validatingMark = -1
         connectWhen = 0L
         crossInnerKind = null
+        crossOuterKind = null
         carrierOnFront = false
 
         lastUidRx = -1L
@@ -2527,6 +2528,7 @@ class CarbonVpnService : VpnService() {
         VpnManager.KIND_MASTERDNS -> masterDns?.isRunning == true
         VpnManager.KIND_TOR -> (if (outer) outerTor else tor)?.isRunning == true
         VpnManager.KIND_SSH -> (if (outer) outerSsh else ssh)?.isRunning == true
+        VpnManager.KIND_CARBON -> carbon?.isRunningOrRestarting == true
         else -> if (outer && carrierOnFront) FrontCore.isRunning else XrayController.isRunning
     }
 
@@ -2547,6 +2549,7 @@ class CarbonVpnService : VpnService() {
         crossInnerKind = innerKind
         crossOuterKind = outerKind
         Log.i(TAG, "cross chain: $innerKind through $outerKind")
+        LogBus.append("I/roya زنجیره: مرحله ۱ carrier=$outerKind اول وصل و ترافیکش ثابت می‌شود، مرحله ۲ exit=$innerKind از داخل آن وصل می‌شود؛ خروجی نهایی exit است")
 
         startCrossOuter(outerKind, outerConfig, settings) { carrierPort ->
             if (carrierPort <= 0) {
@@ -2639,6 +2642,50 @@ class CarbonVpnService : VpnService() {
                     outerDnsTunnel = c
                     onReady(c.start())
                 }
+            }
+            VpnManager.KIND_CARBON -> {
+                // Aether carrier: CarbonEngineController only reports ready
+                // after real bytes cross its SOCKS. If the first attempt
+                // carries nothing, rescan once (thorough scan, pinned
+                // endpoint cleared so SNI/endpoint scan runs again), then
+                // fail honestly; the exit is never started on a dead carrier.
+                val settled = java.util.concurrent.atomic.AtomicBoolean(false)
+                fun attempt(cfg: String, rescan: Boolean) {
+                    val controller = CarbonEngineController(
+                        context = this,
+                        configJson = cfg,
+                        onReady = { port ->
+                            if (settled.compareAndSet(false, true)) {
+                                LogBus.append("I/roya زنجیره: Aether carrier روی SOCKS $port ترافیک واقعی رد کرد؛ حالا exit وصل می‌شود")
+                                onReady(port)
+                            }
+                        },
+                        onStopped = { reason ->
+                            if (settled.get() || crossOuterKind == null || crossInnerKind == null) {
+                                if (settled.get()) onTunnelFailed(reason)
+                            } else if (!rescan) {
+                                LogBus.append("W/roya زنجیره: Aether carrier ترافیک رد نکرد؛ اسکن دوباره SNI و نقطه اتصال (thorough)")
+                                val rescanned = runCatching {
+                                    org.json.JSONObject(cfg).apply {
+                                        optJSONObject("aether")?.apply {
+                                            put("scan", "thorough")
+                                            put("address", "")
+                                            put("port", "")
+                                        }
+                                    }.toString()
+                                }.getOrDefault(cfg)
+                                runCatching { carbon?.stop() }
+                                attempt(rescanned, rescan = true)
+                            } else if (settled.compareAndSet(false, true)) {
+                                LogBus.append("E/roya زنجیره: Aether carrier بعد از اسکن دوباره هم ترافیک رد نکرد؛ exit شروع نشد")
+                                onReady(-1)
+                            }
+                        },
+                    )
+                    carbon = controller
+                    if (!controller.start() && settled.compareAndSet(false, true)) onReady(-1)
+                }
+                attempt(config, rescan = false)
             }
 
             else -> {
