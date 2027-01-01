@@ -1172,7 +1172,7 @@ fun ServersScreen(
                                 }
                             }
                             Column(
-                                Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                                Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 capsules.chunked(subCols).forEach { rowItems ->
