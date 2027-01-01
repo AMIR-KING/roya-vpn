@@ -159,7 +159,7 @@ jobs:
             lib/x86_64/libgojni.so \
             lib/x86_64/libandroidvpnrust.so lib/x86_64/liburnetwork.so
           verify_apk dist/RoyaVPN-universal.apk "'arm64-v8a' 'armeabi-v7a'" \
-            lib/arm64-v8a/libgojni.so lib/armeabi-v7a/libgojni.so \
+            lib/arm64-v8a/libgojni.so lib/armeabi-v7a/libgojni.so
           ls -l dist
 
       - name: Forget signing material
