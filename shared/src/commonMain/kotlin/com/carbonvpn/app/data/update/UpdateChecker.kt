@@ -25,7 +25,8 @@ object GitHubReleases {
     // Roya VPN only: Amir-controlled public manifest in the Roya repo.
     const val REPO = "AMIR-KING/roya-vpn"
     const val PROJECT_URL = "https://github.com/AMIR-KING/roya-vpn"
-    const val LATEST_URL = "https://raw.githubusercontent.com/AMIR-KING/roya-vpn/main/update.json"
+    const val LATEST_URL = "https://raw.githubusercontent.com/AMIR-KING/roya-vpn/main/latest.json"
+    const val FALLBACK_URL = "https://raw.githubusercontent.com/AMIR-KING/roya-vpn/main/update.json"
     const val LATEST_API = LATEST_URL
 }
 
@@ -35,6 +36,11 @@ data class UpdateInfo(
     val releaseNotes: String,
     val downloadUrl: String? = null,
     val assets: Map<String, String> = emptyMap(),
+    val sha256: String = "",
+    val apkUrls: List<String> = emptyList(),
+    val critical: Boolean = false,
+    val minSupportedVersionCode: Int = 0,
+    val sizeBytes: Long = 0,
 )
 
 object UpdateChecker {
@@ -54,17 +60,37 @@ object UpdateChecker {
         abis: List<String>,
         socksPort: Int?,
         lang: String,
-    ): UpdateInfo? = runCatching {
-        val resp = httpJson("GET", GitHubReleases.LATEST_URL, mapOf("Accept" to "application/json", "User-Agent" to AppInfo.userAgent), null, 10_000, 20_000, socksPort = socksPort)
-        if (resp.code !in 200..299) return@runCatching null
-        val o = Json.parseToJsonElement(resp.body) as? JsonObject ?: return@runCatching null
-        fun str(k:String)=(o[k] as? JsonPrimitive)?.content.orEmpty()
-        fun int(k:String)=str(k).toIntOrNull() ?: 0
-        val pkg=str("packageName"); val code=int("versionCode"); val name=str("versionName"); val url=str("apkUrl")
-        com.carbonvpn.app.core.LogBus.append("D/roya update source=${GitHubReleases.LATEST_URL} remoteCode=$code localCode=${AppInfo.versionCode} packageOk=${pkg=="com.royavpn.android"}")
-        if (pkg != "com.royavpn.android" || code <= 0 || name.isBlank() || !url.startsWith("https://github.com/AMIR-KING/roya-vpn/releases/download/")) return@runCatching null
-        UpdateInfo(name, code, str("changelog"), url, mapOf("arm64-v8a" to url))
-    }.getOrNull()
+    ): UpdateInfo? {
+        // vc124 manifest latest.json with update.json fallback; no IDs sent.
+        for (manifestUrl in listOf(GitHubReleases.LATEST_URL, GitHubReleases.FALLBACK_URL)) {
+            val info = runCatching {
+                val resp = httpJson("GET", manifestUrl, mapOf("Accept" to "application/json", "User-Agent" to AppInfo.userAgent), null, 10_000, 20_000, socksPort = socksPort)
+                if (resp.code !in 200..299) return@runCatching null
+                val o = Json.parseToJsonElement(resp.body) as? JsonObject ?: return@runCatching null
+                fun str(k: String) = (o[k] as? JsonPrimitive)?.content.orEmpty()
+                fun int(k: String) = str(k).toIntOrNull() ?: 0
+                fun bool(k: String) = str(k).equals("true", true)
+                val pkg = str("packageName"); val code = int("versionCode"); val name = str("versionName")
+                val urls = ((o["apkUrls"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList())
+                    .filter { it.startsWith("https://") }
+                    .ifEmpty { listOf(str("apkUrl")).filter { it.startsWith("https://") } }
+                com.carbonvpn.app.core.LogBus.append("D/roya update source=$manifestUrl remoteCode=$code localCode=${AppInfo.versionCode} packageOk=${pkg == "com.royavpn.android"}")
+                if (pkg != "com.royavpn.android" || code <= 0 || name.isBlank() || urls.isEmpty()) return@runCatching null
+                if (code <= AppInfo.versionCode) return@runCatching null // no downgrade/beta offer
+                UpdateInfo(
+                    name, code, str("changelog").ifBlank { str("releaseNotes") }, urls.first(),
+                    mapOf("arm64-v8a" to urls.first()),
+                    sha256 = str("sha256").lowercase(),
+                    apkUrls = urls,
+                    critical = bool("critical") || bool("mandatory"),
+                    minSupportedVersionCode = int("minSupportedVersionCode"),
+                    sizeBytes = str("sizeBytes").toLongOrNull() ?: 0,
+                )
+            }.getOrNull()
+            if (info != null) return info
+        }
+        return null
+    }
 
     /** The lines of [notes] in the reader's language: a release says everything twice, in Persian and in English. */
     fun notesIn(notes: String, persian: Boolean): List<String> {
@@ -154,7 +180,7 @@ object UpdateChecker {
 }
 
 object NudgePolicy {
-    const val UPDATE_CHECK_INTERVAL_MS = 12L * 60 * 60 * 1000
+    const val UPDATE_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000 // vc124 auto check 6h foreground
 
     const val UPDATE_DISMISS_SNOOZE_MS = 24L * 60 * 60 * 1000
 

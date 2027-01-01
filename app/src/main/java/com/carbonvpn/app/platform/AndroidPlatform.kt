@@ -224,46 +224,91 @@ class AndroidPlatform(
         info: com.carbonvpn.app.data.update.UpdateInfo,
         progress: (Float) -> Unit,
     ): Result<Unit> = runCatching {
-        val url = info.downloadUrl ?: error("no download url")
+        // vc124 internal downloader: resume Range, fallback apkUrls,
+        // storage check, sha256 + signature + version verify, cleanup.
+        val urls = info.apkUrls.ifEmpty { listOfNotNull(info.downloadUrl) }
+        check(urls.isNotEmpty()) { "no download url" }
         withContext(kotlinx.coroutines.Dispatchers.IO) {
             val dir = java.io.File(context.cacheDir, "shared/updates").apply { mkdirs() }
+            dir.listFiles()?.filter { it.name != "RoyaVPN-${info.versionName}-vc${info.versionCode}.apk" }?.forEach { it.delete() }
             val out = java.io.File(dir, "RoyaVPN-${info.versionName}-vc${info.versionCode}.apk")
-            var conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-            conn.instanceFollowRedirects = false
-            conn.connectTimeout = 20_000; conn.readTimeout = 60_000
-            conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
-            var hops = 0
-            while (conn.responseCode in 301..308 && hops < 6) {
-                val loc = conn.getHeaderField("Location") ?: break
-                conn.disconnect()
-                conn = java.net.URL(loc).openConnection() as java.net.HttpURLConnection
-                conn.instanceFollowRedirects = false
-                conn.connectTimeout = 20_000; conn.readTimeout = 60_000
-                conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
-                hops++
-            }
-            check(conn.responseCode in 200..299) { "download HTTP ${conn.responseCode}" }
-            val total = conn.contentLengthLong
-            conn.inputStream.use { input ->
-                out.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024); var done = 0L
-                    while (true) {
-                        val n = input.read(buf); if (n < 0) break
-                        output.write(buf, 0, n); done += n
-                        if (total > 0) withContext(kotlinx.coroutines.Dispatchers.Main) {
-                            progress((done.toFloat() / total).coerceIn(0f, 0.99f))
+            val need = if (info.sizeBytes > 0) info.sizeBytes else 260_000_000L
+            check(dir.usableSpace > need) { "not enough storage" }
+            var lastError: Throwable? = null
+            var downloaded = false
+            for (url in urls) {
+                try {
+                    var attempt = 0
+                    while (!downloaded && attempt < 3) {
+                        attempt++
+                        val existing = if (out.exists()) out.length() else 0L
+                        var conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                        conn.instanceFollowRedirects = false
+                        conn.connectTimeout = 20_000; conn.readTimeout = 60_000
+                        conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
+                        if (existing > 0) conn.setRequestProperty("Range", "bytes=$existing-")
+                        var hops = 0
+                        while (conn.responseCode in 301..308 && hops < 6) {
+                            val loc = conn.getHeaderField("Location") ?: break
+                            conn.disconnect()
+                            conn = java.net.URL(loc).openConnection() as java.net.HttpURLConnection
+                            conn.instanceFollowRedirects = false
+                            conn.connectTimeout = 20_000; conn.readTimeout = 60_000
+                            conn.setRequestProperty("User-Agent", "RoyaVPN-Update")
+                            if (existing > 0) conn.setRequestProperty("Range", "bytes=$existing-")
+                            hops++
                         }
+                        check(conn.responseCode in 200..299) { "download HTTP ${conn.responseCode}" }
+                        val append = existing > 0 && conn.responseCode == 206
+                        val total = (if (append) existing else 0L) + conn.contentLengthLong.coerceAtLeast(0)
+                        conn.inputStream.use { input ->
+                            java.io.FileOutputStream(out, append).use { output ->
+                                val buf = ByteArray(64 * 1024); var done = if (append) existing else 0L
+                                while (true) {
+                                    val n = input.read(buf); if (n < 0) break
+                                    output.write(buf, 0, n); done += n
+                                    if (total > 0) withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                        progress((done.toFloat() / total).coerceIn(0f, 0.99f))
+                                    }
+                                }
+                            }
+                        }
+                        conn.disconnect()
+                        downloaded = out.length() > 1_000_000 && (info.sizeBytes <= 0 || out.length() >= info.sizeBytes)
                     }
+                    if (downloaded) break
+                } catch (e: Throwable) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    lastError = e
                 }
             }
-            conn.disconnect()
-            check(out.length() > 1_000_000) { "downloaded file too small" }
-            val archive = context.packageManager.getPackageArchiveInfo(out.absolutePath, 0)
+            check(downloaded) { "download failed: ${lastError?.message}" }
+            if (info.sha256.isNotBlank()) {
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                out.inputStream().use { input ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) { val n = input.read(buf); if (n < 0) break; digest.update(buf, 0, n) }
+                }
+                val hex = digest.digest().joinToString("") { "%02x".format(it) }
+                check(hex == info.sha256) { "sha256 mismatch" }
+            }
+            val flags = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                else @Suppress("DEPRECATION") android.content.pm.PackageManager.GET_SIGNATURES
+            val archive = context.packageManager.getPackageArchiveInfo(out.absolutePath, flags)
                 ?: error("invalid APK")
             check(archive.packageName == "com.royavpn.android") { "wrong package" }
             val code = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode.toInt()
                 else @Suppress("DEPRECATION") archive.versionCode
             check(info.versionCode <= 0 || code == info.versionCode) { "wrong versionCode $code" }
+            // Same signing key as installed app.
+            runCatching {
+                val installed = context.packageManager.getPackageInfo(context.packageName, flags)
+                fun certs(pi: android.content.pm.PackageInfo): Set<String> =
+                    if (Build.VERSION.SDK_INT >= 28) pi.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet().orEmpty()
+                    else @Suppress("DEPRECATION") pi.signatures?.map { it.toCharsString() }?.toSet().orEmpty()
+                val a = certs(archive); val b = certs(installed)
+                check(a.isNotEmpty() && b.isNotEmpty() && a.intersect(b).isNotEmpty()) { "signing key mismatch" }
+            }.getOrThrow()
             withContext(kotlinx.coroutines.Dispatchers.Main) { progress(1f) }
             if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
                 val settings = Intent(

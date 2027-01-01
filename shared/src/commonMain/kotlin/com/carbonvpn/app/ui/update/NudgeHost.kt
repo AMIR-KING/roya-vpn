@@ -86,7 +86,7 @@ fun NudgeHost(
         if (info.versionCode <= AppInfo.versionCode) return@LaunchedEffect
         val snoozed = info.versionName == settings.dismissedUpdateVersion &&
             now - settings.dismissedUpdateAtMs < NudgePolicy.UPDATE_DISMISS_SNOOZE_MS
-        if (!snoozed) pendingUpdate = info
+        if (!snoozed || info.critical || AppInfo.versionCode < info.minSupportedVersionCode) pendingUpdate = info
     }
 
     LaunchedEffect(settings.successfulConnections, settings.ratePromptLastShownMs) {
