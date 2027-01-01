@@ -33,13 +33,14 @@ class TorController(
             extractAsset("bridges_default.lst", torDir)
 
             val dataDir = File(context.filesDir, "tor_data").apply { mkdirs() }
-            val nativeLibDir = context.applicationInfo.nativeLibraryDir
+            val torBin = CorePacks.requireFile(context, "libtor.so")
+            val nativeLibDir = torBin.parentFile?.absolutePath ?: context.applicationInfo.nativeLibraryDir
             val torrc = File(torDir, "torrc").apply {
                 writeText(TorConfigBuilder.build(settings, nativeLibDir, torDir, dataDir, upstreamSocksPort, socksPort = socksPort))
             }
 
             val cmd = mutableListOf(
-                "$nativeLibDir/libtor.so", "-f", torrc.absolutePath,
+                torBin.absolutePath, "-f", torrc.absolutePath,
                 "--pidfile", File(dataDir, "tor.pid").absolutePath,
             )
 
@@ -50,7 +51,7 @@ class TorController(
                 cmd += "--fake-hosts"; cmd += hosts
             }
             val pb = ProcessBuilder(cmd)
-            pb.environment()["LD_LIBRARY_PATH"] = nativeLibDir
+            pb.environment()["LD_LIBRARY_PATH"] = nativeLibDir + ":" + context.applicationInfo.nativeLibraryDir
             pb.redirectErrorStream(true)
             val p = pb.start()
             process = p
