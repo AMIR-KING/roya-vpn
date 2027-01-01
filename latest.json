@@ -1,22 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 164,
-  "versionName": "2.5.13.134",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 165,
+  "versionName": "2.5.13.135",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.135-vc165/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaVPN-arm64-v8a.apk",
-    "https://drive.google.com/uc?id=1hwUQDdOh0Fc80cUOxxLS9BwThhmyHm73&export=download"
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.135-vc165/RoyaVPN-arm64-v8a.apk",
+    "https://drive.google.com/uc?id=1Lbjz9jzMLXe7T_ikES5abLvUwogC3CAt&export=download"
   ],
-  "sha256": "3a2edde50e5c7a9216e490200b399bd0c39bbab68928423467a4a166c8c7a16e",
-  "sizeBytes": 101180953,
+  "sha256": "46166c63a766f01915ce86525087168334eac279d029f2c48529b8ad1a67ef10",
+  "sizeBytes": 198930933,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "دکمه‌های کپسولی خانه و سرورها تمام‌عرض و برابر شدند",
-    "آیکون‌های برنامه به سیستم اصلی برگشتند؛ ترتیب و مشکی سالم",
-    "هسته اصلی داخل برنامه و بقیه هسته‌های سنگین دانلودی شخصی ماندند",
-    "زنجیره Aether و Proton حفظ شد",
-    "فایل‌های RoyaCore را دستی نصب نکن؛ فقط از داخل برنامه دانلود می‌شوند"
+    "همه هسته‌های موتورها داخل خود برنامه برگشتند و پک دانلودی حذف شد",
+    "حجم arm64 زیر ۲۰۰ مگابایت ماند",
+    "دکمه‌های کپسولی خانه و سرورها جمع‌وجور شدند",
+    "اسم سرور Lantern سوئد یک‌خطی شد",
+    "آیکون‌های اصلی و زنجیره Aether و Proton حفظ شدند"
   ]
 }
