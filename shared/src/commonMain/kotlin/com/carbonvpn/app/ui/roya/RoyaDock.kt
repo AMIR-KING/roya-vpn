@@ -164,7 +164,7 @@ fun RoyaDock(
                                                 .border(1.dp, Color.White.copy(alpha = if (dark) 0.28f else 0.75f), RoundedCornerShape(999.dp)),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Icon(com.carbonvpn.app.ui.glass.Gear, null,
+                                            Icon(com.carbonvpn.app.ui.glass.GlassIcons.Gear, null,
                                                 tint = Color(0xFF0A84FF), modifier = Modifier.size(24.dp))
                                         }
                                         else -> Box(
