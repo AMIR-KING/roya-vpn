@@ -258,7 +258,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     proxy.server,
-                                    style = look.body.copy(fontWeight = FontWeight.SemiBold),
+                                    style = look.body.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
                                     color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
@@ -267,28 +267,41 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Text(
-                                when {
-                                    proxy.pingMs >= 0 -> "${proxy.pingMs} ms"
-                                    proxy.pingMs == -1L -> if (fa) "جواب نداد" else "no answer"
-                                    else -> "…"
-                                },
-                                style = look.body.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (proxy.pingMs >= 0) look.accent else look.soft,
-                            )
+                            // vc120 ping capsule green/red like screenshot
+                            val pingTone = when {
+                                proxy.pingMs >= 0 -> androidx.compose.ui.graphics.Color(0xFF22C55E)
+                                proxy.pingMs == -1L -> androidx.compose.ui.graphics.Color(0xFFEF4444)
+                                else -> look.soft
+                            }
+                            Box(
+                                Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                                    .background(pingTone.copy(alpha = 0.14f))
+                                    .border(1.dp, pingTone.copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                            ) {
+                                Text(
+                                    when {
+                                        proxy.pingMs >= 0 -> "● ${proxy.pingMs} ms"
+                                        proxy.pingMs == -1L -> if (fa) "● جواب نداد" else "● no answer"
+                                        else -> "…"
+                                    },
+                                    style = look.body.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                                    color = pingTone, maxLines = 1,
+                                )
+                            }
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = { platform.openUri(proxy.link) },
-                                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
                             elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "اتصال در تلگرام" else "Connect in Telegram") }
                             OutlinedButton(
                                 onClick = {
                                     platform.copyToClipboard(proxy.httpsLink)
                                     platform.toast(if (fa) "لینک پروکسی کپی شد" else "Proxy link copied")
                                 },
-                                modifier = Modifier.heightIn(min = 52.dp),
+                                modifier = Modifier.width(92.dp).heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
                             elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (androidx.compose.material3.MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)) { Text(if (fa) "کپی" else "Copy") }
                         }
                     }

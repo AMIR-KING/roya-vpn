@@ -83,7 +83,7 @@ fun RoyaDock(
             enter = slideInVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeIn(),
             exit = slideOutVertically(spring(dampingRatio = 0.72f, stiffness = 173f)) { it * 2 } + fadeOut(),
         ) {
-            val shape = RoundedCornerShape(26.dp)
+            val shape = RoundedCornerShape(36.dp) // vc120 dock corners گرد all four
             Box(
                 Modifier.fillMaxWidth()
                     .padding(horizontal = 14.dp)
