@@ -1,22 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 166,
-  "versionName": "2.5.13.136",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.136-vc166/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 167,
+  "versionName": "2.5.13.137",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.137-vc167/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.136-vc166/RoyaVPN-arm64-v8a.apk",
-    "https://drive.google.com/uc?id=1gqb9ZdaszNL-F9c81wBjCVk7XJzev24I&export=download"
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.137-vc167/RoyaVPN-arm64-v8a.apk",
+    "https://drive.google.com/uc?id=1axYcDAYbUHMWDDGhH_XNRqvKynSW5q6F&export=download"
   ],
-  "sha256": "8c1aea0a41d92a2df68df0f60b0099a330ea4897dc57d8197490dd465b108b1a",
-  "sizeBytes": 198930825,
+  "sha256": "33e87c0020a208b359070eed4b9d44c26f1d0134d7c05d16c3c3e00a9282aa9b",
+  "sizeBytes": 198930816,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "ساخت تازه برای رفع خطای نصب package invalid",
+    "کپسول بالای سرورها با مقادیر دقیق: دایره 40dp و برچسب 11sp آبی جسورانه یک‌خطی و گوشه 26dp",
+    "دکمه‌های کارت بازشده سرورها با مقادیر دقیق پیش‌نمایش و شبکه برابر 3+2 وسط‌چین",
     "همه هسته‌های موتورها داخل خود برنامه و بدون پک دانلودی",
     "حجم arm64 زیر ۲۰۰ مگابایت ماند",
-    "دکمه‌های کپسولی جمع‌وجور و آیکون‌های اصلی حفظ شدند",
-    "زنجیره Aether و Proton حفظ شد"
+    "داک و عنوان دست‌نخورده و زنجیره Aether و Proton حفظ شد"
   ]
 }
