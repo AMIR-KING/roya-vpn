@@ -139,7 +139,6 @@ class StartPlanner(context: Context) {
         // GoBackend like AWG, never sing-box (tunnel-up/no-data).
         profile.amneziaServer != null || profile.wireguardServer != null -> VpnManager.KIND_AWG
         profile.isProtonStealth -> VpnManager.KIND_PROTON_STEALTH
-        profile.isMihomoConfig -> VpnManager.KIND_MIHOMO
         profile.isSingBoxConfig -> VpnManager.KIND_SINGBOX
         else -> VpnManager.KIND_XRAY
     }
@@ -292,9 +291,6 @@ class StartPlanner(context: Context) {
             return kotlinx.serialization.json.Json.encodeToString(
                 com.carbonvpn.app.domain.config.ProtonStealthProfile.serializer(), stealth,
             )
-        }
-        (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.MihomoConfig)?.let { src ->
-            return src.yaml
         }
         (profile.source as? com.carbonvpn.app.domain.config.ProfileSource.SingBoxConfig)?.let { src ->
 
@@ -517,7 +513,6 @@ class StartPlanner(context: Context) {
             VpnManager.KIND_MASTERDNS,
             VpnManager.KIND_TOR,
             VpnManager.KIND_SSH,
-            VpnManager.KIND_MIHOMO,
         )
     }
 }
