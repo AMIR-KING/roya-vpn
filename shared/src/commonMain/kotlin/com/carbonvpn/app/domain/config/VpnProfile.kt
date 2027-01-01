@@ -245,12 +245,17 @@ data class VpnProfile(
 
     val isCrossChain: Boolean get() = source is ProfileSource.CrossChain
 
+    /** Aether (custom or built-in) runs a local SOCKS, so it can carry a chain:
+     *  Aether carrier first, then the exit (e.g. Proton WireGuard) dials through it. */
+    val isAetherCarrier: Boolean
+        get() = carbonSettings()?.let { it.aether != null || it.protocol.startsWith("aether") } == true
+
     val canCarryChain: Boolean
         get() = when (source) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed,
             is ProfileSource.ProxyChain, is ProfileSource.SingBox,
             is ProfileSource.Psiphon, is ProfileSource.Tor -> true
-            else -> ikev2OnSingBox
+            else -> ikev2OnSingBox || isAetherCarrier
         }
 
     val canDialThroughProxy: Boolean
@@ -265,7 +270,8 @@ data class VpnProfile(
         get() = when (source) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed,
             is ProfileSource.ProxyChain, is ProfileSource.SingBox, is ProfileSource.Psiphon -> true
-            else -> ikev2OnSingBox
+            // Aether SOCKS relays UDP (WireGuard exit needs it); phone proof owed.
+            else -> ikev2OnSingBox || isAetherCarrier
         }
 
     fun crossChainSettings(): Pair<String, String>? =
