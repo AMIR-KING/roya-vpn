@@ -1014,7 +1014,7 @@ private fun UiPage(
                 val iconDesign = iconId!!.substringBefore("|")
                 SettingsGroup(title = if (faIcon) "آیکون برنامه" else "App icon") {
                     // vc136: equal icon grid, no horizontal scroll.
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                       listOf(
                             "blue" to Res.drawable.ic_roya_facet_blue,
                             "green" to Res.drawable.ic_roya_facet_green,
@@ -1022,12 +1022,12 @@ private fun UiPage(
                             "red" to Res.drawable.ic_roya_facet_red,
                             "gold" to Res.drawable.ic_roya_facet_gold,
                             "black" to Res.drawable.ic_roya_facet_black,
-                            "bird" to Res.drawable.ic_roya_bird,
-                            "mask" to Res.drawable.ic_roya_facet_mask,
-                            "white" to Res.drawable.ic_roya_facet_white,
-                            "orange" to Res.drawable.ic_roya_facet_orange,
-                            "turquoise" to Res.drawable.ic_roya_facet_turquoise,
                             "pink" to Res.drawable.ic_roya_facet_pink,
+                            "turquoise" to Res.drawable.ic_roya_facet_turquoise,
+                            "orange" to Res.drawable.ic_roya_facet_orange,
+                            "white" to Res.drawable.ic_roya_facet_white,
+                            "mask" to Res.drawable.ic_roya_facet_mask,
+                            "bird" to Res.drawable.ic_roya_bird,
                         ).chunked(6).forEach { rowIcons ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         rowIcons.forEach { (id, res) ->
@@ -1036,7 +1036,7 @@ private fun UiPage(
                                 painter = org.jetbrains.compose.resources.painterResource(res),
                                 contentDescription = null,
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                modifier = Modifier.size(54.dp).padding(1.dp)
+                                modifier = Modifier.size(52.dp).padding(1.dp)
                                     .clip(com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
                                     .border(if (selected) 2.5.dp else 1.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = if (selected) 1f else 0.25f), com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
                                     .clickable {
