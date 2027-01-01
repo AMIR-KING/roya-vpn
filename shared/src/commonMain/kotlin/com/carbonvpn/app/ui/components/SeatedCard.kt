@@ -227,9 +227,10 @@ fun SeatedIconButton(
     )
 }
 
-/** Exact server-count badge for sublink chips. */
+/** Exact server-count badge for sublink chips. vc161: never an empty/zero badge. */
 @Composable
 fun ServerCountBadge(count: Int, selected: Boolean) {
+    if (count <= 0) return
     Box(
         Modifier
             .defaultMinSize(minWidth = 22.1.dp)
