@@ -395,10 +395,35 @@ class AndroidPlatform(
     override fun setProtonSession(value: String?) {
         runCatching {
             val prefs = protonPrefs ?: return
-            if (value == null) prefs.edit().clear().apply()
+            if (value == null) prefs.edit().remove("session").apply()
             else prefs.edit().putString("session", value).apply()
         }
     }
+
+    override fun protonGuestSession(): String? =
+        runCatching { protonPrefs?.getString("guest_session", null) }.getOrNull()
+
+    override fun setProtonGuestSession(value: String?) {
+        runCatching {
+            val prefs = protonPrefs ?: return
+            if (value == null) prefs.edit().remove("guest_session").apply()
+            else prefs.edit().putString("guest_session", value).apply()
+        }
+    }
+
+    override fun royaFreeStore(): String? =
+        runCatching { protonPrefs?.getString("roya_free", null) }.getOrNull()
+
+    override fun setRoyaFreeStore(value: String?) {
+        runCatching {
+            val prefs = protonPrefs ?: return
+            if (value == null) prefs.edit().remove("roya_free").apply()
+            else prefs.edit().putString("roya_free", value).apply()
+        }
+    }
+
+    override suspend fun royaTg(action: String, arg: String): String =
+        com.carbonvpn.app.core.RoyaTgProxy.handle(context, action, arg)
 
 
     override suspend fun urnetwork(action: String, arg: String): String =

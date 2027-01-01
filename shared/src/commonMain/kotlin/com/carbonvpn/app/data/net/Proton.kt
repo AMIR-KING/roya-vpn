@@ -78,11 +78,12 @@ object Proton {
         // Epoch seconds when AccessToken expires; 0 = legacy/unknown.
         val accessExpiresAt: Long = 0L,
         val apiBase: String = API,
+        val guest: Boolean = false,
     ) {
         fun encode(): String = buildJsonObject {
             put("uid", uid); put("access", accessToken); put("refresh", refreshToken)
             put("username", username); put("seed", certSeed); put("expiry", certExpiry)
-            put("accessExpiry", accessExpiresAt); put("apiBase", apiBase)
+            put("accessExpiry", accessExpiresAt); put("apiBase", apiBase); put("guest", guest)
         }.toString()
 
         companion object {
@@ -96,6 +97,7 @@ object Proton {
                     o["expiry"]?.jsonPrimitive?.longOrNull ?: 0L,
                     o["accessExpiry"]?.jsonPrimitive?.longOrNull ?: 0L,
                     s("apiBase").ifBlank { API },
+                    o["guest"]?.jsonPrimitive?.contentOrNull == "true",
                 )
             }
         }
@@ -146,8 +148,8 @@ object Proton {
                 val headers = buildMap {
                     put("User-Agent", UA)
                     put("x-pm-appversion", APP_VERSION)
-                    put("x-pm-apiversion", "3")
-                    put("Accept", "application/vnd.protonmail.v1+json")
+                    put("x-pm-apiversion", "4")
+                    put("Accept", "application/json")
                     if (body != null) put("Content-Type", "application/json")
                     if (session != null) {
                         put("x-pm-uid", session.uid)
@@ -273,62 +275,70 @@ object Proton {
      * message so the UI can ask for the code and call again.
      */
     suspend fun signIn(username: String, password: String, twoFactor: String = ""): Session {
-        // vc162 Proton 401 root fix: the anonymous session token can be
-        // accepted by auth/info yet rejected by auth itself with
-        // "Invalid access token". Retry the whole SRP exchange once with
-        // a clean unauthenticated client (no UID/Authorization headers),
-        // never reusing the rejected anon session or any stale session.
+        // vc172 root 401 fix, measured live 2027-01-01: /auth/v4/info
+        // with NO session headers answers 401 "Invalid access token";
+        // it requires a FRESH anonymous session (POST /auth/v4/sessions)
+        // sent as x-pm-uid + Bearer. The bug was reusing a stale/anon
+        // session and missing the SRP Version field. So: every attempt
+        // mints a brand-new anon session, never reads the stored
+        // account session, never sends cookies, and on 401 retries
+        // once with another brand-new anon session.
         return try {
-            signInAttempt(username, password, twoFactor, useAnonSession = true)
+            signInAttempt(username, password, twoFactor)
         } catch (e: ApiException) {
             if (!e.isUnauthorized()) throw e
-            LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: sign-in 401 with anon session; retrying clean unauthenticated SRP once")
-            signInAttempt(username, password, twoFactor, useAnonSession = false)
+            LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: sign-in 401; retrying once with a fresh anonymous session")
+            signInAttempt(username, password, twoFactor)
         }
     }
+
+    /** Fresh anonymous session; in-memory only, never stored. */
+    private suspend fun anonSession(): Session {
+        val r = callWithBase("POST", "/auth/v4/sessions", buildJsonObject {})
+        val uid = r.obj["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val token = r.obj["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        if (uid.isBlank() || token.isBlank()) throw ApiException("Proton anonymous session returned no token")
+        return Session(uid, token, r.obj["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            accessExpiresAt = expiryFrom(r.obj), apiBase = r.apiBase)
+    }
+
+    /**
+     * Guest mode, no account (official Android "Continue as guest"):
+     * fresh anon session upgraded via POST /auth/v4/credentialless to
+     * a Tier=0 VPN session. Measured live: logicals then return the
+     * real free list. Stored separately from the account session.
+     */
+    suspend fun guestSession(): Session {
+        val anon = anonSession()
+        val r = callWithBase("POST", "/auth/v4/credentialless", buildJsonObject {}, anon)
+        val uid = r.obj["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val access = r.obj["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val refresh = r.obj["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        if (uid.isBlank() || access.isBlank() || refresh.isBlank()) {
+            throw ApiException("Proton guest session returned incomplete tokens")
+        }
+        LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton guest: credentialless ok scopes=" +
+            ((r.obj["Scopes"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }?.joinToString(",") ?: ""))
+        return Session(uid, access, refresh, username = "guest",
+            accessExpiresAt = expiryFrom(r.obj), apiBase = r.apiBase, guest = true)
+    }
+
+    /** Real free (Tier=0) logicals for a guest session. */
+    suspend fun guestServers(session: Session, onRefreshed: (Session) -> Unit = {}): List<Server> =
+        servers(session, onRefreshed).filter { it.tier == 0 }
 
     private suspend fun signInAttempt(
         username: String,
         password: String,
         twoFactor: String,
-        useAnonSession: Boolean,
     ): Session {
-        // Unauthenticated session first, like the official Android app.
-        LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: sign-in start")
-        val anonResult = if (!useAnonSession) null else runCatching {
-            callWithBase("POST", "/auth/v4/sessions", buildJsonObject {})
-        }.onFailure {
-            LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: anon session failed: ${it.message}")
-        }.getOrNull()
-        val anon = anonResult?.obj
-        val anonSession = anon?.let {
-            val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            val token = it["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            if (uid.isNotEmpty() && token.isNotEmpty()) Session(
-                uid, token,
-                it["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                accessExpiresAt = expiryFrom(it), apiBase = anonResult!!.apiBase,
-            ) else null
-        }
-        // If Proton rejects the anonymous session token (401 Invalid
-        // access token), retry the whole SRP start once with no
-        // Authorization/UID headers at all instead of failing sign-in.
-        var effectiveAnon = anonSession
-        val info = try {
-            call(
-                "POST", "/core/v4/auth/info",
-                buildJsonObject { put("Username", username.trim()) },
-                effectiveAnon,
-            )
-        } catch (e: ApiException) {
-            if (effectiveAnon == null || (e.httpCode != 401 && e.protonCode != 401)) throw e
-            effectiveAnon = null
-            call(
-                "POST", "/core/v4/auth/info",
-                buildJsonObject { put("Username", username.trim()) },
-                null,
-            )
-        }
+        LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: sign-in start fresh-anon")
+        val anon = anonSession()
+        val info = call(
+            "POST", "/auth/v4/info",
+            buildJsonObject { put("Username", username.trim()) },
+            anon,
+        )
         val version = info["Version"]?.jsonPrimitive?.intOrNull ?: 4
         val p = proofs(
             version, password,
@@ -337,30 +347,32 @@ object Proton {
             info["Modulus"]?.jsonPrimitive?.contentOrNull.orEmpty(),
         )
         val authResult = callWithBase(
-            "POST", "/core/v4/auth",
+            "POST", "/auth/v4",
             buildJsonObject {
                 put("Username", username.trim())
                 put("ClientEphemeral", p.clientEphemeral)
                 put("ClientProof", p.clientProof)
                 put("SRPSession", info["SRPSession"]?.jsonPrimitive?.contentOrNull.orEmpty())
+                put("Version", version)
             },
-            effectiveAnon,
+            anon,
         )
         val auth = authResult.obj
         val serverProof = auth["ServerProof"]?.jsonPrimitive?.contentOrNull.orEmpty()
         if (serverProof.isNotEmpty() && serverProof != p.expectedServerProof) {
             throw ApiException("Proton server proof did not verify; sign-in aborted")
         }
+        // Atomic: UID + Access + Refresh must all come from THIS auth
+        // response; never mix in the anon session's UID/token.
         var session = Session(
-            uid = auth["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { effectiveAnon?.uid.orEmpty() }
-                ?: effectiveAnon?.uid.orEmpty(),
+            uid = auth["UID"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             accessToken = auth["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             refreshToken = auth["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             username = username.trim(),
             accessExpiresAt = expiryFrom(auth), apiBase = authResult.apiBase,
         )
-        if (session.uid.isEmpty() || session.accessToken.isEmpty()) {
-            throw ApiException("Proton sign-in returned no session token")
+        if (session.uid.isBlank() || session.accessToken.isBlank() || session.refreshToken.isBlank()) {
+            throw ApiException("Proton sign-in returned incomplete session tokens")
         }
         val scopes = (auth["Scopes"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
         val needs2fa = scopes.any { it.contains("twofactor", true) } ||
@@ -369,19 +381,29 @@ object Proton {
             if (twoFactor.isBlank()) {
                 throw ApiException("Proton asks for a two-factor code; enter it and sign in again")
             }
+            // Only the fresh scoped session from the auth step above;
+            // no stored/stale token or cookie is ever sent here.
             val two = call(
-                "POST", "/core/v4/auth/2fa",
+                "POST", "/auth/v4/2fa",
                 buildJsonObject { put("TwoFactorCode", twoFactor.trim()) },
                 session,
             )
-            session = session.copy(
-                uid = two["UID"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.uid } ?: session.uid,
-                accessToken = two["AccessToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.accessToken }
-                    ?: session.accessToken,
-                refreshToken = two["RefreshToken"]?.jsonPrimitive?.contentOrNull?.ifEmpty { session.refreshToken }
-                    ?: session.refreshToken,
-                accessExpiresAt = expiryFrom(two, session.accessExpiresAt),
-            )
+            val twoUid = two["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (twoUid.isNotBlank() && twoUid != session.uid) {
+                throw ApiException("Proton 2FA returned a different session; sign-in aborted")
+            }
+            val twoAccess = two["AccessToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val twoRefresh = two["RefreshToken"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            if (twoAccess.isNotBlank() || twoRefresh.isNotBlank()) {
+                if (twoAccess.isBlank() || twoRefresh.isBlank()) {
+                    throw ApiException("Proton 2FA returned incomplete session tokens")
+                }
+                session = session.copy(
+                    accessToken = twoAccess,
+                    refreshToken = twoRefresh,
+                    accessExpiresAt = expiryFrom(two, session.accessExpiresAt),
+                )
+            }
         }
         return session
     }
@@ -401,7 +423,7 @@ object Proton {
         }
         val r = try {
             call(
-                "POST", "/core/v4/auth/refresh",
+                "POST", "/auth/v4/refresh",
                 buildJsonObject {
                     put("ResponseType", "token")
                     put("GrantType", "refresh_token")
@@ -435,7 +457,7 @@ object Proton {
     }
 
     suspend fun signOut(session: Session) {
-        runCatching { call("DELETE", "/core/v4/auth", null, session) }
+        runCatching { call("DELETE", "/auth/v4", null, session) }
         if (lastRefreshedSession?.uid == session.uid) {
             lastRefreshFrom = ""
             lastRefreshedSession = null
@@ -459,20 +481,20 @@ object Proton {
         onRefreshed: (Session) -> Unit,
         block: suspend (Session) -> JsonObject,
     ): Pair<Session, JsonObject> {
-        var current = session
-        val nowSec = System.currentTimeMillis() / 1000
-        val expiredOrUnknown = current.accessExpiresAt in 1..(nowSec + 60)
-        if (expiredOrUnknown && current.refreshToken.isNotBlank()) {
-            current = refresh(current)
-            onRefreshed(current)
-        } else if (current.accessExpiresAt in 1..nowSec && current.refreshToken.isBlank()) {
-            throw SessionExpiredException()
-        }
+        // vc172: refresh ONLY after an authenticated request answers
+        // 401 (never pre-emptively, never for sign-in endpoints). One
+        // refresh + one retry; a failed refresh is a dead session and
+        // the caller clears it and shows the Persian re-login error.
         return try {
-            current to block(current)
+            session to block(session)
         } catch (e: ApiException) {
             if (!e.isUnauthorized()) throw e
-            val fresh = refresh(current)
+            val fresh = try {
+                refresh(session)
+            } catch (r: ApiException) {
+                if (r is SessionExpiredException) throw r
+                throw SessionExpiredException()
+            }
             onRefreshed(fresh)
             try {
                 fresh to block(fresh)

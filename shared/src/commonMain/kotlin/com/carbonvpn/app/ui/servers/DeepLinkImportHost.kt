@@ -39,6 +39,13 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
     val request = current.request
     val preview = remember(current) { DeepLinkPreview.of(request) }
     val isSubscription = request is DeepLinkRequest.Subscription
+    val isRoya = request is DeepLinkRequest.Roya
+    var royaPassword by androidx.compose.runtime.remember(current) {
+        androidx.compose.runtime.mutableStateOf("")
+    }
+    var royaError by androidx.compose.runtime.remember(current) {
+        androidx.compose.runtime.mutableStateOf<String?>(null)
+    }
 
     AlertDialog(
         onDismissRequest = { DeepLinkBus.clear() },
@@ -75,6 +82,20 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (isRoya && com.carbonvpn.app.domain.config.RoyaLink.needsPassword(
+                        (request as DeepLinkRequest.Roya).text)) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = royaPassword,
+                        onValueChange = { royaPassword = it },
+                        singleLine = true,
+                        label = { Text("رمز لینک") },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    )
+                }
+                royaError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium)
+                }
                 if (request is DeepLinkRequest.Subscription) {
                     Text(
                         request.url,
@@ -89,12 +110,41 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
+                if (request is DeepLinkRequest.Roya) {
+                    val decoded = runCatching {
+                        com.carbonvpn.app.domain.config.RoyaLink.decode(request.text, royaPassword)
+                    }.getOrElse {
+                        royaError = it.message ?: "لینک roya نامعتبر است"
+                        return@TextButton
+                    }
+                    DeepLinkBus.clear()
+                    scope.launch(Dispatchers.Default) {
+                        val before = repository.profiles.value.map { it.id }.toSet()
+                        repository.importPasted(decoded.payload)
+                            .onSuccess { r ->
+                                val added = repository.profiles.value.firstOrNull { it.id !in before }
+                                if (added != null) repository.setActive(added.id)
+                                platform.toast(
+                                    if (r.count > 0 || added != null) "سرور roya وارد و فعال شد"
+                                    else "این سرور از قبل هست")
+                                launch(Dispatchers.Main) {
+                                    onImported()
+                                    if (decoded.autoConnect) {
+                                        com.carbonvpn.app.core.VpnManager.connectRequest()
+                                    }
+                                }
+                            }
+                            .onFailure { platform.toast(it.message ?: "وارد کردن لینک roya ناموفق بود") }
+                    }
+                    return@TextButton
+                }
                 DeepLinkBus.clear()
 
                 scope.launch(Dispatchers.Default) {
                     val outcome = when (request) {
                         is DeepLinkRequest.Subscription -> repository.importSubscriptionUrl(request.url, request.name)
                         is DeepLinkRequest.ConfigText -> repository.importPasted(request.text)
+                        is DeepLinkRequest.Roya -> repository.importPasted(request.text)
                     }
                     outcome
                         .onSuccess { r ->

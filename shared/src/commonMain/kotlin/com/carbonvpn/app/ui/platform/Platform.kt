@@ -68,6 +68,18 @@ interface Platform {
 
     fun setProtonSession(value: String?) {}
 
+    /** Proton guest (credentialless) session, stored encrypted, separate from account. */
+    fun protonGuestSession(): String? = null
+    fun setProtonGuestSession(value: String?) {}
+
+    /** Roya Free guest credential, stored encrypted on-phone only. */
+    fun royaFreeStore(): String? = null
+    fun setRoyaFreeStore(value: String?) {}
+
+    /** Roya TG local proxy engine (Android): start/stop/status JSON. */
+    suspend fun royaTg(action: String, arg: String = ""): String =
+        throw UnsupportedOperationException("Roya TG is not available on this platform")
+
     /** URnetwork official SDK bridge (Android): account/quota/locations/settings as JSON. */
     suspend fun urnetwork(action: String, arg: String = ""): String =
         throw UnsupportedOperationException("URnetwork is not available on this platform")

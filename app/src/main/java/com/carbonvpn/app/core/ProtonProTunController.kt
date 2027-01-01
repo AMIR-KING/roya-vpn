@@ -216,11 +216,16 @@ class ProtonProTunController(
         jobs += scope.launch {
             try {
                 val platform = AndroidPlatform(context, filePicker = { null })
-                val stored = Proton.Session.decode(platform.protonSession())
-                    ?: throw IllegalStateException("نشست Proton نیست؛ اول در صفحه Proton وارد حسابت شو")
-                LogBus.append("I/Roya/Proton Stealth stage=session/certificate")
-                val key = Proton.stealthKey(stored) { platform.setProtonSession(it.encode()) }
-                platform.setProtonSession(key.session.encode())
+                val account = Proton.Session.decode(platform.protonSession())
+                val stored = account ?: Proton.Session.decode(platform.protonGuestSession())
+                    ?: throw IllegalStateException("نشست Proton نیست؛ اول در صفحه Proton وارد شو یا سرور مهمان بگیر")
+                LogBus.append("I/Roya/Proton Stealth stage=session/certificate guest=${stored.guest}")
+                val save: (Proton.Session) -> Unit = { updated ->
+                    if (stored.guest) platform.setProtonGuestSession(updated.encode())
+                    else platform.setProtonSession(updated.encode())
+                }
+                val key = Proton.stealthKey(stored, save)
+                save(key.session)
 
                 LogBus.append("I/Roya/Proton Stealth stage=resolve endpoint")
                 val addresses = InetAddress.getAllByName(profile.endpoint)

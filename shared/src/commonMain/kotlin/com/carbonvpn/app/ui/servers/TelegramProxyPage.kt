@@ -106,9 +106,195 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
                 subtitle = if (fa) "پروکسی آماده MTProto فقط برای تلگرام" else "Ready MTProto proxies for Telegram only",
             )
         }
+        RoyaTgCard(repository, fa)
         ReadyProxiesTab(repository, fa)
     }
 }
+
+/** Roya TG local proxy (vc172): real MTProto/SOCKS servers on this phone. */
+@Composable
+private fun RoyaTgCard(repository: ConfigRepository, fa: Boolean) {
+    val platform = LocalPlatform.current
+    val look = AiLook.current()
+    val scope = rememberCoroutineScope()
+    var mode by remember { mutableStateOf(repository.getExtra("royatg.mode") ?: "direct") }
+    var secretKind by remember { mutableStateOf(repository.getExtra("royatg.kind") ?: "ee") }
+    var secret by remember {
+        mutableStateOf(repository.getExtra("royatg.secret") ?: TelegramProxy.newSecretHex().also {
+            repository.putExtra("royatg.secret", it)
+        })
+    }
+    var domain by remember { mutableStateOf(repository.getExtra("royatg.domain") ?: "www.google.com") }
+    var workerHost by remember { mutableStateOf(repository.getExtra("royatg.worker") ?: "") }
+    var running by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun fullSecret(): String = if (secretKind == "ee") {
+        "ee" + secret + domain.trim().lowercase().encodeToByteArray()
+            .joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+    } else "dd$secret"
+    fun tgLink(): String =
+        "tg://proxy?server=127.0.0.1&port=1443&secret=${fullSecret()}"
+
+    fun refreshStatus() {
+        scope.launch {
+            runCatching { platform.royaTg("status") }
+                .onSuccess { json ->
+                    val o = runCatching {
+                        kotlinx.serialization.json.Json.parseToJsonElement(json)
+                            .let { it as kotlinx.serialization.json.JsonObject }
+                    }.getOrNull()
+                    running = o?.get("running")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content == "1"
+                    } == true
+                    val conns = o?.get("connections")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: "0"
+                    val active = o?.get("active")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: "0"
+                    val up = o?.get("bytesUp")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull() } ?: 0L
+                    val down = o?.get("bytesDown")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull() } ?: 0L
+                    fun fmt(b: Long): String = when {
+                        b >= 1024 * 1024 -> "${b / (1024 * 1024)} MB"
+                        b >= 1024 -> "${b / 1024} KB"
+                        else -> "$b B"
+                    }
+                    status = if (fa) "اتصال‌ها: $conns · فعال: $active · ارسال: ${fmt(up)} · دریافت: ${fmt(down)}"
+                        else "Connections: $conns · Active: $active · Up: ${fmt(up)} · Down: ${fmt(down)}"
+                    val err = o?.get("error")?.let {
+                        (it as? kotlinx.serialization.json.JsonPrimitive)?.content }.orEmpty()
+                    if (err.isNotBlank()) error = err
+                }
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { refreshStatus() }
+
+    fun toggle() {
+        if (busy) return
+        busy = true; error = null
+        repository.putExtra("royatg.mode", mode)
+        repository.putExtra("royatg.kind", secretKind)
+        repository.putExtra("royatg.secret", secret)
+        repository.putExtra("royatg.domain", domain.trim())
+        repository.putExtra("royatg.worker", workerHost.trim())
+        scope.launch {
+            runCatching {
+                if (running) platform.royaTg("stop")
+                else platform.royaTg("start",
+                    """{"secret":"$secret","mode":"$mode","workerHost":"${workerHost.trim()}"}""")
+            }.onSuccess { refreshStatus() }
+                .onFailure { error = it.message }
+            busy = false
+        }
+    }
+
+    ProxyCard(look) {
+        Text("Roya TG", style = look.body.copy(fontWeight = FontWeight.Bold, fontSize = 17.sp), color = look.text)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (fa) "پروکسی محلی تلگرام روی همین گوشی؛ MTProto پورت 1443 و SOCKS5 پورت 10818، بدون اجازه VPN. اول روشن کن، بعد «باز کردن در تلگرام» را بزن."
+            else "Local Telegram proxy on this phone; MTProto 1443 and SOCKS5 10818, no VPN permission. Start it, then open in Telegram.",
+            style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("direct" to "Direct", "wspool" to "WsPool", "worker" to "Worker").forEach { (key, label) ->
+                androidx.compose.material3.FilterChip(
+                    selected = mode == key, onClick = { mode = key },
+                    label = { Text(label, fontSize = 12.sp) },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("ee" to (if (fa) "ee ‏(FakeTLS)" else "ee (FakeTLS)"),
+                "dd" to (if (fa) "dd ‏(MTProto امن)" else "dd (secure MTProto)")).forEach { (key, label) ->
+                androidx.compose.material3.FilterChip(
+                    selected = secretKind == key, onClick = { secretKind = key },
+                    label = { Text(label, fontSize = 12.sp) },
+                )
+            }
+            OutlinedButton(onClick = {
+                secret = TelegramProxy.newSecretHex()
+                repository.putExtra("royatg.secret", secret)
+            }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(if (fa) "سکرت تازه" else "New secret", fontSize = 12.sp)
+            }
+        }
+        if (secretKind == "ee") {
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                domain, { domain = it }, singleLine = true,
+                label = { Text(if (fa) "دامنه FakeTLS" else "FakeTLS domain") },
+                modifier = Modifier.fillMaxWidth().seated(),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                colors = com.carbonvpn.app.ui.components.seatedTextFieldColors(),
+            )
+        }
+        if (mode == "worker") {
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                workerHost, { workerHost = it }, singleLine = true,
+                label = { Text(if (fa) "آدرس Worker خودت" else "Your Worker host") },
+                placeholder = { Text("name.account.workers.dev") },
+                modifier = Modifier.fillMaxWidth().seated(),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                colors = com.carbonvpn.app.ui.components.seatedTextFieldColors(),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = { toggle() }, enabled = !busy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = if (running) androidx.compose.ui.graphics.Color(0xFFFF3B30)
+                    else androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                contentColor = androidx.compose.ui.graphics.Color.White),
+        ) {
+            Text(when {
+                busy -> "…"
+                running -> if (fa) "خاموش کردن Roya TG" else "Stop Roya TG"
+                else -> if (fa) "روشن کردن Roya TG" else "Start Roya TG"
+            })
+        }
+        if (status.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(status, style = look.body.copy(fontSize = 12.5.sp), color = look.soft)
+        }
+        if (error != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(error ?: "", color = MaterialTheme.colorScheme.error, style = look.body)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { platform.openUri(tgLink()) },
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                    contentColor = androidx.compose.ui.graphics.Color.White),
+            ) { Text(if (fa) "باز کردن در تلگرام" else "Open in Telegram") }
+            OutlinedButton(
+                onClick = {
+                    platform.copyToClipboard(tgLink())
+                    platform.toast(if (fa) "لینک Roya TG کپی شد" else "Roya TG link copied")
+                },
+                modifier = Modifier.width(92.dp).heightIn(min = 52.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
+            ) { Text(if (fa) "کپی" else "Copy") }
+            OutlinedButton(
+                onClick = { refreshStatus() },
+                modifier = Modifier.width(92.dp).heightIn(min = 52.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(999.dp),
+            ) { Text(if (fa) "وضعیت" else "Status") }
+        }
+    }
+}
+
 
 @Composable
 private fun ProxyCard(look: AiLook, content: @Composable () -> Unit) {

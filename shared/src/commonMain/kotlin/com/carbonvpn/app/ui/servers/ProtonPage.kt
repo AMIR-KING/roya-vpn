@@ -69,6 +69,15 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var connectingName by remember { mutableStateOf<String?>(null) }
     var stepIndex by remember { mutableStateOf(0) }
     var showAuthModal by remember { mutableStateOf(false) }
+    // vc172 Proton guest
+    var guestServers by remember { mutableStateOf<List<Proton.Server>>(emptyList()) }
+    var guestBusy by remember { mutableStateOf(false) }
+    var guestQuery by remember { mutableStateOf("") }
+    var guestTransport by remember { mutableStateOf("auto") }
+    var guestChain by remember { mutableStateOf(false) }
+    var guestSelected by remember { mutableStateOf<String?>(null) }
+    var guestConnecting by remember { mutableStateOf<String?>(null) }
+    var guestError by remember { mutableStateOf<String?>(null) }
     var browserOpened by remember { mutableStateOf(false) }
 
     fun saveSession(value: Proton.Session?) {
@@ -207,6 +216,116 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         }
     }
 
+    fun loadGuest() {
+        if (guestBusy) return
+        guestBusy = true; guestError = null
+        scope.launch {
+            runCatching {
+                var guest = Proton.Session.decode(platform.protonGuestSession())
+                if (guest == null) {
+                    guest = Proton.guestSession()
+                    platform.setProtonGuestSession(guest.encode())
+                }
+                try {
+                    Proton.guestServers(guest) { platform.setProtonGuestSession(it.encode()) }
+                } catch (e: Proton.SessionExpiredException) {
+                    val fresh = Proton.guestSession()
+                    platform.setProtonGuestSession(fresh.encode())
+                    Proton.guestServers(fresh) { platform.setProtonGuestSession(it.encode()) }
+                }
+            }.onSuccess { list ->
+                guestServers = list
+                if (list.isEmpty()) guestError = "سرور رایگان مهمانی از Proton برنگشت؛ دوباره تلاش کن"
+            }.onFailure {
+                guestError = when {
+                    it.message.orEmpty().contains("session expired", true) ->
+                        "نشست مهمان Proton منقضی شده؛ دوباره «دریافت سرورهای مهمان» را بزن"
+                    else -> it.message
+                }
+            }
+            guestBusy = false
+        }
+    }
+
+    fun connectGuest(server: Proton.Server) {
+        if (guestConnecting != null) return
+        guestConnecting = server.name; guestSelected = server.name; guestError = null
+        scope.launch {
+            runCatching {
+                var guest = Proton.Session.decode(platform.protonGuestSession())
+                    ?: Proton.guestSession().also { platform.setProtonGuestSession(it.encode()) }
+                suspend fun makeProfile(useStealth: Boolean): String {
+                    return if (useStealth) {
+                        val key = Proton.stealthKey(guest) { platform.setProtonGuestSession(it.encode()) }
+                        platform.setProtonGuestSession(key.session.encode())
+                        guest = key.session
+                        val added = repository.addProtonStealth(
+                            settings = com.carbonvpn.app.domain.config.ProtonStealthProfile(
+                                endpoint = server.endpoint,
+                                publicKey = server.publicKey,
+                                serverName = server.endpoint,
+                                countryCode = server.countryCode,
+                            ),
+                            name = "Proton Guest Stealth " + server.name,
+                        )
+                        added.id
+                    } else {
+                        val (updated, config) = Proton.wireguardConfig(guest, server) {
+                            platform.setProtonGuestSession(it.encode())
+                        }
+                        platform.setProtonGuestSession(updated.encode())
+                        guest = updated
+                        val before = repository.profiles.value.map { it.id }.toSet()
+                        repository.importText(config, "engine:proton-guest").getOrThrow()
+                        (repository.profiles.value.firstOrNull { it.id !in before }
+                            ?: repository.profiles.value.firstOrNull {
+                                it.address == server.endpoint && it.port == 51820
+                            } ?: throw IllegalStateException("پروفایل مهمان Proton ساخته نشد")).id
+                    }
+                }
+                // Auto = WireGuard UDP first, Stealth TLS 443 fallback
+                // (IPv6 stays in the WireGuard allowed IPs / ProTUN).
+                val profileId = when (guestTransport) {
+                    "stealth" -> makeProfile(true)
+                    "wireguard" -> makeProfile(false)
+                    else -> try {
+                        makeProfile(false)
+                    } catch (e: Exception) {
+                        if (e is Proton.SessionExpiredException) throw e
+                        makeProfile(true)
+                    }
+                }
+                if (guestChain) {
+                    val outer = repository.profiles.value.firstOrNull { profile ->
+                        val scheme = profile.carbonSettings()?.protocol.orEmpty()
+                        profile.isAetherCarrier || scheme == "foxy" || scheme.startsWith("foxy")
+                    } ?: throw IllegalStateException(
+                        "برای زنجیره اول یک سرور Aether یا Firefox (Mozilla) فعال کن، بعد دوباره تلاش کن")
+                    val chain = repository.addCrossChain(
+                        innerId = profileId, outerId = outer.id,
+                        name = "Proton Guest " + server.name + " via " + outer.name,
+                    )
+                    repository.setActive(chain.id)
+                } else {
+                    repository.setActive(profileId)
+                }
+            }.onSuccess {
+                platform.toast(
+                    if (fa) "سرور مهمان Proton فعال شد؛ برای اتصال دکمه اتصال را بزن"
+                    else "Proton guest server activated; tap Connect")
+                onSaved()
+            }.onFailure {
+                guestError = when {
+                    it is Proton.SessionExpiredException ->
+                        "نشست مهمان Proton منقضی شده؛ دوباره سرورهای مهمان را دریافت کن"
+                    else -> it.message
+                }
+                if (it is Proton.SessionExpiredException) platform.setProtonGuestSession(null)
+            }
+            guestConnecting = null
+        }
+    }
+
     val protonSteps = listOf(
         EngineStep(
             if (fa) "با حساب خودت وارد شو" else "Sign in with your own account",
@@ -301,8 +420,8 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
         },
         onNextClick = { stepIndex = if (stepIndex == protonSteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
-        noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Proton فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Proton بساز."
-            else "No; Proton servers work only with your own account and there is no shared account or ready key in the app. If you have no account, create one on the official Proton site from the button in the form below.") else "",
+        noAccountText = if (session == null) (if (fa) "بله؛ پایین صفحه «سرورهای مهمان Proton» بدون حساب سرورهای رایگان واقعی را می‌دهد. برای سرورهای Plus با حساب خودت وارد شو."
+            else "Yes; Proton guest servers below give real free servers without an account. Sign in for Plus servers.") else "",
         // No scaffold account card: extraContent below is the single
         // account/server surface (was duplicated).
         accountSectionTitle = "",
@@ -397,6 +516,109 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) { Text(if (fa) "تلاش دوباره" else "Retry") }
+                }
+            }
+
+            // vc172 Proton guest: no login, real free logicals.
+            Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (fa) "سرورهای مهمان Proton" else "Proton guest servers",
+                    style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text,
+                )
+                Text(
+                    when {
+                        guestBusy -> if (fa) "در حال گرفتن سرورهای رایگان مهمان…" else "Fetching guest free servers…"
+                        guestServers.isNotEmpty() -> if (fa) "${guestServers.size} سرور رایگان مهمان، بدون ورود به حساب"
+                            else "${guestServers.size} guest free servers, no sign-in"
+                        else -> if (fa) "بدون حساب، سرورهای رایگان واقعی Proton را بگیر"
+                            else "Get real Proton free servers without an account"
+                    },
+                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                )
+                Button(
+                    onClick = { loadGuest() }, enabled = !guestBusy,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                ) { Text(if (guestBusy) "…" else if (fa) "دریافت سرورهای مهمان" else "Fetch guest servers") }
+                if (guestError != null) Text(guestError ?: "", color = MaterialTheme.colorScheme.error, style = look.body)
+                if (guestServers.isNotEmpty()) {
+                    OutlinedTextField(
+                        guestQuery, { guestQuery = it }, singleLine = true,
+                        placeholder = { Text(if (fa) "جستجوی کشور، شهر یا سرور" else "Search country, city or server") },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                        colors = seatedTextFieldColors(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            "auto" to (if (fa) "خودکار" else "Auto"),
+                            "stealth" to (if (fa) "فقط Stealth TLS 443" else "Stealth TLS 443 only"),
+                            "wireguard" to (if (fa) "فقط WireGuard UDP" else "WireGuard UDP only"),
+                        ).forEach { (key, label) ->
+                            FilterChip(
+                                selected = guestTransport == key,
+                                onClick = { guestTransport = key },
+                                label = { Text(label, fontSize = 12.sp) },
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (fa) "زنجیره Aether/Firefox" else "Aether/Firefox chain",
+                                style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text)
+                            Text(if (fa) "اول از Aether یا Firefox رد شو، بعد Proton" else "Go through Aether or Firefox first, then Proton",
+                                style = look.body.copy(fontSize = 12.5.sp), color = look.soft)
+                        }
+                        Switch(checked = guestChain, onCheckedChange = { guestChain = it })
+                    }
+                }
+            }
+            if (guestServers.isNotEmpty()) {
+                guestServers.filter { server ->
+                    guestQuery.isBlank() || server.name.contains(guestQuery, true) ||
+                        server.city.contains(guestQuery, true) ||
+                        server.countryCode.equals(guestQuery.trim(), true)
+                }.forEach { server ->
+                    val isSelected = guestSelected == server.name
+                    Row(
+                        Modifier.fillMaxWidth().seatedCard()
+                            .then(if (isSelected) Modifier.background(Color(0xFF0A84FF).copy(alpha = 0.14f), RoundedCornerShape(22.dp)) else Modifier)
+                            .clickable(enabled = guestConnecting == null, role = androidx.compose.ui.semantics.Role.Button) {
+                                connectGuest(server)
+                            }
+                            .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(protonFlag(server.countryCode), fontSize = 24.sp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(server.name + if (isSelected) " ✓" else "",
+                                style = look.body.copy(fontWeight = FontWeight.Bold),
+                                color = if (isSelected) Color(0xFF0A84FF) else look.text)
+                            Text(
+                                "WireGuard · Stealth" +
+                                    (if (server.city.isNotBlank()) " · ${server.city}" else "") +
+                                    " · ${server.load}%" +
+                                    when {
+                                        server.pingMs >= 0 -> " · ${server.pingMs} ms"
+                                        server.pingMs == -1L -> if (fa) " · جواب نداد" else " · no answer"
+                                        else -> ""
+                                    },
+                                style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
+                            )
+                        }
+                        Box(
+                            Modifier.clip(RoundedCornerShape(999.dp))
+                                .background(Color(0xFF0A84FF))
+                                .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                if (guestConnecting == server.name) "…" else if (fa) "فعال‌سازی" else "Activate",
+                                color = Color.White,
+                                style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -497,7 +719,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     )
 }
 
-private fun protonFlag(code: String): String {
+internal fun protonFlag(code: String): String {
     val c = code.uppercase().let { if (it == "UK") "GB" else it }
     if (c.length != 2 || c.any { it !in 'A'..'Z' }) return "🌐"
     return c.map { ch -> buildString { append(0xD83C.toChar()); append((0xDDE6 + (ch - 'A')).toChar()) } }

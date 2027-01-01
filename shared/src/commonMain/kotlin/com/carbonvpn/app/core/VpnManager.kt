@@ -33,6 +33,10 @@ object VpnManager {
     @Volatile
     var disconnectRequest: () -> Unit = {}
 
+    /** vc172: auto-connect after roya:// import with auto flag. */
+    @Volatile
+    var connectRequest: () -> Unit = {}
+
     fun deviceVpnActive(): Boolean = runCatching { deviceVpnProbe() }.getOrDefault(false)
 
     private val _activeKind = MutableStateFlow<String?>(null)

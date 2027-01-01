@@ -56,3 +56,5 @@ __pycache__/
 /app/src/androidTest/
 /desktop/src/test/
 /shared/src/*Test/
+roya-free-links.txt*
+.vc172-tmp/

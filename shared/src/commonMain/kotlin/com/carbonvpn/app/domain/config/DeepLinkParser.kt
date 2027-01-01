@@ -4,11 +4,13 @@ sealed interface DeepLinkRequest {
     data class Subscription(val url: String, val name: String?) : DeepLinkRequest
 
     data class ConfigText(val text: String) : DeepLinkRequest
+
+    data class Roya(val text: String) : DeepLinkRequest
 }
 
 object DeepLinkParser {
     val SCHEMES: Set<String> = setOf(
-        "carbon", "zedsecure", "v2rayng", "hiddify", "sing-box", "clash", "clashmeta", "v2raytun", "streisand",
+        "roya", "carbon", "zedsecure", "v2rayng", "hiddify", "sing-box", "clash", "clashmeta", "v2raytun", "streisand",
         "happ", "vless", "vmess", "trojan", "ss", "hysteria", "hysteria2", "hy2", "wireguard",
         "wg", "awg", "socks", "socks5", "snispoof",
     )
@@ -38,6 +40,9 @@ object DeepLinkParser {
         val action = beforeFragment.substringBefore('?').substringBefore('/').lowercase()
         val query = beforeFragment.substringAfter('?', "")
 
+        if (scheme == "roya") {
+            return if (RoyaLink.isRoyaLink(link)) DeepLinkRequest.Roya(link) else null
+        }
         return when (scheme) {
             // Links made before carbon:// still open.
             "carbon", "zedsecure" -> when (action) {
@@ -161,6 +166,17 @@ data class DeepLinkPreview(
                     .substringAfterLast('@'),
             )
             is DeepLinkRequest.ConfigText -> configPreview(request.text)
+            is DeepLinkRequest.Roya -> {
+                val decoded = runCatching { RoyaLink.decode(request.text) }.getOrNull()
+                if (decoded != null) DeepLinkPreview(
+                    decoded.name.takeIf { it.isNotBlank() },
+                    "${decoded.protocol} · ${decoded.address}:${decoded.port}",
+                ) else DeepLinkPreview(
+                    "Roya",
+                    if (RoyaLink.needsPassword(request.text)) "لینک محافظت‌شده؛ رمز لازم است"
+                    else "لینک roya نامعتبر یا منقضی",
+                )
+            }
         }
 
         private fun configPreview(text: String): DeepLinkPreview {

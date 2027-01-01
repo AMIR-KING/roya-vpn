@@ -108,6 +108,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="roya" />
                 <data android:scheme="carbon" />
                 <data android:scheme="zedsecure" />
                 <data android:scheme="v2rayng" />

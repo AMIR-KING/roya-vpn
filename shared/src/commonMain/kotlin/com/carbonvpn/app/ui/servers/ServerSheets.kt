@@ -165,6 +165,7 @@ internal fun AddServerSheet(
     onTelegramProxy: () -> Unit = {},
     onProxySystem: () -> Unit = {},
     onProton: () -> Unit = {},
+    onRoyaFree: () -> Unit = {},
     onUrnetwork: () -> Unit = {},
     onProtocol: (String) -> Unit = {},
 ) {
@@ -217,6 +218,7 @@ internal fun AddServerSheet(
         // vc160 Roya WARP: same real Aether/WARP core (MASQUE H2/H3, WireGuard, WARP-in-WARP, Psiphon over WARP).
         add(AddOption("roya-warp", "engines", Color(0xFF0A84FF), GlassIcons.Bolt, "Roya WARP", if (fa) "وارپ کلودفلر با MASQUE و WireGuard و وارپ‌در‌وارپ و سایفون روی وارپ؛ بدون حساب" else "Cloudflare WARP with MASQUE, WireGuard, WARP-in-WARP and Psiphon over WARP; no account", onAether))
         }
+        add(AddOption("roya-free", "engines", Color(0xFF30D158), GlassIcons.Globe, "Roya Free", if (fa) "7 لوکیشن رایگان بدون حساب؛ هلند، فرانسه، انگلیس، روسیه، سنگاپور و آمریکا با پینگ واقعی" else "7 free locations, no account; NL, FR, UK, RU, SG and US with real ping", onRoyaFree))
         add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard و Stealth رسمی ProTUN با TLS 443" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard and official ProTUN Stealth TLS 443", onProton))
         // vc161: URnetwork SDK ships arm64/armeabi/x86_64 only, no x86 core.
         if (platform.deviceAbis.any { it in setOf("arm64-v8a", "armeabi-v7a", "x86_64") }) {

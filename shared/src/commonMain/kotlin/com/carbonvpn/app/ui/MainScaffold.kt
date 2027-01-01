@@ -116,6 +116,9 @@ fun MainScaffold(
         com.carbonvpn.app.core.VpnManager.disconnectRequest = {
             if (com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
         }
+        com.carbonvpn.app.core.VpnManager.connectRequest = {
+            if (!com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
+        }
     }
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
 

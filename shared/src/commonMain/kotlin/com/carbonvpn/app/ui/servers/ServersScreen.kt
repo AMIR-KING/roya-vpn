@@ -277,6 +277,11 @@ fun ServersScreen(
     }
 
     fun importScanned(text: String) {
+        if (com.carbonvpn.app.domain.config.RoyaLink.isRoyaLink(text)) {
+            com.carbonvpn.app.core.DeepLinkBus.request(
+                com.carbonvpn.app.domain.config.DeepLinkRequest.Roya(text.trim()))
+            return
+        }
         ovpnCredentialPromptFor(text)?.let { ovpnPrompt = it; return }
         scope.launch(kotlinx.coroutines.Dispatchers.Default) {
             var outcome: Result<com.carbonvpn.app.data.config.ConfigRepository.PastedImport>? = null
@@ -417,6 +422,11 @@ fun ServersScreen(
             toastRes(Res.string.paste_empty)
             return
         }
+        if (com.carbonvpn.app.domain.config.RoyaLink.isRoyaLink(text)) {
+            com.carbonvpn.app.core.DeepLinkBus.request(
+                com.carbonvpn.app.domain.config.DeepLinkRequest.Roya(text.trim()))
+            return
+        }
         ovpnCredentialPromptFor(text)?.let { ovpnPrompt = it; return }
 
         scope.launch(kotlinx.coroutines.Dispatchers.Default) {
@@ -497,6 +507,7 @@ fun ServersScreen(
     var moveTarget by remember { mutableStateOf<VpnProfile?>(null) }
 
     var qrTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var royaLinkTarget by remember { mutableStateOf<com.carbonvpn.app.domain.config.VpnProfile?>(null) }
     var showCustomJson by remember { mutableStateOf(false) }
     var showPsiphon by remember { mutableStateOf(false) }
     var simpleEngine by remember { mutableStateOf<String?>(null) }
@@ -512,12 +523,13 @@ fun ServersScreen(
     var showTelegramProxy by remember { mutableStateOf(false) }
     var showProxySystem by remember { mutableStateOf(false) }
     var showProton by remember { mutableStateOf(false) }
+    var showRoyaFree by remember { mutableStateOf(false) }
     var showUrnetwork by remember { mutableStateOf(false) }
     // Back from any Add Server page returns to Add Server (Amir 2026-12-28).
     val anyAddPageOpen = showManual || showCustomJson || showPsiphon || simpleEngine != null ||
         showDnsTunnel || showMasterDns || showOpenConnect || showIkev2 || showSsh ||
         showProxyChain || showCrossChain ||
-        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showProton || showUrnetwork || showSubs
+        showGeph || accountEngine != null || showTelegramProxy || showProxySystem || showProton || showRoyaFree || showUrnetwork || showSubs
     // System/predictive back: option -> Add Server -> Servers, one step
     // each, Add list scroll preserved (sheet stays composed underneath).
     com.carbonvpn.app.ui.platform.BackHandler(enabled = anyAddPageOpen || showAddSheet) {
@@ -526,7 +538,7 @@ fun ServersScreen(
             simpleEngine = null; showDnsTunnel = false; showMasterDns = false
             showOpenConnect = false; showIkev2 = false; showSsh = false
             showProxyChain = false; showCrossChain = false; showGeph = false
-            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showProton = false; showUrnetwork = false; showSubs = false
+            accountEngine = null; showTelegramProxy = false; showProxySystem = false; showProton = false; showRoyaFree = false; showUrnetwork = false; showSubs = false
             com.carbonvpn.app.core.LogBus.log(com.carbonvpn.app.core.LogSource.App, 'D', "Roya/AddServer gesture back option>Add")
         } else {
             returnToAdd = false; showAddSheet = false
@@ -1477,8 +1489,10 @@ fun ServersScreen(
                         if (pl == null) platform.toast(lockedCannotShare) else platform.shareText(pl)
                     }
                     val onShareQr = {
-                        qrTarget = runCatching { repository.shareLinkOf(profile) }.getOrNull()
-                            ?.let { profile.name to it }
+                        // vc172: QR share goes through the roya:// generator
+                        // (expiry, auto-connect, public/protected).
+                        if (profile.rawPayload() == null) platform.toast(lockedCannotShare)
+                        else royaLinkTarget = profile
                     }
                     val onRename = { renameTarget = profile }
                     val onEdit = {
@@ -2119,6 +2133,9 @@ fun ServersScreen(
     if (showProton) {
         ProtonPage(repository = repository, onDismiss = { showProton = false }, onSaved = { showProton = false; savedToServers() })
     }
+    if (showRoyaFree) {
+        RoyaFreePage(repository = repository, onDismiss = { showRoyaFree = false }, onSaved = { showRoyaFree = false; savedToServers() })
+    }
     if (showUrnetwork) {
         UrnetworkPage(repository = repository, onDismiss = { showUrnetwork = false }, onSaved = { showUrnetwork = false; savedToServers() })
     }
@@ -2685,6 +2702,7 @@ fun ServersScreen(
             onTelegramProxy = { openAddOption { showTelegramProxy = true } },
             onProxySystem = { openAddOption { showProxySystem = true } },
             onProton = { openAddOption { showProton = true } },
+            onRoyaFree = { openAddOption { showRoyaFree = true } },
             onUrnetwork = { openAddOption { showUrnetwork = true } },
             onLantern = { openAddOption { simpleEngine = "lantern" } },
             onGeph = {
@@ -2695,6 +2713,66 @@ fun ServersScreen(
     }
 
 
+
+    royaLinkTarget?.let { target ->
+        var expiryDays by remember(target.id) { mutableStateOf(7) }
+        var autoConnect by remember(target.id) { mutableStateOf(false) }
+        var linkPassword by remember(target.id) { mutableStateOf("") }
+        var linkError by remember(target.id) { mutableStateOf<String?>(null) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { royaLinkTarget = null },
+            title = { androidx.compose.material3.Text("لینک roya — ${target.name}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.material3.Text(
+                        "انقضا، اتصال خودکار و رمز را انتخاب کن؛ لینک و QR ساخته می‌شود.",
+                        style = MaterialTheme.typography.bodyMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1 to "۱ روز", 7 to "۷ روز", 30 to "۳۰ روز", 0 to "بدون انقضا").forEach { (days, label) ->
+                            androidx.compose.material3.FilterChip(
+                                selected = expiryDays == days,
+                                onClick = { expiryDays = days },
+                                label = { androidx.compose.material3.Text(label) },
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("اتصال خودکار بعد از وارد کردن",
+                            modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(autoConnect, { autoConnect = it })
+                    }
+                    androidx.compose.material3.OutlinedTextField(
+                        value = linkPassword, onValueChange = { linkPassword = it },
+                        singleLine = true,
+                        label = { androidx.compose.material3.Text("رمز لینک (خالی = عمومی)") },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    linkError?.let {
+                        androidx.compose.material3.Text(it, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val exp = if (expiryDays == 0) 0L
+                        else System.currentTimeMillis() + expiryDays * 24L * 3600 * 1000
+                    runCatching {
+                        com.carbonvpn.app.domain.config.RoyaLink.build(
+                            target, exp, autoConnect, linkPassword)
+                    }.onSuccess { link ->
+                        royaLinkTarget = null
+                        qrTarget = target.name to link
+                    }.onFailure { linkError = it.message }
+                }) { androidx.compose.material3.Text("ساخت لینک و QR") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { royaLinkTarget = null }) {
+                    androidx.compose.material3.Text("لغو")
+                }
+            },
+        )
+    }
 
     qrTarget?.let { (qrTitle, qrText) ->
         com.carbonvpn.app.ui.components.QrDialog(
