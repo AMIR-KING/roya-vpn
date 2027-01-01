@@ -122,7 +122,7 @@ fun SitesBody(sites: List<ConnSite>, anySites: Boolean, glass: Boolean, modifier
             return@Box
         }
         val listState = rememberLazyListState()
-        val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp)
+        val mono = TextStyle(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontSize = 11.sp, lineHeight = 15.sp)
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().mouseDragScrollVertical(listState).padding(horizontal = 6.dp, vertical = 6.dp),
