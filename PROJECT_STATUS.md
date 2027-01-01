@@ -56,7 +56,7 @@
 | انتقال صفحه Windscribe به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/WindscribePage.kt` (`WindscribePage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، فرم ورود/کپچا/2FA/لیست سرورها دست‌نخورده در extraContent؛ بدون حساب جعلی؛ بیلد و اثبات گوشی لازم |
 | انتقال صفحه Telegram Proxy به EngineFlowScaffold | کد هست ولی تست/اتصال ندارد | `ui/servers/TelegramProxyPage.kt` (`TelegramProxyPage` → `EngineFlowScaffold` + `extraContent`) | 2026-12-31 قاب صفحه منتقل شد، دریافت/تست/مرتب‌سازی/اتصال در تلگرام دست‌نخورده در extraContent؛ بیلد و اثبات گوشی لازم |
 | انتقال بقیه صفحه‌های موتورها به EngineFlowScaffold | اصلاً پیاده نشده | Psiphon/Aether/DNS Tunnel/MasterDns/OpenConnect/IKEv2/SSH/OvpnCredential/ProxySystem/ProxyChain/CrossChain/ManualConfig/Subscriptions/ProfileEditor | کاربر 2026-12-31 گفت «اینا رو نه مرسی»؛ منتقل نشوند مگر خودش دوباره بخواهد |
-| armeabi-v7a | اصلاً پیاده نشده | هسته‌های نیتیو | هسته‌ها فقط arm64 هستند؛ هیچ موتوری حذف نمی‌شود |
+| armeabi-v7a | کد هست ولی تست/اتصال ندارد | vc161 splits + هسته‌های Carbon/Mihomo/URnetwork/Proton/AWG | Lantern/Geph/Aether/Roya WARP هسته arm64 فقط؛ کارتشان روی دستگاه غیر-arm64 مخفی است؛ اثبات دستگاه لازم |
 | URnetwork/Proton قدیمی | اصلاً پیاده نشده | حذف‌شده در vc45 | کد قدیمی برگردانده نمی‌شود؛ فقط پیاده‌سازی رسمی جدید |
 
 ## مسیرهای نهایی (تک‌منبع)
@@ -538,3 +538,9 @@
 - Roya WARP: ready-engine entry on the real Aether/WARP core (MASQUE H2/H3, WireGuard, WARP-in-WARP, Psiphon over WARP, balanced scan). کد هست ولی تست/اتصال ندارد.
 - Roya Free / Roya Guest / Roya Inspect: اصلاً پیاده نشده — guest APIs of the friend app/VeePN/Proton-guest are proprietary endpoints with no available credentials/protocol; MITM needs a TLS-interception core + CA trust flow that does not exist in the app. No fake/display-only cards added.
 - Includes vc137-vc159: subscription expand arrow, floating sublink menu, expanded server actions, solid equal RoyaDock only, Aether Psiphon inside libaether + decoded name + real-byte gate, twenty engine pages full text. All کد هست ولی تست/اتصال ندارد until Amir phone-tests.
+
+## vc161 architecture variants (2027-01-01)
+- کد هست ولی تست/اتصال ندارد — splits arm64-v8a/armeabi-v7a/x86/x86_64 + universal (arm64+armeabi merge, re-signed v2+v3 same key). Filenames exactly RoyaVPN-<abi>.apk / RoyaVPN-universal.apk, no version, no clean.
+- Real cores per ABI: zedcore sing-box + tor/bridges/hev/openconnect/snispoof/zedscan/zeptun (get-cores.sh), Mihomo official per ABI, Proton/Mozilla android-vpn-rust per ABI, AmneziaWG built per ABI, URnetwork arm64/armeabi/x86_64 (no x86 core, card hidden on x86-only).
+- Arm64-only cores: Lantern/Geph/Aether/Roya WARP + conjure/dnstt bridges; their cards hidden on non-arm64 devices (ServerSheets deviceAbis gate). No fake files/cards.
+- Device proof owed per variant; Windows still اصلاً پیاده نشده.
