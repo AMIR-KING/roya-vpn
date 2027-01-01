@@ -889,7 +889,7 @@ internal fun FaultBanner(
                 Text(
                     fault.raw,
                     style = if (known) MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                     ) else MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = if (known) 0.75f else 1f),
 
