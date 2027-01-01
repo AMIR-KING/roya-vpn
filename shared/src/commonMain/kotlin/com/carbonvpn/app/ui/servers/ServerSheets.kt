@@ -173,6 +173,13 @@ internal fun AddServerSheet(
     val look = AiLook.current()
     val platform = LocalPlatform.current
     val mozilla by CarbonGlobal.state.collectAsState()
+    val corePacks by platform.corePacks.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { platform.refreshCorePacks() }
+    fun packIdFor(optionId: String): String? = when (optionId) {
+        "lantern" -> "lantern"; "geph" -> "geph"; "aether", "roya-warp" -> "aether"
+        "proton", "mozilla" -> "proton"; "urnetwork" -> "urnetwork"
+        "tor", "webtunnel" -> "tor"; "openconnect" -> "openconnect"; else -> null
+    }
     // vc60: search + favorites + collapsible categories. Frequent and
     // Recent cards/tracking are deleted completely; categories remain.
     // Only one category card is open at a time.
@@ -241,7 +248,15 @@ internal fun AddServerSheet(
         add(AddOption("subscription", "subscription", Color(0xFF32ADE6), GlassIcons.Cloud, stringResource(Res.string.add_group_subscription), t.subWhy, onSubscription))
     }
     fun record(option: AddOption) {
-        option.action()
+        val packId = packIdFor(option.id)
+        val pack = corePacks.firstOrNull { it.id == packId }
+        when (pack?.state) {
+            com.carbonvpn.app.ui.platform.CorePackState.NotDownloaded,
+            com.carbonvpn.app.ui.platform.CorePackState.Error,
+            com.carbonvpn.app.ui.platform.CorePackState.UpdateAvailable -> platform.installCorePack(pack.id)
+            com.carbonvpn.app.ui.platform.CorePackState.Downloading -> platform.cancelCorePack(pack.id)
+            else -> option.action()
+        }
     }
     fun toggleFavorite(option: AddOption) {
         onPrefsChange(
@@ -282,7 +297,25 @@ internal fun AddServerSheet(
                                 }
                                 Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
                                     color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                // vc115: colored icon center + name only, no description.
+                                // vc163: downloadable-core state on the square card itself.
+                                val pack = corePacks.firstOrNull { it.id == packIdFor(option.id) }
+                                if (pack != null) {
+                                    val mb = if (pack.sizeBytes > 0) " ${pack.sizeBytes / 1048576} MB" else ""
+                                    val label = when (pack.state) {
+                                        com.carbonvpn.app.ui.platform.CorePackState.Installed -> if (fa) "نصب شده" else "Installed"
+                                        com.carbonvpn.app.ui.platform.CorePackState.UpdateAvailable -> if (fa) "به‌روزرسانی$mb" else "Update$mb"
+                                        com.carbonvpn.app.ui.platform.CorePackState.Downloading -> "${(pack.progress * 100).toInt()}%"
+                                        com.carbonvpn.app.ui.platform.CorePackState.Installing -> if (fa) "در حال نصب…" else "Installing…"
+                                        com.carbonvpn.app.ui.platform.CorePackState.Error -> if (fa) "تلاش دوباره$mb" else "Retry$mb"
+                                        else -> if (fa) "دانلود$mb" else "Download$mb"
+                                    }
+                                    Box(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(999.dp))
+                                        .background(Color(0xFF0A84FF).copy(alpha = if (pack.state == com.carbonvpn.app.ui.platform.CorePackState.Installed) 0.14f else 1f))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                        Text(label, style = look.body.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Bold),
+                                            color = if (pack.state == com.carbonvpn.app.ui.platform.CorePackState.Installed) Color(0xFF0A84FF) else Color.White, maxLines = 1)
+                                    }
+                                }
                             }
                         }
                     }
@@ -404,6 +437,82 @@ internal fun AddServerSheet(
                         }
                         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
                             Box(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) { SquareGrid(items, inset = 0.dp) }
+                        }
+                    }
+                }
+            }
+            // vc163 personalized downloadable cores: exact size, real state,
+            // progress, cancel, delete, update and storage per pack.
+            if (!searching && corePacks.isNotEmpty()) {
+                var packsOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
+                Spacer(Modifier.height(12.dp))
+                Group(look) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { packsOpen = !packsOpen }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF0A84FF)).padding(9.dp), contentAlignment = Alignment.Center) {
+                            Icon(GlassIcons.Down, null, tint = Color.White, modifier = Modifier.fillMaxSize())
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(if (fa) "هسته‌های دانلودی" else "Downloadable cores",
+                                style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = Noir.colors.text, maxLines = 2)
+                            Text(if (fa) "فقط هسته‌ای که استفاده می‌کنی دانلود می‌شود" else "Only the core you use is downloaded",
+                                style = look.body.copy(fontSize = 12.sp), color = Noir.colors.text3, maxLines = 2)
+                        }
+                        Icon(GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
+                            modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = if (packsOpen) 90f else -90f })
+                    }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = packsOpen) {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            corePacks.forEach { pack ->
+                                val sizeMb = if (pack.sizeBytes > 0) "${pack.sizeBytes / 1048576} MB" else if (fa) "حجم بعد از اتصال" else "Size after connecting"
+                                val storageMb = if (pack.storageBytes > 0) " · ${pack.storageBytes / 1048576} MB" else ""
+                                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                                    .background(Noir.colors.raised).border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                                    .padding(12.dp)) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(if (fa) pack.titleFa else pack.titleEn,
+                                                style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), color = Noir.colors.text, maxLines = 2)
+                                            Text("$sizeMb$storageMb" + if (pack.version.isNotEmpty()) " · ${pack.version}" else "",
+                                                style = look.body.copy(fontSize = 11.5.sp), color = Noir.colors.text3, maxLines = 2)
+                                        }
+                                        val actionLabel = when (pack.state) {
+                                            com.carbonvpn.app.ui.platform.CorePackState.Downloading -> if (fa) "لغو" else "Cancel"
+                                            com.carbonvpn.app.ui.platform.CorePackState.Installing -> if (fa) "نصب…" else "Installing…"
+                                            com.carbonvpn.app.ui.platform.CorePackState.Installed -> if (fa) "حذف" else "Delete"
+                                            com.carbonvpn.app.ui.platform.CorePackState.UpdateAvailable -> if (fa) "به‌روزرسانی" else "Update"
+                                            com.carbonvpn.app.ui.platform.CorePackState.Error -> if (fa) "تلاش دوباره" else "Retry"
+                                            else -> if (fa) "دانلود" else "Download"
+                                        }
+                                        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF))
+                                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) {
+                                                when (pack.state) {
+                                                    com.carbonvpn.app.ui.platform.CorePackState.Downloading -> platform.cancelCorePack(pack.id)
+                                                    com.carbonvpn.app.ui.platform.CorePackState.Installed -> platform.deleteCorePack(pack.id)
+                                                    com.carbonvpn.app.ui.platform.CorePackState.Installing -> Unit
+                                                    else -> platform.installCorePack(pack.id)
+                                                }
+                                            }.padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                                            Text(actionLabel, style = look.body.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
+                                        }
+                                    }
+                                    if (pack.state == com.carbonvpn.app.ui.platform.CorePackState.Downloading) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF).copy(alpha = 0.18f))) {
+                                            Box(Modifier.fillMaxWidth(pack.progress.coerceIn(0f, 1f)).height(8.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF)))
+                                        }
+                                        Text("${(pack.progress * 100).toInt()}%", style = look.body.copy(fontSize = 11.sp), color = Noir.colors.text3)
+                                    }
+                                    if (pack.errorFa.isNotEmpty() && pack.state == com.carbonvpn.app.ui.platform.CorePackState.Error) {
+                                        Text(pack.errorFa, style = look.body.copy(fontSize = 11.5.sp), color = Color(0xFFFF453A), maxLines = 3)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
