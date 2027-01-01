@@ -607,3 +607,9 @@
   در UI زنجیره صریح نوشته شد. Windscribe همچنان کامل حذف است (grep خالی).
 - اثبات گوشی بدهکار: زنجیره Aether→Proton ترافیک واقعی + IP/کشور خروجی Proton، اسکن
   دوباره، قطع هر دو لایه. مارکر: `ROYA-BUILD-MARKER-vc163-core-packs-aether-proton-chain`.
+
+## vc164 (2.5.13.134) — capsule + original icons + Play Protect
+- Capsule Home/Servers: کد هست ولی تست/اتصال ندارد — full-width equal circles, blue one-line labels, dividers; phone screenshot owed.
+- App icons: کد هست ولی تست/اتصال ندارد — original vc111 facet PNGs restored byte-for-byte in CI with SHA gate, order blue/green/purple/red/gold/black/pink/turquoise/orange/white/mask/bird, 52dp, selected blue ring; phone proof owed.
+- Play Protect: نصفه پیاده شده — vc162/vc163 same package/key/SDK/permissions; likely unknown hash + split install; official appeal https://support.google.com/android/answer/2992033?hl=en ; removal not guaranteed, no bypass/disable.
+- Core packs + Aether→Proton chain preserved from vc163; real traffic phone proof owed.
