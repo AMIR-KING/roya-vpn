@@ -1,13 +1,13 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 136,
-  "versionName": "2.5.13.106",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.106-vc136/RoyaVPN-2.5.13.106-vc136.apk",
-  "apkUrls": ["https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.106-vc136/RoyaVPN-2.5.13.106-vc136.apk", "https://drive.google.com/uc?id=1qS7uVAvkxAgml0EoRxHNSrQwv-wTLTYA&export=download"],
-  "sha256": "5ab7425efdc66e484b1614fc944d12e351dfe13cdc86bcdd005443c2af16f5af",
-  "sizeBytes": 233946001,
+  "versionCode": 159,
+  "versionName": "2.5.13.129",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.129-vc159/RoyaVPN-2.5.13.129-vc159.apk",
+  "apkUrls": ["https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.129-vc159/RoyaVPN-2.5.13.129-vc159.apk", "https://drive.google.com/uc?id=10kapYoJzCILma1Vo4b6Q7sCMgJ9-1mZM&export=download"],
+  "sha256": "a2f583e802351596245d0dae1fb87bf92dd639a67f2eaeaea949d0bd739007c1",
+  "sizeBytes": 233909374,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
-  "changelog": ["داک فقط RoyaDock شد و داک قدیمی از مسیر رندر حذف شد","صفحه سابسکریپشن تمیز با منوی سه‌نقطه واقعی","افزودن سرور و موتورهای آماده یکدست بدون راهنما","رفع بررسی آپدیت و تنظیمات و خانه","کارت بازشده سرور بدون تکرار و حذف جدا","فرم سابلینک ساده و حریم خصوصی هوش مصنوعی بسته","صفحه‌های تنظیمات بدون متن بریده با ظاهر حفظ‌شده"]
+  "changelog": ["کارت سابسکریپشن با فلش باز و بسته می‌شود","منوی سابلینک شناور شد و کارت‌ها را هل نمی‌دهد","دکمه‌های کارت سرور هم‌اندازه و کامل شدند","داک هم‌اندازه و توپر شد و داک قدیمی حذف شد","اتر با سایفون داخلی مثل PattNG وصل می‌شود","صفحه‌های موتورها تمیز و بدون متن بریده شدند","لوگوی جدید رویا روی برنامه و داخل برنامه"]
 }
