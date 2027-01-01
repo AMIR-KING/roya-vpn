@@ -472,6 +472,8 @@ fun NoirServersRow(
     tag: String? = null, // Carbon: "Same IP" for engines that keep your address
     onTogglePin: (() -> Unit)? = null,
     onToggleCdnDecoy: (() -> Unit)? = null,
+    // vc161: "tcp"/"real" while that exact test runs for this server.
+    pingTestingKind: String? = null,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val c = Noir.colors
@@ -539,7 +541,7 @@ fun NoirServersRow(
                         if (selecting) haptics.tick() else if (!active) haptics.confirm()
                         onClick()
                     }
-                    .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -582,6 +584,23 @@ fun NoirServersRow(
                         if (tag != null) {
                             ServersTag(text = tag, color = c.text, container = c.raised3)
                         }
+                        Spacer(Modifier.weight(1f))
+                        Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                            if (pingTestingKind != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    androidx.compose.material3.CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = c.accent)
+                                    Text(
+                                        if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تست…" else "Testing…",
+                                        style = NoirType.caption(12.sp, FontWeight.SemiBold), color = c.text, maxLines = 1,
+                                    )
+                                }
+                            } else ServersLtr {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    if (prefs.rowSignal) NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
+                                    ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 34.dp), live = live)
+                                }
+                            }
+                        }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (active) ServersStateTag(live)
@@ -597,14 +616,6 @@ fun NoirServersRow(
                         } else {
                             Spacer(Modifier.weight(1f))
                         }
-                        Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            ServersLtr {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    if (prefs.rowSignal) NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
-                                    ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 34.dp), live = live)
-                                }
-                            }
-                        }
                     }
                 }
                 if (selecting) {
@@ -616,7 +627,7 @@ fun NoirServersRow(
                     NoirSwitch(checked = active, onCheckedChange = { onClick() })
                     // vc133 expand/collapse chevron replaces three-dot; actions inside expanded details/menu.
                     Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(c.raised3)
+                        Modifier.size(48.dp).clip(CircleShape).background(c.raised3)
                             .clickable(role = Role.Button) { onExpandedChange(!expanded) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -649,6 +660,7 @@ fun NoirServersRow(
                     onDelete = onDelete,
                     onTogglePin = onTogglePin,
                     onToggleCdnDecoy = onToggleCdnDecoy,
+                    pingTestingKind = pingTestingKind,
                 )
             }
         }
@@ -971,6 +983,7 @@ private fun ServersTag(
         style = serversTagStyle(),
         color = color,
         maxLines = 1,
+        softWrap = false,
         modifier = modifier
             .clip(NoirShapes.pill)
             .background(container)
@@ -1012,7 +1025,7 @@ private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, li
             maxLines = 2,
             softWrap = true,
             overflow = TextOverflow.Visible,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
         if (singBox) {
             ServersTag("sing-box", color = c.text2, container = c.raised3, caps = false)
@@ -1164,6 +1177,40 @@ private fun Modifier.serversWash(colors: List<Color>, strength: Float, rtl: Bool
     }
 }
 
+/** vc161 compact delay-test pill: equal width, >=52dp, full centered label,
+ * spinner on the running test, both disabled while either runs. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.ServersDelayButton(
+    kind: String,
+    labelRes: StringResource,
+    icon: ImageVector,
+    pingTestingKind: String?,
+    onClick: () -> Unit,
+) {
+    val running = pingTestingKind == kind
+    val enabled = pingTestingKind == null
+    Row(
+        Modifier.weight(1f).heightIn(min = 52.dp)
+            .seated(shape = NoirShapes.pill, fill = if (Noir.colors.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+    ) {
+        if (running) {
+            androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Noir.colors.accent)
+        } else {
+            Icon(icon, contentDescription = null, tint = if (enabled) Noir.colors.accent else Noir.colors.text3, modifier = Modifier.size(17.dp))
+        }
+        Text(
+            stringResource(labelRes),
+            style = NoirType.label(14.sp, FontWeight.Bold),
+            color = if (enabled || running) Noir.colors.text else Noir.colors.text3,
+            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Visible,
+        )
+    }
+}
+
 @Composable
 private fun ServersDetails(
     profile: VpnProfile,
@@ -1182,6 +1229,7 @@ private fun ServersDetails(
     onDelete: () -> Unit,
     onTogglePin: (() -> Unit)? = null,
     onToggleCdnDecoy: (() -> Unit)? = null,
+    pingTestingKind: String? = null,
 ) {
     val haptics = rememberNoirHaptics()
     val canPing = (!profile.isManagedTunnel || profile.isSingBoxConfig) && !profile.isDnsBasedTunnel
@@ -1211,8 +1259,8 @@ private fun ServersDetails(
         profile.transportLabel.removeSuffix(NoirServersSingBox)
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // vc137 clean expanded details: no duplicate summary/protocol chips,
         // no truncated chips; label/value rows wrap fully.
@@ -1222,12 +1270,12 @@ private fun ServersDetails(
                 Modifier.fillMaxWidth()
                     .clip(NoirShapes.small()).background(Noir.colors.raised3)
                     .then(if (onClick != null) Modifier.clickable(role = Role.Button) { onClick() } else Modifier)
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(icon, contentDescription = null, tint = Noir.colors.text3, modifier = Modifier.size(16.dp))
-                Text(label, style = NoirType.caption(12.sp, FontWeight.SemiBold), color = Noir.colors.text3, maxLines = 1)
+                Text(label, style = NoirType.caption(12.sp, FontWeight.SemiBold), color = Noir.colors.text3, maxLines = 1, softWrap = false)
                 Text(
                     value, style = NoirType.caption(13.sp, FontWeight.SemiBold), color = Noir.colors.text,
                     maxLines = 3, overflow = TextOverflow.Visible, modifier = Modifier.weight(1f),
@@ -1250,10 +1298,20 @@ private fun ServersDetails(
             haptics.confirm()
             onUse()
         }
+        // vc161: same per-server delay tests on Servers and Subscription
+        // (shared expanded card, one render path). Real wiring is the
+        // caller's onPingTcp/onPingReal; while one runs both buttons are
+        // disabled and the running one shows a spinner, never a number.
+        // Managed/DNS tunnels keep no fake test (their own engines are
+        // measured on their engine pages), exactly like ping-all.
+        if (canPing) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ServersDelayButton("tcp", Res.string.ping_tcp, GlassIcons.Speed, pingTestingKind) { haptics.tick(); onPingTcp() }
+            ServersDelayButton("real", Res.string.ping_real, GlassIcons.Bolt, pingTestingKind) { haptics.tick(); onPingReal() }
+        }
         // Equal action buttons in balanced rows; labels wrap, never ellipsis.
         val actions = tools.filter { !it.danger }
         actions.chunked(3).forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 88.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEachIndexed { i, tool -> ServersToolCell(tool, rowIndex * 3 + i, Modifier.weight(1f)) }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
