@@ -361,7 +361,7 @@ private fun SpeedPhaseStrip(st: SpeedTestState) {
                         else -> c.text3
                     },
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -459,7 +459,7 @@ private fun SpeedBigResult(caption: String, mbps: Double?, tone: Color, modifier
             style = NoirType.caption(12.5.sp, FontWeight.SemiBold),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Visible,
         )
         NoirToolsLtr {
             NoirOdometer(
@@ -481,7 +481,7 @@ private fun SpeedSmallResult(caption: String, ms: Double?, modifier: Modifier) {
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(caption, style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(caption, style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 2, overflow = TextOverflow.Visible)
         Text(
             ltrIsolate(ms?.let { "%.1f ms".format(Locale.ROOT, it) } ?: "—"),
             style = NoirType.mono(20.sp, FontWeight.SemiBold),
@@ -508,7 +508,7 @@ private fun SpeedQuality(scores: SpeedScores) {
                     style = NoirType.body(14.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.width(112.dp),
                 )
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -529,7 +529,7 @@ private fun SpeedQuality(scores: SpeedScores) {
                     style = NoirType.label(13.sp),
                     color = tone,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.width(66.dp),
                 )
             }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -221,18 +222,18 @@ fun PerAppProxyScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_select_all), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) }, enabled = settings.perAppProxyEnabled && settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_select_none), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { val shown = visible.map { it.packageName }.toSet(); setSelection((settings.perAppPackages - shown) + shown.filterNot { it in settings.perAppPackages }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_invert), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages + visible.map { it.packageName }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_select_all), maxLines = 2) }
+                androidx.compose.material3.OutlinedButton(onClick = { setSelection(settings.perAppPackages - visible.map { it.packageName }.toSet()) }, enabled = settings.perAppProxyEnabled && settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_select_none), maxLines = 2) }
+                androidx.compose.material3.OutlinedButton(onClick = { val shown = visible.map { it.packageName }.toSet(); setSelection((settings.perAppPackages - shown) + shown.filterNot { it in settings.perAppPackages }) }, enabled = settings.perAppProxyEnabled && visible.isNotEmpty(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_invert), maxLines = 2) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedButton(onClick = {
                     val parsed = platform.readClipboard().orEmpty().split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() && (platform.isComputer || it.none(Char::isWhitespace)) }
                     if (parsed.isEmpty()) platform.toast(importFailMsg) else { setSelection(parsed.toSet()); imported = parsed.size }
-                }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_import), maxLines = 1) }
-                androidx.compose.material3.OutlinedButton(onClick = { platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n")); platform.toast(exportOkMsg) }, enabled = settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_export), maxLines = 1) }
+                }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_import), maxLines = 2) }
+                androidx.compose.material3.OutlinedButton(onClick = { platform.copyToClipboard(settings.perAppPackages.sorted().joinToString("\n")); platform.toast(exportOkMsg) }, enabled = settings.perAppPackages.isNotEmpty(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_export), maxLines = 2) }
                 if (platform.isComputer) {
-                    androidx.compose.material3.OutlinedButton(onClick = { scope.launch { val picked = platform.pickProgram() ?: return@launch; onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) } } }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).height(40.dp)) { Text(stringResource(Res.string.per_app_add_program), maxLines = 1) }
+                    androidx.compose.material3.OutlinedButton(onClick = { scope.launch { val picked = platform.pickProgram() ?: return@launch; onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) } } }, enabled = settings.perAppProxyEnabled, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.per_app_add_program), maxLines = 2) }
                 }
             }
         }
@@ -347,15 +348,15 @@ private fun AppRow(
                     app.label,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
                 )
                 Text(
                     app.packageName,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
                 )
             }
             Checkbox(

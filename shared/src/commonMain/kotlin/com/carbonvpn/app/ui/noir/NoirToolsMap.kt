@@ -228,7 +228,7 @@ private fun MapExitPanel(info: NetworkInfo, exitCode: String, exitLabel: String,
                     style = NoirType.title(21.sp),
                     color = c.text,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             if (connected) NoirSignal(info.pingMs, height = 16.dp)
@@ -260,7 +260,7 @@ private fun MapOriginCard(vpnOn: Boolean, savedOrigin: Boolean, originCode: Stri
                     style = NoirType.headline(16.sp),
                     color = c.text,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
@@ -289,14 +289,14 @@ private fun MapDetailsLink(onClick: () -> Unit) {
                     style = NoirType.label(15.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
                 Text(
                     stringResource(Res.string.ipd_open_sum),
                     style = NoirType.caption(12.5.sp),
                     color = c.text2,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             Icon(mapForwardIcon(), contentDescription = null, tint = c.text3, modifier = Modifier.size(18.dp))
@@ -421,7 +421,7 @@ private fun IpLocation(details: IpDetails) {
                     style = NoirType.headline(16.sp),
                     color = c.text,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Visible,
                 )
             }
             val place = listOfNotNull(details.region, details.city, details.postal).distinct().joinToString(" · ")
@@ -435,7 +435,7 @@ private fun IpLocation(details: IpDetails) {
                 style = NoirType.mono(14.sp),
                 color = c.text,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Visible,
             )
             ipZoneOf(details.timezone)?.let { zone ->
                 Text(
@@ -603,7 +603,7 @@ private fun IpConnection(pingMs: Int?, serverName: String?, ipv6: String?) {
                 style = NoirType.label(14.sp),
                 color = c.text,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Visible,
             )
         }
         NoirToolsTile(stringResource(Res.string.ipd_ipv6), Modifier.weight(1f).fillMaxHeight()) {

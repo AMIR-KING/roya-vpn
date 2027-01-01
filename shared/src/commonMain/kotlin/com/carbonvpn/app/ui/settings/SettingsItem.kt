@@ -977,8 +977,8 @@ private fun ConnectedChoice(
             label,
             style = MaterialTheme.typography.labelLarge,
             color = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            overflow = TextOverflow.Visible,
         )
     }
 }
