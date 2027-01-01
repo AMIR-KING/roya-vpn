@@ -228,9 +228,9 @@ internal fun NoirSettingsKeyBadge(
     val look = noirSettingsLook(key)
     val color = noirSettingsIconColor(key)
     Box(
-        modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+        modifier.size(38.dp).clip(RoundedCornerShape(14.dp))
             .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerp(Color.White, color, 0.8f), color, lerp(Color.Black, color, 0.87f))))
-            .padding(9.5.dp), // vc105 icon box46 radius14 icon27
+            .padding(7.5.dp), // vc169 icon38
         contentAlignment = Alignment.Center,
     ) {
         when {
@@ -249,7 +249,7 @@ internal fun NoirSettingsArtBadge(art: SettingsArt, modifier: Modifier = Modifie
 private fun NoirSettingsIconBadge(icon: DrawableResource, tint: Color?) {
     val c = Noir.colors
     Box(
-        Modifier.size(44.dp).seated(shape = RoundedCornerShape(14.dp), fill = Color(0xFF0A84FF), borderWidth = 1.5.dp),
+        Modifier.size(38.dp).seated(shape = RoundedCornerShape(14.dp), fill = Color(0xFF0A84FF), borderWidth = 1.4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -264,7 +264,7 @@ private class NoirSettingsLines {
 internal fun NoirSettingsStack(
     modifier: Modifier = Modifier,
     lineStart: Dp = 18.dp,
-    cornerOverride: Dp? = 28.dp,
+    cornerOverride: Dp? = 24.dp,
     borderWidth: Dp = 1.4.dp,
     content: @Composable () -> Unit,
 ) {
@@ -278,22 +278,14 @@ internal fun NoirSettingsStack(
             modifier = modifier
                 .fillMaxWidth()
                 .then(
-                    if (c.dark) {
-                        Modifier.shadow(
-                            18.dp, RoundedCornerShape(corner),
-                            ambientColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.22f),
-                            spotColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.22f),
-                        )
-                    } else {
-                        Modifier.shadow(7.dp, RoundedCornerShape(corner))
-                    },
+Modifier.shadow(7.dp, RoundedCornerShape(corner)),
                 )
                 .clip(RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
                     drawRect(if (c.dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White)
                     drawContent()
-                    val stroke = (if (c.dark) maxOf(borderWidth, 1.5.dp) else borderWidth).toPx()
+                    val stroke = borderWidth.toPx()
                     val start = lineStart.toPx()
                     val end = 18.dp.toPx()
                     val width = (size.width - start - end).coerceAtLeast(0f)
@@ -306,7 +298,7 @@ internal fun NoirSettingsStack(
                         topLeft = Offset(stroke / 2f, stroke / 2f),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
-                        color = if (c.dark) androidx.compose.ui.graphics.Color(0xFF3D7BD9) else androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f),
+                        color = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f),
                         style = Stroke(stroke),
                     )
                 },
@@ -360,7 +352,7 @@ internal fun NoirSettingsGroup(
     content: @Composable () -> Unit,
 ) {
 
-    Column(modifier.fillMaxWidth().padding(top = if (title == null) 12.dp else 18.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = 18.dp)) {
         if (title != null) NoirSettingsGroupLabel(title)
         NoirSettingsStack(Modifier.padding(horizontal = inset), lineStart, content = content)
     }
@@ -420,10 +412,10 @@ internal fun NoirSettingsLine(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     descriptionColor: Color = Noir.colors.text2,
-    minHeight: Dp = 62.dp,
+    minHeight: Dp = 58.dp,
     verticalPadding: Dp = 13.dp,
-    titleSize: androidx.compose.ui.unit.TextUnit = 16.5.sp,
-    descriptionSize: androidx.compose.ui.unit.TextUnit = 13.sp,
+    titleSize: androidx.compose.ui.unit.TextUnit = 15.sp,
+    descriptionSize: androidx.compose.ui.unit.TextUnit = 12.sp,
 ) {
     val c = Noir.colors
     Row(
@@ -439,10 +431,10 @@ internal fun NoirSettingsLine(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = NoirType.headline(titleSize), color = c.text, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
+            Text(title, style = NoirType.headline(titleSize).copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontWeight = FontWeight.Bold), color = c.text, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Visible)
             if (!description.isNullOrEmpty()) {
                 Spacer(Modifier.height(3.dp))
-                Text(description, style = NoirType.body(descriptionSize), color = descriptionColor)
+                Text(description, style = NoirType.body(descriptionSize).copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()), color = descriptionColor)
             }
         }
         if (trailing != null) {
@@ -519,7 +511,7 @@ internal fun NoirSettingsBannerRow(title: String, subtitle: String, art: Setting
             trailing = {
                 NoirSettingsGo()
             },
-            minHeight = 84.dp,
+            minHeight = 58.dp,
         )
     }
 }
