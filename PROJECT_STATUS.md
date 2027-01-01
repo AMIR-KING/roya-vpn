@@ -579,3 +579,18 @@
 - vc162 settings sections expandable collapsed default, dock hidden on Settings, all arch/future. Phone proof owed.
 
 - vc162 Home country sunrise dotted flag/letters/city/status preserved, honest not pixel collage, all arch/future. Phone proof owed.
+
+## vc163 — هسته‌های دانلودی شخصی (2027-01-01)
+- وضعیت: کد هست ولی تست/اتصال ندارد — اثبات گوشی لازم است.
+- هسته اصلی sing-box/Xray/WireGuard داخل APK پایه؛ بقیه هسته‌های سنگین
+  (Lantern/Geph/Aether/URnetwork/Proton-Mozilla/Tor-WebTunnel/OpenConnect/
+  SNI/ZedScan/Zeptun) پک split امضاشده دانلودی با مانیفست حجم دقیق و
+  SHA-256 و ادامه دانلود و لغو و حذف و به‌روزرسانی و فضای اشغال‌شده.
+- فایل‌ها: `core/CorePacks.kt` (`CorePacks`/`CorePackManager`)،
+  `ui/platform/Platform.kt` (`CorePackUi`)، `ui/servers/ServerSheets.kt`
+  (بخش هسته‌های دانلودی + وضعیت روی کارت مربعی)، `tools/make-core-packs.py`،
+  workflow ساخت/گیت حجم زیر ۲۰۰ مگابایت و نبود هسته اختیاری در پایه.
+- Geo از پایه حذف و دانلود درخواستی شد. نشانگر About:
+  `ROYA-BUILD-MARKER-vc163-core-packs-essential`.
+- اثبات گوشی لازم: نصب پک، اتصال واقعی هر موتور بعد از دانلود، حذف پک،
+  آپدیت پایه با پک نصب‌شده، Proton/Aether ترافیک واقعی.
