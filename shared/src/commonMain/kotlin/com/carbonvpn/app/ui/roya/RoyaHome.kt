@@ -368,9 +368,7 @@ internal fun RoyaHomeRest(ui: ConnectionUiState, more: HomeMore, onStatusTap: ()
                 color = c.muted,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 140.dp)
-                    .appVerticalScroll(noteScroll)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                                            .padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }
     }
