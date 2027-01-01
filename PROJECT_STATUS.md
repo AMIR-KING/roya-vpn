@@ -557,3 +557,5 @@
 - vc162 capsule circular buttons: Home quick (one capsule, side by side, one-line labels below), Servers top (one capsule, larger colored circles), expanded server + subscription actions inside one capsule with colored circles/labels below. Engine pages keep their scaffold (activate flow untouched) — partial, phone proof owed.
 
 - vc162 card system: country sunrise gradient preserved, selection menus preserved, expandable server/subscription/settings cards collapsed by default with animated chevron (server chevron now animated 280ms). Phone proof owed.
+
+- vc162 blue dock exact approved tokens: equal buttons, height 72, radius 24, padding 8, icon 24, label 12, dot 4; light active #E6F0FF/#2563EB, dark active #256FFB->#1D4ED8 white, inactive gray, behavior preserved. Phone proof owed.
