@@ -115,13 +115,15 @@ android {
     packaging {
         jniLibs {
             // Roya VPN: Tor + bridges (obfs4/Snowflake/Conjure) ship in the APK like ZedSecure.
-            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so")
+            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so", "**/libmihomo.so")
             // URnetwork native lib renamed to liburnetwork.so in CI so it coexists with zedcore libgojni.so (vc68).
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             // Tables of Picnic, a signature scheme that nothing here uses.
             excludes += "org/bouncycastle/pqc/**"
+            // vc162: Proton AAR also ships a macOS dylib; Android must not carry it.
+            excludes += listOf("darwin-aarch64/**", "**/*.dylib")
         }
         jniLibs {
             useLegacyPackaging = true
