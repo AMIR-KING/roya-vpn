@@ -518,7 +518,7 @@ internal fun ServerListSheet(
                         Text(
                             text,
                             // vc59: menu text uses the Android system font.
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                            fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (danger) dangerColor else textColor,
