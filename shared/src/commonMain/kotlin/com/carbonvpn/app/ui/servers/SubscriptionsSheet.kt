@@ -76,6 +76,9 @@ import org.jetbrains.compose.resources.StringResource
 fun SubscriptionsSheet(
     repository: ConfigRepository,
     onDismiss: () -> Unit,
+    // vc161: same delay-test settings the Servers page receives.
+    delayTestUrl: String = "",
+    detectServerLocation: Boolean = false,
 ) {
     val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
     EngineGuidePage(
@@ -84,7 +87,7 @@ fun SubscriptionsSheet(
         whyBody = if (fa) "سابسکریپشن یک لینک است که همه سرورها را می‌آورد و به‌روز نگه می‌دارد؛ سرور تازه که بیاید، خودش به لیست اضافه می‌شود." else "A subscription is one link that brings all the servers and keeps them fresh; new servers join the list by themselves.",
         account = EngineAccountSection(
             title = if (fa) "اکانت و لینک سابسکریپشن شما" else "Your subscription account and link",
-            body = if (fa) "سابسکریپشن اکانت مرکزی ندارد؛ لینک را ارائه‌دهنده یا سرور خودتان می‌دهد. لینک همان اکانت را در فرم پایین بچسبانید." else "A subscription has no central account; the link comes from your provider or your own server. Paste that account link in the form below.",
+            body = if (fa) "لینک سابسکریپشن خودتان را در فرم پایین بچسبانید." else "Paste your own subscription link in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "لینک سابسکریپشن را بچسبانید" else "Paste the subscription link", if (fa) "لینکی که ارائه‌دهنده داده را در کادر پایین بچسبانید." else "Paste the link your provider gave you below."),
@@ -97,6 +100,8 @@ fun SubscriptionsSheet(
             repository = repository,
             onImported = onDismiss,
             modifier = Modifier.fillMaxWidth(),
+            delayTestUrl = delayTestUrl,
+            detectServerLocation = detectServerLocation,
         )
     }
 }
@@ -106,6 +111,8 @@ fun SubscriptionsPanel(
     repository: ConfigRepository,
     onImported: () -> Unit,
     modifier: Modifier = Modifier,
+    delayTestUrl: String = "",
+    detectServerLocation: Boolean = false,
 ) {
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
@@ -282,6 +289,8 @@ fun SubscriptionsPanel(
                         else "${profile.name} is active; connect from Home",
                     )
                 },
+                delayTestUrl = delayTestUrl,
+                detectServerLocation = detectServerLocation,
                 failReason = failReasons[sub.id],
                 onRetry = { update(listOf(sub.id)) },
                 onDelete = { deleteTarget = sub },
@@ -320,7 +329,7 @@ fun SubscriptionsPanel(
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        placeholder = { Text(stringResource(Res.string.subs_name)) },
+                        label = { Text(stringResource(Res.string.subs_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().seated(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
@@ -328,8 +337,9 @@ fun SubscriptionsPanel(
                     OutlinedTextField(
                         value = newUrl,
                         onValueChange = { newUrl = it },
-                        placeholder = { Text(stringResource(Res.string.subs_url)) },
+                        label = { Text(stringResource(Res.string.subs_url)) },
                         minLines = 2,
+                        maxLines = 4,
                         modifier = Modifier.fillMaxWidth().seated(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     UserAgentPicker(newUa) { newUa = it }
@@ -417,9 +427,48 @@ private fun SubscriptionCard(
     servers: List<com.carbonvpn.app.domain.config.VpnProfile> = emptyList(),
     activeId: String? = null,
     onConnectServer: (com.carbonvpn.app.domain.config.VpnProfile) -> Unit = {},
+    delayTestUrl: String = "",
+    detectServerLocation: Boolean = false,
     failReason: String? = null, onRetry: () -> Unit = {},
 ) {
     val link = sub.url.isNotBlank()
+    // vc161: per-server delay test state, profileId -> "tcp"/"real".
+    val pingScope = rememberCoroutineScope()
+    var pingTesting by remember(sub.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    fun pingServer(profile: com.carbonvpn.app.domain.config.VpnProfile, real: Boolean) {
+        val repo = repository ?: return
+        if (profile.id in pingTesting) return
+        pingTesting = pingTesting + (profile.id to if (real) "real" else "tcp")
+        pingScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            try {
+                // Exactly the Servers page per-server wiring: clear the old
+                // number first, measure for real, store ms or FAILED_PING
+                // (the card then shows the honest timeout, never a fake ms).
+                repo.clearPings(listOf(profile.id), persist = false)
+                val ms = runCatching {
+                    if (real) {
+                        com.carbonvpn.app.data.net.PingService.realDelay(
+                            profile,
+                            url = delayTestUrl.ifBlank { com.carbonvpn.app.data.net.NetworkInfoRepository.DELAY_TEST_URL },
+                            chainConfig = repo::chainProbeConfig,
+                        )
+                    } else {
+                        com.carbonvpn.app.data.net.PingService.tcpPing(profile.address, profile.port)
+                    }
+                }.getOrDefault(-1L)
+                val cc = if (ms > 0 && detectServerLocation) {
+                    runCatching { com.carbonvpn.app.data.net.PingService.exitCountry(profile) }.getOrNull()
+                } else null
+                repo.setPing(
+                    profile.id,
+                    if (ms > 0) ms.toInt() else com.carbonvpn.app.data.net.PingService.FAILED_PING,
+                    cc,
+                )
+            } finally {
+                pingTesting = pingTesting - profile.id
+            }
+        }
+    }
     Column(Modifier.fillMaxWidth().seated()) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
@@ -442,7 +491,7 @@ private fun SubscriptionCard(
                 Text(
                     displayName,
                     style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-                    color = look.text, maxLines = 1, overflow = TextOverflow.Visible,
+                    color = look.text, maxLines = 2, overflow = TextOverflow.Visible,
                 )
                 val health = run {
                     val nowH = com.carbonvpn.app.platform.currentTimeMillis()
@@ -462,7 +511,7 @@ private fun SubscriptionCard(
             }
             if (busy) Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
             else if (link) Box(
-                Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
             ) { Icon(GlassIcons.Refresh, stringResource(Res.string.subs_update), tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp)) }
             // vc137: expand arrow replaces the three-dot menu; actions live inside the card.
             Box(
@@ -517,7 +566,10 @@ private fun SubscriptionCard(
                 )
                 var openServerId by remember { mutableStateOf<String?>(null) }
                 val subPlatform = com.carbonvpn.app.ui.platform.LocalPlatform.current
-                sortedServers.take(20).forEach { profile ->
+                // vc161: every server of the sublink, no 20-row cap; the
+                // whole Subscription page scrolls (parent scaffold), this
+                // list itself never scrolls or clips a card.
+                sortedServers.forEach { profile ->
                     // Vc61: exact Servers-page server card component,
                     // appearance and animation; old inner row deleted.
                     val active = profile.id == activeId
@@ -540,8 +592,9 @@ private fun SubscriptionCard(
                             } else if (!active) onConnectServer(profile)
                         },
                         canShare = shareLink != null,
-                        onPingReal = {},
-                        onPingTcp = {},
+                        onPingReal = { pingServer(profile, real = true) },
+                        onPingTcp = { pingServer(profile, real = false) },
+                        pingTestingKind = pingTesting[profile.id],
                         onShare = { shareLink?.let { subPlatform.shareText(it) } },
                         onShareQr = { shareLink?.let { onQr() } },
                         onEdit = { subPlatform.toast(if (faServers) "ویرایش سرور از صفحهٔ سرورها" else "Edit this server from the Servers page") },
@@ -552,10 +605,6 @@ private fun SubscriptionCard(
                         onToggleCdnDecoy = null,
                     ) { }
                 }
-                if (servers.size > 20) Text(
-                    "+${servers.size - 20}",
-                    style = look.body.copy(fontSize = 13.sp), color = look.soft,
-                )
             }
             // vc137: labeled equal actions inside the expanded card; delete separated below.
             val faActions = androidx.compose.ui.text.intl.Locale.current.language == "fa"
@@ -658,12 +707,12 @@ private fun NewGroupForm(look: AiLook, onAdd: (String) -> Unit) {
 @Composable
 private fun Field(value: String, hint: String, look: AiLook, modifier: Modifier, onDone: () -> Unit = {}, onChange: (String) -> Unit) {
     BasicTextField(
-        value, onChange, modifier.heightIn(min = 44.dp).padding(vertical = 10.dp),
+        value, onChange, modifier.heightIn(min = 48.dp).padding(vertical = 10.dp),
         textStyle = look.body.copy(color = look.text), cursorBrush = SolidColor(look.accent), singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone() }),
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(hint, style = look.body, color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (value.isEmpty()) Text(hint, style = look.body, color = look.soft, maxLines = 2, overflow = TextOverflow.Visible)
                 inner()
             }
         },
@@ -674,12 +723,12 @@ private fun Field(value: String, hint: String, look: AiLook, modifier: Modifier,
 private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector? = null, enabled: Boolean = true, open: Boolean? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val color = if (strong) look.onAccent else look.text
     Row(
-        modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 40.dp).seated(shape = CircleShape, fill = if (strong) look.accent else null)
+        modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 48.dp).seated(shape = CircleShape, fill = if (strong) look.accent else null)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
-        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (open != null) Chevron(open, color)
     }
 }
@@ -706,9 +755,10 @@ private fun PresetField(label: StringResource, value: String, singleLine: Boolea
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        placeholder = { Text(stringResource(label)) },
+        label = { Text(stringResource(label)) },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 2,
+        maxLines = if (singleLine) 1 else 4,
         modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
@@ -817,8 +867,8 @@ private fun SubscriptionUsage(
                         color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
                     )
                 }
-                Text(
-                    usageText.orEmpty(),
+                if (usageText != null) Text(
+                    usageText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
