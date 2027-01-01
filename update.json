@@ -1,14 +1,14 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 172,
-  "versionName": "2.5.13.142",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.142-vc172/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 173,
+  "versionName": "2.5.13.143",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.143-vc173/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.142-vc172/RoyaVPN-arm64-v8a.apk",
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.143-vc173/RoyaVPN-arm64-v8a.apk",
     "https://drive.google.com/uc?id=1v5Ndm749Wg6XIiKTavOupBql3OFWfXMB&export=download"
   ],
-  "sha256": "68b1260199f087d0f905b0c78d946569e6fe1ca6f96e6eefb5b567b16e094ee4",
-  "sizeBytes": 198782826,
+  "sha256": "3b8209420e8c7b509e48d2a67f8db9a0786b6b4664c03fb112585c78ddb3f424",
+  "sizeBytes": 198850339,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
