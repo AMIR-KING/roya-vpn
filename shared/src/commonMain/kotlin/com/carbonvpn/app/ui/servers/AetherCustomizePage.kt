@@ -247,6 +247,20 @@ internal fun AetherCustomizePage(
                         selected = s.psiphonChain,
                         onSelect = { s = s.copy(psiphonChain = it) },
                     )
+                    if (s.psiphonChain != "off") {
+                        PickerField(
+                            label = t("Psiphon mode", "حالت Psiphon"),
+                            options = listOf("" to "Automatic", "direct" to "Direct", "cdn" to "CDN"),
+                            selected = s.psiphonMode,
+                            onSelect = { s = s.copy(psiphonMode = it) },
+                        )
+                        PickerField(
+                            label = t("Psiphon region", "کشور خروجی Psiphon"),
+                            options = listOf("" to "Automatic", "US" to "US", "DE" to "DE", "GB" to "GB", "NL" to "NL", "JP" to "JP"),
+                            selected = s.psiphonRegion,
+                            onSelect = { s = s.copy(psiphonRegion = it) },
+                        )
+                    }
                     PickerField(
                         label = t("Tor chain", "زنجیره Tor"),
                         options = listOf(
