@@ -441,12 +441,6 @@ The XP design
 Its wallpaper, map, icons, windows and buttons were made for Carbon (`tools/xp_art.py` and the app's own
 code). No file, logo or picture of Microsoft Windows is used. Carbon has no tie to Microsoft or Mojang.
 
-Mihomo core v1.19.36 (MetaCubeX/mihomo, GPL-3.0) is bundled unmodified as
-libmihomo.so for arm64 Android. Source: https://github.com/MetaCubeX/mihomo
-Release asset: mihomo-android-arm64-v8-v1.19.36.gz
-SHA-256: 940699606b2e00110db6190615cac44201b7bc58ad3dac9bf5e0466a112782e2
-Roya VPN source is published in AMIR-KING/roya-vpn; Mihomo corresponding
-source is available from the upstream repository at tag v1.19.36.
 
 Proton ProTUN / Stealth core (vc105): official Proton Maven artifact
 me.proton.vpn:vpn-core-internal:6.0.2-1.0.64 (GPL-3.0), with
