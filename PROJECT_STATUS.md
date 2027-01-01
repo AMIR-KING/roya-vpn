@@ -571,3 +571,5 @@
 - vc162 engine log: blue #2563EB buttons, dark #0B1220, redaction via LogBus.clean preserved. All arch/future. Phone proof owed.
 
 - vc162 country selector open/close: collapsed default, animated chevron, flag/country/city/ping preserved, all arch/future. Phone proof owed.
+
+- vc162 empty state blue: NoirServersEmptyState blue accent add button, secondary paste, light/dark, all arch/future. Phone proof owed.
