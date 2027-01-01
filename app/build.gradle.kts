@@ -463,8 +463,8 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
                             r = (c shr 16) and 0xFF; g = (c shr 8) and 0xFF; b = c and 0xFF
                         }
                     }
-                    hsb[1] < 0.22f && hsb[2] > 0.78f -> {
-                        r = (r + (255 - r) * 0.75f).toInt(); g = (g + (255 - g) * 0.75f).toInt(); b = (b + (255 - b) * 0.75f).toInt()
+                    hsb[1] < 0.38f && hsb[2] > 0.68f -> {
+                        r = (r + (255 - r) * 0.88f).toInt(); g = (g + (255 - g) * 0.88f).toInt(); b = (b + (255 - b) * 0.88f).toInt()
                     }
                 }
                 out.setRGB(x, y, (r shl 16) or (g shl 8) or b)
@@ -481,8 +481,8 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
                 val hsb = AwtColor.RGBtoHSB(r, g, b, null)
                 when {
                     hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> { r = tipGray; g = tipGray; b = tipGray }
-                    hsb[1] < 0.22f && hsb[2] > 0.78f -> {
-                        r = (r + (255 - r) * 0.85f).toInt(); g = (g + (255 - g) * 0.85f).toInt(); b = (b + (255 - b) * 0.85f).toInt()
+                    hsb[1] < 0.38f && hsb[2] > 0.68f -> {
+                        r = (r + (255 - r) * 0.92f).toInt(); g = (g + (255 - g) * 0.92f).toInt(); b = (b + (255 - b) * 0.92f).toInt()
                     }
                     else -> { val v = (hsb[2] * 255 * factor).toInt().coerceIn(0, 255); r = v; g = v; b = v }
                 }
