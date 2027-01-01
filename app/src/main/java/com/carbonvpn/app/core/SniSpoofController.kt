@@ -49,7 +49,7 @@ class SniSpoofController(
     }
 
     private fun launch(injector: String): Boolean = try {
-        val bin = "${context.applicationInfo.nativeLibraryDir}/libsnispoof.so"
+        val bin = CorePacks.requireFile(context, "libsnispoof.so").absolutePath
 
         val command = listOf(
             bin,
