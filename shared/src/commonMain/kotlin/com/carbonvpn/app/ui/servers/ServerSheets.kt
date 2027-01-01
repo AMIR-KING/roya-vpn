@@ -177,7 +177,7 @@ internal fun AddServerSheet(
     // Recent cards/tracking are deleted completely; categories remain.
     // Only one category card is open at a time.
     var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
-    var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var openCategory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) } // vc115 categories collapsed on every entry
     data class AddOption(
         val id: String, val category: String, val color: Color, val icon: ImageVector,
         val title: String, val why: String, val action: () -> Unit,
@@ -251,16 +251,16 @@ internal fun AddServerSheet(
             items.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { option ->
-                        Box(Modifier.weight(1f).widthIn(max = 112.dp).heightIn(min = 138.dp)
+                        Box(Modifier.weight(1f).aspectRatio(1f)
                             .seated(shape = RoundedCornerShape(24.dp))
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
                             .padding(10.dp)) {
-                            Box(Modifier.size(32.dp).align(Alignment.TopEnd).clip(CircleShape)
+                            Box(Modifier.size(28.dp).align(Alignment.TopEnd).clip(CircleShape)
                                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { toggleFavorite(option) },
                                 contentAlignment = Alignment.Center) {
-                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(18.dp))
+                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(14.dp))
                             }
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
                                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
                                     contentAlignment = Alignment.Center) {
@@ -268,12 +268,11 @@ internal fun AddServerSheet(
                                 }
                                 Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
                                     color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                Text(option.why, style = look.body.copy(fontSize = 11.sp, lineHeight = 14.sp),
-                                    color = Noir.colors.text3, maxLines = 3, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                // vc115: colored icon center + name only, no description.
                             }
                         }
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f).widthIn(max = 112.dp)) }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f).aspectRatio(1f)) }
                 }
             }
         }
