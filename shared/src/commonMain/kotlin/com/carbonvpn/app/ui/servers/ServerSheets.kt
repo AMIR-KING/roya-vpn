@@ -177,7 +177,7 @@ internal fun AddServerSheet(
     // Recent cards/tracking are deleted completely; categories remain.
     // Only one category card is open at a time.
     var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
-    var openCategory by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) } // vc115 categories collapsed on every entry
+    var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) } // vc171 preserve expanded category on back
     data class AddOption(
         val id: String, val category: String, val color: Color, val icon: ImageVector,
         val title: String, val why: String, val action: () -> Unit,
@@ -260,11 +260,12 @@ internal fun AddServerSheet(
             val rowCount = (items.size + 2) / 3
             val rows = mutableListOf<List<AddOption>>(); var rest = items
             for (r in 0 until rowCount) { val take = (rest.size + (rowCount - r) - 1) / (rowCount - r); rows += rest.take(take); rest = rest.drop(take) }
-            rows.forEach { row ->
+            rows.forEachIndexed { rowIndex, row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { option ->
+                    row.forEachIndexed { colIndex, option ->
+                        val stagger by androidx.compose.animation.core.animateFloatAsState(1f, androidx.compose.animation.core.tween(260, delayMillis = (rowIndex * 3 + colIndex) * 35), label = "add-stagger")
                         Box(Modifier.weight(1f).aspectRatio(3f / row.size)
-                            .seated(shape = RoundedCornerShape(24.dp))
+                            .graphicsLayer { alpha = stagger; translationY = (1f - stagger) * 18f }.seated(shape = RoundedCornerShape(24.dp))
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
                             .padding(10.dp)) {
                             Box(Modifier.size(24.dp).align(Alignment.TopEnd).clip(CircleShape)
