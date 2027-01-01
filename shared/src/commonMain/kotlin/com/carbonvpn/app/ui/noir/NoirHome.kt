@@ -23,6 +23,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -1192,10 +1193,16 @@ private fun QuickBlock(
                     overflow = TextOverflow.Visible,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.clip(RoundedCornerShape(28.dp))
+                    .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.65f))
+                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(28.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
                 QuickCircleButton(
                     icon = GlassIcons.Bolt,
-                    label = if (fa) "بهترین\nسرور" else "Best\nserver",
+                    label = if (fa) "بهترین سرور" else "Best server",
                     color = Color(0xFFFF9500),
                     enabled = bestPick != null,
                 ) {
@@ -1203,7 +1210,7 @@ private fun QuickBlock(
                 }
                 QuickCircleButton(
                     icon = GlassIcons.Server,
-                    label = if (fa) "سرورهای\nبیشتر" else "More\nservers",
+                    label = if (fa) "سرورهای بیشتر" else "More servers",
                     color = Color(0xFF0A84FF),
                     enabled = true,
                 ) {
@@ -1229,7 +1236,7 @@ private fun QuickCircleButton(
     val interaction = remember { MutableInteractionSource() }
     Column(
         Modifier
-            .width(72.dp)
+            .width(84.dp)
             .noirPress(interaction, 0.96f)
             .clickable(
                 interactionSource = interaction,
@@ -1261,7 +1268,8 @@ private fun QuickCircleButton(
             style = NoirType.caption(12.sp, FontWeight.SemiBold),
             color = if (Noir.colors.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Visible,
             modifier = Modifier.fillMaxWidth(),
         )
