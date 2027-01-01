@@ -686,7 +686,7 @@ private fun PixelErrorCard(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     fault.raw,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                     color = cs.onErrorContainer.copy(alpha = 0.7f),
                     maxLines = if (rawOpen) 10 else 2,
                     overflow = TextOverflow.Ellipsis,
