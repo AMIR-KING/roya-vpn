@@ -99,6 +99,27 @@ jobs:
             echo "keyAlias=$ROYA_KEY_ALIAS"
           } > keystore.properties
 
+      - name: Stage downloadable core packs (vc163)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/core-staging /tmp/core-aar
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            mkdir -p "/tmp/core-staging/$abi" "/tmp/core-aar/$abi"
+            for lib in libaether.so libconjure.so libgeph.so liblantern.so libobfs4proxy.so libopenconnect.so libsnispoof.so libsnowflake.so libtor.so libzedscan.so libzedscan_cli.so libzeptun-jni.so; do
+              if [ -s "app/src/main/jniLibs/$abi/$lib" ]; then cp "app/src/main/jniLibs/$abi/$lib" "/tmp/core-staging/$abi/$lib"; fi
+            done
+          done
+          # URnetwork SDK AAR: libgojni.so becomes liburnetwork.so in its pack.
+          python3 - <<PYEOF
+          import zipfile, pathlib
+          z = zipfile.ZipFile("app/libs/URnetworkSdk.aar")
+          for abi in ["arm64-v8a", "armeabi-v7a", "x86_64"]:
+              name = f"jni/{abi}/libgojni.so"
+              if name in z.namelist():
+                  pathlib.Path(f"/tmp/core-aar/{abi}/liburnetwork.so").write_bytes(z.read(name))
+          PYEOF
+          find /tmp/core-staging /tmp/core-aar -type f | sort
+
       - name: Build release APKs (every ABI)
         run: ./gradlew --no-daemon :app:assembleRelease
 
@@ -137,7 +158,7 @@ jobs:
             grep -q "package: name='com.royavpn.android' versionCode='$C' versionName='$V'" badging.txt
             grep -q "native-code: $native" badging.txt
             for lib in "$@"; do unzip -l "$out" | grep -q "$lib"; done
-            if unzip -l "$out" | grep -qiE "libmihomo|darwin-aarch64|\.dylib"; then echo "forbidden Mihomo/darwin file in $out"; exit 1; fi
+            if unzip -l "$out" | grep -qiE "libmihomo|darwin-aarch64|\.dylib|libaether\.so|libandroidvpnrust\.so|liburnetwork\.so|liblantern\.so|libgeph\.so|libtor\.so|libobfs4proxy\.so|libsnowflake\.so|libconjure\.so|libopenconnect\.so|libsnispoof\.so|libzedscan|libzeptun-jni\.so|assets/geoip\.dat|assets/geosite\.dat"; then echo "optional core/geo leaked into base $out"; unzip -l "$out" | grep -iE "libaether|libandroidvpnrust|liburnetwork|liblantern|libgeph|libtor|geoip|geosite"; exit 1; fi
             "$BT/aapt2" dump xmltree "$out" --file AndroidManifest.xml > /dev/null
             "$BT/aapt2" dump resources "$out" > /dev/null
             "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 24 "$out" > certs.txt
@@ -147,19 +168,61 @@ jobs:
             sha256sum "$out" | tee "$out.sha256"
           }
           verify_apk dist/RoyaVPN-arm64-v8a.apk "'arm64-v8a'" \
-            lib/arm64-v8a/libgojni.so \
-            lib/arm64-v8a/libandroidvpnrust.so lib/arm64-v8a/liburnetwork.so \
-            lib/arm64-v8a/libaether.so lib/arm64-v8a/libgeph.so lib/arm64-v8a/liblantern.so
+            lib/arm64-v8a/libgojni.so lib/arm64-v8a/libxray.so lib/arm64-v8a/libwg-go.so
           verify_apk dist/RoyaVPN-armeabi-v7a.apk "'armeabi-v7a'" \
-            lib/armeabi-v7a/libgojni.so \
-            lib/armeabi-v7a/libandroidvpnrust.so lib/armeabi-v7a/liburnetwork.so
+            lib/armeabi-v7a/libgojni.so lib/armeabi-v7a/libwg-go.so
           verify_apk dist/RoyaVPN-x86.apk "'x86'" \
-            lib/x86/libgojni.so lib/x86/libandroidvpnrust.so
+            lib/x86/libgojni.so lib/x86/libwg-go.so
           verify_apk dist/RoyaVPN-x86_64.apk "'x86_64'" \
-            lib/x86_64/libgojni.so \
-            lib/x86_64/libandroidvpnrust.so lib/x86_64/liburnetwork.so
+            lib/x86_64/libgojni.so lib/x86_64/libwg-go.so
           verify_apk dist/RoyaVPN-universal.apk "'arm64-v8a' 'armeabi-v7a'" \
             lib/arm64-v8a/libgojni.so lib/armeabi-v7a/libgojni.so
+          ARM_SIZE=$(stat -c%s dist/RoyaVPN-arm64-v8a.apk)
+          echo "arm64 base bytes: $ARM_SIZE"
+          test "$ARM_SIZE" -lt 200000000
+          mkdir -p /tmp/marker && cd /tmp/marker && unzip -qo "$GITHUB_WORKSPACE/dist/RoyaVPN-arm64-v8a.apk" 'classes*.dex' && grep -a -o 'ROYA-BUILD-MARKER-vc' classes*.dex | head -1 && grep -a -o 'core-packs-essential' classes*.dex | head -1 && cd "$GITHUB_WORKSPACE"
+          ls -l dist
+
+      - name: Build signed downloadable core packs (vc163)
+        run: |
+          set -euo pipefail
+          V='${{ steps.v.outputs.name }}'
+          C='${{ steps.v.outputs.code }}'
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          AJ=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
+          # Proton/Mozilla native libs come from the Maven AAR Gradle fetched.
+          PROTON_AAR=$(find ~/.gradle/caches -path '*vpn-core-internal*' -name '*.aar' | head -1)
+          echo "proton aar: $PROTON_AAR"
+          test -s "$PROTON_AAR"
+          python3 - "$PROTON_AAR" <<'PYEOF'
+          import zipfile, pathlib, sys
+          z = zipfile.ZipFile(sys.argv[1])
+          for abi in ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]:
+              for lib in ["libandroidvpnrust.so", "libspake2.so"]:
+                  for name in [f"jni/{abi}/{lib}", f"lib/{abi}/{lib}"]:
+                      if name in z.namelist():
+                          out = pathlib.Path(f"/tmp/core-aar/{abi}/{lib}")
+                          out.parent.mkdir(parents=True, exist_ok=True)
+                          out.write_bytes(z.read(name))
+          PYEOF
+          STORE_PW=$(grep '^storePassword=' keystore.properties | cut -d= -f2-) \
+          KEY_PW=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-) \
+          python3 tools/make-core-packs.py --staging /tmp/core-staging --aar /tmp/core-aar \
+            --out dist --version-name "$V" --version-code "$C" --tag "v$V-vc$C" \
+            --aapt2 "$BT/aapt2" --android-jar "$AJ" --zipalign "$BT/zipalign" \
+            --apksigner "$BT/apksigner" --ks release.keystore \
+            --ks-alias "$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)"
+          rm -rf dist/_packwork
+          for pack in dist/RoyaCore-*.apk; do
+            "$BT/zipalign" -c -p 4 "$pack"
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 24 "$pack" > certs.txt
+            grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' certs.txt
+            grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' certs.txt
+            grep -qi 'SHA-256 digest: 9435e9af' certs.txt
+            "$BT/aapt2" dump badging "$pack" | head -2
+            sha256sum "$pack" | tee "$pack.sha256"
+          done
+          cat dist/core-manifest.json
           ls -l dist
 
       - name: Forget signing material
@@ -180,5 +243,15 @@ jobs:
           V='${{ steps.v.outputs.name }}'
           C='${{ steps.v.outputs.code }}'
           tag="v$V-vc$C"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — موتور و هسته Mihomo و فایل اضافی macOS حذف شدند؛ حجم کمتر شد. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — هسته اصلی sing-box و Xray و WireGuard داخل برنامه؛ بقیه هسته‌های سنگین دانلودی شخصی شدند و حجم پایه زیر ۲۰۰ مگابایت شد. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
           gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Commit core manifest mirror
+        run: |
+          set -euo pipefail
+          cp dist/core-manifest.json core-manifest.json
+          git config user.name "AMIR MAX"
+          git config user.email "amirking24le@gmail.com"
+          git add core-manifest.json
+          git diff --cached --quiet || git commit -m "vc${{ steps.v.outputs.code }} core manifest"
+          git push origin HEAD:main || true
