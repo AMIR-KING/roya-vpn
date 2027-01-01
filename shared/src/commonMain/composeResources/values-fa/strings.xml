@@ -1365,7 +1365,7 @@
     <string name="ai_confirm_delete_text">دستیار می‌خواهد «%1$s» را حذف کند. این کار برگشت ندارد.</string>
     <string name="ai_confirm_disconnect_title">اتصال قطع شود؟</string>
     <string name="ai_confirm_disconnect_text">دستیار می‌خواهد VPN را قطع کند.</string>
-    <string name="ai_subtitle">حل مشکل، اندازه‌گیری شبکه و تغییر تنظیمات با چت، با کلید هر سرویس هوش مصنوعی</string>
+    <string name="ai_subtitle">حل مشکل و تغییر تنظیمات با چت</string>
     <string name="ai_allow_title">اجازه‌ی تغییر بده</string>
     <string name="ai_allow_sub">روشن: می‌تواند تنظیمات را عوض کند، سرور اضافه کند، وصل شود و آزمایش بگیرد. خاموش: باز هم همه‌چیز را می‌خواند و اندازه می‌گیرد، ولی فقط می‌گوید چه چیزی را عوض کنید. حذف سرور همیشه اول می‌پرسد.</string>
     <string name="ai_standing">دستورهای دائمی (اختیاری)</string>
