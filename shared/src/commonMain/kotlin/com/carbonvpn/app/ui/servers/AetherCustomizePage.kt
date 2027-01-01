@@ -2,12 +2,15 @@ package com.carbonvpn.app.ui.servers
 
 import com.carbonvpn.app.ui.components.seated
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +25,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
@@ -61,13 +67,19 @@ internal fun AetherCustomizePage(
     val existing = remember {
         repository.profiles.value.firstOrNull { it.carbonSettings()?.aether != null }
     }
-    var remarks by remember { mutableStateOf(existing?.name ?: "Aether") }
+    var remarks by remember { mutableStateOf(cleanAetherName(existing?.name) ?: "Aether") }
     var s by remember { mutableStateOf(existing?.carbonSettings()?.aether ?: AetherSettings()) }
     var busy by remember { mutableStateOf<String?>(null) }
     var otherOpen by remember { mutableStateOf(false) }
+    var commandOpen by remember { mutableStateOf(false) }
+    var logOpen by remember { mutableStateOf(false) }
     val logEntries by LogBus.entries.collectAsState()
     val logTail = remember(logEntries) {
+        // Never surface raw links/tokens from the engine log on screen or
+        // in the clipboard copy; the real log stays in LogBus untouched.
         logEntries.takeLast(30).joinToString("\n") { "${it.level}/${it.source}: ${it.text}" }
+            .replace(Regex("(?i)(vless|vmess|trojan|ss|https?)://\\S+"), "•••")
+            .replace(Regex("[A-Za-z0-9+/=_-]{32,}"), "•••")
     }
 
     fun t(en: String, faText: String) = if (fa) faText else en
@@ -80,7 +92,7 @@ internal fun AetherCustomizePage(
             "اتر با MASQUE و WireGuard روی Cloudflare WARP کار می‌کند و ترافیکش شبیه وب‌گردی معمولی دیده می‌شود. همه گزینه‌های پایین واقعاً به موتور وصل‌اند.",
         ),
         status = existing?.let { profile -> EnginePageStatus(
-            title = profile.name,
+            title = cleanAetherName(profile.name) ?: "Aether",
             body = t("Saved Aether profile on this phone.", "پروفایل ذخیره‌شده اتر روی همین گوشی."),
         ) },
         activateTitle = t("Modes and settings", "حالت‌ها و تنظیمات"),
@@ -96,13 +108,13 @@ internal fun AetherCustomizePage(
             }
             SettingsGroup {
                 SettingsSegment {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
                         EngineServerListSection(
                             title = t("Aether modes", "حالت‌های اتر (Aether)"),
                             rows = aetherProfiles.map { profile ->
                                 EngineServerRow(
                                     id = profile.id,
-                                    title = com.carbonvpn.app.domain.config.CarbonBuiltIns.displayName(profile, fa),
+                                    title = cleanAetherName(com.carbonvpn.app.domain.config.CarbonBuiltIns.displayName(profile, fa)) ?: "Aether",
                                     subtitle = com.carbonvpn.app.domain.config.CarbonBuiltIns.displayLabel(profile, fa),
                                     countryCode = profile.countryCode,
                                     pingMs = profile.lastPingMs,
@@ -126,8 +138,8 @@ internal fun AetherCustomizePage(
         SettingsGroup(t("Aether settings", "تنظیمات Aether")) {
             SettingsSegment {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     AiButton(
                         busy ?: t("Get new WARP keys...", "گرفتن کلید جدید WARP..."),
@@ -145,11 +157,11 @@ internal fun AetherCustomizePage(
                     }
                     OutlinedTextField(
                         value = remarks, onValueChange = { remarks = it },
-                        placeholder = { Text(t("Remarks", "نام (remarks)")) },
+                        placeholder = { Text(t("Profile name", "نام پروفایل")) },
                         modifier = Modifier.fillMaxWidth().seated(), singleLine = true,
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     PickerField(
-                        label = t("Protocol", "پروتکل (Protocol)"),
+                        label = t("Protocol", "پروتکل"),
                         options = listOf(
                             "masque" to "MASQUE",
                             "wg" to "WireGuard",
@@ -161,7 +173,7 @@ internal fun AetherCustomizePage(
                         onSelect = { s = s.copy(protocol = it) },
                     )
                     PickerField(
-                        label = t("Scan mode", "حالت اسکن (Scan mode)"),
+                        label = t("Scan mode", "حالت اسکن"),
                         options = listOf(
                             "turbo" to "Turbo", "balanced" to "Balanced",
                             "thorough" to "Thorough", "verified" to "Verified",
@@ -171,7 +183,7 @@ internal fun AetherCustomizePage(
                         onSelect = { s = s.copy(scan = it) },
                     )
                     PickerField(
-                        label = t("Obfuscation", "مبهم‌سازی (Obfuscation)"),
+                        label = t("Obfuscation", "مبهم‌سازی"),
                         options = listOf(
                             "auto" to "Automatic", "off" to "Off", "light" to "Light",
                             "firewall" to "Firewall", "balanced" to "Balanced",
@@ -181,7 +193,7 @@ internal fun AetherCustomizePage(
                         onSelect = { s = s.copy(noize = it) },
                     )
                     PickerField(
-                        label = t("Exit node", "گره خروجی (exit-node)"),
+                        label = t("Exit node", "گره خروجی"),
                         options = listOf(
                             "freedom" to "freedom",
                             "custom" to t("Custom exit node...", "گره خروجی سفارشی..."),
@@ -199,7 +211,8 @@ internal fun AetherCustomizePage(
                         OutlinedTextField(
                             value = s.exitNodeLink,
                             onValueChange = { s = s.copy(exitNodeLink = it) },
-                            placeholder = { Text(t("Exit node link (vless/vmess/trojan/ss)", "لینک گره خروجی (vless/vmess/trojan/ss)")) },
+                            placeholder = { Text(t("Exit node link", "لینک گره خروجی")) },
+                            visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth().seated(),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                         PickerField(
@@ -276,18 +289,18 @@ internal fun AetherCustomizePage(
                         OutlinedTextField(
                             value = s.address,
                             onValueChange = { s = s.copy(address = it) },
-                            placeholder = { Text(t("Address", "آدرس (address)")) },
-                            modifier = Modifier.weight(2f).seated(), singleLine = true,
+                            placeholder = { Text(t("Endpoint address", "آدرس endpoint")) },
+                            modifier = Modifier.weight(3f).seated(), singleLine = true,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                         OutlinedTextField(
                             value = s.port,
                             onValueChange = { s = s.copy(port = it.filter { c -> c.isDigit() }) },
-                            placeholder = { Text(t("Port", "پورت (port)")) },
-                            modifier = Modifier.weight(1f).seated(), singleLine = true,
+                            placeholder = { Text(t("Port", "پورت")) },
+                            modifier = Modifier.weight(2f).seated(), singleLine = true,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     }
                     PickerField(
-                        label = t("IP version", "نسخه آی‌پی (IP version)"),
+                        label = t("IP version", "نسخه آی‌پی"),
                         options = listOf(
                             "v4" to "IPv4", "v6" to "IPv6", "both" to "IPv4+IPv6",
                         ),
@@ -295,23 +308,11 @@ internal fun AetherCustomizePage(
                         onSelect = { s = s.copy(ipVersion = it) },
                     )
 
-                    // Other settings: collapsed by default on every entry.
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            t("Other settings", "تنظیمات دیگر (Other settings)"),
-                            style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                            color = look.text,
-                            modifier = Modifier.weight(1f),
-                        )
-                        AiButton(
-                            if (otherOpen) t("Close", "بستن") else t("Open", "باز کردن"),
-                            primary = false, enabled = true,
-                        ) { otherOpen = !otherOpen }
-                    }
-                    if (otherOpen) {
+                    // Other settings: collapsed by default on every entry,
+                    // whole header row tappable, shared animated chevron.
+                    ExpandableHeader(t("Other settings", "تنظیمات دیگر"), otherOpen, look) { otherOpen = !otherOpen }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = otherOpen) {
+                      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         PickerField(
                             label = t("Transport", "ترنسپورت (Transport)"),
                             options = listOf("h2" to "HTTP/2", "h3" to "HTTP/3 (QUIC)"),
@@ -371,6 +372,7 @@ internal fun AetherCustomizePage(
                             selected = s.logLevel,
                             onSelect = { s = s.copy(logLevel = it) },
                         )
+                      }
                     }
 
                     AiButton(
@@ -391,44 +393,46 @@ internal fun AetherCustomizePage(
                         }
                     }
 
-                    Text(
-                        t("Aether command", "فرمان Aether"),
-                        style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                        color = look.text,
-                    )
-                    Text(
-                        AetherCommand.preview(s),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            textDirection = TextDirection.Ltr,
-                        ),
-                        color = look.soft,
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Command + log: collapsed by default, copy inside,
+                    // no raw clutter on the page until Amir opens them.
+                    ExpandableHeader(t("Aether command", "فرمان Aether"), commandOpen, look) { commandOpen = !commandOpen }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = commandOpen) {
+                      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            t("Log", "لاگ (Log)"),
-                            style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                            color = look.text,
-                            modifier = Modifier.weight(1f),
+                            AetherCommand.preview(s),
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                                textDirection = TextDirection.Ltr,
+                            ),
+                            color = look.soft,
                         )
-                        AiButton(t("Copy", "کپی"), primary = false, enabled = true) {
+                        AiButton(t("Copy command", "کپی فرمان"), primary = false, enabled = true, modifier = Modifier.fillMaxWidth()) {
+                            platform.copyToClipboard(AetherCommand.preview(s))
+                            platform.toast(t("Command copied", "فرمان کپی شد"))
+                        }
+                      }
+                    }
+                    ExpandableHeader(t("Log", "لاگ"), logOpen, look) { logOpen = !logOpen }
+                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = logOpen) {
+                      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            logTail.ifBlank { t("No log yet", "هنوز لاگی نیست") },
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                                textDirection = TextDirection.Ltr,
+                            ),
+                            color = look.soft,
+                        )
+                        AiButton(t("Copy log", "کپی لاگ"), primary = false, enabled = true, modifier = Modifier.fillMaxWidth()) {
                             platform.copyToClipboard(logTail)
                             platform.toast(t("Log copied", "لاگ کپی شد"))
                         }
+                      }
                     }
-                    Text(
-                        logTail.ifBlank { t("No log yet", "هنوز لاگی نیست") },
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            textDirection = TextDirection.Ltr,
-                        ),
-                        color = look.soft,
-                    )
 
                     Spacer(Modifier.height(4.dp))
                     AiButton(
-                        t("Save and activate", "ذخیره و فعال‌سازی"),
+                        t("Save and activate Aether", "ذخیره و فعال‌سازی Aether"),
                         primary = true, enabled = busy == null, modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (s.exitNode == "custom" && s.exitNodeLink.isBlank()) {
@@ -453,7 +457,7 @@ private fun ToggleRow(
     look: com.carbonvpn.app.ui.settings.AiLook,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,
             style = look.body.copy(fontSize = 14.sp),
@@ -462,4 +466,57 @@ private fun ToggleRow(
         )
         Switch(checked = checked, onCheckedChange = onChange)
     }
+}
+
+/** Shared expandable header: collapsed default is caller's state, whole
+ *  row is the >=48dp touch target, chevron uses the app motion. */
+@Composable
+private fun ExpandableHeader(
+    title: String,
+    open: Boolean,
+    look: com.carbonvpn.app.ui.settings.AiLook,
+    onToggle: () -> Unit,
+) {
+    val turn by animateFloatAsState(
+        if (open) 180f else 0f,
+        com.carbonvpn.app.ui.components.ExpandableCardMotion.chevronSpec(),
+        label = "aether-expandable",
+    )
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Button) { onToggle() }
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            color = look.text,
+            modifier = Modifier.weight(1f),
+        )
+        Text("⌄", style = look.body.copy(fontSize = 20.sp), color = look.soft, modifier = Modifier.rotate(turn))
+    }
+}
+
+/** Decoded, clean profile name: percent-decoding (UTF-8, repeated once
+ *  for double-encoded remarks), flag-emoji and separator clutter removed.
+ *  Returns null when nothing readable remains. */
+private fun cleanAetherName(raw: String?): String? {
+    var value = raw?.trim().orEmpty()
+    repeat(2) {
+        if (!value.contains('%')) return@repeat
+        val bytes = mutableListOf<Byte>()
+        var i = 0
+        while (i < value.length) {
+            val hex = if (value[i] == '%' && i + 2 < value.length) value.substring(i + 1, i + 3) else null
+            val byte = hex?.toIntOrNull(16)
+            if (byte != null) { bytes += byte.toByte(); i += 3 } else {
+                value[i].toString().encodeToByteArray().forEach { bytes += it }; i++
+            }
+        }
+        value = bytes.toByteArray().decodeToString()
+    }
+    return value.filterNot { it.code == 0xD83C || it.code in 0xDDE6..0xDDFF }
+        .replace(Regex("\\s+"), " ").trim().trim('-', '·', '|', ' ').trim()
+        .takeIf { it.isNotBlank() }
 }
