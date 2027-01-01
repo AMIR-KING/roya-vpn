@@ -73,10 +73,6 @@ sealed interface ProfileSource {
     @SerialName("sing_box_config")
     data class SingBoxConfig(val json: String) : ProfileSource
 
-    /** Complete Clash/Mihomo YAML, executed by the bundled official Mihomo core. */
-    @Serializable
-    @SerialName("mihomo_config")
-    data class MihomoConfig(val yaml: String) : ProfileSource
 
     /** Proton Stealth on the official ProTUN core; account key stays encrypted outside the profile. */
     @Serializable
@@ -174,8 +170,6 @@ data class VpnProfile(
 
     val isSingBoxConfig: Boolean get() = source is ProfileSource.SingBoxConfig
 
-    val isMihomoConfig: Boolean get() = source is ProfileSource.MihomoConfig
-
     val isProtonStealth: Boolean get() = source is ProfileSource.ProtonStealth
 
     fun protonStealthSettings(): ProtonStealthProfile? = (source as? ProfileSource.ProtonStealth)?.settings
@@ -222,7 +216,7 @@ data class VpnProfile(
 
     val isManagedTunnel: Boolean
         get() = isPsiphon || isDnsTunnel || isMasterDns || isTor || isSsh || isSniSpoof ||
-            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig || isMihomoConfig || isProtonStealth
+            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig || isProtonStealth
 
     val isDnsBasedTunnel: Boolean get() = isDnsTunnel || isMasterDns
 
@@ -316,7 +310,6 @@ data class VpnProfile(
 
         is ProfileSource.SingBox -> src.link ?: src.json
         is ProfileSource.SingBoxConfig -> src.json
-        is ProfileSource.MihomoConfig -> src.yaml
         // Account-bound; never share/export a Proton Stealth profile.
         is ProfileSource.ProtonStealth -> null
     }
@@ -399,8 +392,6 @@ data class VpnProfile(
             throw IllegalStateException("sing-box configs run on the sing-box engine")
         }
 
-        is ProfileSource.MihomoConfig ->
-            throw IllegalStateException("Mihomo configs run on the Mihomo engine")
 
         is ProfileSource.ProtonStealth ->
             throw IllegalStateException("Proton Stealth runs on the official ProTUN engine")
@@ -565,27 +556,6 @@ data class VpnProfile(
             )
         }
 
-        fun fromMihomoConfig(
-            yaml: String,
-            id: String,
-            addedAt: Long,
-            name: String? = null,
-            subscriptionId: String = "",
-        ): VpnProfile {
-            val first = runCatching { ClashYaml.parse(yaml).firstOrNull()?.name }.getOrNull()
-            return VpnProfile(
-                id = id,
-                name = name?.takeIf { it.isNotBlank() } ?: first ?: "Mihomo config",
-                protocol = "MIHOMO",
-                address = "-",
-                port = 0,
-                transportLabel = "Mihomo",
-                source = ProfileSource.MihomoConfig(yaml),
-                addedAt = addedAt,
-                subscriptionId = subscriptionId,
-            )
-        }
-
         fun fromProtonStealth(
             settings: ProtonStealthProfile,
             id: String,
@@ -691,7 +661,6 @@ data class VpnProfile(
 
         fun engineLabelOf(source: ProfileSource): String = when (val src = source) {
             is ProfileSource.SingBox, is ProfileSource.SingBoxConfig -> ENGINE_SINGBOX
-            is ProfileSource.MihomoConfig -> "Mihomo"
             is ProfileSource.ProtonStealth -> "Proton Stealth"
             is ProfileSource.Link -> if (SingBoxLinks.handles(src.link)) ENGINE_SINGBOX else ENGINE_XRAY
             is ProfileSource.Tor -> "Tor"
@@ -733,7 +702,13 @@ data class VpnProfile(
                     return ProfileSource.SingBox(json = server.fragment, carrier = server.tag)
                 }
             }
-            if (ClashYaml.looksLike(text)) return ProfileSource.MihomoConfig(text)
+            if (ClashYaml.looksLike(text)) {
+                return when (val item = ClashYaml.parse(text).firstOrNull()) {
+                    is ClashYaml.Link -> ProfileSource.Link(item.link)
+                    is ClashYaml.SingBox -> ProfileSource.SingBox(json = item.fragment, carrier = item.name)
+                    null -> null
+                }
+            }
             if (CustomConfig.looksLikeCustomJson(text)) return ProfileSource.RawJson(text)
             return runCatching { fromAnyLink(text, id = "sealed", addedAt = 0).source }.getOrNull()
         }
