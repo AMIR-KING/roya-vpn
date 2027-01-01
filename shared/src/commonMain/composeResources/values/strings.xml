@@ -1372,7 +1372,7 @@
     <string name="ai_confirm_delete_text">The assistant wants to delete “%1$s”. This cannot be undone.</string>
     <string name="ai_confirm_disconnect_title">Disconnect?</string>
     <string name="ai_confirm_disconnect_text">The assistant wants to stop the VPN.</string>
-    <string name="ai_subtitle">Fix problems, measure your network and change settings by chatting, with a key from any AI service</string>
+    <string name="ai_subtitle">Fix problems and change settings by chatting</string>
     <string name="ai_allow_title">Let it change things</string>
     <string name="ai_allow_sub">On, it can edit settings, import servers, connect and run tests. Off, it still reads and measures everything but only tells you what to change. Deleting a server always asks first.</string>
     <string name="ai_standing">Standing instructions (optional)</string>
