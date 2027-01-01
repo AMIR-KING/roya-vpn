@@ -110,7 +110,7 @@ android {
 
     // Carbon: Tor and its bridges were ZedSecure's and are not used; flag SVGs MUST ship (every flag fell back to a pale code when ignored); the engine reads the geo
     // files from the app's assets, so their second copy as libxraygeo*.so is left out too.
-    androidResources { localeFilters += listOf("en", "fa", "es", "ru", "zh"); ignoreAssetsPatterns += listOf("tor") }
+    androidResources { localeFilters += listOf("en", "fa", "es", "ru", "zh"); ignoreAssetsPatterns += listOf("tor", "geoip.dat", "geosite.dat", "geo.source") }
 
     packaging {
         jniLibs {
