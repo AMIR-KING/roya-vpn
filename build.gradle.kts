@@ -8,7 +8,19 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.compose.multiplatform) apply false
 }
+val capturedErrors = java.util.Collections.synchronizedList(mutableListOf<String>())
+runCatching {
+    logging.addStandardOutputListener { event ->
+        val msg = (event as? org.gradle.internal.logging.events.LogEvent)?.message ?: ""
+        if (msg.contains("e: file:") || msg.contains(": error:") || msg.startsWith("e: ")) {
+            capturedErrors.add(msg.replace("\n", " | ").take(500))
+        }
+    }
+}
 gradle.buildFinished {
+    capturedErrors.distinct().take(25).forEach {
+        println("::error title=KOTLIN::" + it)
+    }
     failure?.let {
         var msg = it.message ?: ""
         var cause = it.cause

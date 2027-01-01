@@ -19,7 +19,7 @@ Usage:
   roya_free_configs.py bot-command /free          # one command, private reply text
 """
 import argparse, base64, hashlib, json, os, socket, ssl, sys, time
-import urllib.request, uuid
+import os as _os, urllib.request
 
 DOMAINS = ["https://hibchr.com", "https://hisball.com", "https://bitphox.com",
            "https://freloop.com", "https://tronlit.com", "https://tronyza.com"]
@@ -84,7 +84,7 @@ def health_https_proxy(host, port, user, password):
 def generate(expiry_days=1):
     base = race_domain()
     _, launch = http("POST", base + "/v3/launch/", {
-        "udid": str(uuid.uuid4()), "appVersion": "5.0.3", "platform": "firefox",
+        "udid": _os.urandom(18).hex(), "appVersion": "5.0.3", "platform": "firefox",
         "platformVersion": UA["User-Agent"], "timeZone": "Asia/Tehran",
         "deviceName": "Roya VPN"})
     token = launch.get("access", "")
