@@ -239,7 +239,6 @@ fun EngineFlowScaffold(
                 }
             }
             // vc121 راهنما card deleted from all engine pages.
-            }
         }
 
         // مودال سه‌مرحله‌ای ورود
