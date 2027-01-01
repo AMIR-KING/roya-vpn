@@ -435,7 +435,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     server.name, style = look.body.copy(fontWeight = FontWeight.Bold),
-                                    color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = look.text, ,
                                 )
                                 Text(
                                     "Proton" +
@@ -444,7 +444,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                                         else " · Plus") +
                                         " · ${server.load}%",
                                     style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    ,
                                 )
                             }
                             Text(

@@ -94,9 +94,9 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
     // button only. No مرحله بعد, no بدون حساب, no راهنما. Roya design.
     Column(
         Modifier.fillMaxSize()
-            .background(com.carbonvpn.app.ui.noir.Noir.colors.ground)
+            .background(enginePageBackground())
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
     ) {
         com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
             com.carbonvpn.app.ui.noir.NoirTopBar(
@@ -259,12 +259,12 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
                                 Text(
                                     proxy.server,
                                     style = look.body.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
-                                    color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = look.text,
                                 )
                                 Text(
                                     "${proxy.server}:${proxy.port}",
                                     style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    
                                 )
                             }
                             // vc120 ping capsule green/red like screenshot

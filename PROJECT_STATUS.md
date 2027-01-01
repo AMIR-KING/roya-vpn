@@ -519,3 +519,8 @@
 - vc138 داک: دکمه‌ها دقیقاً هم‌اندازه، کپسول فعال فقط داخل همان سلول، پس‌زمینه solid بدون دیده‌شدن محتوا از پشت، آیکون‌ها سپر/مکعب/کارت سابسکریپشن/چرخ‌دنده شیشه‌ای، برچسب کامل وسط‌چین، فاصله پایین محتوا حفظ شد؛ `NoirDock.kt` و `NavBar.kt` قدیمی حذف شدند و فقط `RoyaDock` در `MainScaffold` رندر می‌شود. کد هست ولی تست/اتصال ندارد.
 
 - vc139 Aether: علت CONNECTING/0 این بود که Psiphon جدا از هسته و region به‌صورت `--exit-loc` اجرا می‌شد؛ حالا مثل PattNG داخل libaether با `--psiphon --psiphon-mode direct --psiphon-region US` است، host اختیاری و اسکن WG balanced IPv4 حفظ شد، fragment/SNI فقط MASQUE، لاگ کانفیگ/endpoint ندارد و CONNECTED فقط با بایت واقعی است. کد هست ولی تست/اتصال ندارد؛ یک تست واقعی گوشی لازم است.
+
+## vc140 — twenty engine pages (2027-01-01)
+- Status: کد هست ولی تست/اتصال ندارد — phone proof owed.
+- Pages: Aether, Geph, Lantern, TelegramProxies, URnetwork, Proton, ManualAdd, WebTunnel, Outline, JSON, SSH, Tor, Psiphon, SOCKS, HTTP, MasterDNS, DNSTunnel, IKEv2, OpenConnect.
+- Shared fixes: EngineFlowScaffold bottom dock clearance 104dp + full InfoRow/settings text; TelegramProxyPage theme background + 104dp bottom + full proxy host; ProxySystem/Proton/URnetwork full names/hosts (no ellipsis); EngineServerListSection full title/subtitle + exact 8-row 432dp internal list; Aether Psiphon mode/region pickers wired to core flags + full log; JSON hint/error full text. Guide/next/no-account cards remain deleted in shared scaffolds. UI preserved.

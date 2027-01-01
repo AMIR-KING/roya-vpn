@@ -249,7 +249,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(account.ifBlank { "URnetwork" }, style = look.body.copy(fontWeight = FontWeight.SemiBold),
-                            color = look.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            color = look.text, modifier = Modifier.weight(1f), )
                         Text(if (fa) "به‌روز" else "Up to date", color = Color(0xFF34C759), style = look.body.copy(fontSize = 12.5.sp), maxLines = 1)
                     }
                     quota?.let { (start, balance) ->
@@ -450,8 +450,8 @@ private fun UrRow(flag: String, title: String, subtitle: String, ping: Long?, lo
             Text(flag, fontSize = 26.sp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = look.body.copy(fontSize = 12.5.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text, )
+                Text(subtitle, style = look.body.copy(fontSize = 12.5.sp), color = look.soft, )
             }
             if (ping != null) Text("$ping ms", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.soft)
         }
