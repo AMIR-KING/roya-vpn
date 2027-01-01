@@ -411,7 +411,7 @@ dependencies {
 
 // vc141 Roya logo: all-blue faceted R, white inside, no orange.
 // Decodes tools/roya-logo.png.b64 and replaces launcher + in-app logos.
-val applyRoyaLogo by tasks.registering {
+val applyRoyaLogo = tasks.register("applyRoyaLogo") {
     doLast {
         val b64 = rootProject.file("tools/roya-logo.png.b64").readText().replace("\\s".toRegex(), "")
         val bytes = java.util.Base64.getDecoder().decode(b64)
@@ -440,6 +440,3 @@ val applyRoyaLogo by tasks.registering {
     }
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
-gradle.buildFinished {
-    failure?.let { println("::error title=BUILDFAIL::" + it.message?.replace("\n", " | ")?.take(900)) }
-}
