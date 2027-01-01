@@ -211,9 +211,9 @@ fun NoirServersTopBar(
         ),
         label = "boltRotation",
     )
-    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 4.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)) { // vc128 no clip/overlap
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            Modifier.fillMaxWidth().heightIn(min = 76.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1008,9 +1008,9 @@ private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, li
             plain,
             style = NoirType.body(size),
             color = c.text2,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+            softWrap = true,
+            overflow = TextOverflow.Visible,
             modifier = Modifier.weight(1f, fill = false),
         )
         if (singBox) {
