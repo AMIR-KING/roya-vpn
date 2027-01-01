@@ -1,22 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 163,
-  "versionName": "2.5.13.133",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 164,
+  "versionName": "2.5.13.134",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.133-vc163/RoyaVPN-arm64-v8a.apk",
-    "https://drive.google.com/uc?id=1QSbtLX_74RbAxHJ_pS2qoSkAH3sH0W7t&export=download"
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.134-vc164/RoyaVPN-arm64-v8a.apk",
+    "https://drive.google.com/uc?id=1hwUQDdOh0Fc80cUOxxLS9BwThhmyHm73&export=download"
   ],
-  "sha256": "da4e3bbaa0df937e28d656c8fd4718aae1886f76a3267d0e9ae168127c21778a",
-  "sizeBytes": 99867210,
+  "sha256": "3a2edde50e5c7a9216e490200b399bd0c39bbab68928423467a4a166c8c7a16e",
+  "sizeBytes": 101180953,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "حجم پایه از ۲۱۰ مگ به ۹۹٫۸۷ مگ رسید؛ sing-box و Xray و WireGuard داخل برنامه‌اند",
-    "بقیه هسته‌های سنگین دانلودی شخصی شدند: از افزودن سرور ← هسته‌های دانلودی",
-    "زنجیره Aether اول و Proton WireGuard خروجی، با اسکن دوباره SNI",
-    "هسته‌ها بعد از آپدیت می‌مانند و حجم دقیق هر هسته قبل دانلود دیده می‌شود",
+    "دکمه‌های کپسولی خانه و سرورها تمام‌عرض و برابر شدند",
+    "آیکون‌های برنامه به سیستم اصلی برگشتند؛ ترتیب و مشکی سالم",
+    "هسته اصلی داخل برنامه و بقیه هسته‌های سنگین دانلودی شخصی ماندند",
+    "زنجیره Aether و Proton حفظ شد",
     "فایل‌های RoyaCore را دستی نصب نکن؛ فقط از داخل برنامه دانلود می‌شوند"
   ]
 }
