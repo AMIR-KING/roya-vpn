@@ -109,6 +109,8 @@ internal fun EngineServerListSection(
                 style = look.body.copy(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold),
                 color = look.text,
                 modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Box(
                 Modifier.clip(RoundedCornerShape(999.dp)).background(androidx.compose.ui.graphics.Color(0xFF0A84FF))
@@ -155,7 +157,7 @@ internal fun EngineServerListSection(
                 // Bounded smooth list card (35 Psiphon countries): own
                 // seated opaque card, scrolls inside, parent never clips.
                 androidx.compose.foundation.lazy.LazyColumn(
-                    Modifier.fillMaxWidth().heightIn(max = 432.dp)
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp)
                         .seated(shape = RoundedCornerShape(30.dp)),
                 ) {
                 items(visible.take(150).size) { index ->
@@ -178,12 +180,16 @@ internal fun EngineServerListSection(
                                 row.title,
                                 style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
                                 color = look.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             if (row.subtitle.isNotBlank()) {
                                 Text(
                                     row.subtitle,
                                     style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                                     color = look.soft,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

@@ -68,8 +68,8 @@ internal fun ProxySystemPage(repository:ConfigRepository,onDismiss:()->Unit,onSa
      Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
        Row(verticalAlignment=Alignment.CenterVertically){
          Column(Modifier.weight(1f)){
-           Text((if(item.country.length==2)flag(item.country)+" "+item.country+" · " else "")+item.protocol.uppercase(),style=look.body.copy(fontWeight=FontWeight.Bold),color=look.text)
-           Text("${item.host}:${item.port}",style=look.body.copy(fontSize=12.5.sp),color=look.soft)
+           Text((if(item.country.length==2)flag(item.country)+" "+item.country+" · " else "")+item.protocol.uppercase(),style=look.body.copy(fontWeight=FontWeight.Bold),color=look.text,maxLines=1,overflow=TextOverflow.Ellipsis)
+           Text("${item.host}:${item.port}",style=look.body.copy(fontSize=12.5.sp),color=look.soft,maxLines=1,overflow=TextOverflow.Ellipsis)
          }
          Text(when{item.pingMs>=0->"${item.pingMs} ms";item.pingMs==-1L->if(fa)"جواب نداد" else "no answer";else->"…"},style=look.body.copy(fontWeight=FontWeight.Bold),color=if(item.pingMs>=0)Color(0xFF34C759) else look.soft)
        }
