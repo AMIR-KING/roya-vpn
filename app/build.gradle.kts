@@ -439,4 +439,4 @@ val applyRoyaLogo by tasks.registering {
         file("src/main/res/drawable-nodpi/ic_launcher_ice.jpg").delete()
     }
 }
-tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
+// tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
