@@ -1,12 +1,16 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.carbonvpn.app.ui.servers
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -53,6 +57,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var twoFactor by remember { mutableStateOf("") }
+    var showTwoFactor by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -105,6 +110,12 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
     }
 
     LaunchedEffect(Unit) { session?.let { loadServers(it) } }
+    // 2FA field appears only when Proton actually asks for it (or the
+    // user opens it below); never a permanent third field.
+    LaunchedEffect(error) {
+        val raw = error.orEmpty()
+        if (raw.contains("two-factor", true) || raw.contains("2FA", true)) showTwoFactor = true
+    }
 
     fun signIn() {
         if (username.isBlank() || password.isBlank()) {
@@ -275,30 +286,28 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                     label = { Text(if (fa) "رمز عبور" else "Password") },
                     visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                     modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
-                OutlinedTextField(twoFactor, { twoFactor = it }, singleLine = true,
-                    label = { Text(if (fa) "کد دومرحله‌ای (اگر داری)" else "2FA code (if enabled)") },
-                    modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                if (showTwoFactor || twoFactor.isNotBlank()) {
+                    OutlinedTextField(twoFactor, { twoFactor = it.filter { c -> c.isDigit() } }, singleLine = true,
+                        label = { Text(if (fa) "کد تأیید دومرحله‌ای" else "2FA code") },
+                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp), colors = seatedTextFieldColors())
+                } else {
+                    TextButton(onClick = { showTwoFactor = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(if (fa) "کد تأیید دومرحله‌ای دارم" else "I have a 2FA code")
+                    }
+                }
             }
         },
         onNextClick = { stepIndex = if (stepIndex == protonSteps.lastIndex) 0 else stepIndex + 1 },
         noAccountTitle = if (session == null) (if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?") else "",
         noAccountText = if (session == null) (if (fa) "نه؛ سرورهای Proton فقط با حساب خودت کار می‌کنند و حساب مشترک یا کلید آماده‌ای در برنامه نیست. اگر حساب نداری، از دکمه ساخت حساب در فرم پایین، در سایت رسمی Proton بساز."
             else "No; Proton servers work only with your own account and there is no shared account or ready key in the app. If you have no account, create one on the official Proton site from the button in the form below.") else "",
-        accountSectionTitle = if (session != null) (if (fa) "حساب و سرورها" else "Account and servers") else "",
-        emailLabel = if (fa) "حساب" else "Account",
-        emailValue = session?.username.orEmpty(),
-        countLabel = if (fa) "سرورها" else "Servers",
-        countValue = if (session != null && servers.isNotEmpty()) servers.size.toString() else "",
-        refreshButtonText = if (session != null) (if (fa) "به‌روزرسانی سرورها" else "Refresh servers") else "",
-        logoutButtonText = if (session != null) (if (fa) "خروج از حساب" else "Sign out") else "",
-        onRefreshClick = { session?.let { loadServers(it) } },
-        onLogoutClick = {
-            val current = session
-            saveSession(null); servers = emptyList(); password = ""
-            if (current != null) scope.launch { Proton.signOut(current) }
-        },
+        // No scaffold account card: extraContent below is the single
+        // account/server surface (was duplicated).
+        accountSectionTitle = "",
+        emailLabel = "", emailValue = "", countLabel = "", countValue = "",
+        refreshButtonText = "", logoutButtonText = "",
         troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
         troubleshootingText = if (fa) "Stealth با هسته رسمی ProTUN پروتون روی TLS 443 کار می‌کند و از همان حساب و گواهی پایدار تو استفاده می‌کند. اگر داده رد نشود، برنامه متصل اعلام نمی‌کند و مرحله خطا را در لاگ Roya/Proton می‌نویسد. این برنامه رسمی Proton نیست و ممکن است بعداً قطع شود یا حسابت محدود شود. اگر نشست منقضی شد، دوباره وارد شو."
             else "Stealth uses Proton's official ProTUN core over TLS 443 with your account and persistent certificate. If no data passes, Roya does not claim connected and logs the failing stage under Roya/Proton. This is not an official Proton client and may stop working or get the account restricted. If the session expires, sign in again.",
@@ -307,7 +316,7 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().seatedCard().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (session == null) {
                     OutlinedTextField(
                         username, { username = it },
@@ -320,27 +329,33 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                         label = { Text(if (fa) "رمز عبور" else "Password") }, singleLine = true,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (showPassword) (if (fa) "مخفی" else "Hide") else (if (fa) "نمایش" else "Show")) } },
                         modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
                         colors = seatedTextFieldColors(),
                     )
-                    OutlinedTextField(
-                        twoFactor, { twoFactor = it.filter { c -> c.isDigit() } },
-                        label = { Text(if (fa) "کد تأیید دومرحله‌ای (اگر داری)" else "2FA code (if you use it)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
-                        colors = seatedTextFieldColors(),
-                    )
+                    if (showTwoFactor || twoFactor.isNotBlank()) {
+                        OutlinedTextField(
+                            twoFactor, { twoFactor = it.filter { c -> c.isDigit() } },
+                            label = { Text(if (fa) "کد تأیید دومرحله‌ای" else "2FA code") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
+                            colors = seatedTextFieldColors(),
+                        )
+                    } else {
+                        TextButton(onClick = { showTwoFactor = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(if (fa) "کد تأیید دومرحله‌ای دارم" else "I have a 2FA code")
+                        }
+                    }
                     Button(
                         onClick = { signIn() },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
-                    ) { Text(if (busy) "…" else if (fa) "ورود" else "Sign in") }
+                    ) { Text(if (busy) "…" else if (fa) "ورود به Proton" else "Sign in to Proton") }
                     OutlinedButton(
                         onClick = { platform.openUri("https://account.protonvpn.com/signup") },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                    ) { Text(if (fa) "ساخت حساب در سایت رسمی Proton" else "Create account on the official Proton site") }
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) { Text(if (fa) "حساب نداری؟ ساخت حساب در سایت رسمی Proton" else "No account? Create one on the official Proton site") }
                 } else {
                     Text(
                         (session?.username?.takeIf { it.isNotBlank() } ?: "Proton") +
@@ -428,31 +443,31 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                             server.countryCode.equals(query.trim(), true))
                 }
                 shown.forEach { server ->
-                    Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(protonFlag(server.countryCode), fontSize = 26.sp)
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    server.name, style = look.body.copy(fontWeight = FontWeight.Bold),
-                                    color = look.text,
-                                )
-                                Text(
-                                    "Proton" +
-                                        (if (server.city.isNotBlank()) " · ${server.city}" else "") +
-                                        (if (server.tier == 0) " · " + (if (fa) "رایگان" else "Free")
-                                        else " · Plus") +
-                                        " · ${server.load}%",
-                                    style = look.body.copy(fontSize = 12.5.sp), color = look.soft,
-                                )
-                            }
+                    val canConnect = connectingName == null && server.pingMs != -1L
+                    Row(
+                        Modifier.fillMaxWidth().seatedCard()
+                            .clickable(enabled = canConnect, role = Role.Button) { connect(server) }
+                            .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(protonFlag(server.countryCode), fontSize = 24.sp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(server.name, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
                             Text(
+                                "Proton" +
+                                    (if (server.city.isNotBlank()) " · ${server.city}" else "") +
+                                    (if (server.tier == 0) " · " + (if (fa) "رایگان" else "Free") else " · Plus") +
+                                    " · ${server.load}% · " + if (stealth) "Stealth" else "WireGuard",
+                                style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = look.soft,
+                            )
+                            if (server.pingMs != -2L) Text(
                                 when {
                                     server.pingMs >= 0 -> "${server.pingMs} ms"
                                     server.pingMs == -1L -> if (fa) "جواب نداد" else "no answer"
                                     else -> ""
                                 },
-                                style = look.body.copy(fontWeight = FontWeight.Bold),
+                                style = look.body.copy(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
                                 color = when {
                                     server.pingMs in 0..199 -> Color(0xFF34C759)
                                     server.pingMs in 200..499 -> Color(0xFFFF9F0A)
@@ -461,17 +476,16 @@ internal fun ProtonPage(repository: ConfigRepository, onDismiss: () -> Unit, onS
                                 },
                             )
                         }
-                        Button(
-                            onClick = { connect(server) },
-                            enabled = connectingName == null && server.pingMs != -1L,
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                        Box(
+                            Modifier.clip(RoundedCornerShape(999.dp))
+                                .background(if (canConnect) Color(0xFF0A84FF) else look.soft.copy(alpha = 0.35f))
+                                .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                if (connectingName == server.name) "…"
-                                else if (stealth) {
-                                    if (fa) "افزودن و فعال‌کردن (Stealth)" else "Add & activate (Stealth)"
-                                } else if (fa) "افزودن و فعال‌کردن (WireGuard)" else "Add & activate (WireGuard)",
+                                if (connectingName == server.name) "…" else if (fa) "فعال‌سازی" else "Activate",
+                                color = Color.White,
+                                style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                             )
                         }
                     }
