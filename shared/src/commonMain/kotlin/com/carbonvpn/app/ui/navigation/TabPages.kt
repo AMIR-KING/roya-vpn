@@ -25,7 +25,13 @@ import com.carbonvpn.app.ui.settings.SettingsPageScaffold
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SubscriptionsTabPage(repository: ConfigRepository, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+fun SubscriptionsTabPage(
+    repository: ConfigRepository,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    delayTestUrl: String = "",
+    detectServerLocation: Boolean = false,
+) {
     if (com.carbonvpn.app.ui.noir.Noir.active) {
         Column(modifier.fillMaxSize().padding(contentPadding)) {
             // Title directly under the status bar, like Home (Amir
@@ -47,6 +53,8 @@ fun SubscriptionsTabPage(repository: ConfigRepository, contentPadding: PaddingVa
                     repository = repository,
                     onImported = {},
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    delayTestUrl = delayTestUrl,
+                    detectServerLocation = detectServerLocation,
                 )
             }
         }
@@ -62,6 +70,8 @@ fun SubscriptionsTabPage(repository: ConfigRepository, contentPadding: PaddingVa
             repository = repository,
             onImported = {},
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            delayTestUrl = delayTestUrl,
+            detectServerLocation = detectServerLocation,
         )
     }
 }
