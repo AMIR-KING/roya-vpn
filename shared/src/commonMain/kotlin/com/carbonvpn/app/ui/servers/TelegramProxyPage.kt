@@ -90,66 +90,22 @@ internal fun TelegramProxyPage(repository: ConfigRepository, onDismiss: () -> Un
             if (fa) "روی «اتصال در تلگرام» بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند." else "Tap Connect in Telegram to open Telegram and add that exact proxy.",
         ),
     )
-    EngineFlowScaffold(
-        title = if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
-        subtitle = if (fa) "پروکسی آماده MTProto فقط برای تلگرام" else "Ready MTProto proxies for Telegram only",
-        onBack = onDismiss,
-        whyTitle = if (fa) "چرا پروکسی تلگرام؟" else "Why Telegram proxies?",
-        whyText = if (fa) "این پروکسی‌ها فقط داخل تلگرام کار می‌کنند و کل گوشی را از VPN رد نمی‌کنند. با «دریافت» لیست تازه گرفته، تکراری‌ها حذف و روی گوشی تو تست و مرتب می‌شوند."
-            else "These proxies work inside Telegram only; they do not route the whole phone. Fetch loads a fresh list, removes duplicates, then tests and sorts it on your phone.",
-        guideSectionTitle = if (fa) "دریافت پروکسی، قدم به قدم" else "Get proxies, step by step",
-        steps = proxySteps,
-        currentStep = stepIndex,
-        stepIllustration = { step ->
-            when (step) {
-                0 -> com.carbonvpn.app.ui.EngineStepPreview("✈️ Telegram Proxy") {
-                    com.carbonvpn.app.ui.EnginePreviewRow("📡", "کانال‌های پروکسی", "دریافت لیست تازه", "دریافت")
-                    com.carbonvpn.app.ui.EnginePreviewNote("پروکسی‌ها از کانال‌های عمومی گرفته می‌شوند")
-                }
-                1 -> com.carbonvpn.app.ui.EngineStepPreview("تست و مرتب‌سازی") {
-                    com.carbonvpn.app.ui.EnginePreviewRow("⚡", "تست پینگ", "سریع‌ترین‌ها اول", "تست همه")
-                    com.carbonvpn.app.ui.EnginePreviewRow("↕️", "مرتب‌سازی", "بر اساس پینگ واقعی", "مرتب‌سازی")
-                }
-                else -> com.carbonvpn.app.ui.EngineStepPreview("اتصال در تلگرام") {
-                    com.carbonvpn.app.ui.EnginePreviewButton("اتصال در تلگرام")
-                    com.carbonvpn.app.ui.EnginePreviewRow("📋", "کپی پروکسی", "برای وارد کردن دستی در تلگرام", "کپی")
-                }
-            }
-        },
-        primaryButtonText = if (fa) "بدون حساب کار می‌کند" else "Works without an account",
-        onPrimaryClick = { showAuthModal = true },
-        showModal = showAuthModal,
-        modalTitle = if (fa) "پروکسی تلگرام، بدون حساب" else "Telegram proxies, no account",
-        modalCloseText = if (fa) "بستن" else "Close",
-        modalStepLabels = if (fa) listOf("دریافت", "تست", "اتصال") else listOf("Fetch", "Test", "Connect"),
-        modalCurrentStep = stepIndex,
-        modalBannerText = if (fa) "این موتور حساب نمی‌خواهد و ورود یا ساخت حسابی ندارد؛ مسیر واقعی‌اش دریافت پروکسی و اتصال داخل تلگرام است." else "This engine needs no account and has no sign-in; its real flow is fetching proxies and connecting inside Telegram.",
-        modalBodyTitle = if (fa) "همین حالا شروع کن" else "Start right away",
-        modalNumberedSteps = if (fa) listOf("دکمه «دریافت» پایین صفحه را بزن", "با «تست همه» سریع‌ترین‌ها را پیدا کن", "روی پروکسی بزن تا در تلگرام وصل شود") else listOf("Tap Fetch below", "Use Test all to find the fastest", "Tap a proxy to connect in Telegram"),
-        modalPrimaryButtonText = if (fa) "باشه، برویم" else "Got it",
-        modalOfficialButtonText = if (fa) "باز کردن صفحه رسمی تلگرام در مرورگر" else "Open the official Telegram page in the browser",
-        onModalOfficialClick = { browserOpened = true; platform.openUri("https://telegram.org") },
-        modalBrowserButtonText = if (fa) "باز کردن مرورگر" else "Open browser",
-        onModalBrowserClick = { browserOpened = true; platform.openUri("https://telegram.org") },
-        modalInternalLinkText = if (fa) "دریافت پروکسی داخل برنامه (بدون حساب)" else "Fetch proxies inside the app (no account)",
-        onModalInternalClick = { showAuthModal = false },
-        showReturnBanner = browserOpened,
-        returnBannerText = if (fa) "بازگشت به Roya VPN — پروکسی‌ها بدون حساب داخل برنامه دریافت می‌شوند" else "Back to Roya VPN — proxies are fetched inside the app with no account",
-        onReturnBannerClick = { browserOpened = false },
-        onModalPrimaryClick = { showAuthModal = false },
-        onModalClose = { showAuthModal = false },
-        nextButtonText = if (stepIndex == proxySteps.lastIndex) (if (fa) "از اول" else "Again") else (if (fa) "مرحله بعد" else "Next"),
-        onNextClick = { stepIndex = if (stepIndex == proxySteps.lastIndex) 0 else stepIndex + 1 },
-        noAccountTitle = if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",
-        noAccountText = if (fa) "بله؛ پروکسی‌های آماده هیچ حسابی نمی‌خواهند. فقط دریافت کن و در تلگرام وصل شو. این‌ها فقط برای تلگرام‌اند و بقیه برنامه‌ها را رد نمی‌کنند."
-            else "Yes; the ready proxies need no account at all. Just fetch and connect in Telegram. They work for Telegram only and do not route other apps.",
-        troubleshootingTitle = if (fa) "بعد از انتخاب" else "After choosing",
-        troubleshootingText = if (fa) "روی پروکسی بزن تا تلگرام باز شود و همان پروکسی را خودش اضافه کند. اگر جواب نداد، پروکسی دیگری را انتخاب کن. اگر دریافت زنده نشد، آخرین لیست ذخیره‌شده یا لیست داخلی نشان داده می‌شود."
-            else "Tap a proxy to open Telegram and add that exact proxy. If it does not answer, choose another one. If the live fetch fails, the last saved list or the bundled list is shown.",
-        extraContent = {
-            ReadyProxiesTab(repository, fa)
-        },
-    )
+    // vc119 exact screenshot: title/subtitle + compact دریافت پروکسی
+    // button only. No مرحله بعد, no بدون حساب, no راهنما. Roya design.
+    Column(
+        Modifier.fillMaxSize()
+            .background(com.carbonvpn.app.ui.noir.Noir.colors.ground)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
+            com.carbonvpn.app.ui.noir.NoirTopBar(
+                title = if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies",
+                subtitle = if (fa) "پروکسی آماده MTProto فقط برای تلگرام" else "Ready MTProto proxies for Telegram only",
+            )
+        }
+        ReadyProxiesTab(repository, fa)
+    }
 }
 
 @Composable
@@ -220,7 +176,7 @@ private fun ReadyProxiesTab(repository: ConfigRepository, fa: Boolean) {
         // top fetch/input card is hidden completely and restored after.
         if (!loading) ProxyCard(look) {
             Button(onClick = { fetch() }, enabled = !loading, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
-                Text(if (loading) "…" else if (fa) "دریافت" else "Fetch")
+                Text(if (loading) "…" else if (fa) "دریافت پروکسی" else "Fetch proxies")
             }
         }
 
