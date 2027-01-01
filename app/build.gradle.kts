@@ -1,9 +1,9 @@
 import java.io.ByteArrayInputStream
 import java.util.Base64
 import java.awt.Color as AwtColor
-import RenderingHints
-import BufferedImage
-import ImageIO
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.util.zip.ZipEntry
