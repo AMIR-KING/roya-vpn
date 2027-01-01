@@ -6,7 +6,7 @@ import org.junit.Test
 
 class ClashAwgYamlTest {
     @Test
-    fun mihomoYamlAwgPreservesDnsAnd31Fields() {
+    fun clashYamlAwgPreservesDnsAnd31Fields() {
         val key = "A".repeat(43) + "="
         val yaml = """
             proxies:
