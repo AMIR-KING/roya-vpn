@@ -125,7 +125,7 @@ private fun AboutHero() {
         }
         // Proof marker (Amir 2027-01-01): unique visible build marker, grows every build.
         Text(
-            "ROYA-BUILD-MARKER-vc${AppInfo.versionCode}-servers-one-row-country-sublinks-auto-exact",
+            "ROYA-BUILD-MARKER-vc${AppInfo.versionCode}-auto-full-misans-all-texts",
             style = com.carbonvpn.app.ui.noir.NoirType.caption(11.sp),
             color = c.text3,
         )
