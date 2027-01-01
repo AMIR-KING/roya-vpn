@@ -56,7 +56,7 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
         }
 
         // Before the server list is read.
-        com.carbonvpn.app.domain.config.CarbonBuiltIns.hasLantern = java.io.File(applicationInfo.nativeLibraryDir, "liblantern.so").isFile
+        com.carbonvpn.app.domain.config.CarbonBuiltIns.hasLantern = "arm64-v8a" in android.os.Build.SUPPORTED_ABIS
         container = AppContainer(this)
         // vc105: official Proton ProTUN must exist before its VpnService can be system-started.
         runCatching { com.carbonvpn.app.core.ProtonProTun.init(this) }
