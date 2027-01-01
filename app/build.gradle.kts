@@ -414,7 +414,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
 }
 
-// vc141 Roya logo: all-blue faceted R, white inside, no orange.
+// vc160 Roya logo: exact all-blue faceted R, white inside, no orange anywhere.
 // Decodes tools/roya-logo.png.b64 and replaces launcher + in-app logos.
 val applyRoyaLogo = tasks.register("applyRoyaLogo") {
     doLast {
@@ -442,6 +442,78 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
         val g = bg.createGraphics(); g.color = AwtColor.WHITE; g.fillRect(0, 0, 432, 432); g.dispose()
         ImageIO.write(bg, "png", file("src/main/res/drawable-xxxhdpi/ic_launcher_background.png"))
         file("src/main/res/drawable-nodpi/ic_launcher_ice.jpg").delete()
+        // vc160: in-app OrigamiMark uses the same all-blue logo.
+        save("../shared/src/commonMain/composeResources/drawable/ic_origami.png", 512)
+        // vc160 exact icon picker: white inside every tile, orange tip recolored
+        // to each icon's own color family (own system/shape/order preserved).
+        fun recolor(path: String, targetHue: Float?, grayFactor: Float = 0f) {
+            val f = file(path); if (!f.exists()) return
+            val img = ImageIO.read(f) ?: return
+            val out = BufferedImage(img.width, img.height, BufferedImage.TYPE_INT_RGB)
+            for (y in 0 until img.height) for (x in 0 until img.width) {
+                val rgb = img.getRGB(x, y)
+                var r = (rgb shr 16) and 0xFF; var g = (rgb shr 8) and 0xFF; var b = rgb and 0xFF
+                val hsb = AwtColor.RGBtoHSB(r, g, b, null)
+                when {
+                    hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> {
+                        if (targetHue == null) {
+                            val v = (hsb[2] * 255 * grayFactor).toInt().coerceIn(0, 255); r = v; g = v; b = v
+                        } else {
+                            val c = AwtColor.HSBtoRGB(targetHue, hsb[1], hsb[2])
+                            r = (c shr 16) and 0xFF; g = (c shr 8) and 0xFF; b = c and 0xFF
+                        }
+                    }
+                    hsb[1] < 0.22f && hsb[2] > 0.78f -> {
+                        r = (r + (255 - r) * 0.75f).toInt(); g = (g + (255 - g) * 0.75f).toInt(); b = (b + (255 - b) * 0.75f).toInt()
+                    }
+                }
+                out.setRGB(x, y, (r shl 16) or (g shl 8) or b)
+            }
+            ImageIO.write(out, "png", f)
+        }
+        // Black/white R derived from the blue R shape so the inside stays white.
+        fun deriveGray(path: String, factor: Float, tipGray: Int) {
+            val blue = ImageIO.read(file("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_blue.png")) ?: return
+            val out = BufferedImage(blue.width, blue.height, BufferedImage.TYPE_INT_RGB)
+            for (y in 0 until blue.height) for (x in 0 until blue.width) {
+                val rgb = blue.getRGB(x, y)
+                var r = (rgb shr 16) and 0xFF; var g = (rgb shr 8) and 0xFF; var b = rgb and 0xFF
+                val hsb = AwtColor.RGBtoHSB(r, g, b, null)
+                when {
+                    hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> { r = tipGray; g = tipGray; b = tipGray }
+                    hsb[1] < 0.22f && hsb[2] > 0.78f -> {
+                        r = (r + (255 - r) * 0.85f).toInt(); g = (g + (255 - g) * 0.85f).toInt(); b = (b + (255 - b) * 0.85f).toInt()
+                    }
+                    else -> { val v = (hsb[2] * 255 * factor).toInt().coerceIn(0, 255); r = v; g = v; b = v }
+                }
+                out.setRGB(x, y, (r shl 16) or (g shl 8) or b)
+            }
+            ImageIO.write(out, "png", file(path))
+        }
+        val hues = mapOf(
+            "blue" to 0.58f, "green" to 0.36f, "purple" to 0.75f, "red" to 0f,
+            "gold" to 0.12f, "pink" to 0.92f, "turquoise" to 0.50f, "orange" to 0.07f, "mask" to 0.58f,
+        )
+        hues.forEach { (name, hue) ->
+            recolor("src/main/res/drawable-nodpi/ic_roya_facet_$name.png", hue)
+            recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png", hue)
+            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png", hue)
+            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite_fg.png", hue)
+        }
+        recolor("src/main/res/drawable-nodpi/ic_roya_bird.png", 0.58f)
+        recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_bird.png", 0.58f)
+        listOf(
+            "src/main/res/drawable-nodpi/ic_roya_facet_black.png",
+            "../shared/src/commonMain/composeResources/drawable/ic_roya_facet_black.png",
+            "src/main/res/drawable-nodpi/ic_roya_black_bgwhite.png",
+            "src/main/res/drawable-nodpi/ic_roya_black_bgwhite_fg.png",
+        ).forEach { deriveGray(it, 0.55f, 70) }
+        listOf(
+            "src/main/res/drawable-nodpi/ic_roya_facet_white.png",
+            "../shared/src/commonMain/composeResources/drawable/ic_roya_facet_white.png",
+            "src/main/res/drawable-nodpi/ic_roya_white_bgwhite.png",
+            "src/main/res/drawable-nodpi/ic_roya_white_bgwhite_fg.png",
+        ).forEach { deriveGray(it, 0.94f, 205) }
     }
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }

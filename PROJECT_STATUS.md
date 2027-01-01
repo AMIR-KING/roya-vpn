@@ -530,3 +530,11 @@
 
 ## vc142 — final Roya logo reference
 - Status: کد هست ولی تست/اتصال ندارد. Reference media-generation-edit-the-first-image-keep-ever-0-6f3f9ffb-ec54-4c1d-98ff-03207ce3b753.webp copied exactly: white inside, orange tip in own color family, all-blue R; launcher + in-app replaced, old deleted.
+
+## vc160 (2.5.13.130) — one combined version, phone proof owed
+- Logo: exact all-blue faceted R on white everywhere (launcher densities, adaptive fg/bg/mono, splash, notification, in-app ic_origami); orange tip deleted from source artwork. کد هست ولی تست/اتصال ندارد.
+- App-icon picker: own 12-icon system/order preserved, white inside every tile, orange tip recolored to each icon family (blue/green/purple/red/gold/black-gray/pink/turquoise/orange/white-gray/mask-blue/bird-blue) at build time in app/build.gradle.kts applyRoyaLogo. کد هست ولی تست/اتصال ندارد.
+- Roya TG: top of ready engines, real MTProto/FakeTLS/SOCKS5 Telegram proxy page + own Cloudflare Worker, opens Telegram, no VPN permission. کد هست ولی تست/اتصال ندارد.
+- Roya WARP: ready-engine entry on the real Aether/WARP core (MASQUE H2/H3, WireGuard, WARP-in-WARP, Psiphon over WARP, balanced scan). کد هست ولی تست/اتصال ندارد.
+- Roya Free / Roya Guest / Roya Inspect: اصلاً پیاده نشده — guest APIs of the friend app/VeePN/Proton-guest are proprietary endpoints with no available credentials/protocol; MITM needs a TLS-interception core + CA trust flow that does not exist in the app. No fake/display-only cards added.
+- Includes vc137-vc159: subscription expand arrow, floating sublink menu, expanded server actions, solid equal RoyaDock only, Aether Psiphon inside libaether + decoded name + real-byte gate, twenty engine pages full text. All کد هست ولی تست/اتصال ندارد until Amir phone-tests.
