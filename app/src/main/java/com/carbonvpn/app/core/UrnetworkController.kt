@@ -72,10 +72,10 @@ object UrnetworkController {
             check(GoSeqLoader.isUrnetworkProcess()) {
                 "URnetwork فقط در پروسه جدا اجرا می‌شود"
             }
-            val library = CorePacks.file(context, "liburnetwork.so") ?: java.io.File(context.applicationContext.applicationInfo.nativeLibraryDir, "liburnetwork.so")
-            check(library.isFile) { CorePacks.missingMessage("liburnetwork.so") }
+            val library = BundledCores.file(context, "liburnetwork.so") ?: java.io.File(context.applicationContext.applicationInfo.nativeLibraryDir, "liburnetwork.so")
+            check(library.isFile) { BundledCores.missingMessage("liburnetwork.so") }
             Log.d(TAG, "loading liburnetwork.so")
-            CorePacks.loadLibrary(context, "urnetwork")
+            BundledCores.loadLibrary(context, "urnetwork")
             nativeLoaded = true
             Log.d(TAG, "liburnetwork.so loaded")
         }
