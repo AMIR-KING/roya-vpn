@@ -71,7 +71,7 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                 Text(
                     preview.detail,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -79,7 +79,7 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                     Text(
                         request.url,
                         style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
