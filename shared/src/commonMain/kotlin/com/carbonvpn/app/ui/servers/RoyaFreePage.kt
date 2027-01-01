@@ -3,6 +3,8 @@ package com.carbonvpn.app.ui.servers
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -97,7 +99,7 @@ internal fun RoyaFreePage(repository: ConfigRepository, onDismiss: () -> Unit, o
 
     Column(
         Modifier.fillMaxSize().background(enginePageBackground())
-            .androidx.compose.foundation.verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -112,7 +114,7 @@ internal fun RoyaFreePage(repository: ConfigRepository, onDismiss: () -> Unit, o
             Text(
                 when {
                     busy -> if (fa) "در حال گرفتن لوکیشن‌های رایگان…" else "Fetching free locations…"
-                    locations.isNotEmpty() -> if (fa) "${locations.size} لوکیشن رایگان" + if (pinging) "؛ در حال تست پینگ واقعی…" else ""
+                    locations.isNotEmpty() -> if (fa) "${locations.size} لوکیشن رایگان" + (if (pinging) "؛ در حال تست پینگ واقعی…" else "") else "${locations.size} free locations"
                     else -> if (fa) "هنوز لوکیشنی گرفته نشده" else "No locations yet"
                 },
                 style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text,

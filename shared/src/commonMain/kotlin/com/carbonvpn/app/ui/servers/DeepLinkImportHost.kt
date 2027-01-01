@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.font.FontFamily
@@ -40,12 +42,8 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
     val preview = remember(current) { DeepLinkPreview.of(request) }
     val isSubscription = request is DeepLinkRequest.Subscription
     val isRoya = request is DeepLinkRequest.Roya
-    var royaPassword by androidx.compose.runtime.remember(current) {
-        androidx.compose.runtime.mutableStateOf("")
-    }
-    var royaError by androidx.compose.runtime.remember(current) {
-        androidx.compose.runtime.mutableStateOf<String?>(null)
-    }
+    var royaPassword by remember(current) { mutableStateOf("") }
+    var royaError by remember(current) { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = { DeepLinkBus.clear() },
