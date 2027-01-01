@@ -96,7 +96,7 @@ android {
     sourceSets.getByName("main").assets.directories.add(
         rootProject.file("shared/build/composeResForAndroid").path,
     )
-    sourceSets.getByName("main").assets.directories.add(file("geo").path)
+    // vc163: geoip/geosite are downloaded on demand (GeoAutoFetch), not bundled.
 
     val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
     splits {
@@ -115,7 +115,12 @@ android {
     packaging {
         jniLibs {
             // Roya VPN: Tor + bridges (obfs4/Snowflake/Conjure) ship in the APK like ZedSecure.
-            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so", "**/libmihomo.so")
+            excludes += listOf("**/libxraygeoip.so", "**/libxraygeosite.so", "**/libzeptun.so", "**/libmihomo.so",
+                // vc163 downloadable core packs: only essential sing-box/Xray/WireGuard (+hev TUN helper) stay bundled.
+                "**/libaether.so", "**/libandroidvpnrust.so", "**/libspake2.so", "**/libconjure.so",
+                "**/libgeph.so", "**/liblantern.so", "**/libobfs4proxy.so", "**/libopenconnect.so",
+                "**/libsnispoof.so", "**/libsnowflake.so", "**/libtor.so", "**/liburnetwork.so",
+                "**/libzedscan.so", "**/libzedscan_cli.so", "**/libzeptun-jni.so")
             // URnetwork native lib renamed to liburnetwork.so in CI so it coexists with zedcore libgojni.so (vc68).
         }
         resources {
