@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -111,7 +112,7 @@ fun OpenConnectSheet(
         whyBody = if (fa) "OpenConnect به سرورهای سازمانی AnyConnect و ocserv وصل می‌شود؛ همان وی‌پی‌انی که شرکت یا دانشگاه می‌دهد." else "OpenConnect connects to company AnyConnect and ocserv servers; the VPN your company or university gives you.",
         account = EngineAccountSection(
             title = if (fa) "اکانت سرور OpenConnect شما" else "Your OpenConnect server account",
-            body = if (fa) "اکانت را شرکت، دانشگاه یا مدیر سرور می‌دهد؛ ساخت اکانت مرکزی وجود ندارد. نشانی سرور و نام کاربری و رمز همان اکانت را در فرم پایین بنویسید." else "The account comes from your company, university or server admin; there is no central signup. Write the server address and that account username and password below.",
+            body = if (fa) "مشخصات سرور و اکانت سازمانی خودتان را در فرم پایین بنویسید." else "Write your company server and account details in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "نشانی سرور را بنویسید" else "Write the server address", if (fa) "نشانی و پورت سرور AnyConnect یا ocserv را وارد کنید." else "Enter the AnyConnect or ocserv server address and port."),
@@ -120,12 +121,13 @@ fun OpenConnectSheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Field(name, Res.string.manual_remark) { name = it }
-            Field(server, Res.string.openconnect_server, placeholder = "vpn.example.com") { server = it }
-
-            Field(port, Res.string.openconnect_port, placeholder = "443", numeric = true) {
-                port = it.filter(Char::isDigit).take(5)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field(server, Res.string.openconnect_server, placeholder = "vpn.example.com", modifier = Modifier.weight(1f)) { server = it }
+                Field(port, Res.string.openconnect_port, placeholder = "443", numeric = true, modifier = Modifier.weight(0.42f)) {
+                    port = it.filter(Char::isDigit).take(5)
+                }
             }
             PickerField(
                 label = stringResource(Res.string.openconnect_protocol),
@@ -136,7 +138,7 @@ fun OpenConnectSheet(
             Field(username, Res.string.openconnect_username) { username = it }
             Field(password, Res.string.openconnect_password, secret = true) { password = it }
             Field(authgroup, Res.string.openconnect_authgroup) { authgroup = it }
-            Field(certPin, Res.string.openconnect_cert_pin, placeholder = "sha256:…") { certPin = it }
+            Field(certPin, Res.string.openconnect_cert_pin, placeholder = "sha256:…", minLines = 2) { certPin = it }
 
             Text(
                 stringResource(Res.string.openconnect_scope_note),
@@ -144,8 +146,11 @@ fun OpenConnectSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            TextButton(onClick = { advancedOpen = !advancedOpen }) {
-                Text(stringResource(Res.string.openconnect_advanced))
+            TextButton(
+                onClick = { advancedOpen = !advancedOpen },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(Res.string.openconnect_advanced), modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     painterResource(
@@ -162,11 +167,13 @@ fun OpenConnectSheet(
                 }
             }
             AnimatedVisibility(advancedOpen) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Field(sni, Res.string.openconnect_sni, placeholder = "vpn.example.com") { sni = it }
                     Field(proxy, Res.string.openconnect_proxy, placeholder = "socks5://127.0.0.1:1080") { proxy = it }
-                    Field(mtu, Res.string.openconnect_mtu, placeholder = "1400", numeric = true) { mtu = it }
-                    Field(reconnect, Res.string.openconnect_reconnect, placeholder = "300", numeric = true) { reconnect = it }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Field(mtu, Res.string.openconnect_mtu, placeholder = "1400", numeric = true, modifier = Modifier.weight(1f)) { mtu = it }
+                        Field(reconnect, Res.string.openconnect_reconnect, placeholder = "300", numeric = true, modifier = Modifier.weight(1f)) { reconnect = it }
+                    }
                     Field(userAgent, Res.string.openconnect_user_agent,
                         placeholder = OpenConnectProfile.defaultUserAgentFor(protocol)) { userAgent = it }
 
@@ -211,11 +218,11 @@ fun OpenConnectSheet(
                     }
 
                     CertFileRow(Res.string.openconnect_ca_cert, caCert, platform, scope) { caCert = it }
-                    Field(caCert, Res.string.openconnect_ca_cert, minLines = 3) { caCert = it }
+                    Field(caCert, Res.string.openconnect_ca_cert, minLines = 2) { caCert = it }
                     CertFileRow(Res.string.openconnect_client_cert, clientCert, platform, scope) { clientCert = it }
-                    Field(clientCert, Res.string.openconnect_client_cert, minLines = 3) { clientCert = it }
+                    Field(clientCert, Res.string.openconnect_client_cert, minLines = 2) { clientCert = it }
                     CertFileRow(Res.string.openconnect_client_key, clientKey, platform, scope) { clientKey = it }
-                    Field(clientKey, Res.string.openconnect_client_key, minLines = 3) { clientKey = it }
+                    Field(clientKey, Res.string.openconnect_client_key, minLines = 2) { clientKey = it }
                     Field(keyPassword, Res.string.openconnect_key_password, secret = true) { keyPassword = it }
                     PickerField(
                         label = stringResource(Res.string.openconnect_token_mode),
@@ -264,9 +271,9 @@ fun OpenConnectSheet(
                     )
                 },
                 enabled = valid,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -282,6 +289,7 @@ private fun Field(
 
     secret: Boolean = false,
     numeric: Boolean = false,
+    modifier: Modifier = Modifier.fillMaxWidth(),
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -291,16 +299,18 @@ private fun Field(
             keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text,
         ),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-        placeholder = { Text(placeholder ?: stringResource(labelRes)) },
+        label = { Text(stringResource(labelRes)) },
+        placeholder = placeholder?.let { { Text(it) } },
         singleLine = minLines == 1,
         minLines = minLines,
-        modifier = Modifier.fillMaxWidth().seated(),
+        maxLines = if (minLines == 1) 1 else 5,
+        modifier = modifier.seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
 
 @Composable
 private fun SwitchRow(labelRes: StringResource, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(checked = checked, onCheckedChange = onChange)
     }
@@ -314,18 +324,24 @@ private fun CertFileRow(
     scope: kotlinx.coroutines.CoroutineScope,
     onLoaded: (String) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(labelRes),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = {
-            scope.launch {
-                platform.pickFileBytes()?.let { onLoaded(it.bytes.decodeToString()) }
-            }
-        }) { Text(stringResource(Res.string.openconnect_load_file)) }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.End,
+    ) {
+        TextButton(
+            onClick = {
+                scope.launch {
+                    platform.pickFileBytes()?.let { onLoaded(it.bytes.decodeToString()) }
+                }
+            },
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Text(
+                stringResource(labelRes) + " · " + stringResource(Res.string.openconnect_load_file),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
     }
 }
 
