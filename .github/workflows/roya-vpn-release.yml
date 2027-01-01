@@ -199,7 +199,7 @@ jobs:
           ARM_SIZE=$(stat -c%s dist/RoyaVPN-arm64-v8a.apk)
           echo "arm64 base bytes: $ARM_SIZE"
           test "$ARM_SIZE" -lt 200000000
-          mkdir -p /tmp/marker && cd /tmp/marker && unzip -qo "$GITHUB_WORKSPACE/dist/RoyaVPN-arm64-v8a.apk" 'classes*.dex' && grep -a -o 'ROYA-BUILD-MARKER-vc' classes*.dex | head -1 && grep -a -o 'servers-expanded-exact' classes*.dex | head -1 && cd "$GITHUB_WORKSPACE"
+          mkdir -p /tmp/marker && cd /tmp/marker && unzip -qo "$GITHUB_WORKSPACE/dist/RoyaVPN-arm64-v8a.apk" 'classes*.dex' && grep -a -o 'ROYA-BUILD-MARKER-vc' classes*.dex | head -1 && grep -a -o 'servers-one-row-country-sublinks-auto-exact' classes*.dex | head -1 && cd "$GITHUB_WORKSPACE"
           ls -l dist
 
       - name: Forget signing material
@@ -220,5 +220,6 @@ jobs:
           V='${{ steps.v.outputs.name }}'
           C='${{ steps.v.outputs.code }}'
           tag="v$V-vc$C"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — کپسول بالای سرورها با مقادیر دقیق (دایره 40dp، برچسب 11sp آبی جسورانه یک‌خطی، پدینگ عمودی 6dp، فاصله 2dp، گوشه 26dp، ستون برابر و جداکننده) و دکمه‌های کارت بازشده سرورها با مقادیر دقیق پیش‌نمایش انتخابی امیر: دایره 48dp، برچسب 12sp آبی جسورانه یک‌خطی بدون بریدگی، فاصله ردیف 6dp، گوشه کارت 22dp، فاصله بالای عنوان 14dp، شبکه برابر 3+2 با ردیف دوم وسط‌چین (سنجاق، اشتراک‌گذاری، کد QR، ویرایش، تغییر نام)؛ همه هسته‌ها داخل خود برنامه و بدون پک split، حجم arm64 زیر ۲۰۰ مگابایت؛ کپسول جمع‌وجور، آیکون‌های اصلی صبح و زنجیره Aether و Proton حفظ شدند. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Roya VPN $V (vc$C)" --notes "Roya VPN $V vc$C — شش دکمه کارت بازشده سرورها در یک ردیف کپسولی (کد QR، اشتراک‌گذاری، سنجاق کردن، تغییر نام، ویرایش، حذف)، اسم کشورها کامل و خوانا، نوار سابلینک‌ها و کارت خودکار Subscription با مقادیر دقیق پیش‌نمایش انتخابی امیر؛ همه هسته‌ها داخل خود برنامه و بدون پک split، حجم arm64 زیر ۲۰۰ مگابایت؛ داک و عنوان دست‌نخورده ماندند. نسخه‌های معماری: RoyaVPN-arm64-v8a.apk / RoyaVPN-armeabi-v7a.apk / RoyaVPN-universal.apk / RoyaVPN-x86.apk / RoyaVPN-x86_64.apk"
           gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+
