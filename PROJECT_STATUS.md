@@ -507,3 +507,11 @@
 - اثبات گوشی همه موارد بدهکار است.
 - vc136 same one version also: expanded server card clean details/no duplicates/equal actions/delete separated (`NoirServers.kt`), Home quick/subscription clean names + change-server pill (`NoirHome.kt`), Add Sublink advanced User-Agent collapsed + group separate (`SubscriptionsSheet.kt`), AI privacy collapsed + key redacted from errors/never logged (`AiAssistantPage.kt`), Interface icon grid no horizontal scroll (`SettingsScreen.kt`). UI appearance preserved, only confirmed fixes.
 - vc136 same one version also: Navigation Bar preview = real RoyaDock only, 48dp targets (`NavBarSettings.kt`); ten settings pages + nine pages (TLS/sing-box/Mozilla/AutoSelect/TestStartup/SpeedTest/Map/ShareVPN/TermsPrivacy) shared-row truncation removed, PerApp buttons 48dp/full names, Speed/Map text wraps (`NoirSettingsKit.kt`, `SettingsItem.kt`, `PerAppProxyScreen.kt`, `NoirToolsSpeedTest.kt`, `NoirToolsMap.kt`). Appearance preserved.
+
+
+## vc137 — 2027-01-01
+- وضعیت: کد هست ولی تست/اتصال ندارد؛ اثبات گوشی لازم است.
+- کارت سابسکریپشن: سه‌نقطه حذف شد، فلش باز/بسته‌شدن با `Chevron` و `ExpandableCardContent` آمد، پیش‌فرض بسته است؛ پشتیبانی/وب‌سایت/کپی لینک/تغییر نام و ویرایش/QR داخل کارت با برچسب کامل و هم‌اندازه‌اند و حذف جدا و قرمز است (`SubscriptionsSheet.kt`، `SubscriptionCard`/`SubTool`).
+- منوی سابلینک‌ها: با `Popup` شناور روی صفحه باز می‌شود و کارت‌ها را هل نمی‌دهد؛ اسکرول داخلی ارتفاع کامل ردیف‌ها دارد و «مدیریت سابلینک‌ها» پایین منو ثابت است (`ServersScreen.kt`).
+- کارت بازشده سرور: اکشن‌ها ستون‌های هم‌اندازه با برچسب کامل وسط‌چین‌اند، قطع اتصال 48dp و حذف جدا است (`NoirServers.kt`، `ServersDetails`/`ServersUse`/`ServersToolCell`).
+- ظاهر فعلی حفظ شد؛ بیلد و بررسی فایل نهایی در همین نسخه انجام می‌شود.

@@ -85,6 +85,10 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -1133,14 +1137,22 @@ fun ServersScreen(
                 // vc112: ONE سابلینک‌ها button; tapping opens a large rounded
                 // dropdown (like the ⋯ menu screenshot), theme-aware, with
                 // sublink capsules inside, 2 or 3 per row adjustable.
-                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).zIndex(9f)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).zIndex(9f)) {
+                    val subMenuWidth = maxWidth
                     ManageGroups(Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_SUBS),
                         label = if (faF) "سابلینک‌ها" else "Sublinks",
                         count = userServers.size) { subMenuOpen = !subMenuOpen }
                     if (subMenuOpen) {
                         val darkMenu = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f
+                        val subMenuOffsetY = with(LocalDensity.current) { 62.dp.roundToPx() }
+                        Popup(
+                            alignment = Alignment.TopCenter,
+                            offset = IntOffset(0, subMenuOffsetY),
+                            onDismissRequest = { subMenuOpen = false },
+                            properties = PopupProperties(focusable = true, usePlatformDefaultWidth = false),
+                        ) {
                         Column(
-                            Modifier.fillMaxWidth().padding(top = 62.dp)
+                            Modifier.width(subMenuWidth)
                                 .background(if (darkMenu) androidx.compose.ui.graphics.Color(0xFF101A2C) else androidx.compose.ui.graphics.Color.White, RoundedCornerShape(28.dp))
                                 .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.55f), RoundedCornerShape(28.dp))
                                 .padding(14.dp),
@@ -1172,7 +1184,7 @@ fun ServersScreen(
                                 }
                             }
                             Column(
-                                Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                                Modifier.fillMaxWidth().heightIn(max = 292.dp).clip(RoundedCornerShape(21.dp)).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 capsules.chunked(subCols).forEach { rowItems ->
@@ -1187,8 +1199,9 @@ fun ServersScreen(
                             Text(
                                 if (faF) "مدیریت سابلینک‌ها" else "Manage sublinks",
                                 color = androidx.compose.ui.graphics.Color(0xFF0A84FF), fontWeight = FontWeight.Bold,
-                                modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { subMenuOpen = false; showSubs = true }.padding(6.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) { subMenuOpen = false; showSubs = true }.padding(6.dp),
                             )
+                        }
                         }
                     }
                 }

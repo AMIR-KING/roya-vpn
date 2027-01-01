@@ -1252,13 +1252,10 @@ private fun ServersDetails(
         }
         // Equal action buttons in balanced rows; labels wrap, never ellipsis.
         val actions = tools.filter { !it.danger }
-        val rowCount = (actions.size + 2) / 3
-        var rest = actions
-        for (r in 0 until rowCount) {
-            val take = (rest.size + (rowCount - r) - 1) / (rowCount - r)
-            val row = rest.take(take); rest = rest.drop(take)
+        actions.chunked(3).forEachIndexed { rowIndex, row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEachIndexed { i, tool -> ServersToolCell(tool, i, Modifier.weight(1f)) }
+                row.forEachIndexed { i, tool -> ServersToolCell(tool, rowIndex * 3 + i, Modifier.weight(1f)) }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         // Delete separated, full-width red pill.
@@ -1326,7 +1323,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
     if (active && connection.isActive) {
         // Vc61: active server labeled once; this is the disconnect button.
         Row(
-            Modifier.fillMaxWidth().height(36.dp)
+            Modifier.fillMaxWidth().height(48.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
                 .clickable(role = Role.Button, onClick = onUse),
             verticalAlignment = Alignment.CenterVertically,
@@ -1342,7 +1339,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
         }
     } else if (active) {
         Row(
-            Modifier.fillMaxWidth().height(36.dp)
+            Modifier.fillMaxWidth().height(48.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1360,7 +1357,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
             text = stringResource(if (connection.isActive) Res.string.noir_servers_switch else Res.string.noir_servers_use),
             onClick = onUse,
             kind = NoirButtonKind.Accent,
-            height = 36.dp,
+            height = 48.dp,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -1393,7 +1390,7 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
                 haptics.tick()
                 tool.onClick()
             }
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -1419,7 +1416,7 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
             softWrap = true,
             overflow = TextOverflow.Visible,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 2.dp).heightIn(min = 28.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp).heightIn(min = 32.dp),
         )
     }
 }

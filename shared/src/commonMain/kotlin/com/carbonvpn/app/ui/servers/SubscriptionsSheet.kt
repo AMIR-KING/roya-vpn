@@ -464,23 +464,12 @@ private fun SubscriptionCard(
             else if (link) Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
             ) { Icon(GlassIcons.Refresh, stringResource(Res.string.subs_update), tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp)) }
-            // vc136: three-dot is a real menu (support/website/copy/rename/edit/delete).
-            val faMenu = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            val menuPlatform = LocalPlatform.current
-            var menuOpen by remember { mutableStateOf(false) }
-            Box {
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { menuOpen = true }, contentAlignment = Alignment.Center) {
-                    Icon(GlassIcons.More, if (faMenu) "گزینه‌های بیشتر" else "More options", tint = look.soft, modifier = Modifier.size(20.dp))
-                }
-                com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "جزئیات" else "Details", icon = null, glassIcon = GlassIcons.Info, onClick = { menuOpen = false; onOpen() })
-                    if (sub.supportUrl != null) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.subs_support), icon = null, glassIcon = GlassIcons.Share, onClick = { menuOpen = false; onLink(sub.supportUrl) })
-                    if (sub.webPageUrl != null) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.subs_website), icon = null, glassIcon = GlassIcons.Globe, onClick = { menuOpen = false; onLink(sub.webPageUrl) })
-                    if (link) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "کپی لینک" else "Copy link", icon = null, glassIcon = GlassIcons.Copy, onClick = { menuOpen = false; menuPlatform.copyToClipboard(sub.url) })
-                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "تغییر نام / ویرایش" else "Rename / edit", icon = null, glassIcon = GlassIcons.Pencil, onClick = { menuOpen = false; onEdit() })
-                    if (link) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = "QR", icon = null, glassIcon = GlassIcons.Qr, onClick = { menuOpen = false; onQr() })
-                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.action_delete), icon = null, glassIcon = GlassIcons.Trash, destructive = true, onClick = { menuOpen = false; onDelete() })
-                }
+            // vc137: expand arrow replaces the three-dot menu; actions live inside the card.
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpen),
+                contentAlignment = Alignment.Center,
+            ) {
+                Chevron(open, look.soft)
             }
         }
         SubscriptionUsage(sub, onOpen = onLink)
@@ -568,47 +557,75 @@ private fun SubscriptionCard(
                     style = look.body.copy(fontSize = 13.sp), color = look.soft,
                 )
             }
-            // Vc58: edit / QR / delete icon only, one row, exact
-            // Servers server-card tool button (42dp seated circle,
-            // #EAF4FF, delete #FDECEA red, icon 18dp, weight cells).
-            Row(
+            // vc137: labeled equal actions inside the expanded card; delete separated below.
+            val faActions = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            val actionPlatform = LocalPlatform.current
+            val subActions = buildList<Triple<ImageVector, String, () -> Unit>> {
+                if (sub.supportUrl != null) add(Triple(GlassIcons.Share, stringResource(Res.string.subs_support)) { onLink(sub.supportUrl) })
+                if (sub.webPageUrl != null) add(Triple(GlassIcons.Globe, stringResource(Res.string.subs_website)) { onLink(sub.webPageUrl) })
+                if (link) add(Triple(GlassIcons.Copy, if (faActions) "کپی لینک" else "Copy link") { actionPlatform.copyToClipboard(sub.url) })
+                add(Triple(GlassIcons.Pencil, if (faActions) "تغییر نام / ویرایش" else "Rename / edit", onEdit))
+                if (link) add(Triple(GlassIcons.Qr, if (faActions) "کد QR" else "QR code", onQr))
+                if (onUp != null) add(Triple(GlassIcons.Up, if (faActions) "بردن به بالا" else "Move up", onUp))
+            }
+            Column(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SubTool(GlassIcons.Pencil, "ویرایش اشتراک", false, look, Modifier.weight(1f), onEdit)
-                if (link) SubTool(GlassIcons.Qr, "نمایش کد QR اشتراک", false, look, Modifier.weight(1f), onQr)
-                if (onUp != null) SubTool(GlassIcons.Up, "بردن اشتراک به بالا", false, look, Modifier.weight(1f), onUp)
-                SubTool(GlassIcons.Trash, "حذف اشتراک", true, look, Modifier.weight(1f), onDelete)
+                subActions.chunked(3).forEach { rowActions ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rowActions.forEach { (icon, label, act) ->
+                            SubTool(icon, label, false, look, Modifier.weight(1f), act)
+                        }
+                        repeat(3 - rowActions.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
+                Row(
+                    Modifier.fillMaxWidth().height(48.dp).seated(shape = CircleShape, fill = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF3A1D22) else Color(0xFFFDECEA))
+                        .clickable(role = Role.Button, onClick = onDelete),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                ) {
+                    Icon(GlassIcons.Trash, contentDescription = null, tint = look.bad, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.action_delete), style = look.body.copy(fontWeight = FontWeight.Bold), color = look.bad, maxLines = 1)
+                }
             }
         }
         }
     }
 }
 
-/** Vc58: exact copy of the Servers server-card tool button
- * (ServersToolCell circle): 42dp seated circle, fill #EAF4FF
- * (dark #1D3A5F), delete #FDECEA (dark #3A1D22, light border
- * #F3B8B2), icon 18dp, seated shadow; icon only, Persian
- * contentDescription, no text. */
+/** vc137: subscription action — same seated circle as server tools, full centered label below. */
 @Composable
-private fun SubTool(icon: ImageVector, description: String, danger: Boolean, look: AiLook, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun SubTool(icon: ImageVector, label: String, danger: Boolean, look: AiLook, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Box(modifier.padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+    Column(
+        modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Box(
-            Modifier
-                .size(42.dp)
-                .seated(
-                    shape = CircleShape,
-                    fill = if (danger) {
-                        if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
-                    } else if (dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
-                    borderColor = if (danger && !dark) Color(0xFFF3B8B2) else null,
-                )
-                .clickable(role = Role.Button, onClick = onClick),
+            Modifier.size(42.dp).seated(
+                shape = CircleShape,
+                fill = if (danger) {
+                    if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
+                } else if (dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                borderColor = if (danger && !dark) Color(0xFFF3B8B2) else null,
+            ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = description, tint = if (danger) look.bad else look.text, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = if (danger) look.bad else look.text, modifier = Modifier.size(18.dp))
         }
+        Text(
+            label,
+            style = look.body.copy(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold),
+            color = if (danger) look.bad else look.soft,
+            maxLines = 2, softWrap = true, overflow = TextOverflow.Visible,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 30.dp).padding(horizontal = 2.dp),
+        )
     }
 }
 
