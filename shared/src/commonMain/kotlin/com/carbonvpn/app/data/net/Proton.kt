@@ -141,7 +141,7 @@ object Proton {
         // Through the connected tunnel only; never a silent direct
         // bypass (see ApiNet).
         for (apiBase in if (session != null && session.apiBase.isNotBlank()) listOf(session.apiBase) else listOf(API, API_ALT)) for (socksPort in ApiNet.routes("Proton")) {
-            LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true))
+            LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: $method $path route=" + (if (socksPort != null) "socks" else "direct") + " uidOnly=$uidOnly hasUid=" + (session?.uid?.isNotBlank() == true) + " hasToken=" + (session?.accessToken?.isNotBlank() == true) + " hasAuth=" + (session != null && !uidOnly && session.accessToken.isNotBlank()) + " host=" + apiBase.removePrefix("https://"))
             try {
                 val headers = buildMap {
                     put("User-Agent", UA)
@@ -153,7 +153,6 @@ object Proton {
                         put("x-pm-uid", session.uid)
                         if (!uidOnly && session.accessToken.isNotBlank()) {
                             put("Authorization", "Bearer ${session.accessToken}")
-                            put("Cookie", "AUTH-${session.uid}=${session.accessToken}")
                         }
                     }
                 }
@@ -274,11 +273,33 @@ object Proton {
      * message so the UI can ask for the code and call again.
      */
     suspend fun signIn(username: String, password: String, twoFactor: String = ""): Session {
+        // vc162 Proton 401 root fix: the anonymous session token can be
+        // accepted by auth/info yet rejected by auth itself with
+        // "Invalid access token". Retry the whole SRP exchange once with
+        // a clean unauthenticated client (no UID/Authorization headers),
+        // never reusing the rejected anon session or any stale session.
+        return try {
+            signInAttempt(username, password, twoFactor, useAnonSession = true)
+        } catch (e: ApiException) {
+            if (!e.isUnauthorized()) throw e
+            LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: sign-in 401 with anon session; retrying clean unauthenticated SRP once")
+            signInAttempt(username, password, twoFactor, useAnonSession = false)
+        }
+    }
+
+    private suspend fun signInAttempt(
+        username: String,
+        password: String,
+        twoFactor: String,
+        useAnonSession: Boolean,
+    ): Session {
         // Unauthenticated session first, like the official Android app.
         LogBus.log(LogSource.App, 'I', "ROYA-LOG Proton: sign-in start")
-        val anonResult = runCatching { callWithBase("POST", "/auth/v4/sessions", buildJsonObject {}) }
-            .onFailure { LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: anon session failed: ${it.message}") }
-            .getOrNull()
+        val anonResult = if (!useAnonSession) null else runCatching {
+            callWithBase("POST", "/auth/v4/sessions", buildJsonObject {})
+        }.onFailure {
+            LogBus.log(LogSource.App, 'E', "ROYA-LOG Proton: anon session failed: ${it.message}")
+        }.getOrNull()
         val anon = anonResult?.obj
         val anonSession = anon?.let {
             val uid = it["UID"]?.jsonPrimitive?.contentOrNull.orEmpty()
