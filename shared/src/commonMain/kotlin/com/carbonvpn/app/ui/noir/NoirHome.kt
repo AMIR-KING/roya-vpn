@@ -1169,6 +1169,7 @@ private fun QuickBlock(
                 trailing = {
                     // Best server: fastest healthy pick, one tap.
                     val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         Modifier
                             .clip(NoirShapes.pill)
@@ -1183,6 +1184,16 @@ private fun QuickBlock(
                             maxLines = 1,
                         )
                     }
+                    // vc134 more-servers pill beside best label, old row removed.
+                    Box(
+                        Modifier.clip(NoirShapes.pill).background(Noir.colors.raised3)
+                            .clickable(role = Role.Button) { haptics.tick(); onBrowse() }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(if (fa) "سرورهای بیشتر" else "More servers", style = NoirType.caption(12.sp, FontWeight.SemiBold),
+                            color = Noir.colors.accent, maxLines = 1)
+                    }
+                    }
                 },
             )
         }
@@ -1190,16 +1201,6 @@ private fun QuickBlock(
         val bestPick = picks.firstOrNull { !it.connected } ?: picks.firstOrNull()
         if (bestPick != null) {
             QuickRow(bestPick, showLocation) { haptics.tick(); onPick(bestPick.id) }
-            val faMore = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            Box(
-                Modifier.fillMaxWidth().clip(NoirShapes.pill).background(Noir.colors.raised3)
-                    .clickable(role = Role.Button) { haptics.tick(); onBrowse() }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(if (faMore) "بیشتر" else "More", style = NoirType.caption(13.sp, FontWeight.SemiBold),
-                    color = Noir.colors.accent, maxLines = 1)
-            }
         }
     }
 }
