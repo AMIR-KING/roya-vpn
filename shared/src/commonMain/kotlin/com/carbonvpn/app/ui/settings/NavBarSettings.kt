@@ -94,7 +94,6 @@ import com.carbonvpn.app.shared.resources.noir_customize_status_pill
 import com.carbonvpn.app.shared.resources.noir_customize_status_pill_sub
 import com.carbonvpn.app.ui.roya.RoyaDock
 import com.carbonvpn.app.ui.navigation.TopDestination
-import com.carbonvpn.app.ui.navigation.CarbonNavBar
 import com.carbonvpn.app.ui.noir.Noir
 import com.carbonvpn.app.ui.noir.NoirSettingsDockPreview
 import com.carbonvpn.app.ui.platform.LocalPlatform

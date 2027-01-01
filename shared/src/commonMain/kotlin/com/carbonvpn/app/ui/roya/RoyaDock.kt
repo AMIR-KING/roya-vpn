@@ -1,7 +1,6 @@
 package com.carbonvpn.app.ui.roya
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,17 +89,17 @@ fun RoyaDock(
                     .height(84.dp)
                     .shadow(0.dp, shape)
                     .clip(shape)
-                    .background((if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)).copy(alpha = 0.72f)), // vc117 liquid glass transparency (no backdrop blur in Compose; lightweight)
+                    .background(if (dark) Color(0xFF101014) else Color(0xFFFFFFFF)), // vc138 solid: content never shows through
             ) {
                 // Static matte layer (instead of live blur)
                 Box(
                     Modifier.matchParentSize().background(
                         Brush.horizontalGradient(
                             listOf(
-                                Color(0xFF0A84FF).copy(alpha = 0.60f * 0.55f),
-                                Color(0xFFBF5AF2).copy(alpha = 0.60f * 0.45f),
-                                Color(0xFF30D158).copy(alpha = 0.60f * 0.45f),
-                                Color(0xFFFF9F0A).copy(alpha = 0.60f * 0.45f),
+                                Color(0xFF0A84FF).copy(alpha = 0.18f),
+                                Color(0xFFBF5AF2).copy(alpha = 0.14f),
+                                Color(0xFF30D158).copy(alpha = 0.14f),
+                                Color(0xFFFF9F0A).copy(alpha = 0.14f),
                             ),
                         ),
                     ),
@@ -123,14 +121,9 @@ fun RoyaDock(
                     tabs.forEach { dest ->
                         val selected = dest == current
                         val color = dockColor(dest)
-                        val weight by animateFloatAsState(
-                            1f, // vc116 equal buttons
-                            spring(dampingRatio = 0.72f, stiffness = 173f),
-                            label = "dock-weight",
-                        )
                         val label = stringResource(dest.labelRes)
                         Box(
-                            Modifier.weight(weight).fillMaxHeight()
+                            Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp, vertical = 3.dp)
                                 .tourTarget(TourTargets.nav(dest.name))
                                 .clip(RoundedCornerShape(999.dp))
                                 .background(
@@ -167,7 +160,7 @@ fun RoyaDock(
                                         }
                                         TopDestination.Settings -> Box(
                                             Modifier.size(38.dp).clip(RoundedCornerShape(999.dp))
-                                                .background(Color.White.copy(alpha = if (dark) 0.16f else 0.55f))
+                                                .background(if (dark) Color(0xFF2A2F3A) else Color(0xFFEAF2FB))
                                                 .border(1.dp, Color.White.copy(alpha = if (dark) 0.28f else 0.75f), RoundedCornerShape(999.dp)),
                                             contentAlignment = Alignment.Center,
                                         ) {
@@ -206,10 +199,13 @@ fun RoyaDock(
                                 Text(
                                     label,
                                     fontFamily = misansFamily(),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (selected) Color.White else if (dark) Color.White else Color(0xFF0B1220),
                                     maxLines = 1,
+                                    softWrap = false,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
                                 )
                                 Box(
                                     Modifier.padding(top = 2.dp).size(5.dp).clip(RoundedCornerShape(999.dp))
