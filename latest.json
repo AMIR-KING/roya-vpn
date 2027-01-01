@@ -1,25 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 161,
-  "versionName": "2.5.13.131",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.131-vc161/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 162,
+  "versionName": "2.5.13.132",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.132-vc162/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.131-vc161/RoyaVPN-arm64-v8a.apk",
-    "https://drive.google.com/uc?id=15BUrkOCvpOxc5puKrc7S1M7CyaTLqkAA&export=download"
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.132-vc162/RoyaVPN-arm64-v8a.apk",
+    "https://drive.google.com/uc?id=1o-UaHz6CFDn08PUJ4USyzqSwpPAHzU2t&export=download"
   ],
-  "sha256": "280183b551b119b3fc4203d27fc05ac49da0f7e81f2b2850ad537b0986130aa8",
-  "sizeBytes": 240192979,
+  "sha256": "ae20df54cbece74e0da548d7ac27953cf05bb15b3c096c70ffb3087161455534",
+  "sizeBytes": 210744114,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "نسخه‌های معماری arm64 و armeabi و universal و x86 و x86_64",
-    "داک هم‌اندازه با آیکون‌های جدا؛ تنظیمات مخفی، سرورها با اسکرول",
-    "صفحه‌های موتورها جمع‌وجور و بدون متن بریده",
-    "اسکرول کل صفحه در همه صفحه‌ها",
-    "اشتراک با فلش و دکمه تست تأخیر واقعی",
-    "تنظیمات جمع‌وجور و برابر",
+    "موتور و هسته Mihomo و فایل اضافی macOS حذف شدند؛ حجم کمتر شد",
+    "اصلاح ورود Proton و خطای 401",
     "آیکون‌ها با سیستم اصلی و داخل سفید",
-    "دکمه‌های سریع دایره‌ای خانه و بلور نوار وضعیت"
+    "دکمه‌های کپسولی دایره‌ای و داک آبی",
+    "نوار وضعیت خوانا در روشن و تاریک"
   ]
 }
