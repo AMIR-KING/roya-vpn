@@ -445,17 +445,29 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
         file("src/main/res/drawable-nodpi/ic_launcher_ice.jpg").delete()
         // vc160: in-app OrigamiMark uses the same all-blue logo.
         save("../shared/src/commonMain/composeResources/drawable/ic_origami.png", 512)
-        // vc160 exact icon picker: white inside every tile, orange tip recolored
-        // to each icon's own color family (own system/shape/order preserved).
-        fun recolor(path: String, targetHue: Float?, grayFactor: Float = 0f) {
+        // Exact icon picker restore: original 12 icons keep their own
+        // shape/size/colors/order. ONLY two pixel classes change:
+        //  (1) orange-tip pixels (hue 0.03..0.12, sat>0.45, bright>0.45)
+        //      -> same saturation/brightness, hue of the icon's own
+        //      color family (gray for black/white);
+        //  (2) inside/outside background pixels (transparent, or
+        //      near-white sat<0.08 bright>0.92) -> pure white.
+        // Every other pixel is copied byte-identical (alpha kept), so
+        // nothing pales, shrinks or redraws. Idempotent: a recolored
+        // tip is outside the orange range (gold/orange map to
+        // themselves) and white stays white, so rebuilds never drift.
+        fun recolor(path: String, targetHue: Float?, grayFactor: Float = 0f, sourcePath: String = path) {
             val f = file(path); if (!f.exists()) return
-            val img = ImageIO.read(f) ?: return
-            val out = BufferedImage(img.width, img.height, BufferedImage.TYPE_INT_RGB)
+            val srcFile = file(sourcePath).takeIf { it.exists() } ?: f
+            val img = ImageIO.read(srcFile) ?: return
+            val out = BufferedImage(img.width, img.height, BufferedImage.TYPE_INT_ARGB)
             for (y in 0 until img.height) for (x in 0 until img.width) {
-                val rgb = img.getRGB(x, y)
-                var r = (rgb shr 16) and 0xFF; var g = (rgb shr 8) and 0xFF; var b = rgb and 0xFF
+                val argb = img.getRGB(x, y)
+                val a = (argb ushr 24) and 0xFF
+                var r = (argb shr 16) and 0xFF; var g = (argb shr 8) and 0xFF; var b = argb and 0xFF
                 val hsb = AwtColor.RGBtoHSB(r, g, b, null)
                 when {
+                    a < 128 -> { r = 255; g = 255; b = 255 }
                     hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> {
                         if (targetHue == null) {
                             val v = (hsb[2] * 255 * grayFactor).toInt().coerceIn(0, 255); r = v; g = v; b = v
@@ -464,38 +476,20 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
                             r = (c shr 16) and 0xFF; g = (c shr 8) and 0xFF; b = c and 0xFF
                         }
                     }
-                    hsb[1] < 0.38f && hsb[2] > 0.68f -> {
-                        r = (r + (255 - r) * 0.88f).toInt(); g = (g + (255 - g) * 0.88f).toInt(); b = (b + (255 - b) * 0.88f).toInt()
-                    }
+                    hsb[1] < 0.08f && hsb[2] > 0.92f -> { r = 255; g = 255; b = 255 }
+                    else -> Unit // byte-identical original pixel
                 }
-                out.setRGB(x, y, (r shl 16) or (g shl 8) or b)
+                out.setRGB(x, y, (0xFF shl 24) or (r shl 16) or (g shl 8) or b)
             }
             ImageIO.write(out, "png", f)
-        }
-        // Black/white R derived from the blue R shape so the inside stays white.
-        fun deriveGray(path: String, factor: Float, tipGray: Int) {
-            val blue = ImageIO.read(file("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_blue.png")) ?: return
-            val out = BufferedImage(blue.width, blue.height, BufferedImage.TYPE_INT_RGB)
-            for (y in 0 until blue.height) for (x in 0 until blue.width) {
-                val rgb = blue.getRGB(x, y)
-                var r = (rgb shr 16) and 0xFF; var g = (rgb shr 8) and 0xFF; var b = rgb and 0xFF
-                val hsb = AwtColor.RGBtoHSB(r, g, b, null)
-                when {
-                    hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> { r = tipGray; g = tipGray; b = tipGray }
-                    hsb[1] < 0.38f && hsb[2] > 0.68f -> {
-                        r = (r + (255 - r) * 0.92f).toInt(); g = (g + (255 - g) * 0.92f).toInt(); b = (b + (255 - b) * 0.92f).toInt()
-                    }
-                    else -> { val v = (hsb[2] * 255 * factor).toInt().coerceIn(0, 255); r = v; g = v; b = v }
-                }
-                out.setRGB(x, y, (r shl 16) or (g shl 8) or b)
-            }
-            ImageIO.write(out, "png", file(path))
         }
         val hues = mapOf(
             "blue" to 0.58f, "green" to 0.36f, "purple" to 0.75f, "red" to 0f,
             "gold" to 0.12f, "pink" to 0.92f, "turquoise" to 0.50f, "orange" to 0.07f, "mask" to 0.58f,
         )
         hues.forEach { (name, hue) ->
+            // Facet tile is its own source: tinted tile background
+            // (near-white class) becomes white, R pixels identical.
             recolor("src/main/res/drawable-nodpi/ic_roya_facet_$name.png", hue)
             recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png", hue)
             recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png", hue)
@@ -503,18 +497,19 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
         }
         recolor("src/main/res/drawable-nodpi/ic_roya_bird.png", 0.58f)
         recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_bird.png", 0.58f)
-        listOf(
-            "src/main/res/drawable-nodpi/ic_roya_facet_black.png",
-            "../shared/src/commonMain/composeResources/drawable/ic_roya_facet_black.png",
-            "src/main/res/drawable-nodpi/ic_roya_black_bgwhite.png",
-            "src/main/res/drawable-nodpi/ic_roya_black_bgwhite_fg.png",
-        ).forEach { deriveGray(it, 0.55f, 70) }
-        listOf(
-            "src/main/res/drawable-nodpi/ic_roya_facet_white.png",
-            "../shared/src/commonMain/composeResources/drawable/ic_roya_facet_white.png",
-            "src/main/res/drawable-nodpi/ic_roya_white_bgwhite.png",
-            "src/main/res/drawable-nodpi/ic_roya_white_bgwhite_fg.png",
-        ).forEach { deriveGray(it, 0.94f, 205) }
+        // Black/white keep their OWN original R; only the orange tip
+        // becomes gray and the background white (never derived from blue).
+        // Black tile background is dark, so its facet takes the R from
+        // its own *_bgwhite asset (same original R, white inside);
+        // white tile is its own source like the colored tiles.
+        listOf("black" to 0.35f, "white" to 0.82f).forEach { (name, factor) ->
+            val bgWhite = "src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png"
+            val facetSource = if (name == "black") bgWhite else "src/main/res/drawable-nodpi/ic_roya_facet_$name.png"
+            recolor("src/main/res/drawable-nodpi/ic_roya_facet_$name.png", null, factor, sourcePath = facetSource)
+            recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png", null, factor, sourcePath = facetSource)
+            recolor(bgWhite, null, factor)
+            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite_fg.png", null, factor)
+        }
     }
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
