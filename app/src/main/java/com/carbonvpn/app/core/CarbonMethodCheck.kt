@@ -37,8 +37,8 @@ object CarbonMethodCheck {
             // Two options of one engine may run at once and would share its config file's name.
             val dir = File(context.noBackupFilesDir, "carbon-check/$port").apply { mkdirs() }
             val engine = AetherEngineDriver(
-                binary = com.carbonvpn.app.core.CorePacks.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
-            nativeResolver = { lib -> com.carbonvpn.app.core.CorePacks.file(context, lib) },
+                binary = com.carbonvpn.app.core.BundledCores.file(context, "libaether.so") ?: File(context.applicationInfo.nativeLibraryDir, "libaether.so"),
+            nativeResolver = { lib -> com.carbonvpn.app.core.BundledCores.file(context, lib) },
                 workDir = dir,
                 trackGlobalProcesses = false,
                 onLog = { line -> android.util.Log.d("RoyaCheck", "${settings.protocol} ${settings.peer} | $line") },
