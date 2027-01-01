@@ -253,7 +253,7 @@ fun EngineFlowScaffold(
                         .fillMaxSize()
                         .background(Bg)
                         .verticalScroll(rememberScrollState())
-                        .padding(14.dp),
+                        .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 40.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     Column(
