@@ -292,35 +292,85 @@ class ConfigRepository(private val store: KeyValueStore) {
             throw IllegalArgumentException("no usable ssh:// config found")
         }
 
-        // vc130 aether://host:port?protocol=wg&scan=balanced&ip=v4&psiphon=chain&psiphon_mode=direct&region=US#name
+        // vc139 aether://[host][:port]?protocol=wg&scan=balanced&ip=v4&psiphon=chain&psiphon_mode=direct&region=US#name
+        // PattNG semantics: host optional (core scans), psiphon=chain is libaether's own
+        // --psiphon inside WARP, psiphon_mode=direct is --psiphon-mode, region is the
+        // Psiphon exit (--psiphon-region), never WARP --exit-loc. No config is logged.
         if (trimmed.startsWith("aether://", ignoreCase = true)) {
+            fun dec(v: String): String {
+                val bytes = mutableListOf<Byte>(); var i = 0
+                while (i < v.length) {
+                    when {
+                        v[i] == '%' && i + 2 < v.length -> {
+                            val hex = v.substring(i + 1, i + 3).toIntOrNull(16)
+                            if (hex != null) { bytes.add(hex.toByte()); i += 3 } else { bytes.add(v[i].code.toByte()); i++ }
+                        }
+                        v[i] == '+' -> { bytes.add(' '.code.toByte()); i++ }
+                        else -> { v[i].toString().encodeToByteArray().forEach { bytes.add(it) }; i++ }
+                    }
+                }
+                return bytes.toByteArray().decodeToString()
+            }
             val body = trimmed.substringAfter("://")
-            val name = body.substringAfter('#', "").let { it.replace("+", " ") }.ifBlank { "Aether" }
+            val name = dec(body.substringAfter('#', "")).ifBlank { "Aether" }
             val main = body.substringBefore('#')
-            val authority = main.substringBefore('?')
+            val authority = main.substringBefore('?').trim()
             val query = main.substringAfter('?', "").split('&').mapNotNull {
                 val k = it.substringBefore('=', ""); val v = it.substringAfter('=', "")
-                if (k.isBlank()) null else k.lowercase() to v.replace("+", " ")
+                if (k.isBlank()) null else k.lowercase() to dec(v)
             }.toMap()
-            val host = authority.substringBeforeLast(':').trim('[', ']')
-            val port = authority.substringAfterLast(':', "").toIntOrNull()?.takeIf { it in 1..65535 }
-            require(host.isNotBlank()) { "invalid aether:// link" }
+            val hostRaw = when {
+                authority.isBlank() || authority.equals("auto", true) -> ""
+                authority.startsWith("[") -> authority.substringAfter("[").substringBefore("]")
+                authority.count { it == ':' } == 1 -> authority.substringBefore(':')
+                else -> authority
+            }
+            val port = when {
+                authority.startsWith("[") -> authority.substringAfter("]:", "").toIntOrNull()
+                authority.count { it == ':' } == 1 -> authority.substringAfter(':').toIntOrNull()
+                else -> null
+            }?.takeIf { it in 1..65535 }
+            val psiphon = query["psiphon"]?.lowercase().orEmpty()
             val settings = com.carbonvpn.app.domain.config.AetherSettings(
-                protocol = query["protocol"]?.lowercase()?.takeIf { it in setOf("masque","wg","wiw","mim","wg-masque") } ?: "masque",
-                scan = query["scan"]?.lowercase()?.takeIf { it in setOf("turbo","balanced","thorough","verified","ironclad") } ?: "balanced",
-                address = host,
+                protocol = when (query["protocol"]?.lowercase()) {
+                    "wg", "wireguard" -> "wg"
+                    "wiw", "gool-classic" -> "wiw"
+                    "mim" -> "mim"
+                    "gool", "wg-masque" -> "wg-masque"
+                    else -> "masque"
+                },
+                scan = when (query["scan"]?.lowercase()) {
+                    "turbo", "fast" -> "turbo"
+                    "thorough" -> "thorough"
+                    "verified" -> "verified"
+                    "ironclad", "stealth" -> "ironclad"
+                    else -> "balanced"
+                },
+                address = hostRaw,
                 port = port?.toString() ?: "",
-                ipVersion = query["ip"]?.lowercase()?.takeIf { it in setOf("v4","v6","both") } ?: "both",
-                psiphonChain = when {
-                    query["psiphon"]?.lowercase() == "chain" && query["psiphon_mode"]?.lowercase() == "direct" -> "warp-psiphon"
-                    query["psiphon"]?.lowercase() == "chain" -> "psiphon-warp"
-                    query["psiphon"]?.lowercase() == "only" -> "psiphon-only"
+                ipVersion = when (query["ip"]?.lowercase() ?: query["ipversion"]?.lowercase()) {
+                    "v4", "ipv4", "4" -> "v4"
+                    "v6", "ipv6", "6" -> "v6"
+                    else -> "both"
+                },
+                transport = if (query["transport"]?.lowercase() == "h3" || query["protocol"]?.lowercase()?.endsWith("h3") == true) "h3" else "h2",
+                fragment = query["fragment"]?.lowercase() !in setOf("false", "0", "off", "no"),
+                psiphonChain = when (psiphon) {
+                    "chain", "warp-psiphon", "inside" -> "warp-psiphon"
+                    "reverse", "psiphon-warp", "around" -> "psiphon-warp"
+                    "only", "psiphon-only" -> "psiphon-only"
                     else -> "off"
                 },
-                exitLoc = query["region"]?.uppercase() ?: "",
+                psiphonMode = (query["psiphon_mode"] ?: query["psiphon-mode"] ?: query["psiphonmode"])
+                    ?.lowercase()?.takeIf { it in setOf("direct", "cdn") } ?: "",
+                psiphonRegion = if (psiphon.isNotBlank() && psiphon != "off")
+                    (query["region"] ?: query["psiphon_region"] ?: "").uppercase().takeIf { it.length == 2 } ?: "" else "",
+                exitLoc = (query["exit"] ?: query["exit_loc"] ?: query["exitloc"]
+                    ?: if (psiphon.isBlank() || psiphon == "off") query["region"] else null)
+                    ?.uppercase()?.takeIf { it.length == 2 } ?: "",
             )
             addAether(name, settings)
-            LogBus.append("I/roya aether:// imported protocol=${settings.protocol} scan=${settings.scan}")
+            LogBus.append("I/roya aether:// imported protocol=${settings.protocol} scan=${settings.scan} ip=${settings.ipVersion} psiphon=${settings.psiphonChain} mode=${settings.psiphonMode.ifBlank { "-" }} region=${settings.psiphonRegion.ifBlank { "-" }} endpoint=${if (settings.address.isBlank()) "scan" else "pinned"}")
             return@runCatching 1
         }
 

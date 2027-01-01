@@ -28,6 +28,10 @@ data class AetherSettings(
     val dialMode: String = "default",
     /** off | warp-psiphon | psiphon-warp | psiphon-only */
     val psiphonChain: String = "off",
+    /** "" | direct | cdn (libaether --psiphon-mode) */
+    val psiphonMode: String = "",
+    /** libaether --psiphon-region, e.g. US */
+    val psiphonRegion: String = "",
     /** off | warp-tor | tor-warp | tor-only */
     val torChain: String = "off",
     val address: String = "",
@@ -86,7 +90,7 @@ object AetherCommand {
             }
             else -> { cmd += "--masque"; cmd += if (s.transport == "h3") "--h3" else "--h2" }
         }
-        if (s.fragment) cmd += "--fragment"
+        if (s.fragment && s.protocol in setOf("masque", "mim", "wg-masque")) cmd += "--fragment"
         if (s.transport == "h3" && s.protocol != "wg" && s.protocol != "wiw") cmd += listOf("--opener", "stun")
         if (s.noize != "auto") cmd += listOf("--noize", s.noize)
         cmd += listOf("--scan", s.scan)
@@ -99,6 +103,15 @@ object AetherCommand {
                 else -> listOf("--peer", endpoint)
             }
         }
+        when (s.psiphonChain) {
+            "warp-psiphon" -> cmd += "--psiphon"
+            "psiphon-warp" -> cmd += "--psiphon-reverse"
+            "psiphon-only" -> cmd += "--psiphon-only"
+        }
+        if (s.psiphonChain != "off") {
+            s.psiphonMode.trim().takeIf { it in setOf("direct", "cdn") }?.let { cmd += listOf("--psiphon-mode", it) }
+            s.psiphonRegion.trim().uppercase().takeIf { it.length == 2 }?.let { cmd += listOf("--psiphon-region", it) }
+        }
         when (s.torChain) {
             "warp-tor" -> cmd += "--tor"
             "tor-warp" -> cmd += "--tor-reverse"
@@ -107,11 +120,13 @@ object AetherCommand {
         if (upstreamSocksPort != null) cmd += listOf("--upstream", "socks5://127.0.0.1:$upstreamSocksPort")
         s.keepalive.trim().toIntOrNull()?.takeIf { it in 0..3600 }?.let { cmd += listOf("--keepalive", it.toString()) }
         s.dns.trim().takeIf { it.isNotEmpty() }?.let { cmd += listOf("--dns", it) }
-        s.masqueSni.trim().takeIf { it.isNotEmpty() }?.let { cmd += listOf("--masque-sni", it) }
+        if (s.protocol in setOf("masque", "mim", "wg-masque")) {
+            s.masqueSni.trim().takeIf { it.isNotEmpty() }?.let { cmd += listOf("--masque-sni", it) }
+        }
         s.exitLoc.trim().takeIf { it.isNotEmpty() }?.let { cmd += listOf("--exit-loc", it) }
         s.logLevel.trim().takeIf { it.isNotEmpty() }?.let { cmd += listOf("--log-level", it) }
         if (s.stats) cmd += "--stats"
-        if (s.ech) cmd += listOf("--ech", "auto")
+        if (s.ech && s.protocol in setOf("masque", "mim", "wg-masque")) cmd += listOf("--ech", "auto")
         cmd += listOf("--bind", "127.0.0.1:$socksPort")
         cmd += if (s.quickReconnect) "--quick-reconnect" else "--no-quick-reconnect"
         return cmd

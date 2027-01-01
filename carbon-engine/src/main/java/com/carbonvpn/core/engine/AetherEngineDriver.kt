@@ -328,7 +328,7 @@ class AetherEngineDriver(
                     }
                     else -> { cmd.add("--masque"); cmd.add(transport) }
                 }
-                if (a.optBoolean("fragment", true)) cmd.add("--fragment")
+                if (a.optBoolean("fragment", true) && proto in setOf("masque", "mim", "wg-masque")) cmd.add("--fragment")
                 val noize = a.optString("noize", "auto")
                 if (noize != "auto" && noize.isNotBlank()) { cmd.add("--noize"); cmd.add(noize) }
                 cmd.add("--scan"); cmd.add(a.optString("scan", "turbo").ifBlank { "turbo" })
@@ -345,6 +345,19 @@ class AetherEngineDriver(
                     cmd.add(when (proto) { "mim" -> "--mim-outer"; "wiw" -> "--wiw-outer"; else -> "--peer" })
                     cmd.add(endpoint)
                 }
+                when (a.optString("psiphonChain", "off")) {
+                    "warp-psiphon" -> cmd.add("--psiphon")
+                    "psiphon-warp" -> cmd.add("--psiphon-reverse")
+                    "psiphon-only" -> cmd.add("--psiphon-only")
+                }
+                if (a.optString("psiphonChain", "off") != "off") {
+                    a.optString("psiphonMode").trim().takeIf { it in setOf("direct", "cdn") }?.let {
+                        cmd.add("--psiphon-mode"); cmd.add(it)
+                    }
+                    a.optString("psiphonRegion").trim().uppercase().takeIf { it.length == 2 }?.let {
+                        cmd.add("--psiphon-region"); cmd.add(it)
+                    }
+                }
                 when (a.optString("torChain", "off")) {
                     "warp-tor" -> cmd.add("--tor")
                     "tor-warp" -> cmd.add("--tor-reverse")
@@ -357,11 +370,13 @@ class AetherEngineDriver(
                     cmd.add("--keepalive"); cmd.add(it.toString())
                 }
                 a.optString("dns").trim().takeIf { it.isNotEmpty() }?.let { cmd.add("--dns"); cmd.add(it) }
-                a.optString("masqueSni").trim().takeIf { it.isNotEmpty() }?.let { cmd.add("--masque-sni"); cmd.add(it) }
+                if (proto in setOf("masque", "mim", "wg-masque")) {
+                    a.optString("masqueSni").trim().takeIf { it.isNotEmpty() }?.let { cmd.add("--masque-sni"); cmd.add(it) }
+                }
                 a.optString("exitLoc").trim().takeIf { it.isNotEmpty() }?.let { cmd.add("--exit-loc"); cmd.add(it) }
                 a.optString("logLevel").trim().takeIf { it.isNotEmpty() }?.let { cmd.add("--log-level"); cmd.add(it) }
                 if (a.optBoolean("stats", false)) cmd.add("--stats")
-                if (a.optBoolean("ech", false)) cmd.add("--ech")
+                if (a.optBoolean("ech", false) && proto in setOf("masque", "mim", "wg-masque")) cmd.add("--ech")
                 onLog("Roya/Aether: custom settings protocol=$proto scan=${a.optString("scan")} noize=$noize ip=${a.optString("ipVersion")} tor=${a.optString("torChain")} psiphon=${a.optString("psiphonChain")} exit=${a.optString("exitNode")}")
             }
             else -> {
@@ -598,7 +613,10 @@ class AetherEngineDriver(
         builder.redirectErrorStream(true)
         builder.environment().putAll(extraEnv)
 
-        onLog("$tag: spawning ${cmd.joinToString(" ")}")
+        val safeCmd = cmd.mapIndexed { i, v ->
+            if (i > 0 && cmd[i - 1] in setOf("--peer", "--mim-outer", "--wiw-outer", "--upstream", "--gool-peer")) "<redacted>" else v
+        }
+        onLog("$tag: spawning ${safeCmd.joinToString(" ")}")
         val started = builder.start()
         runCatching { started.outputStream.close() }
         synchronized(processLock) { process = started }

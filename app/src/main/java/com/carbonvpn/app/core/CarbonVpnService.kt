@@ -1171,50 +1171,19 @@ class CarbonVpnService : VpnService() {
     }
 
     /**
-     * Custom Aether profile chains. Psiphon has no binary inside libaether
-     * (it needs an external psiphon-tunnel-core), so Psiphon chains run at
-     * app level with Roya's own Psiphon engine; Tor chains are libaether
-     * flags handled by the driver. A custom exit node is an Xray outbound
-     * dialed through the Aether SOCKS (finalMask/dialMode on its stream).
+     * Custom Aether profile. Psiphon is built into libaether v2.5
+     * (--psiphon / --psiphon-reverse / --psiphon-only, --psiphon-mode,
+     * --psiphon-region), exactly as PattNG runs it; the old app-level
+     * Psiphon chain is deleted. The core SOCKS is the final exit and must
+     * prove real bytes before CONNECTED. A custom exit node is an Xray
+     * outbound dialed through the Aether SOCKS.
      */
     private fun startAetherCustom(json: org.json.JSONObject, descriptor: ParcelFileDescriptor?, tunMtu: Int) {
         val aether = json.optJSONObject("aether") ?: org.json.JSONObject()
-        val psiphonChain = aether.optString("psiphonChain", "off")
         val exitLink = aether.optString("exitNodeLink").trim()
         val hasExit = aether.optString("exitNode") == "custom" && exitLink.isNotEmpty()
-        stageLog("Aether custom chain psiphon=$psiphonChain tor=${aether.optString("torChain")} exit=${if (hasExit) "custom" else "freedom"}")
-        fun psiphonConfig() = com.carbonvpn.app.domain.config.PsiphonConfigBuilder.build(
-            profile = com.carbonvpn.app.domain.config.PsiphonProfile(),
-            dataDirPath = java.io.File(filesDir, "psiphon").apply { mkdirs() }.absolutePath,
-            socksPort = LocalPortPicker.pick(LocalPorts.PSIPHON_SOCKS),
-            httpPort = LocalPortPicker.pick(LocalPorts.PSIPHON_HTTP),
-        )
-        when {
-            psiphonChain == "psiphon-only" -> startPsiphon(psiphonConfig(), descriptor, tunMtu, alone = false)
-            psiphonChain == "warp-psiphon" ->
-                startPsiphonInTurbo(json.toString(), psiphonConfig(), descriptor, tunMtu)
-            psiphonChain == "psiphon-warp" -> {
-                val socksPort = java.util.concurrent.atomic.AtomicInteger(0)
-                val began = java.util.concurrent.atomic.AtomicBoolean(false)
-                val controller = PsiphonController(
-                    service = this,
-                    configJson = psiphonConfig(),
-                    onSocksPort = { port -> socksPort.set(port) },
-                    onEstablished = {
-                        if (began.compareAndSet(false, true)) {
-                            stageLog("Psiphon up on socks ${socksPort.get()}; starting Aether through it")
-                            val cfg = org.json.JSONObject(json.toString())
-                                .put("upstream_socks_port", socksPort.get()).toString()
-                            startAetherWithExit(cfg, aether, hasExit, descriptor, tunMtu)
-                        }
-                    },
-                    onStopped = { reason -> onTunnelFailed(reason) },
-                )
-                psiphon = controller
-                if (!controller.start()) stopEverything()
-            }
-            else -> startAetherWithExit(json.toString(), aether, hasExit, descriptor, tunMtu)
-        }
+        stageLog("Aether custom core psiphon=${aether.optString("psiphonChain", "off")} mode=${aether.optString("psiphonMode")} region=${aether.optString("psiphonRegion")} tor=${aether.optString("torChain")} exit=${if (hasExit) "custom" else "freedom"}")
+        startAetherWithExit(json.toString(), aether, hasExit, descriptor, tunMtu)
     }
 
     private fun startAetherWithExit(
