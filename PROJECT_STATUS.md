@@ -555,3 +555,5 @@
 - vc162 status bar: icons follow actual page ground (white on dark, dark on light) in every design, frosted blur tint strengthened for readability, safe inset preserved. Light/dark screenshot proof owed (emulator اجرا نشد if unavailable).
 
 - vc162 capsule circular buttons: Home quick (one capsule, side by side, one-line labels below), Servers top (one capsule, larger colored circles), expanded server + subscription actions inside one capsule with colored circles/labels below. Engine pages keep their scaffold (activate flow untouched) — partial, phone proof owed.
+
+- vc162 card system: country sunrise gradient preserved, selection menus preserved, expandable server/subscription/settings cards collapsed by default with animated chevron (server chevron now animated 280ms). Phone proof owed.
