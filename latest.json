@@ -1,22 +1,22 @@
 {
   "packageName": "com.royavpn.android",
-  "versionCode": 170,
-  "versionName": "2.5.13.140",
-  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.140-vc170/RoyaVPN-arm64-v8a.apk",
+  "versionCode": 172,
+  "versionName": "2.5.13.142",
+  "apkUrl": "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.142-vc172/RoyaVPN-arm64-v8a.apk",
   "apkUrls": [
-    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.140-vc170/RoyaVPN-arm64-v8a.apk",
+    "https://github.com/AMIR-KING/roya-vpn/releases/download/v2.5.13.142-vc172/RoyaVPN-arm64-v8a.apk",
     "https://drive.google.com/uc?id=1v5Ndm749Wg6XIiKTavOupBql3OFWfXMB&export=download"
   ],
-  "sha256": "1ac2c730a0b454f5c319e49e06e5a988dd0e8ddaa3b240839158960d13a41686",
-  "sizeBytes": 198929458,
+  "sha256": "68b1260199f087d0f905b0c78d946569e6fe1ca6f96e6eefb5b567b16e094ee4",
+  "sizeBytes": 198782826,
   "critical": false,
   "minSupportedVersionCode": 0,
   "mandatory": false,
   "changelog": [
-    "توضیح کارت خودکار کامل و خوانا",
-    "فونت MiSans روی همه متن‌ها",
-    "کارت سابلینک و خودکار با محتوا اسکرول می‌شوند",
-    "کارت تنظیمات و موتورها با مقادیر دقیق",
+    "اصلاح ریشه‌ای ورود Proton و سرورهای مهمان بدون حساب",
+    "Roya Free با ۷ لوکیشن رایگان و پینگ واقعی",
+    "Roya TG پروکسی محلی تلگرام MTProto و FakeTLS",
+    "لینک roya با QR و انقضا و رمز",
     "همه هسته‌ها داخل برنامه بدون split"
   ]
 }
