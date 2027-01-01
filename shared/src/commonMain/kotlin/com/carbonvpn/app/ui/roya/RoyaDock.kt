@@ -124,7 +124,7 @@ fun RoyaDock(
                         val selected = dest == current
                         val color = dockColor(dest)
                         val weight by animateFloatAsState(
-                            if (selected) 1.38f else 1f,
+                            1f, // vc116 equal buttons
                             spring(dampingRatio = 0.72f, stiffness = 173f),
                             label = "dock-weight",
                         )
@@ -160,7 +160,15 @@ fun RoyaDock(
                                         ),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(painterResource(dest.icon), null, tint = Color.White, modifier = Modifier.size(26.dp))
+                                    Icon(
+                                        when (dest) {
+                                            TopDestination.Home -> com.carbonvpn.app.ui.glass.GlassIcons.Shield
+                                            TopDestination.Servers -> com.carbonvpn.app.ui.glass.GlassIcons.Box
+                                            TopDestination.Map -> com.carbonvpn.app.ui.glass.GlassIcons.Cloud
+                                            else -> com.carbonvpn.app.ui.glass.GlassIcons.Gear
+                                        },
+                                        null, tint = Color.White, modifier = Modifier.size(26.dp),
+                                    )
                                 }
                                 Text(
                                     label,

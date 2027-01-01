@@ -1091,7 +1091,7 @@ private fun SpeedCard(
             Row(verticalAlignment = Alignment.Bottom) {
                 NoirOdometer(
                     text = value,
-                    style = NoirType.mono(28.sp, FontWeight.SemiBold),
+                    style = NoirType.mono(32.sp, FontWeight.SemiBold),
                     color = if (live) c.text else c.text3,
                 )
                 Spacer(Modifier.width(5.dp))
@@ -1104,7 +1104,7 @@ private fun SpeedCard(
                 )
             }
         }
-        Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(28.dp))
+        Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(36.dp))
     }
 }
 
@@ -1186,10 +1186,19 @@ private fun QuickBlock(
                 },
             )
         }
-        picks.filter { !it.connected }.forEach { pick ->
-            QuickRow(pick, showLocation) {
-                haptics.tick()
-                onPick(pick.id)
+        // vc116: best server only, one large card + more.
+        val bestPick = picks.firstOrNull { !it.connected } ?: picks.firstOrNull()
+        if (bestPick != null) {
+            QuickRow(bestPick, showLocation) { haptics.tick(); onPick(bestPick.id) }
+            val faMore = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            Box(
+                Modifier.fillMaxWidth().clip(NoirShapes.pill).background(Noir.colors.raised3)
+                    .clickable(role = Role.Button) { haptics.tick(); onBrowse() }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (faMore) "بیشتر" else "More", style = NoirType.caption(13.sp, FontWeight.SemiBold),
+                    color = Noir.colors.accent, maxLines = 1)
             }
         }
     }
@@ -1318,7 +1327,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
         }.getOrNull()
     }
     val updated = royaUpdatedAgo(sub.lastUpdated)
-    val filled by animateFloatAsState(fraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
+    val filled by animateFloatAsState(remainingFraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
     NoirCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
@@ -1339,8 +1348,8 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
                         ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").ifBlank { sub.name },
                     style = NoirType.label(15.sp, FontWeight.SemiBold),
                     color = c.text,
-                    maxLines = 2,
-                    overflow = TextOverflow.Visible,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (updated != null) {
                     Text(
@@ -1351,7 +1360,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
             }
             if (expiryText != null) {
                 NoirBadge(
-                    expiryText + (expiryDate?.let { " · " + ltrIsolate(it) } ?: ""),
+                    expiryText,
                     color = if (alert) c.bad else c.text2,
                     container = if (alert) c.bad.copy(alpha = 0.14f) else c.raised2,
                 )
@@ -1394,13 +1403,23 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
               }
             }
         }
-        if (usageText != null) {
-            Text(
-                usageText + (fraction?.let { " · " + ltrIsolate("${(it * 100).toInt()}%") } ?: ""),
-                style = NoirType.label(14.sp, FontWeight.SemiBold),
-                color = if (alert) c.bad else c.text,
-                maxLines = 1, overflow = TextOverflow.Visible,
-            )
+        if (used != null && total != null) {
+            val faBig = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    ltrIsolate(NoirHomeFormat.bytes((total - used).coerceAtLeast(0))),
+                    style = NoirType.mono(26.sp, FontWeight.SemiBold),
+                    color = if (alert) c.bad else c.text, maxLines = 1,
+                )
+                Text(
+                    (if (faBig) "باقی‌مانده از " else "remaining of ") + ltrIsolate(NoirHomeFormat.bytes(total)),
+                    style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 1,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
+        } else if (usageText != null) {
+            Text(usageText, style = NoirType.label(14.sp, FontWeight.SemiBold),
+                color = if (alert) c.bad else c.text, maxLines = 1, overflow = TextOverflow.Visible)
         }
         if (alert && !expired && !exhausted) {
             Text(
