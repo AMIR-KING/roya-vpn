@@ -194,7 +194,7 @@ fun OpenConnectCertTrustDialog(onRemember: (hash: String) -> Unit = {}) {
                 SelectionContainer {
                     Text(
                         pending.hash,
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                     )
                 }
 
