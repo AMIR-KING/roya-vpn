@@ -61,10 +61,12 @@ object UpdateChecker {
         socksPort: Int?,
         lang: String,
     ): UpdateInfo? {
-        // vc124 manifest latest.json with update.json fallback; no IDs sent.
+        // vc136 root fix: equal version is "up to date", not a failed check.
+        // Try direct first, then the tunnel SOCKS route; no IDs sent.
         for (manifestUrl in listOf(GitHubReleases.LATEST_URL, GitHubReleases.FALLBACK_URL)) {
+          for (route in listOf(null, socksPort).distinct()) {
             val info = runCatching {
-                val resp = httpJson("GET", manifestUrl, mapOf("Accept" to "application/json", "User-Agent" to AppInfo.userAgent), null, 10_000, 20_000, socksPort = socksPort)
+                val resp = httpJson("GET", manifestUrl, mapOf("Accept" to "application/json", "Cache-Control" to "no-cache", "User-Agent" to AppInfo.userAgent), null, 10_000, 20_000, socksPort = route)
                 if (resp.code !in 200..299) return@runCatching null
                 val o = Json.parseToJsonElement(resp.body) as? JsonObject ?: return@runCatching null
                 fun str(k: String) = (o[k] as? JsonPrimitive)?.content.orEmpty()
@@ -76,9 +78,11 @@ object UpdateChecker {
                     .ifEmpty { listOf(str("apkUrl")).filter { it.startsWith("https://") } }
                 com.carbonvpn.app.core.LogBus.append("D/roya update source=$manifestUrl remoteCode=$code localCode=${AppInfo.versionCode} packageOk=${pkg == "com.royavpn.android"}")
                 if (pkg != "com.royavpn.android" || code <= 0 || name.isBlank() || urls.isEmpty()) return@runCatching null
-                if (code <= AppInfo.versionCode) return@runCatching null // no downgrade/beta offer
+                val notes = ((o["changelog"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }
+                    ?.joinToString("\n") { "• $it" }.orEmpty())
+                    .ifBlank { str("changelog") }.ifBlank { str("releaseNotes") }
                 UpdateInfo(
-                    name, code, str("changelog").ifBlank { str("releaseNotes") }, urls.first(),
+                    name, code, notes, urls.first(),
                     mapOf("arm64-v8a" to urls.first()),
                     sha256 = str("sha256").lowercase(),
                     apkUrls = urls,
@@ -88,6 +92,7 @@ object UpdateChecker {
                 )
             }.getOrNull()
             if (info != null) return info
+          }
         }
         return null
     }

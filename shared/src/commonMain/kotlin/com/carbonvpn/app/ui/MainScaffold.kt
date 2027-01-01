@@ -144,7 +144,7 @@ fun MainScaffold(
     }
     fun orderOf(destination: TopDestination): Int = tabs.indexOf(destination).takeIf { it >= 0 } ?: (tabs.size + destination.ordinal)
     val barStyle = if (roya) settings.roya.navStyle else settings.navBarStyle
-    val dock = roya && barStyle == com.carbonvpn.app.domain.model.NavBarStyle.Dock
+    val dock = true // vc136 root fix: approved RoyaDock is the only dock; roya=false had disabled it and old Noir dock rendered instead
     var dockShown by rememberSaveable { mutableStateOf(true) }
     androidx.compose.runtime.LaunchedEffect(current) {
         dockShown = true
@@ -325,14 +325,7 @@ fun MainScaffold(
         containerColor = if (glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
-            if (!dock && !glass && !noir && !hideDockForTour) {
-                com.carbonvpn.app.ui.navigation.CarbonNavBar(
-                    style = barStyle,
-                    tabs = tabs,
-                    current = current,
-                    onSelect = { current = it },
-                )
-            }
+            // vc136: no CarbonNavBar duplicate; RoyaDock below is the only dock.
         },
     ) { scaffoldPadding ->
       val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
@@ -342,13 +335,8 @@ fun MainScaffold(
               top = scaffoldPadding.calculateTopPadding(),
               end = scaffoldPadding.calculateEndPadding(layoutDirection),
               bottom = scaffoldPadding.calculateBottomPadding() +
-                  WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + if (noir) {
-                  com.carbonvpn.app.ui.noir.NoirDockMetrics.reserve(
-                      settings.noir.statusPill && current != TopDestination.Home && activeProfile != null,
-                  )
-              } else {
-                  com.carbonvpn.app.ui.roya.RoyaDockHeight + com.carbonvpn.app.ui.roya.RoyaDockMargin + 8.dp
-              },
+                  WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                  com.carbonvpn.app.ui.roya.RoyaDockHeight + com.carbonvpn.app.ui.roya.RoyaDockMargin + 8.dp,
           )
       } else {
           scaffoldPadding
@@ -723,35 +711,7 @@ fun MainScaffold(
 
 
 
-    if (noir && !dock) { // vc130 one dock only: RoyaDock wins, old Noir dock duplicate deleted from render path
-        com.carbonvpn.app.ui.noir.NoirDockChrome(
-            tabs = tabs,
-            current = current,
-            onSelect = { current = it },
-            dockVisible = (dockShown || !settings.noir.dockAutoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
-            backdrop = noirBackdrop,
-            ui = connectionVm.ui,
-            info = homeVm.info,
-            serverName = activeProfile?.let { p ->
-                if (p.isAutoSelect) {
-                    stringResource(
-                        Res.string.auto_title_for,
-                        com.carbonvpn.app.ui.servers.autoSelectGroupLabel(p),
-                    )
-                } else {
-                    p.name
-                }
-            },
-            serverCountry = activeProfile?.takeIf { settings.detectServerLocation }?.let {
-                com.carbonvpn.app.domain.config.ProfileCountry.of(it)
-            },
-            exitGeneration = exitGeneration,
-            locatesExit = activeProfile?.isDnsTunnel != true,
-            onLocate = { key -> homeVm.refresh(settleDelayMs = 300, exitKey = key) },
-            onOpenHome = { current = TopDestination.Home },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+    // vc136: NoirDockChrome duplicate render path deleted; only RoyaDock above.
 
     if (tourStep in tourSteps.indices) {
         val step = tourSteps[tourStep]

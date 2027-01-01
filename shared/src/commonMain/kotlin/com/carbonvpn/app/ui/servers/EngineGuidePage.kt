@@ -222,15 +222,8 @@ internal fun EnginePageScaffold(
             SettingsGroupLabel(activate)
             content()
         }
-        // vc105 max one compact help row/sheet; no explanation cards.
-        if (!whyBody.isNullOrBlank() || steps.isNotEmpty() || !helpBody.isNullOrBlank() || !footnote.isNullOrBlank()) {
-            EngineCollapsed(if (fa) "راهنما" else "Help") {
-                if (!whyBody.isNullOrBlank()) SettingsGroup { SettingsInfoRow(title = if (fa) "چرا $title؟" else "Why $title?", body = whyBody) }
-                if (steps.isNotEmpty()) SettingsGroup(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") { GuideSteps(steps) }
-                if (!helpBody.isNullOrBlank()) SettingsGroup { SettingsInfoRow(title = helpTitle ?: if (fa) "کمک" else "Help", body = helpBody) }
-                if (!footnote.isNullOrBlank()) AboutFootnote(footnote)
-            }
-        }
+        // vc136: راهنما/Help card deleted from every engine page.
+
     }
 }
 

@@ -392,13 +392,22 @@ private fun SubscriptionCard(
         ) {
             Icon(if (link) GlassIcons.Cloud else GlassIcons.Folder, null, tint = look.soft, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
+                // vc136 clean one-line display name; raw URL only in details/menu.
+                val faName = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                val rawName = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
+                val displayName = when {
+                    rawName.contains("://") || rawName.startsWith("www.") ->
+                        sub.url.substringAfter("://").substringBefore("/").substringBefore(":")
+                            .removePrefix("raw.").substringBefore(".").replaceFirstChar { it.uppercase() }
+                            .takeIf { it.isNotBlank() } ?: if (faName) "اشتراک" else "Subscription"
+                    rawName.equals("Subscription", true) || rawName == "اشتراک" ->
+                        if (faName) "اشتراک" else "Subscription"
+                    else -> rawName
+                }
                 Text(
-                    sub.title?.takeIf { it.isNotBlank() }
-                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) && it != "اشتراک" }
-                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").takeIf { it.isNotBlank() }
-                        ?: sub.name,
+                    displayName,
                     style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-                    color = look.text, maxLines = 3, overflow = TextOverflow.Visible,
+                    color = look.text, maxLines = 1, overflow = TextOverflow.Visible,
                 )
                 val health = run {
                     val nowH = com.carbonvpn.app.platform.currentTimeMillis()
@@ -413,16 +422,30 @@ private fun SubscriptionCard(
                 }
                 Text(
                     listOfNotNull(health, stringResource(Res.string.servers_count, sub.serverCount), if (link) updatedAgo(sub.lastUpdated) else null).joinToString(" · "),
-                    style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 2, overflow = TextOverflow.Visible,
                 )
             }
             if (busy) Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
             else if (link) Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
             ) { Icon(GlassIcons.Refresh, stringResource(Res.string.subs_update), tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp)) }
-            // vc112: other options live behind three-dot.
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpen), contentAlignment = Alignment.Center) {
-                Icon(GlassIcons.More, if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "گزینه‌های بیشتر" else "More options", tint = look.soft, modifier = Modifier.size(20.dp))
+            // vc136: three-dot is a real menu (support/website/copy/rename/edit/delete).
+            val faMenu = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            val menuPlatform = LocalPlatform.current
+            var menuOpen by remember { mutableStateOf(false) }
+            Box {
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { menuOpen = true }, contentAlignment = Alignment.Center) {
+                    Icon(GlassIcons.More, if (faMenu) "گزینه‌های بیشتر" else "More options", tint = look.soft, modifier = Modifier.size(20.dp))
+                }
+                com.carbonvpn.app.ui.glass.CarbonDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "جزئیات" else "Details", icon = null, glassIcon = GlassIcons.Info, onClick = { menuOpen = false; onOpen() })
+                    if (sub.supportUrl != null) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.subs_support), icon = null, glassIcon = GlassIcons.Share, onClick = { menuOpen = false; onLink(sub.supportUrl) })
+                    if (sub.webPageUrl != null) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.subs_website), icon = null, glassIcon = GlassIcons.Globe, onClick = { menuOpen = false; onLink(sub.webPageUrl) })
+                    if (link) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "کپی لینک" else "Copy link", icon = null, glassIcon = GlassIcons.Copy, onClick = { menuOpen = false; menuPlatform.copyToClipboard(sub.url) })
+                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = if (faMenu) "تغییر نام / ویرایش" else "Rename / edit", icon = null, glassIcon = GlassIcons.Pencil, onClick = { menuOpen = false; onEdit() })
+                    if (link) com.carbonvpn.app.ui.glass.CarbonMenuItem(text = "QR", icon = null, glassIcon = GlassIcons.Qr, onClick = { menuOpen = false; onQr() })
+                    com.carbonvpn.app.ui.glass.CarbonMenuItem(text = stringResource(Res.string.action_delete), icon = null, glassIcon = GlassIcons.Trash, destructive = true, onClick = { menuOpen = false; onDelete() })
+                }
             }
         }
         SubscriptionUsage(sub, onOpen = onLink)
@@ -434,6 +457,12 @@ private fun SubscriptionCard(
         // is never clipped by the inner content animation.
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            if (link) Text(
+                sub.url,
+                style = look.body.copy(fontSize = 12.sp, lineHeight = 17.sp), color = look.soft,
+                maxLines = 3, overflow = TextOverflow.Visible,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            )
             if (link) Row(
                 Modifier.fillMaxWidth().clickable(role = Role.Switch) { onAuto(!sub.enabled) }.padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -728,14 +757,22 @@ private fun SubscriptionUsage(
                 used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(formatBytes(used)))
                 else -> null
             }
-            Text(
-                usageText.orEmpty(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(Modifier.weight(1f)) {
+                if (used != null && total != null && total > 0) {
+                    Text(
+                        ltrIsolate(formatBytes((total - used).coerceAtLeast(0))),
+                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
+                    )
+                }
+                Text(
+                    usageText.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Visible,
+                )
+            }
             val expiryText = when {
                 expired -> stringResource(Res.string.subs_expired)
                 exhausted -> stringResource(Res.string.subs_quota_exhausted)
@@ -745,12 +782,18 @@ private fun SubscriptionUsage(
                 else -> stringResource(Res.string.subs_days_left, daysLeft)
             }
             if (expiryText != null) {
-                Text(
-                    expiryText,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (expired || exhausted || warning) stateColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Box(
+                    Modifier.clip(CircleShape)
+                        .background(stateColor.copy(alpha = 0.12f))
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    Text(
+                        expiryText,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = stateColor, maxLines = 1,
+                    )
+                }
             }
         }
         if (fraction != null) {
@@ -767,26 +810,8 @@ private fun SubscriptionUsage(
                 )
             }
         }
-        if (sub.supportUrl != null || sub.webPageUrl != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                sub.supportUrl?.let { url ->
-                    com.carbonvpn.app.ui.components.SeatedChip(
-                        selected = false,
-                        onClick = { onOpen(url) },
-                        modifier = Modifier.weight(1f).height(34.dp),
-                        label = { Text(stringResource(Res.string.subs_support), maxLines = 1) },
-                    )
-                }
-                sub.webPageUrl?.let { url ->
-                    com.carbonvpn.app.ui.components.SeatedChip(
-                        selected = false,
-                        onClick = { onOpen(url) },
-                        modifier = Modifier.weight(1f).height(34.dp),
-                        label = { Text(stringResource(Res.string.subs_website), maxLines = 1) },
-                    )
-                }
-            }
-        }
+        // vc136: support/website moved into the card three-dot menu.
+
     }
 }
 

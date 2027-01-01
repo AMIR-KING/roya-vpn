@@ -422,7 +422,7 @@ internal fun NoirSettingsRoot(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (item, action) ->
                             Column(
-                                Modifier.weight(1f).widthIn(max = 112.dp).heightIn(min = 138.dp)
+                                Modifier.weight(1f).widthIn(max = 112.dp).height(142.dp)
                                     .seated(shape = RoundedCornerShape(24.dp))
                                     .clickable { action() }.padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -457,17 +457,19 @@ internal fun NoirSettingsRoot(
                 // Vc60: real in-flow height. ExpandableCardContent is a
                 // normal Column child, so Tools and lower cards move with
                 // the same server-card spring; no overlay/ghost height.
-                Column(rise.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).seated(shape = RoundedCornerShape(24.dp)).padding(vertical = 6.dp).bringIntoViewRequester(bringIntoView)) {
+                Column(rise.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).seated(shape = RoundedCornerShape(24.dp)).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp).bringIntoViewRequester(bringIntoView)) {
                     Row(
                         Modifier.fillMaxWidth()
                             .then(if (collapsible) Modifier.clickable { openSection = if (open) null else i } else Modifier),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        NoirSettingsKeyBadge(section.entries.firstOrNull()?.key ?: "settings", fallback = section.entries.firstOrNull()?.art?.icon ?: SettingsArts.Ui.icon)
+                        Spacer(Modifier.width(10.dp))
                         Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(section.title) }
                         if (collapsible) {
                             Text(
                                 "⌄",
-                                style = NoirType.body(16.sp), color = c.text2,
+                                style = NoirType.body(22.sp), color = c.text2,
                                 modifier = Modifier.padding(end = 20.dp).width(18.dp)
                                     .graphicsLayer { rotationZ = chevronTurn },
                                 textAlign = TextAlign.Center,

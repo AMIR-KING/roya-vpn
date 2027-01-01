@@ -248,23 +248,27 @@ internal fun AddServerSheet(
     @Composable
     fun SquareGrid(items: List<AddOption>, inset: androidx.compose.ui.unit.Dp = 16.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.chunked(3).forEach { row ->
+            // vc136 balanced rows (7 -> 3/2/2, 11 -> 3/3/3/2): no lone card + empty area.
+            val rowCount = (items.size + 2) / 3
+            val rows = mutableListOf<List<AddOption>>(); var rest = items
+            for (r in 0 until rowCount) { val take = (rest.size + (rowCount - r) - 1) / (rowCount - r); rows += rest.take(take); rest = rest.drop(take) }
+            rows.forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { option ->
-                        Box(Modifier.weight(1f).aspectRatio(1f)
+                        Box(Modifier.weight(1f).aspectRatio(3f / row.size)
                             .seated(shape = RoundedCornerShape(24.dp))
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
                             .padding(10.dp)) {
-                            Box(Modifier.size(28.dp).align(Alignment.TopEnd).clip(CircleShape)
+                            Box(Modifier.size(24.dp).align(Alignment.TopEnd).clip(CircleShape)
                                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { toggleFavorite(option) },
                                 contentAlignment = Alignment.Center) {
-                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(14.dp))
+                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(12.dp))
                             }
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
                                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
                                     contentAlignment = Alignment.Center) {
-                                    Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(27.dp))
+                                    Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
                                 }
                                 Text(option.title, style = look.body.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold),
                                     color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -272,7 +276,6 @@ internal fun AddServerSheet(
                             }
                         }
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f).aspectRatio(1f)) }
                 }
             }
         }
@@ -301,7 +304,7 @@ internal fun AddServerSheet(
     // slides this page away over the destination, so Servers never flashes.
     Box(Modifier.fillMaxSize().background(com.carbonvpn.app.ui.noir.Noir.colors.ground)) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }).padding(bottom = 12.dp)
+            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }).padding(bottom = 112.dp)
         ) {
             com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
                 com.carbonvpn.app.ui.noir.NoirTopBar(title = stringResource(Res.string.servers_add))
@@ -360,15 +363,15 @@ internal fun AddServerSheet(
                                     category.title,
                                     style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                                     color = Noir.colors.text,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Visible,
                                 )
                                 Text(
                                     category.subtitle,
                                     style = look.body.copy(fontSize = 12.sp),
                                     color = Noir.colors.text3,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Visible,
                                 )
                             }
                             Box(
@@ -386,7 +389,7 @@ internal fun AddServerSheet(
                             Spacer(Modifier.width(8.dp))
                             Icon(
                                 GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
-                                modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
+                                modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = -90f + turn }, // vc136 mirrored RTL chevron: closed=down, open=up
                             )
                         }
                         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
