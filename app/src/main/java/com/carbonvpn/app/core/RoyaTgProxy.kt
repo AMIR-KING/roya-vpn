@@ -57,6 +57,7 @@ object RoyaTgProxy {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var jobs = mutableListOf<Job>()
     private val sockets = ConcurrentHashMap.newKeySet<Socket>()
+    private val listeners = ConcurrentHashMap.newKeySet<ServerSocket>()
     private val random = SecureRandom()
 
     suspend fun handle(context: Context, action: String, arg: String): String {
@@ -108,6 +109,7 @@ object RoyaTgProxy {
     private fun stopServers() {
         running = false
         jobs.forEach { it.cancel() }; jobs.clear()
+        listeners.forEach { runCatching { it.close() } }; listeners.clear()
         sockets.forEach { runCatching { it.close() } }; sockets.clear()
         LogBus.append("I/RoyaTG local proxy stopped")
     }
@@ -119,6 +121,7 @@ object RoyaTgProxy {
                 reuseAddress = true
                 bind(InetSocketAddress("127.0.0.1", port))
             }
+            listeners += server
             while (running) {
                 val client = server.accept()
                 sockets += client
@@ -140,6 +143,7 @@ object RoyaTgProxy {
                 LogBus.append("E/RoyaTG listen $port failed: ${e.message}")
             }
         } finally {
+            server?.let { listeners -= it }
             runCatching { server?.close() }
         }
     }

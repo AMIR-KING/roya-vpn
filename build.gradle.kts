@@ -9,13 +9,17 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
 }
 val capturedErrors = java.util.Collections.synchronizedList(mutableListOf<String>())
-runCatching {
-    logging.addStandardOutputListener { event ->
-        val msg = (event as? org.gradle.internal.logging.events.LogEvent)?.message ?: ""
-        if (msg.contains("e: file:") || msg.contains(": error:") || msg.startsWith("e: ")) {
-            capturedErrors.add(msg.replace("\n", " | ").take(500))
-        }
+val captureListener = org.gradle.internal.logging.events.OutputEventListener { event ->
+    val msg = (event as? org.gradle.internal.logging.events.LogEvent)?.message ?: ""
+    if (msg.contains(".kt") && (msg.contains("error") || msg.contains("e:") || msg.contains("Unresolved") || msg.contains("unresolved"))) {
+        capturedErrors.add(msg.replace("\n", " | ").take(600))
     }
+}
+runCatching { logging.addStandardOutputListener(captureListener) }
+runCatching { logging.addStandardErrorListener(captureListener) }
+allprojects {
+    runCatching { logging.addStandardOutputListener(captureListener) }
+    runCatching { logging.addStandardErrorListener(captureListener) }
 }
 gradle.buildFinished {
     capturedErrors.distinct().take(25).forEach {
