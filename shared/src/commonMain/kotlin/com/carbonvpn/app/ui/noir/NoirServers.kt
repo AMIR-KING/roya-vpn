@@ -212,33 +212,29 @@ fun NoirServersTopBar(
         label = "boltRotation",
     )
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)) { // vc128 no clip/overlap
+        // vc164 approved capsule: title on its own row, then ONE
+        // full-width capsule, three equal halves, subtle dividers,
+        // equal 60dp circles, blue one-line labels below.
+        NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        val faTop = androidx.compose.ui.text.intl.Locale.current.language == "fa"
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 76.dp),
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(36.dp))
+                .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
+                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(36.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Carbon: the title sits up beside the buttons, small enough to fit beside three of them.
-            NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.weight(1f))
-            // vc112: top 3 actions inside one glass capsule, colored
-            // icons with small labels تست سرعت / گزینه‌ها / افزودن.
-            val faTop = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            Row(
-                Modifier.clip(RoundedCornerShape(28.dp))
-                    .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.65f))
-                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp), // vc129 spaced labels padded from capsule edges
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(contentAlignment = Alignment.Center) {
                 NoirIconButton(
                     icon = GlassIcons.Bolt,
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 48.dp,
-                    iconSize = 22.dp,
+                    size = 60.dp,
+                    iconSize = 27.dp,
                     tint = Color.White,
                     container = Color(0xFFFF9F0A),
                     outline = null,
@@ -248,7 +244,7 @@ fun NoirServersTopBar(
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(60.dp),
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
@@ -260,26 +256,28 @@ fun NoirServersTopBar(
                     content = pingMenu,
                 )
             }
-            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
+            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(12.5.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.width(1.dp).height(72.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
                 NoirIconButton(
                     icon = GlassIcons.More,
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 48.dp,
-                    iconSize = 22.dp,
+                    size = 60.dp,
+                    iconSize = 27.dp,
                     tint = Color.White,
                     container = Color(0xFFBF5AF2),
                     outline = null,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                 )
             }
-            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
+            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(12.5.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.width(1.dp).height(72.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             NoirIconButton(
                 icon = GlassIcons.Plus,
                 label = stringResource(Res.string.servers_add),
@@ -292,12 +290,11 @@ fun NoirServersTopBar(
                 tint = Color.White,
                 container = Color(0xFF30D158),
                 outline = null,
-                size = 44.dp,
-                iconSize = 20.dp,
+                size = 60.dp,
+                iconSize = 27.dp,
                 modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
             )
-            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
-            }
+            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(12.5.sp, androidx.compose.ui.text.font.FontWeight.SemiBold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
             }
         }
         Row(
