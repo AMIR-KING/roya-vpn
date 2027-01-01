@@ -109,7 +109,7 @@ fun navTabsSummary(settings: AppSettings): String {
     val perApp = LocalPlatform.current.supportsPerAppProxy
     return NavTabs.parse(settings.navTabs, availableNavTabs(perApp))
         .map { stringResource(TopDestination.of(it).labelRes) }
-        .joinToString(" · ")
+        .joinToString("، ") // one-line full subtitle
 }
 
 @Composable
