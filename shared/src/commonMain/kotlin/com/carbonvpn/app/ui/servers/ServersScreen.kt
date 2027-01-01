@@ -1132,6 +1132,8 @@ fun ServersScreen(
                 }
             }
 
+            // vc169: sublinks card scrolls with content (grid item), not fixed.
+            val sublinksCard: @Composable () -> Unit = {
             // vc61: ONE horizontal filter row for every theme. The old
             // quick-filter row and the old group-tabs row are deleted, so
             // همه / دستی / Roya Server Free each appear exactly once.
@@ -1341,6 +1343,7 @@ fun ServersScreen(
                 }
             }
 
+            }
             if (noir) com.carbonvpn.app.ui.noir.NoirServersSelectionBar(
                 visible = selecting,
                 count = selected.size,
@@ -1757,6 +1760,9 @@ fun ServersScreen(
                             item(key = "global-sign-in", span = { GridItemSpan(maxLineSpan) }) {
                                 com.carbonvpn.app.ui.carbon.CarbonGlobalSignInRow(Modifier.padding(bottom = 10.dp))
                             }
+                        }
+                        item(key = "sublinks-card", span = { GridItemSpan(maxLineSpan) }) {
+                            sublinksCard()
                         }
                         if (autoMembers.size >= 2) {
                             item(key = "auto-select", span = { GridItemSpan(maxLineSpan) }) {
@@ -3015,7 +3021,7 @@ private fun ServerCard(
                         if (subscriptionName != null) append("  •  $subscriptionName")
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = if (personalization.monospaceAddress) FontFamily.Monospace else null,
+                    fontFamily = if (personalization.monospaceAddress) com.carbonvpn.app.ui.theme.misansFamily() else null,
                     color = subtle,
                     maxLines = 2,
                     overflow = TextOverflow.Visible,
@@ -3251,7 +3257,7 @@ private fun RawJsonSheet(
                 value = text,
                 onValueChange = { text = it },
                 placeholder = { Text(stringResource(Res.string.custom_json_hint)) },
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrectEnabled = false,
