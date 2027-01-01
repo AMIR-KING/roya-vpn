@@ -58,8 +58,8 @@ private fun dockColor(dest: TopDestination): Color = when (dest) {
     TopDestination.Home -> Color(0xFF0A84FF)
     TopDestination.Servers -> Color(0xFFBF5AF2)
     TopDestination.Map -> Color(0xFF30D158)
-    TopDestination.Settings -> Color(0xFF0A84FF)
-    TopDestination.Subscriptions -> Color(0xFF0A84FF)
+    TopDestination.Settings -> Color(0xFF64748B)
+    TopDestination.Subscriptions -> Color(0xFF06B6D4)
     else -> Color(0xFF0A84FF)
 }
 
@@ -147,9 +147,9 @@ fun RoyaDock(
                                 // vc118 dock icons: subscription white card quota bar + clock badge;
                                 // settings gear glass circle + blue dot; others colorful iOS tiles.
                                 Box(
-                                    Modifier.size(width = 46.dp, height = 34.dp)
-                                        .clip(RoundedCornerShape(15.dp))
-                                        .background(Brush.verticalGradient(listOf(lerp(color, Color.White, 0.22f), color, lerp(color, Color.Black, 0.13f)))),
+                                    Modifier.size(45.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Brush.verticalGradient(listOf(lerp(color, Color.White, if (selected) 0.22f else 0.45f), if (selected) color else color.copy(alpha = 0.72f), lerp(color, Color.Black, if (selected) 0.13f else 0.02f)))),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
