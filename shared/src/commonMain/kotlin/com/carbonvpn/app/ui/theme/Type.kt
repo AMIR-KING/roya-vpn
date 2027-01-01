@@ -30,30 +30,16 @@ import com.carbonvpn.app.shared.resources.interdisplay_semibold
 import org.jetbrains.compose.resources.Font
 
 @Composable
-fun interFamily() = misansFamily(),
-    Font(Res.font.inter_medium, FontWeight.Medium),
-    Font(Res.font.inter_semibold, FontWeight.SemiBold),
-    Font(Res.font.inter_bold, FontWeight.Bold),
-)
+fun interFamily() = misansFamily()
 
 @Composable
-fun interDisplayFamily() = misansFamily(),
-    Font(Res.font.interdisplay_bold, FontWeight.Bold),
-)
+fun interDisplayFamily() = misansFamily()
 
 @Composable
-fun googleSansFamily() = misansFamily(),
-    Font(Res.font.googlesans_medium, FontWeight.Medium),
-    Font(Res.font.googlesans_semibold, FontWeight.SemiBold),
-    Font(Res.font.googlesans_bold, FontWeight.Bold),
-)
+fun googleSansFamily() = misansFamily()
 
 @Composable
-fun estedadFamily() = misansFamily(),
-    Font(Res.font.estedad_medium, FontWeight.Medium),
-    Font(Res.font.estedad_semibold, FontWeight.SemiBold),
-    Font(Res.font.estedad_bold, FontWeight.Bold),
-)
+fun estedadFamily() = misansFamily()
 
 private val lineHeightStyle = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Center,
@@ -218,55 +204,30 @@ private fun misansTypography(language: String): Typography {
 fun misansStatsStyle(): TextStyle = style(misansFamily(), FontWeight.SemiBold, 25.sp, 31.25.sp)
 
 @Composable
-fun vazirmatnFamily() = misansFamily(),
-    Font(Res.font.vazirmatn_medium, FontWeight.Medium),
-    Font(Res.font.vazirmatn_semibold, FontWeight.SemiBold),
-    Font(Res.font.vazirmatn_bold, FontWeight.Bold),
-)
+fun vazirmatnFamily() = misansFamily()
 
 @Composable
-fun nunitoFamily() = misansFamily(),
-    Font(Res.font.nunito_medium, FontWeight.Medium),
-    Font(Res.font.nunito_semibold, FontWeight.SemiBold),
-    Font(Res.font.nunito_bold, FontWeight.Bold),
-)
+fun nunitoFamily() = misansFamily()
 
 @Composable
-fun playfairFamily() = misansFamily(),
-    Font(Res.font.playfairdisplay_black, FontWeight.ExtraBold, androidx.compose.ui.text.font.FontStyle.Italic),
-)
+fun playfairFamily() = misansFamily()
 
 @Composable
-fun archivoFamily() = misansFamily(),
-    Font(Res.font.archivo_medium, FontWeight.Medium),
-    Font(Res.font.archivo_semibold, FontWeight.SemiBold),
-    Font(Res.font.archivo_bold, FontWeight.Bold),
-    Font(Res.font.archivo_extrabold, FontWeight.ExtraBold),
-)
+fun archivoFamily() = misansFamily()
 
 @Composable
-fun archivoExpandedFamily() = misansFamily(),
-    Font(Res.font.archivo_expanded_extrabold, FontWeight.ExtraBold),
-)
+fun archivoExpandedFamily() = misansFamily()
 
 /** Persian in the shape of Archivo Expanded; tools/wide_font.py draws it. */
 @Composable
-fun carbonWideFamily() = misansFamily(),
-    Font(Res.font.carbonwide_extrabold, FontWeight.ExtraBold),
-)
+fun carbonWideFamily() = misansFamily()
 
 /** Persian to go with Geist Mono, from the same tool. */
 @Composable
-fun carbonTermFamily() = misansFamily(),
-    Font(Res.font.carbonterm_medium, FontWeight.Medium),
-    Font(Res.font.carbonterm_semibold, FontWeight.SemiBold),
-)
+fun carbonTermFamily() = misansFamily()
 
 @Composable
-fun geistMonoFamily() = misansFamily(),
-    Font(Res.font.geistmono_medium, FontWeight.Medium),
-    Font(Res.font.geistmono_semibold, FontWeight.SemiBold),
-)
+fun geistMonoFamily() = misansFamily()
 
 @Composable
 private fun noirTypography(language: String, font: com.carbonvpn.app.domain.model.NoirFont): Typography =
