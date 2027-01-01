@@ -1026,9 +1026,7 @@ private fun UiPage(
                             "turquoise" to Res.drawable.ic_roya_facet_turquoise,
                             "orange" to Res.drawable.ic_roya_facet_orange,
                             "white" to Res.drawable.ic_roya_facet_white,
-                            "mask" to Res.drawable.ic_roya_facet_mask,
-                            "bird" to Res.drawable.ic_roya_bird,
-                        ).chunked(6).forEach { rowIcons ->
+                        ).chunked(5).forEach { rowIcons ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         rowIcons.forEach { (id, res) ->
                             val selected = iconDesign == id

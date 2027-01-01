@@ -20,7 +20,7 @@ class IconRefresh : BroadcastReceiver() {
 object AppIcons {
     val designs = listOf(
         "blue", "green", "purple", "red", "gold", "black",
-        "pink", "turquoise", "orange", "white", "mask", "bird",
+        "pink", "turquoise", "orange", "white",
     )
 
     private const val PREFS = "roya_icon"
@@ -61,10 +61,8 @@ object AppIcons {
         "purple" -> com.carbonvpn.app.R.drawable.ic_roya_facet_purple
         "pink" -> com.carbonvpn.app.R.drawable.ic_roya_facet_pink
         "gold" -> com.carbonvpn.app.R.drawable.ic_roya_facet_gold
-        "bird" -> com.carbonvpn.app.R.drawable.ic_roya_bird
         "white" -> com.carbonvpn.app.R.drawable.ic_roya_facet_white
         "turquoise" -> com.carbonvpn.app.R.drawable.ic_roya_facet_turquoise
-        "mask" -> com.carbonvpn.app.R.drawable.ic_roya_facet_mask
         "black" -> com.carbonvpn.app.R.drawable.ic_roya_facet_black
         else -> com.carbonvpn.app.R.drawable.ic_roya_facet_blue
     }
