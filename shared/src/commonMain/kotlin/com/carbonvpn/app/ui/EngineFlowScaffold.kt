@@ -155,7 +155,7 @@ fun EngineFlowScaffold(
                 .background(Bg)
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // هدر مثل صفحه سایفون: برگشت دایره‌ای بالا-راست، عنوان وسط
@@ -232,8 +232,7 @@ fun EngineFlowScaffold(
                                 .padding(vertical = 15.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(row.title, color = TextMain, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                            Spacer(Modifier.width(12.dp))
+                            Text(row.title, color = TextMain, fontSize = 17.sp)
                             Text(row.value, color = TextSub, fontSize = 15.sp)
                         }
                     }
@@ -486,8 +485,7 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, color = palette.textSub, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
+        Text(label, color = palette.textSub, fontSize = 16.sp)
         Text(value, color = palette.textMain, fontSize = 16.sp)
     }
 }
