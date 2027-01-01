@@ -467,3 +467,13 @@
 - vc109: کد هست ولی تست/اتصال ندارد — all country sunrise cards: sun+landmark foreground over dotted flag (NL windmill/buildings visible), stronger sky color (less flat grey), country letters + city small overlay on Home hero. Includes vc108 geometry/font/square-center fixes. Phone proof owed.
 - vc110: کد هست ولی تست/اتصال ندارد — notification settings section deleted completely (live notification/capsule/style/speed options gone, defaults off); uiFontScale now applied whole app via LocalDensity fontScale in MainScaffold. Includes vc108/vc109 fixes. Phone proof owed.
 - vc111: vc110 build failed (DensityPadding bad import from patch); import fixed. Screenshot rule: after ANY change real screenshot of actual running app via device/emulator adb screencap, never mockup/preview, send via Telegram bridge with caption; if cannot, honest blocker + APK + steps, never fabricate. Current blocker: no adb/emulator/device in this environment, so no real screenshot captured for vc108-vc111; phone proof owed.
+
+## vc112 (2.5.13.82)
+
+| قابلیت | وضعیت | فایل / تابع | دلیل |
+|---|---|---|---|
+| منوی کپسولی سابلینک‌ها ۲/۳ در هر ردیف، تم روشن/تاریک | کد هست ولی تست/اتصال ندارد | `ServersScreen.kt` | اثبات گوشی لازم |
+| حذف نوار جستجوی سرورها | کد هست ولی تست/اتصال ندارد | `ServersScreen.kt` | اثبات گوشی لازم |
+| سه دکمه بالای سرورها در کپسول شیشه‌ای با برچسب | کد هست ولی تست/اتصال ندارد | `NoirServers.kt` `NoirServersTopBar` | اثبات گوشی لازم |
+| سابسکریپشن خلوت: یک کپسول افزودن سابلینک + کارت ساده + سه‌نقطه | کد هست ولی تست/اتصال ندارد | `SubscriptionsSheet.kt` `SubscriptionsPanel`/`SubscriptionCard` | اثبات گوشی لازم |
+| حذف اسم کشور/شهر تکراری داخل کارت طلوع خانه | کد هست ولی تست/اتصال ندارد | `NoirHome.kt` `HeroOverlay` | حروف کپسولی زیر کارت ماندند؛ اثبات گوشی لازم |

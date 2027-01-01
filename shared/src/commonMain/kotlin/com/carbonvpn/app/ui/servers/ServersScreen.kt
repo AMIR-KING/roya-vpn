@@ -187,6 +187,8 @@ fun ServersScreen(
     var filterProtocol by rememberSaveable { mutableStateOf("") }
     var filterCountry by rememberSaveable { mutableStateOf("") }
     var filterPanel by rememberSaveable { mutableStateOf<String?>(null) }
+    var subMenuOpen by rememberSaveable { mutableStateOf(false) }
+    var subCols by rememberSaveable { mutableIntStateOf(2) }
     var noirOpenId by rememberSaveable { mutableStateOf<String?>(null) }
     val noirConnection = if (noir) com.carbonvpn.app.ui.noir.rememberNoirServersConnection()
     else com.carbonvpn.app.domain.model.ConnectionState.Idle
@@ -898,6 +900,7 @@ fun ServersScreen(
     }
 
     Box(modifier.fillMaxSize()) {
+        if (subMenuOpen) Box(Modifier.fillMaxSize().zIndex(8f).clickable { subMenuOpen = false })
         Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
             Spacer(Modifier.height(8.dp))
             if (noir) {
@@ -918,15 +921,7 @@ fun ServersScreen(
                     onAddLongPress = { importFromClipboard() },
                     onMore = { overflowOpen = true },
                 )
-                if (servers.isNotEmpty()) {
-                    com.carbonvpn.app.ui.noir.NoirSearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = stringResource(Res.string.roya_search_servers),
-                        clearLabel = stringResource(Res.string.action_clear),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-                    )
-                }
+                // vc112: Servers search bar deleted at Amir order.
             } else if (glass) {
                 val gc = com.carbonvpn.app.ui.glass.Glass.colors
                 Row(
@@ -1015,14 +1010,7 @@ fun ServersScreen(
                         modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
                     )
                 }
-                if (servers.isNotEmpty()) {
-                    com.carbonvpn.app.ui.roya.RoyaSearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = stringResource(Res.string.roya_search_servers),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-                    )
-                }
+                // vc112: Servers search bar deleted at Amir order.
             } else Row(
                 Modifier.fillMaxWidth().padding(end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1142,81 +1130,68 @@ fun ServersScreen(
                     userServers.mapNotNull { it.countryCode?.uppercase()?.takeIf { c -> c.length == 2 } }
                         .distinct().sorted()
                 }
-                // vc105 server-group chips wrap, no horizontal scroll;
-                // NoirChip is exact height48 radius24 in app colors.
-                androidx.compose.foundation.layout.FlowRow(
-                    modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (faF) "همه" else "All",
-                            groupIndex == 0 && quickFilter == "all",
-                            {
-                                groupIndex = 0; quickFilter = "all"; filterPanel = null
-                                com.carbonvpn.app.core.LogBus.log(
-                                    com.carbonvpn.app.core.LogSource.App, 'D',
-                                    "Roya/Servers vc61-unified-filter-row-v1 all",
-                                )
-                            },
-                            count = userServers.size,
-                        )
-                    }
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (faF) "سریع‌ترین" else "Fastest", quickFilter == "fastest",
-                            { groupIndex = 0; quickFilter = "fastest"; filterPanel = null },
-                            count = userServers.count { (it.lastPingMs ?: 0) > 0 },
-                        )
-                    }
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (faF) "متصل" else "Connected", quickFilter == "connected",
-                            { groupIndex = 0; quickFilter = "connected"; filterPanel = null },
-                            count = userServers.count { it.id == activeId },
-                        )
-                    }
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (filterCountry.isNotBlank()) filterCountry else if (faF) "کشور" else "Country",
-                            quickFilter == "country",
-                            { filterPanel = if (filterPanel == "country") null else "country" },
-                            count = countries.size,
-                        )
-                    }
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol",
-                            quickFilter == "protocol",
-                            { filterPanel = if (filterPanel == "protocol") null else "protocol" },
-                            count = protocols.size,
-                        )
-                    }
-                    Box {
-                        com.carbonvpn.app.ui.noir.NoirChip(
-                            if (faF) "دستی" else "Manual",
-                            groupIndex == 1 && quickFilter == "all",
-                            { groupIndex = 1; quickFilter = "all"; filterPanel = null },
-                            count = manualCount,
-                        )
-                    }
-                    if (royaIndex >= 0) {
-                        Box {
-                            com.carbonvpn.app.ui.noir.NoirChip(
-                                "Roya Server Free",
-                                groupIndex == royaIndex + 2 && quickFilter == "all",
-                                { groupIndex = royaIndex + 2; quickFilter = "all"; filterPanel = null },
-                                count = counts[com.carbonvpn.app.domain.config.CarbonBuiltIns.ROYA_ID] ?: 0,
+                // vc112: ONE سابلینک‌ها button; tapping opens a large rounded
+                // dropdown (like the ⋯ menu screenshot), theme-aware, with
+                // sublink capsules inside, 2 or 3 per row adjustable.
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).zIndex(9f)) {
+                    ManageGroups(Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_SUBS),
+                        label = if (faF) "سابلینک‌ها" else "Sublinks",
+                        count = userServers.size) { subMenuOpen = !subMenuOpen }
+                    if (subMenuOpen) {
+                        val darkMenu = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue } < 1.5f
+                        Column(
+                            Modifier.fillMaxWidth().padding(top = 62.dp)
+                                .background(if (darkMenu) androidx.compose.ui.graphics.Color(0xFF101A2C) else androidx.compose.ui.graphics.Color.White, RoundedCornerShape(28.dp))
+                                .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.55f), RoundedCornerShape(28.dp))
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (faF) "سابلینک‌ها" else "Sublinks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                                listOf(2, 3).forEach { n ->
+                                    Box(
+                                        Modifier.size(36.dp).clip(CircleShape)
+                                            .background(if (subCols == n) androidx.compose.ui.graphics.Color(0xFF0A84FF) else androidx.compose.ui.graphics.Color.Transparent)
+                                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { subCols = n },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(n.toString(), color = if (subCols == n) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            val capsules = buildList<Triple<String, Int, () -> Unit>> {
+                                add(Triple(if (faF) "همه" else "All", userServers.size) { groupIndex = 0; quickFilter = "all"; filterPanel = null; subMenuOpen = false })
+                                add(Triple(if (faF) "سریع‌ترین" else "Fastest", userServers.count { (it.lastPingMs ?: 0) > 0 }) { groupIndex = 0; quickFilter = "fastest"; filterPanel = null; subMenuOpen = false })
+                                add(Triple(if (faF) "متصل" else "Connected", userServers.count { it.id == activeId }) { groupIndex = 0; quickFilter = "connected"; filterPanel = null; subMenuOpen = false })
+                                add(Triple(if (filterCountry.isNotBlank()) filterCountry else if (faF) "کشور" else "Country", countries.size) { subMenuOpen = false; filterPanel = "country" })
+                                add(Triple(if (filterProtocol.isNotBlank()) filterProtocol else if (faF) "پروتکل" else "Protocol", protocols.size) { subMenuOpen = false; filterPanel = "protocol" })
+                                add(Triple(if (faF) "دستی" else "Manual", manualCount) { groupIndex = 1; quickFilter = "all"; filterPanel = null; subMenuOpen = false })
+                                subscriptions.forEachIndexed { idx, sub ->
+                                    val nm = sub.name.takeIf { it.isNotBlank() && !it.startsWith("http") } ?: (if (faF) "سابلینک" else "Sublink")
+                                    add(Triple(nm, counts[sub.id] ?: 0) { groupIndex = idx + 2; quickFilter = "all"; filterPanel = null; subMenuOpen = false })
+                                }
+                            }
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                capsules.chunked(subCols).forEach { rowItems ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        rowItems.forEach { (label, count, act) ->
+                                            com.carbonvpn.app.ui.noir.NoirChip(label, false, act, modifier = Modifier.weight(1f), count = count)
+                                        }
+                                        repeat(subCols - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                }
+                            }
+                            Text(
+                                if (faF) "مدیریت سابلینک‌ها" else "Manage sublinks",
+                                color = androidx.compose.ui.graphics.Color(0xFF0A84FF), fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { subMenuOpen = false; showSubs = true }.padding(6.dp),
                             )
                         }
                     }
                 }
-                // vc106 ONE sublink capsule: current name/count + edit, no second blue capsule.
-                ManageGroups(Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTargets.SERVERS_SUBS),
-                    label = subscriptions.getOrNull(groupIndex - 2)?.name ?: stringResource(Res.string.subs_title),
-                    count = subscriptions.getOrNull(groupIndex - 2)?.let { counts[it.id] ?: 0 } ?: subscriptions.size) { showSubs = true }
                 com.carbonvpn.app.ui.components.ExpandableCardContent(visible = filterPanel != null) {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)

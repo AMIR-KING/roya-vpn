@@ -219,29 +219,36 @@ fun NoirServersTopBar(
         ) {
             // Carbon: the title sits up beside the buttons, small enough to fit beside three of them.
             NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.weight(1f))
+            // vc112: top 3 actions inside one glass capsule, colored
+            // icons with small labels تست سرعت / گزینه‌ها / افزودن.
+            val faTop = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            Row(
+                Modifier.clip(RoundedCornerShape(28.dp))
+                    .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.65f))
+                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(28.dp))
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(contentAlignment = Alignment.Center) {
                 NoirIconButton(
                     icon = GlassIcons.Bolt,
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 48.dp,
+                    size = 44.dp,
                     iconSize = 20.dp,
-                    // vc62-lightning-visible-v1: white bolt on the blue
-                    // circle in both states (accent-on-accent vanished).
                     tint = Color.White,
-                    container = Color(0xFF0A84FF),
+                    container = Color(0xFFFF9F0A),
                     outline = null,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_PING)
-                        .graphicsLayer {
-                            // vc61-top-buttons-v1: lightning rotates while ping testing.
-                            rotationZ = if (testing) boltRotation else 0f
-                        },
+                        .graphicsLayer { rotationZ = if (testing) boltRotation else 0f },
                 )
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(44.dp),
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
@@ -253,17 +260,26 @@ fun NoirServersTopBar(
                     content = pingMenu,
                 )
             }
+            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
                 NoirIconButton(
                     icon = GlassIcons.More,
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 48.dp,
+                    size = 44.dp,
                     iconSize = 20.dp,
+                    tint = Color.White,
+                    container = Color(0xFFBF5AF2),
+                    outline = null,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                 )
             }
+            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
             NoirIconButton(
                 icon = GlassIcons.Plus,
                 label = stringResource(Res.string.servers_add),
@@ -273,13 +289,16 @@ fun NoirServersTopBar(
                     platform.toast("افزودن سرور")
                     onAddLongPress()
                 },
-                tint = c.onAccent,
-                container = c.accent,
+                tint = Color.White,
+                container = Color(0xFF30D158),
                 outline = null,
-                size = 48.dp,
+                size = 44.dp,
                 iconSize = 20.dp,
                 modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
             )
+            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(10.sp), color = c.text2, maxLines = 1)
+            }
+            }
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 2.dp, end = 6.dp),

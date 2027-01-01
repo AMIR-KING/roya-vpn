@@ -189,100 +189,45 @@ fun SubscriptionsPanel(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        EngineAccountCard(
-            inset = 0.dp,
-            section = EngineAccountSection(
-                title = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "اکانت و لینک سابسکریپشن شما" else "Your subscription account and link",
-                body = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابسکریپشن اکانت مرکزی ندارد؛ لینک را ارائه‌دهنده یا سرور خودتان می‌دهد. لینک همان اکانت را پایین بچسبانید تا همه سرورهایش اضافه شوند." else "A subscription has no central account; the link comes from your provider or your own server. Paste that account link below to add all its servers.",
-            ),
-        )
-        // One field: the link is all that is needed, everything else is under "More options".
-        Row(
-            Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Field(url, stringResource(Res.string.subs_paste_hint), look, Modifier.weight(1f), onDone = { add(url) }) { url = it; problem = null }
-            when {
-                adding -> Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
-                url.isBlank() -> Pill(stringResource(Res.string.json_paste), look, strong = true) {
-                    url = platform.readClipboard().orEmpty().trim().take(4_000)
-                    if (url.isNotBlank()) add(url)
+        // vc112: account explanation card deleted; page stays clean.
+        // vc112: ONE افزودن سابلینک capsule; menu holds link field,
+        // paste/add, name/user-agent and new group. Theme-aware.
+        val faAdd = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+        Pill(
+            if (faAdd) "افزودن سابلینک" else "Add sublink", look, strong = true,
+            icon = GlassIcons.Plus, open = openPanel == "add",
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) { openPanel = if (openPanel == "add") null else "add" }
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = openPanel == "add") {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp).seated().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Field(url, stringResource(Res.string.subs_paste_hint), look, Modifier.weight(1f), onDone = { add(url) }) { url = it; problem = null }
+                    when {
+                        adding -> Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
+                        url.isBlank() -> Pill(stringResource(Res.string.json_paste), look, strong = true) {
+                            url = platform.readClipboard().orEmpty().trim().take(4_000)
+                            if (url.isNotBlank()) add(url)
+                        }
+                        else -> Pill(stringResource(Res.string.action_add), look, strong = true) { add(url) }
+                    }
                 }
-                else -> Pill(stringResource(Res.string.action_add), look, strong = true) { add(url) }
-            }
-        }
-        problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
-        // Vc56: more-options (right in RTL) + new-group (left) in one
-        // row, equal weight/height, edges aligned with the cards.
-        val groupOpen = openPanel == "group"
-        // Vc60: one panel only. Both panels are real in-flow Column
-        // children, so update-all and cards below move simultaneously
-        // with the server-card spring; no overlap or ghost duplicate.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (more) null else "more" }
-            Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (groupOpen) null else "group" }
-        }
-        // vc62-subscription-expand-v1: real in-flow height (below moves
-        // simultaneously, one panel open), shadow room inside the clip
-        // bounds so it never blinks/clips, server-card animation.
-        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = more) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp).seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
                 UserAgentPicker(userAgent) { userAgent = it }
-            }
-        }
-        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp)) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
                 NewGroupForm(look) { repository.addGroup(it); openPanel = null }
             }
         }
-
-        val links = subs.filter { it.url.isNotBlank() }
-        if (subs.size > 1) {
-            Row(
-                Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Field(subQuery, if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جستجوی اشتراک…" else "Search subscriptions…", look, Modifier.weight(1f)) { subQuery = it }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val faS = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-                Pill(if (faS) "حجم باقی" else "Remaining", look, strong = subSort == "remaining", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "remaining") "default" else "remaining" }
-                Pill(if (faS) "انقضا" else "Expiry", look, strong = subSort == "expiry", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "expiry") "default" else "expiry" }
-                Pill(if (faS) "آخرین به‌روزرسانی" else "Last update", look, strong = subSort == "updated", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "updated") "default" else "updated" }
-            }
-        }
-        if (links.isNotEmpty()) Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val last = links.maxOf { it.lastUpdated }
-            Text(
-                (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آخرین به‌روزرسانی: " else "Last update: ") +
-                    if (last > 0) updatedAgo(last) else "—",
-                style = look.body.copy(fontSize = 13.sp), color = look.soft,
-                modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Pill(
-                stringResource(Res.string.subs_update_all), look, strong = false,
-                icon = GlassIcons.Refresh, enabled = busy.isEmpty(),
-                modifier = Modifier.height(44.dp),
-            ) { update(links.map { it.id }) }
-        }
+        problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
+        // vc112: search, sort pills and update-all row deleted; clean page.
         val shownSubs = subs
-            .filter { subQuery.isBlank() || it.name.lowercase().contains(subQuery.trim().lowercase()) || it.url.lowercase().contains(subQuery.trim().lowercase()) }
-            .let { list ->
-                when (subSort) {
-                    "remaining" -> list.sortedBy { val t = it.total; val u = it.used; if (t != null && u != null && t > 0) (t - u).toDouble() / t else 2.0 }
-                    "expiry" -> list.sortedBy { it.expireAt ?: Long.MAX_VALUE }
-                    "updated" -> list.sortedByDescending { it.lastUpdated }
-                    else -> list
-                }
-            }
         shownSubs.forEach { sub -> val index = shownSubs.indexOf(sub); Box(Modifier.fillMaxWidth()) { SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
                 onOpen = { open = if (open == sub.id) null else sub.id },
@@ -453,7 +398,7 @@ private fun SubscriptionCard(
                         ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").takeIf { it.isNotBlank() }
                         ?: sub.name,
                     style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-                    color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = look.text, maxLines = 3, overflow = TextOverflow.Visible,
                 )
                 val health = run {
                     val nowH = com.carbonvpn.app.platform.currentTimeMillis()
@@ -475,7 +420,10 @@ private fun SubscriptionCard(
             else if (link) Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
             ) { Icon(GlassIcons.Refresh, stringResource(Res.string.subs_update), tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp)) }
-            Chevron(open, look.soft, Modifier.padding(end = 8.dp))
+            // vc112: other options live behind three-dot.
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpen), contentAlignment = Alignment.Center) {
+                Icon(GlassIcons.More, if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "گزینه‌های بیشتر" else "More options", tint = look.soft, modifier = Modifier.size(20.dp))
+            }
         }
         SubscriptionUsage(sub, onOpen = onLink)
         // Vc58: exact Servers server-card expand/collapse (shared

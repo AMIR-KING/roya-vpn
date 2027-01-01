@@ -704,36 +704,7 @@ private fun BoxScope.HeroOverlay(
             }
         }
     }
-    if (live && showInfo && (!info.country.isNullOrBlank() || !info.city.isNullOrBlank())) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = 16.dp, end = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            val countryName = info.country?.takeIf { it.isNotBlank() } ?: info.countryCode.orEmpty()
-            if (countryName.isNotBlank()) {
-                Text(
-                    countryName.uppercase().toList().joinToString(" "),
-                    color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Visible,
-                    modifier = Modifier.fillMaxWidth()
-                        .clip(NoirShapes.pill)
-                        .background(Color.Black.copy(alpha = 0.38f))
-                        .padding(horizontal = 14.dp, vertical = 4.dp),
-                )
-            }
-            if (!info.city.isNullOrBlank()) {
-                Text(
-                    info.city!!.uppercase(),
-                    color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Visible,
-                    modifier = Modifier.clip(NoirShapes.pill)
-                        .background(Color.Black.copy(alpha = 0.30f))
-                        .padding(horizontal = 10.dp, vertical = 2.dp),
-                )
-            }
-        }
-    }
+    // vc112: duplicate country/city inside sunrise card deleted; capsule letters below card remain.
     if (minimal) {
         Column(
             Modifier
