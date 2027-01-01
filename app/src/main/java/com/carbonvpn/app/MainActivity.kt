@@ -369,7 +369,9 @@ class MainActivity : ComponentActivity() {
             // the page background shows through with no gray band.
             androidx.compose.runtime.LaunchedEffect(noirBars, blackPage, dark) {
                 val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-                val lightBars = if (noirBars) !blackPage else !dark
+                // vc162: icons follow the actual page ground in every
+                // design: white icons on dark, dark icons on light.
+                val lightBars = !blackPage
                 bars.isAppearanceLightStatusBars = lightBars
                 bars.isAppearanceLightNavigationBars = lightBars
             }
