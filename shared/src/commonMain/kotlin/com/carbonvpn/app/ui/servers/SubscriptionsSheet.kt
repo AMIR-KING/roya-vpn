@@ -618,7 +618,11 @@ private fun SubscriptionCard(
                 if (onUp != null) add(Triple(GlassIcons.Up, if (faActions) "بردن به بالا" else "Move up", onUp))
             }
             Column(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
+                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(28.dp))
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 subActions.chunked(3).forEach { rowActions ->
@@ -656,7 +660,7 @@ private fun SubTool(icon: ImageVector, label: String, danger: Boolean, look: AiL
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(
-            Modifier.size(42.dp).seated(
+            Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF0A84FF)).seated(
                 shape = CircleShape,
                 fill = if (danger) {
                     if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
@@ -665,7 +669,7 @@ private fun SubTool(icon: ImageVector, label: String, danger: Boolean, look: AiL
             ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = if (danger) look.bad else look.text, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
         }
         Text(
             label,
