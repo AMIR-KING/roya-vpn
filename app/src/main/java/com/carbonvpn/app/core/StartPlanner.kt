@@ -388,12 +388,45 @@ class StartPlanner(context: Context) {
                 com.carbonvpn.app.data.config.CrossChainUnsupportedException.DIALER, inner.name,
             )
         }
+        // Chain exit that is plain WireGuard / AmneziaWG (e.g. Proton
+        // WireGuard): engineConfigOf returns a .conf for the GoBackend,
+        // which cannot dial through a carrier. Inside a chain it must run
+        // as the sing-box WireGuard endpoint in an Xray config so the
+        // carrier SOCKS dialer attaches (withCarrierProxy). All WG fields
+        // stay in the sing-box fragment; nothing is stripped.
+        val innerIsWg = inner.amneziaServer != null || inner.wireguardServer != null
+        val innerKind = if (innerIsWg) VpnManager.KIND_XRAY else engineKindOf(inner)
+        val innerConfig = if (innerIsWg) {
+            com.carbonvpn.app.core.LogBus.append(
+                "I/roya chain: WireGuard exit runs on sing-box endpoint through carrier SOCKS",
+            )
+            inner.toXrayConfigJson(
+                settingsRepository.settings.value.buildOptions(GeoAssetsRepository(appContext).allPresent()),
+            )
+        } else {
+            engineConfigOf(inner)
+        }
+        // Aether carrier must not apply its own custom exit node inside a
+        // chain: the chain exit (Proton) is the final exit.
+        var outerConfig = engineConfigOf(outer, carrier = true)
+        if (outer.isAetherCarrier) {
+            outerConfig = runCatching {
+                org.json.JSONObject(outerConfig).apply {
+                    optJSONObject("aether")?.apply {
+                        put("exitNode", "freedom")
+                        remove("exitNodeLink")
+                    }
+                }.toString()
+            }.getOrDefault(outerConfig)
+            com.carbonvpn.app.core.LogBus.append(
+                "I/roya chain: Aether carrier first, then exit through its SOCKS; final exit is the inner profile",
+            )
+        }
         return org.json.JSONObject().apply {
-            put("innerKind", engineKindOf(inner))
-            put("inner", engineConfigOf(inner))
+            put("innerKind", innerKind)
+            put("inner", innerConfig)
             put("outerKind", engineKindOf(outer))
-
-            put("outer", engineConfigOf(outer, carrier = true))
+            put("outer", outerConfig)
         }.toString()
     }
 
