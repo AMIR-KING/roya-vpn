@@ -929,7 +929,7 @@ private fun ServerLine(
             ) {
                 Text(
                     if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
-                    style = NoirType.caption(13.sp, FontWeight.SemiBold),
+                    style = NoirType.caption(12.5.sp, FontWeight.SemiBold),
                     color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
                     maxLines = 1,
                 )
@@ -1175,9 +1175,9 @@ private fun QuickBlock(
         // two equal colourful circles (Servers add-option style) with
         // their labels below — no card/pill behind them. The old pill
         // buttons in the eyebrow trailing slot are deleted, not layered.
-        // vc164: approved capsule exact system — title on its own row,
-        // then ONE full-width capsule with two equal halves, a subtle
-        // divider, equal 64dp circles and blue one-line labels below.
+        // vc165: approved compact capsule exact system — title on its
+        // own row, then ONE full-width capsule, two equal halves,
+        // subtle divider, equal 52dp circles, blue one-line labels.
         Row(
             Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1194,10 +1194,10 @@ private fun QuickBlock(
         }
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(36.dp))
+                .clip(RoundedCornerShape(30.dp))
                 .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
-                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(36.dp))
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(30.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             QuickCircleButton(
@@ -1210,7 +1210,7 @@ private fun QuickBlock(
                 bestPick?.let { haptics.tick(); onPick(it.id) }
             }
             Box(
-                Modifier.width(1.dp).height(76.dp)
+                Modifier.width(1.dp).height(62.dp)
                     .background(Color(0xFF0A84FF).copy(alpha = if (Noir.colors.dark) 0.28f else 0.18f)),
             )
             QuickCircleButton(
@@ -1229,7 +1229,7 @@ private fun QuickBlock(
     }
 }
 
-/** vc164 equal quick circle: 64dp disc, centred blue one-line label below. */
+/** vc165 equal quick circle: compact 52dp disc, centred blue one-line label below. */
 @Composable
 private fun QuickCircleButton(
     icon: ImageVector,
@@ -1253,11 +1253,11 @@ private fun QuickCircleButton(
             )
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Box(
             Modifier
-                .size(64.dp)
+                .size(52.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.verticalGradient(
@@ -1266,7 +1266,7 @@ private fun QuickCircleButton(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
         Text(
             label,
