@@ -25,7 +25,7 @@ object ClashYaml {
     private const val HEX = "0123456789ABCDEF"
 
     // vc97: every AWG field incl. 3.1, not only the classic nine;
-    // Mihomo amnezia-wg-option may carry s3/s4/i1-i5 and the 3.1 fields.
+    // Clash amnezia-wg-option may carry s3/s4/i1-i5 and the 3.1 fields.
     private val AWG_KEYS = AwgConfig.KEYS
 
     fun looksLike(text: String): Boolean {
@@ -300,7 +300,7 @@ object ClashYaml {
             "reserved" to reserved?.ifEmpty { null },
             "allowedips" to p.list("allowed-ips").joinToString(",").ifEmpty { null },
             "keepalive" to p.str("persistent-keepalive"),
-            // vc102: Mihomo dns + remote-dns-resolve were dropped, so a
+            // vc102: Clash dns + remote-dns-resolve were dropped, so a
             // hostname endpoint resolved through filtered system DNS
             // and AWG stayed CONNECTING with no handshake.
             "dns" to p.list("dns").joinToString(",").ifEmpty { null },
