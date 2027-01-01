@@ -441,5 +441,5 @@ val applyRoyaLogo by tasks.registering {
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
 gradle.buildFinished {
-    failure?.let { println("::error::BUILDFAIL " + it.message?.replace("\n", " | ")?.take(900)) }
+    failure?.let { println("::error title=BUILDFAIL::" + it.message?.replace("\n", " | ")?.take(900)) }
 }
