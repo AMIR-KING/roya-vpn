@@ -831,93 +831,71 @@ private fun SubscriptionUsage(
     val total = sub.total
     val expireAt = sub.expireAt
     if (used == null && total == null && expireAt == null && sub.supportUrl == null && sub.webPageUrl == null) return
-
     val now = com.carbonvpn.app.platform.currentTimeMillis()
-    val fraction = if (used != null && total != null && total > 0) (used.toDouble() / total).toFloat() else null
+    val fraction = if (used != null && total != null && total > 0) (used.toDouble() / total).toFloat().coerceIn(0f, 1f) else null
     val expired = expireAt != null && expireAt <= now
     val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
-    val exhausted = fraction != null && fraction >= 1f
-    val warning = !expired && !exhausted && ((fraction != null && fraction > 0.8f) || (daysLeft != null && daysLeft < 3))
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val stateColor = when {
-        expired || exhausted -> MaterialTheme.colorScheme.error
-        warning -> if (dark) androidx.compose.ui.graphics.Color(0xFFFFB74D) else androidx.compose.ui.graphics.Color(0xFF9A5B00)
-        else -> MaterialTheme.colorScheme.primary
-    }
-
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    // vc162 bold data-driven quota card: whole old usage composable
+    // replaced, not layered. Real numbers only, no fake traffic.
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF1E1B4B), Color(0xFF4C1D95), Color(0xFF2563EB))))
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val faUsage = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            val usageText = when {
-                used != null && total != null && total > 0 -> {
-                    val remaining = (total - used).coerceAtLeast(0)
-                    if (faUsage) {
-                        "باقی‌مانده ${ltrIsolate(formatBytes(remaining))} از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
-                    } else {
-                        "${ltrIsolate(formatBytes(remaining))} left of ${ltrIsolate(formatBytes(total))} · ${ltrIsolate(formatBytes(used))} used"
-                    }
-                }
-                used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(formatBytes(used)))
-                else -> null
-            }
             Column(Modifier.weight(1f)) {
+                Text(if (fa) "حجم اشتراک" else "Subscription quota", color = Color(0xFFC4B5FD), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 if (used != null && total != null && total > 0) {
                     Text(
                         ltrIsolate(formatBytes((total - used).coerceAtLeast(0))),
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
+                        color = Color.White, style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold, maxLines = 1,
                     )
-                }
-                if (usageText != null) Text(
-                    usageText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Visible,
-                )
-            }
-            val expiryText = when {
-                expired -> stringResource(Res.string.subs_expired)
-                exhausted -> stringResource(Res.string.subs_quota_exhausted)
-                daysLeft == null -> null
-                daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
-                daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
-                else -> stringResource(Res.string.subs_days_left, daysLeft)
-            }
-            if (expiryText != null) {
-                Box(
-                    Modifier.clip(CircleShape)
-                        .background(stateColor.copy(alpha = 0.12f))
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                ) {
                     Text(
-                        expiryText,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = stateColor, maxLines = 1,
+                        if (fa) "باقی‌مانده از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
+                        else "left of ${ltrIsolate(formatBytes(total))} · ${ltrIsolate(formatBytes(used))} used",
+                        color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall, maxLines = 2,
                     )
+                } else if (used != null) {
+                    Text(ltrIsolate(formatBytes(used)), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text(if (fa) "مصرف‌شده · نامحدود" else "used · unlimited", color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (fraction != null) {
+                Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        progress = { fraction }, modifier = Modifier.size(72.dp),
+                        color = Color(0xFF22D3EE), trackColor = Color.White.copy(alpha = 0.18f), strokeWidth = 7.dp,
+                    )
+                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
         if (fraction != null) {
-            // Progress always fills left-to-right with the USED share,
-            // matching the numbers above in both RTL and LTR.
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
-            ) {
-                androidx.compose.material3.LinearProgressIndicator(
-                    progress = { fraction.coerceIn(0f, 1f) },
-                    color = stateColor,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.fillMaxWidth().height(4.dp),
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(10) { i ->
+                    Box(
+                        Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(4.dp))
+                            .background(if (fraction * 10 > i) Color(0xFF818CF8) else Color.White.copy(alpha = 0.22f)),
+                    )
+                }
             }
         }
-        // vc136: support/website moved into the card three-dot menu.
-
+        val expiryText = when {
+            expired -> stringResource(Res.string.subs_expired)
+            fraction != null && fraction >= 1f -> stringResource(Res.string.subs_quota_exhausted)
+            daysLeft == null -> null
+            daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
+            daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
+            else -> stringResource(Res.string.subs_days_left, daysLeft)
+        }
+        if (expiryText != null) {
+            Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(expiryText, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
     }
 }
-
