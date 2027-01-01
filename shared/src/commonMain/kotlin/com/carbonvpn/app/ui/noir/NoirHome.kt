@@ -1175,47 +1175,52 @@ private fun QuickBlock(
         // two equal colourful circles (Servers add-option style) with
         // their labels below — no card/pill behind them. The old pill
         // buttons in the eyebrow trailing slot are deleted, not layered.
+        // vc164: approved capsule exact system — title on its own row,
+        // then ONE full-width capsule with two equal halves, a subtle
+        // divider, equal 64dp circles and blue one-line labels below.
         Row(
             Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier.weight(1f).height(52.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF0A84FF)))
+            Spacer(Modifier.width(7.dp))
+            Text(
+                stringResource(Res.string.noir_home_quick),
+                style = NoirType.headline(),
+                color = if (Noir.colors.dark) Color.White else Color(0xFF0B1220),
+                maxLines = 1,
+                overflow = TextOverflow.Visible,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(36.dp))
+                .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
+                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(36.dp))
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QuickCircleButton(
+                icon = GlassIcons.Bolt,
+                label = if (fa) "بهترین سرور" else "Best server",
+                color = Color(0xFFFF9500),
+                enabled = bestPick != null,
+                modifier = Modifier.weight(1f),
             ) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF0A84FF)))
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    stringResource(Res.string.noir_home_quick),
-                    style = NoirType.headline(),
-                    color = if (Noir.colors.dark) Color.White else Color(0xFF0B1220),
-                    maxLines = 2,
-                    overflow = TextOverflow.Visible,
-                )
+                bestPick?.let { haptics.tick(); onPick(it.id) }
             }
-            Row(
-                Modifier.clip(RoundedCornerShape(28.dp))
-                    .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.65f))
-                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.40f), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            Box(
+                Modifier.width(1.dp).height(76.dp)
+                    .background(Color(0xFF0A84FF).copy(alpha = if (Noir.colors.dark) 0.28f else 0.18f)),
+            )
+            QuickCircleButton(
+                icon = GlassIcons.Server,
+                label = if (fa) "سرورهای بیشتر" else "More servers",
+                color = Color(0xFF0A84FF),
+                enabled = true,
+                modifier = Modifier.weight(1f),
             ) {
-                QuickCircleButton(
-                    icon = GlassIcons.Bolt,
-                    label = if (fa) "بهترین سرور" else "Best server",
-                    color = Color(0xFFFF9500),
-                    enabled = bestPick != null,
-                ) {
-                    bestPick?.let { haptics.tick(); onPick(it.id) }
-                }
-                QuickCircleButton(
-                    icon = GlassIcons.Server,
-                    label = if (fa) "سرورهای بیشتر" else "More servers",
-                    color = Color(0xFF0A84FF),
-                    enabled = true,
-                ) {
-                    haptics.tick(); onBrowse()
-                }
+                haptics.tick(); onBrowse()
             }
         }
         if (bestPick != null) {
@@ -1224,19 +1229,19 @@ private fun QuickBlock(
     }
 }
 
-/** One equal-size quick circle: 52dp disc, centred two-line label below, no card behind. */
+/** vc164 equal quick circle: 64dp disc, centred blue one-line label below. */
 @Composable
 private fun QuickCircleButton(
     icon: ImageVector,
     label: String,
     color: Color,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(
-        Modifier
-            .width(84.dp)
+        modifier
             .noirPress(interaction, 0.96f)
             .clickable(
                 interactionSource = interaction,
@@ -1248,11 +1253,11 @@ private fun QuickCircleButton(
             )
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box(
             Modifier
-                .size(52.dp)
+                .size(64.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.verticalGradient(
@@ -1261,11 +1266,11 @@ private fun QuickCircleButton(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Text(
             label,
-            style = NoirType.caption(12.sp, FontWeight.SemiBold),
+            style = NoirType.caption(13.sp, FontWeight.SemiBold),
             color = if (Noir.colors.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
             textAlign = TextAlign.Center,
             maxLines = 1,
