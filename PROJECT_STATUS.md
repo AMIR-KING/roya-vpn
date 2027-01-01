@@ -577,3 +577,5 @@
 - vc162 square engine cards selected blue + Add Server primary bold blue confirmed pick, all arch/future. Phone proof owed.
 
 - vc162 settings sections expandable collapsed default, dock hidden on Settings, all arch/future. Phone proof owed.
+
+- vc162 Home country sunrise dotted flag/letters/city/status preserved, honest not pixel collage, all arch/future. Phone proof owed.
