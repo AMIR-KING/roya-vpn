@@ -23,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
 import com.carbonvpn.app.domain.ai.AiFailure
 import com.carbonvpn.app.domain.ai.AiModel
@@ -115,14 +114,14 @@ fun AiAssistantPage(
                 val began = TimeSource.Monotonic.markNow()
                 outcome = when (val r = s.client(p).chat(s.model(p), "", listOf(AiTurn(AiRole.USER, "Reply with just: OK")), emptyList())) {
                     is AiReply.Ok -> Outcome(true, t.works(began.elapsedNow().inWholeMilliseconds))
-                    is AiReply.Failed -> Outcome(false, t.problem(r.problem, vpnOn()), r.message.replace(s.key(p), "•••"))
+                    is AiReply.Failed -> Outcome(false, t.problem(r.problem, vpnOn()), r.message)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: AiFailure) {
-                outcome = Outcome(false, t.problem(e.failed.problem, vpnOn()), e.failed.message.replace(s.key(p), "•••"))
+                outcome = Outcome(false, t.problem(e.failed.problem, vpnOn()), e.failed.message)
             } catch (e: Exception) {
-                outcome = Outcome(false, t.problem(AiProblem.Offline, vpnOn()), e.message.orEmpty().replace(s.key(p), "•••"))
+                outcome = Outcome(false, t.problem(AiProblem.Offline, vpnOn()), e.message.orEmpty())
             } finally {
                 if (job === me) job = null
             }
@@ -234,17 +233,7 @@ fun AiAssistantPage(
                 onValueChanged = { onUpdate(now.copy(extraPrompt = it.trim())) },
             )
         }
-        // vc137: privacy collapsed by default; key is never logged or shown in errors.
-        var privacyOpen by remember { mutableStateOf(false) }
-        SettingsGroup {
-            SettingsMenuRow(
-                title = t.privacy,
-                trailing = { Icon(GlassIcons.ChevronRight, null, tint = look.soft, modifier = Modifier.size(18.dp).rotate(if (privacyOpen) 90f else 0f)) },
-            ) { privacyOpen = !privacyOpen }
-            com.carbonvpn.app.ui.components.ExpandableCardContent(visible = privacyOpen) {
-                SettingsInfoRow(title = t.privacy, body = t.privacyWhy(provider))
-            }
-        }
+        SettingsGroup { SettingsInfoRow(title = t.privacy, body = t.privacyWhy(provider)) }
     }
 
     when (val open = sheet) {

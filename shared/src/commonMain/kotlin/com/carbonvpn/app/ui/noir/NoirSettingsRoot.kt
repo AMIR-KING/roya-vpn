@@ -15,13 +15,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -407,40 +404,9 @@ internal fun NoirSettingsRoot(
                 onClick = onAbout,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).noirSettingsRise(0),
             )
-            // vc105 quick square cards, Roya/Carbon appearance only:
-            // رابط کاربری / حالت / مسیریابی / تست سرعت / هوش مصنوعی / به‌روزرسانی.
-            val quick = listOf(
-                Triple(stringResource(Res.string.title_ui_settings), if (fa) "تم و زبان" else "Theme & language", SettingsArts.Ui) to { openSection = 0 },
-                Triple(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode) to { openSection = 0 },
-                Triple(stringResource(Res.string.routing_title), routingName, SettingsArts.Routing) to { openSection = 1 },
-                Triple(stringResource(Res.string.title_speedtest), if (fa) "پینگ و سرعت" else "Ping & speed", SettingsArts.SpeedTest) to { openSection = 4 },
-                Triple(stringResource(Res.string.ai_title), if (hasAi) (if (fa) "آماده" else "Ready") else (if (fa) "غیرفعال" else "Off"), SettingsArts.Ai) to { openSection = 0 },
-                Triple(stringResource(Res.string.update_check_title), if (checking) stringResource(Res.string.update_checking) else AppInfo.versionName, SettingsArts.Update) to { openSection = 5 },
-            )
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                quick.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { (item, action) ->
-                            Column(
-                                Modifier.weight(1f).widthIn(max = 112.dp).height(142.dp)
-                                    .seated(shape = RoundedCornerShape(24.dp))
-                                    .clickable { action() }.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                NoirSettingsKeyBadge(item.third.key, fallback = item.third.icon)
-                                Text(item.first, style = NoirType.body(14.sp).copy(fontWeight = FontWeight.SemiBold, lineHeight = 17.sp),
-                                    color = c.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                Text(item.second, style = NoirType.body(11.sp).copy(lineHeight = 14.sp),
-                                    color = c.text3, maxLines = 3, overflow = TextOverflow.Visible, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            }
-                        }
-                    }
-                }
-            }
             sections.forEachIndexed { i, section ->
                 val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
-                val collapsible = true // vc105 every section collapsed by default, open state not persisted
+                val collapsible = section.entries.size > 5
                 val open = !collapsible || openSection == i
                 val bringIntoView = remember { BringIntoViewRequester() }
                 androidx.compose.runtime.LaunchedEffect(open) {
@@ -457,19 +423,17 @@ internal fun NoirSettingsRoot(
                 // Vc60: real in-flow height. ExpandableCardContent is a
                 // normal Column child, so Tools and lower cards move with
                 // the same server-card spring; no overlay/ghost height.
-                Column(rise.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).seated(shape = RoundedCornerShape(24.dp)).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp).bringIntoViewRequester(bringIntoView)) {
+                Column(rise.fillMaxWidth().bringIntoViewRequester(bringIntoView)) {
                     Row(
                         Modifier.fillMaxWidth()
                             .then(if (collapsible) Modifier.clickable { openSection = if (open) null else i } else Modifier),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        NoirSettingsKeyBadge(section.entries.firstOrNull()?.key ?: "settings", fallback = section.entries.firstOrNull()?.art?.icon ?: SettingsArts.Ui.icon)
-                        Spacer(Modifier.width(10.dp))
                         Box(Modifier.weight(1f)) { NoirSettingsGroupLabel(section.title) }
                         if (collapsible) {
                             Text(
                                 "⌄",
-                                style = NoirType.body(22.sp), color = c.text2,
+                                style = NoirType.body(16.sp), color = c.text2,
                                 modifier = Modifier.padding(end = 20.dp).width(18.dp)
                                     .graphicsLayer { rotationZ = chevronTurn },
                                 textAlign = TextAlign.Center,
@@ -555,11 +519,11 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                 if (value != null) {
                     Text(
                         value,
-                        style = NoirType.body(12.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontWeight = FontWeight.Bold),
-                        color = Color(0xFF0A84FF),
-                        modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF).copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 3.dp).widthIn(max = 104.dp),
-                        maxLines = 2,
+                        style = NoirType.mono(12.sp),
+                        color = c.text2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 132.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                 }
@@ -570,7 +534,7 @@ private fun NoirSettingsEntryRow(entry: NoirSettingsEntry, onOpen: () -> Unit = 
                 }
             }
         },
-        minHeight = 58.dp,
+        minHeight = 60.dp,
     )
 }
 

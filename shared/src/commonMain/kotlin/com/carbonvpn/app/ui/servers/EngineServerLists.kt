@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -93,8 +92,8 @@ internal fun EngineServerListSection(
             (it.countryCode?.lowercase()?.contains(needle) == true)
     }
     Column(
-        modifier.fillMaxWidth().padding(vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Row(
             Modifier.fillMaxWidth()
@@ -110,6 +109,8 @@ internal fun EngineServerListSection(
                 style = look.body.copy(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold),
                 color = look.text,
                 modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Box(
                 Modifier.clip(RoundedCornerShape(999.dp)).background(androidx.compose.ui.graphics.Color(0xFF0A84FF))
@@ -132,8 +133,8 @@ internal fun EngineServerListSection(
             // Shadow room so seated cards inside never overlap the
             // header or clip while the same expand animation runs.
             Column(
-                Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (rows.size > 8) {
                     OutlinedTextField(
@@ -150,15 +151,14 @@ internal fun EngineServerListSection(
                         else if (fa) "سروری با این جستجو پیدا نشد." else "No server matches this search.",
                         style = look.body.copy(fontSize = 13.5.sp, lineHeight = 20.sp),
                         color = look.soft,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     )
                 }
                 // Bounded smooth list card (35 Psiphon countries): own
                 // seated opaque card, scrolls inside, parent never clips.
                 androidx.compose.foundation.lazy.LazyColumn(
-                    Modifier.fillMaxWidth().heightIn(max = 432.dp)
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp)
                         .seated(shape = RoundedCornerShape(30.dp)),
-                    contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
                 items(visible.take(150).size) { index ->
                     val row = visible[index]
@@ -166,7 +166,7 @@ internal fun EngineServerListSection(
                     val ping = freshPings[row.id] ?: row.pingMs
                     Row(
                         Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(row) }
-                            .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                            .heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -177,15 +177,19 @@ internal fun EngineServerListSection(
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                cleanEngineLabel(row.title),
+                                row.title,
                                 style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
                                 color = look.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             if (row.subtitle.isNotBlank()) {
                                 Text(
-                                    cleanEngineLabel(row.subtitle),
+                                    row.subtitle,
                                     style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                                     color = look.soft,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -194,12 +198,10 @@ internal fun EngineServerListSection(
                                 if (ping > 0) "$ping ms" else if (fa) "جواب نداد" else "no answer",
                                 style = look.body.copy(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
                                 color = if (ping > 0) look.accent else look.bad,
-                                maxLines = 1, softWrap = false,
                             )
                         }
                         if (onPingRow != null) {
                             TextButton(
-                                modifier = Modifier.heightIn(min = 48.dp),
                                 enabled = row.id !in pinging,
                                 onClick = {
                                     pinging = pinging + row.id
@@ -236,33 +238,10 @@ internal fun EngineServerListSection(
                         else "And ${visible.size - 150} more; use search to find them.",
                         style = look.body.copy(fontSize = 12.5.sp),
                         color = look.soft,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     )
                 }
             }
         }
     }
-}
-
-/** Decoded clean label for engine rows (Lantern countries, Geph, Aether):
- *  percent-encoded names show as readable text, flag clutter removed,
- *  full text wraps instead of ellipsizing. */
-private fun cleanEngineLabel(raw: String): String {
-    var value = raw.trim()
-    repeat(2) {
-        if (!value.contains('%')) return@repeat
-        val bytes = mutableListOf<Byte>()
-        var i = 0
-        while (i < value.length) {
-            val hex = if (value[i] == '%' && i + 2 < value.length) value.substring(i + 1, i + 3) else null
-            val byte = hex?.toIntOrNull(16)
-            if (byte != null) { bytes += byte.toByte(); i += 3 } else {
-                value[i].toString().encodeToByteArray().forEach { bytes += it }; i++
-            }
-        }
-        value = bytes.toByteArray().decodeToString()
-    }
-    return value.filterNot { it.code == 0xD83C || it.code in 0xDDE6..0xDDFF }
-        .replace(Regex("\\s+"), " ").trim().trim('-', '·', '|', ' ').trim()
-        .ifBlank { raw.trim() }
 }

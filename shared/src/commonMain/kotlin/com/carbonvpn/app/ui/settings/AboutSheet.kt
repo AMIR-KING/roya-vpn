@@ -96,8 +96,8 @@ private fun AboutHero() {
         // Exact copy of the Home wordmark: Archivo ExtraBold 44sp/-1.5sp, Roya bright, VPN blue, always LTR.
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Row {
-                Text("Roya ", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp), color = if (c.dark) Color.White else Color(0xFF111827), maxLines = 1)
-                Text("VPN", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp), color = Color(0xFF0A84FF), maxLines = 1)
+                Text("Roya ", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = if (c.dark) Color.White else Color(0xFF111827), maxLines = 1)
+                Text("VPN", style = com.carbonvpn.app.ui.noir.NoirType.hero(44.sp).copy(fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(), fontWeight = FontWeight.ExtraBold, letterSpacing = (-1.5).sp), color = Color(0xFF0A84FF), maxLines = 1)
             }
         }
         Box(
@@ -123,12 +123,7 @@ private fun AboutHero() {
         Box(Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF)).padding(horizontal = 12.dp, vertical = 4.dp)) {
             Text(version, style = com.carbonvpn.app.ui.noir.NoirType.body(13.sp).copy(fontWeight = FontWeight.Bold), color = Color.White)
         }
-        // Proof marker (Amir 2027-01-01): unique visible build marker, grows every build.
-        Text(
-            "ROYA-BUILD-MARKER-vc173-design-vc171-keep-vc172 origami-r-icons-master-blue",
-            style = com.carbonvpn.app.ui.noir.NoirType.caption(11.sp),
-            color = c.text3,
-        )
+        Text("ROYA-BUILD-MARKER-vc173-design-vc104-keep-vc172", style = com.carbonvpn.app.ui.noir.NoirType.body(9.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Developed block exactly as Amir picked (2026-12-29).
         Column(
             Modifier.fillMaxWidth().padding(top = 22.dp).offset(x = 0.dp),
@@ -304,4 +299,3 @@ private fun DottedHeart(size: androidx.compose.ui.unit.Dp = 28.dp, beatDurationM
         }
     }
 }
-

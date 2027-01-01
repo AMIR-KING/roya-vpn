@@ -73,7 +73,7 @@ private fun KeyNote(title: String, fingerprints: List<String>, action: String, o
             fingerprints.forEach { fingerprint ->
                 Text(
                     ltrIsolate(fingerprint),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

@@ -168,7 +168,7 @@ private fun BridgeRow(
             Text(
                 bridge.line,
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

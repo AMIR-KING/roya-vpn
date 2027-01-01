@@ -94,6 +94,7 @@ import com.carbonvpn.app.shared.resources.noir_customize_status_pill
 import com.carbonvpn.app.shared.resources.noir_customize_status_pill_sub
 import com.carbonvpn.app.ui.roya.RoyaDock
 import com.carbonvpn.app.ui.navigation.TopDestination
+import com.carbonvpn.app.ui.navigation.CarbonNavBar
 import com.carbonvpn.app.ui.noir.Noir
 import com.carbonvpn.app.ui.noir.NoirSettingsDockPreview
 import com.carbonvpn.app.ui.platform.LocalPlatform
@@ -109,7 +110,7 @@ fun navTabsSummary(settings: AppSettings): String {
     val perApp = LocalPlatform.current.supportsPerAppProxy
     return NavTabs.parse(settings.navTabs, availableNavTabs(perApp))
         .map { stringResource(TopDestination.of(it).labelRes) }
-        .joinToString("، ") // one-line full subtitle
+        .joinToString(" · ")
 }
 
 @Composable
@@ -194,16 +195,45 @@ fun NavBarSettingsPage(
 private fun NavPreview(tabs: List<TopDestination>, style: NavBarStyle, roya: Boolean, glass: Boolean, noir: NoirPrefs?) {
     var current by remember(tabs) { mutableStateOf(tabs.first()) }
     if (current !in tabs) current = tabs.first()
-    // vc136: preview is the real approved RoyaDock only (same as MainScaffold).
+    if (noir != null) {
+        val c = Noir.colors
+        val shape = RoundedCornerShape(Noir.corner)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(shape)
+                .background(c.ground)
+                .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), shape)
+                .consumeWindowInsets(WindowInsets.navigationBars)
+                .padding(vertical = 22.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            NoirSettingsDockPreview(
+                tabs = tabs,
+                current = current,
+                onSelect = { current = it },
+                labels = noir.dockLabels,
+                statusPill = noir.statusPill,
+            )
+        }
+        return
+    }
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .consumeWindowInsets(WindowInsets.navigationBars)
             .padding(vertical = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
-        RoyaDock(tabs = tabs, current = current, onSelect = { current = it }, visible = true)
+        if (roya && style == NavBarStyle.Dock) {
+            RoyaDock(tabs = tabs, current = current, onSelect = { current = it }, visible = true)
+        } else {
+            CarbonNavBar(style = style, tabs = tabs, current = current, onSelect = { current = it })
+        }
     }
 }
 
@@ -259,7 +289,7 @@ private fun TabList(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(40.dp)
                             .pointerInput(tab) {
                                 detectDragGestures(
                                     onDragStart = {
@@ -312,7 +342,7 @@ private fun TabList(
                         val label = stringResource(Res.string.navbar_remove, stringResource(destination.labelRes))
                         Box(
                             Modifier
-                                .size(48.dp)
+                                .size(40.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(MaterialTheme.colorScheme.errorContainer)
                                 .clickable(role = Role.Button, onClickLabel = label) { onRemove(tab) },

@@ -128,7 +128,7 @@ private fun TransitionPreview(style: ScreenTransition, reduceMotion: Boolean) {
                         forward = targetState > initialState,
                         direction = sign,
                         reduceMotion = reduceMotion,
-                    ).using(SizeTransform(clip = true))
+                    ).using(SizeTransform(clip = false))
                 },
                 label = "transition-preview",
                 modifier = Modifier.fillMaxSize(),

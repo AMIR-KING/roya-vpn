@@ -1,16 +1,12 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.carbonvpn.app.ui.servers
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
@@ -53,8 +49,6 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
     var seedShown by remember { mutableStateOf<String?>(null) }
     var recoverText by remember { mutableStateOf("") }
     var showRecover by remember { mutableStateOf(false) }
-    var showPersonal by remember { mutableStateOf(false) } // vc122 collapsed default
-    var showCore by remember { mutableStateOf(false) }
     var personal by remember { mutableStateOf(false) }
     var loginUser by remember { mutableStateOf("") }
     var loginPass by remember { mutableStateOf("") }
@@ -198,11 +192,20 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
         noAccountTitle = if (hasAccount) "" else if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?",
         noAccountText = if (hasAccount) "" else if (fa) "بله؛ حساب مهمان بدون ایمیل و رمز ساخته می‌شود و سهمیه روزانه دارد. اگر از قبل حساب داری، پایین صفحه با عبارت بازیابی وارد شو."
             else "Yes; a guest account needs no email or password and has a daily allowance. If you already have an account, sign in with its recovery phrase below.",
-        // No scaffold account card: the extraContent card below is the
-        // single account/quota surface (was duplicated, wasting a screen).
-        accountSectionTitle = "",
-        emailLabel = "", emailValue = "", volumeLabel = "", volumeValue = "",
-        countLabel = "", countValue = "", refreshButtonText = "", logoutButtonText = "",
+        accountSectionTitle = if (hasAccount) (if (fa) "حساب و سرورها" else "Account and servers") else "",
+        emailLabel = if (fa) "حساب" else "Account",
+        emailValue = if (hasAccount) account.ifBlank { "URnetwork" } else "",
+        volumeLabel = if (fa) "سهمیه" else "Allowance",
+        volumeValue = if (hasAccount) quota?.let { (start, balance) ->
+            val used = (start - balance).coerceAtLeast(0)
+            "${fmtBytes(used)} ${if (fa) "از" else "of"} ${fmtBytes(start)}"
+        }.orEmpty() else "",
+        countLabel = if (fa) "سرورها" else "Servers",
+        countValue = if (hasAccount) locations.size.toString() else "",
+        refreshButtonText = if (hasAccount) (if (fa) "به‌روزرسانی" else "Refresh") else "",
+        logoutButtonText = if (hasAccount) (if (fa) "تغییر حساب" else "Change account") else "",
+        onRefreshClick = { refresh() },
+        onLogoutClick = { act { platform.urnetwork("reset"); hasAccount = false; locations = emptyList(); quota = null; seedShown = null; platform.urnetworkSecure(false) } },
         troubleshootingTitle = if (fa) "اگر کار نکرد" else "If it does not work",
         troubleshootingText = if (fa) "عدد ms کنار لیست، تأخیر پاسخ API است نه پینگ سرور؛ SDK آدرس مستقیم سرورها را نمی‌دهد. اگر سهمیه امروز تمام شد تا تازه‌سازی روزانه صبر کن یا موتور دیگری را امتحان کن. اگر خطا دیدی، «تلاش دوباره» پایین صفحه را بزن."
             else "The ms figure by the list is API response time, not server ping; the SDK exposes no direct server address. If today's allowance is used up, wait for the daily refresh or try another engine. On error, tap Retry below.",
@@ -211,7 +214,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.fillMaxWidth().seatedCard().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(if (fa) "حساب فعال" else "Active account", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
                 if (!hasAccount) {
                     Text(
@@ -244,7 +247,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(account.ifBlank { "URnetwork" }, style = look.body.copy(fontWeight = FontWeight.SemiBold),
-                            color = look.text, modifier = Modifier.weight(1f), )
+                            color = look.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (fa) "به‌روز" else "Up to date", color = Color(0xFF34C759), style = look.body.copy(fontSize = 12.5.sp), maxLines = 1)
                     }
                     quota?.let { (start, balance) ->
@@ -297,11 +300,8 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         enabled = !busy, modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) { Text(if (fa) "خروج از حساب شخصی (بازگشت به مهمان)" else "Sign out personal account (back to guest)") }
                 } else {
-                    OutlinedButton(onClick = { showPersonal = !showPersonal }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(999.dp)) {
-                        Text((if (fa) "ورود با حساب شخصی URnetwork" else "Sign in with personal URnetwork account") + if (showPersonal) "  ⌃" else "  ⌄")
-                    }
-                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = showPersonal) {
-                      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(if (fa) "ورود با حساب شخصی URnetwork" else "Sign in with personal URnetwork account",
+                        style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.text)
                     OutlinedTextField(
                         loginUser, { loginUser = it }, singleLine = true,
                         label = { Text(if (fa) "ایمیل یا نام کاربری" else "Email or username") },
@@ -335,8 +335,6 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
                     ) { Text(if (fa) "ورود حساب شخصی" else "Sign in") }
-                      }
-                    }
                 }
                 if (error != null) {
                     Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = look.body)
@@ -348,11 +346,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
 
             if (hasAccount) {
                 Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { showCore = !showCore }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(999.dp)) {
-                        Text((if (fa) "تنظیمات هسته" else "Core settings") + if (showCore) "  ⌃" else "  ⌄")
-                    }
-                    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = showCore) {
-                      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (fa) "تنظیمات هسته" else "Core settings", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
                     listOf(
                         "postQuantum" to (if (fa) "رمزنگاری پساکوانتومی" else "Post-quantum encryption"),
                         "allowDirect" to (if (fa) "مسیر مستقیم (IP واقعی دیده می‌شود)" else "Allow direct (real IP visible)"),
@@ -371,10 +365,9 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                             )
                         }
                     }
-                      }
-                    }
                 }
-                Column(Modifier.fillMaxWidth().seatedCard().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             (if (fa) "سرورهای URnetwork" else "URnetwork servers") + " · ${locations.size}",
@@ -384,8 +377,8 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         apiMs?.let { Text("$it ms", color = look.soft, style = look.body.copy(fontSize = 12.5.sp)) }
                     }
                     Text(
-                        if (fa) "عدد ms تأخیر پاسخ API است، نه پینگ سرور."
-                        else "The ms figure is API response time, not server ping.",
+                        if (fa) "این موتور شبکه توزیع‌شده است؛ ترافیک از ارائه‌دهندگان شبکه می‌گذرد و IP تو روی مسیرهای رله‌شده به ارائه‌دهنده نمی‌رسد. عدد ms تأخیر پاسخ API است، نه پینگ سرور؛ SDK آدرس مستقیم سرورها را نمی‌دهد."
+                        else "This is a distributed network; traffic passes through network providers and your IP is not given to the provider on relayed paths. The ms figure is API response time, not server ping; the SDK exposes no direct server address.",
                         style = look.body.copy(fontSize = 12.sp), color = look.soft,
                     )
                     OutlinedTextField(
@@ -394,21 +387,32 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                         modifier = Modifier.fillMaxWidth().seated(), shape = RoundedCornerShape(28.dp),
                         colors = seatedTextFieldColors(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { refresh() }, enabled = !busy,
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
-                        ) { Text(if (busy) "…" else if (fa) "به‌روزرسانی" else "Refresh") }
-                        OutlinedButton(
-                            onClick = { locations = emptyList(); refresh() }, enabled = !busy,
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        ) { Text(if (fa) "بازنشانی لیست" else "Reset list") }
+                    // Full-width stacked buttons: at half width the
+                    // Persian «تست و به‌روزرسانی» label was clipped.
+                    Button(
+                        onClick = { refresh() }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+                    ) {
+                        Text(
+                            if (busy) "…" else if (fa) "تست و به‌روزرسانی" else "Test & refresh",
+                            maxLines = 1, softWrap = false,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { locations = emptyList(); refresh() }, enabled = !busy,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) { Text(if (fa) "بازنشانی لیست" else "Reset list", maxLines = 1, softWrap = false) }
+                }
+                if (busy && locations.isEmpty()) {
+                    repeat(4) {
+                        Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp)) {
+                            Text("···", color = look.soft, style = look.body)
+                        }
                     }
                 }
-                // vc122 no empty rows.
                 UrRow("🌐", if (fa) "خودکار" else "Automatic", "URnetwork · best available", null, look) {
                     repository.addUrnetwork("best", if (fa) "URnetwork · خودکار" else "URnetwork · Automatic", null)
                     platform.toast(if (fa) "افزوده و فعال شد؛ دکمه اتصال را بزن" else "Added and activated; tap Connect")
@@ -421,7 +425,7 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
                     UrRow(
                         urFlag(loc.cc),
                         loc.name.ifBlank { loc.city.ifBlank { loc.country } },
-                        listOf(loc.city, loc.country, if (fa) "${loc.providers} ارائه‌دهنده" else "${loc.providers} providers").filter { it.isNotBlank() }.joinToString(" · "),
+                        listOf(loc.city, loc.country, "${loc.providers} providers").filter { it.isNotBlank() }.joinToString(" · "),
                         null, look,
                     ) {
                         repository.addUrnetwork(loc.id, "URnetwork · ${loc.name.ifBlank { loc.country }}", loc.cc.takeIf { it.length == 2 })
@@ -438,27 +442,20 @@ internal fun UrnetworkPage(repository: ConfigRepository, onDismiss: () -> Unit, 
 
 @Composable
 private fun UrRow(flag: String, title: String, subtitle: String, ping: Long?, look: com.carbonvpn.app.ui.settings.AiLook, onClick: () -> Unit) {
-    val fa = Locale.current.language == "fa"
-    Row(
-        Modifier.fillMaxWidth().seatedCard()
-            .clickable(role = Role.Button) { onClick() }
-            .heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(flag, fontSize = 24.sp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text)
-            if (subtitle.isNotBlank()) Text(subtitle, style = look.body.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = look.soft)
+    Column(Modifier.fillMaxWidth().seatedCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(flag, fontSize = 26.sp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = look.body.copy(fontWeight = FontWeight.Bold), color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = look.body.copy(fontSize = 12.5.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (ping != null) Text("$ping ms", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.soft)
         }
-        if (ping != null) Text("$ping ms", style = look.body.copy(fontWeight = FontWeight.Bold), color = look.soft)
-        Box(
-            Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF))
-                .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(if (fa) "اتصال" else "Connect", color = Color.White, style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
-        }
+        Button(
+            onClick = onClick, modifier = Modifier.fillMaxWidth().height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0A84FF), contentColor = Color.White),
+        ) { Text("URnetwork") }
     }
 }
 

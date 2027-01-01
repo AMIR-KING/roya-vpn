@@ -279,7 +279,9 @@ internal fun PixelHome(
                                         color = cs.onSurfaceVariant,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                                                                                                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                            .heightIn(max = 140.dp)
+                                            .appVerticalScroll(noteScroll)
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
                                     )
                                 }
                             }
@@ -686,7 +688,7 @@ private fun PixelErrorCard(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     fault.raw,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = cs.onErrorContainer.copy(alpha = 0.7f),
                     maxLines = if (rawOpen) 10 else 2,
                     overflow = TextOverflow.Ellipsis,

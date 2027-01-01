@@ -321,8 +321,8 @@ object NoirType {
     fun hero(size: TextUnit = 31.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
         fontWeight = FontWeight.SemiBold,
-        fontSize = size.value.coerceIn(20f, 26f).sp,
-        lineHeight = (size.value.coerceIn(20f, 26f) * 1.25f).sp,
+        fontSize = 22.sp,
+        lineHeight = 27.5.sp,
         letterSpacing = track((-0.3).sp),
         lineHeightStyle = centered,
     )
@@ -332,8 +332,8 @@ object NoirType {
     fun title(size: TextUnit = 22.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.display,
         fontWeight = FontWeight.SemiBold,
-        fontSize = size.value.coerceIn(16f, 20f).sp,
-        lineHeight = (size.value.coerceIn(16f, 20f) * 1.25f).sp,
+        fontSize = 17.sp,
+        lineHeight = 21.25.sp,
         lineHeightStyle = centered,
     )
 
@@ -342,8 +342,8 @@ object NoirType {
     fun headline(size: TextUnit = 15.5.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
         fontWeight = FontWeight.Medium,
-        fontSize = size.value.coerceIn(14f, 17f).sp,
-        lineHeight = (size.value.coerceIn(14f, 17f) * 1.3f).sp,
+        fontSize = 15.5.sp,
+        lineHeight = 19.38.sp,
         lineHeightStyle = centered,
     )
 
@@ -351,9 +351,9 @@ object NoirType {
     @ReadOnlyComposable
     fun body(size: TextUnit = 14.sp, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size.value.coerceIn(12f, 15.5f).sp,
-        lineHeight = (size.value.coerceIn(12f, 15.5f) * 1.35f).sp,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 16.8.sp,
         lineHeightStyle = centered,
     )
 
@@ -361,9 +361,9 @@ object NoirType {
     @ReadOnlyComposable
     fun label(size: TextUnit = 15.sp, weight: FontWeight = FontWeight.Normal): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size.value.coerceIn(12f, 15f).sp,
-        lineHeight = (size.value.coerceIn(12f, 15f) * 1.3f).sp,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 20.25.sp,
         letterSpacing = track(0.1.sp),
         lineHeightStyle = centered,
     )
@@ -372,9 +372,9 @@ object NoirType {
     @ReadOnlyComposable
     fun caption(size: TextUnit = 12.sp, weight: FontWeight = FontWeight.Medium): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
-        fontWeight = weight,
-        fontSize = size.value.coerceIn(10f, 12.5f).sp,
-        lineHeight = (size.value.coerceIn(10f, 12.5f) * 1.3f).sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 15.6.sp,
         letterSpacing = track(0.1.sp),
         lineHeightStyle = centered,
     )
@@ -384,8 +384,8 @@ object NoirType {
     fun eyebrow(size: TextUnit = 11.5.sp): TextStyle = TextStyle(
         fontFamily = Noir.fonts.body,
         fontWeight = FontWeight.Normal,
-        fontSize = size.value.coerceIn(10f, 12f).sp,
-        lineHeight = (size.value.coerceIn(10f, 12f) * 1.35f).sp,
+        fontSize = 11.5.sp,
+        lineHeight = 16.1.sp,
         letterSpacing = track(0.1.sp),
         lineHeightStyle = centered,
     )
@@ -396,15 +396,15 @@ object NoirType {
         if (size.value >= 20f) TextStyle(
             fontFamily = Noir.fonts.mono,
             fontWeight = FontWeight.SemiBold,
-            fontSize = size.value.coerceIn(20f, 28f).sp,
-            lineHeight = (size.value.coerceIn(20f, 28f) * 1.25f).sp,
+            fontSize = 25.sp,
+            lineHeight = 31.25.sp,
             fontFeatureSettings = "tnum",
             lineHeightStyle = centered,
         ) else TextStyle(
             fontFamily = Noir.fonts.mono,
             fontWeight = FontWeight.Normal,
-            fontSize = size.value.coerceIn(11f, 14f).sp,
-            lineHeight = (size.value.coerceIn(11f, 14f) * 1.25f).sp,
+            fontSize = 12.5.sp,
+            lineHeight = 15.sp,
             fontFeatureSettings = "tnum",
             lineHeightStyle = centered,
         )

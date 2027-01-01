@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -275,7 +274,7 @@ fun ManualConfigSheet(
         whyBody = if (fa) "با این فرم سرور خودتان را دستی می‌سازید؛ پروتکل را انتخاب کنید و نشانی، پورت و شناسه را بنویسید." else "Build your own server by hand with this form; pick the protocol and write the address, port and ID.",
         account = EngineAccountSection(
             title = if (fa) "اکانت و کانفیگ سرور شما" else "Your server account and config",
-            body = if (fa) "مشخصات سرور خودتان را در فرم پایین بنویسید." else "Write your own server details in the form below.",
+            body = if (fa) "این پروتکل‌ها اکانت مرکزی ندارند؛ اکانت و کانفیگ از سرور یا ارائه‌دهنده خودتان می‌آید. مشخصات همان اکانت را در فرم پایین بنویسید، یا از لیست افزودن سرور با لینک، QR، فایل یا سابسکریپشن وارد کنید." else "These protocols have no central account; the account and config come from your own server or provider. Write that account details in the form below, or import by link, QR, file or subscription from the Add-server list.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "پروتکل را انتخاب کنید" else "Pick the protocol", if (fa) "VLESS، VMess، Trojan، Shadowsocks، WireGuard/AmneziaWG یا هر پروتکلی که سرورتان دارد." else "VLESS, VMess, Trojan, Shadowsocks, WireGuard/AmneziaWG, or whatever your server speaks."),
@@ -311,16 +310,16 @@ fun ManualConfigSheet(
                 Button(
                     onClick = { onSave(singBoxDraft.toLink()) },
                     enabled = singBoxDraft.valid(),
-                    shape = RoundedCornerShape(28.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
-                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                     Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
                 }
                 return@Column
             }
 
             if (canSingBox) {
-                CompactChoice(
+                PickerField(
                     label = stringResource(Res.string.manual_core),
                     options = CORES,
                     selected = runOnSingBox,
@@ -329,10 +328,8 @@ fun ManualConfigSheet(
             }
 
             Field(remark, { remark = it }, Res.string.manual_remark)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(address, { address = it }, Res.string.manual_address, modifier = Modifier.weight(1f))
-                Field(port, { port = it.filter(Char::isDigit).take(5) }, Res.string.manual_port, number = true, modifier = Modifier.weight(0.42f))
-            }
+            Field(address, { address = it }, Res.string.manual_address)
+            Field(port, { port = it.filter(Char::isDigit).take(5) }, Res.string.manual_port, number = true)
 
             when (protocol) {
                 Protocol.VLESS -> {
@@ -378,10 +375,8 @@ fun ManualConfigSheet(
                     if (portHopping.isNotBlank()) {
                         Field(hopInterval, { hopInterval = it.filter { c -> c.isDigit() || c == '-' }.take(9) }, Res.string.manual_hop_interval)
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Field(bandwidthUp, { bandwidthUp = it.filter(Char::isDigit).take(6) }, Res.string.manual_bandwidth_up, number = true, modifier = Modifier.weight(1f))
-                        Field(bandwidthDown, { bandwidthDown = it.filter(Char::isDigit).take(6) }, Res.string.manual_bandwidth_down, number = true, modifier = Modifier.weight(1f))
-                    }
+                    Field(bandwidthUp, { bandwidthUp = it.filter(Char::isDigit).take(6) }, Res.string.manual_bandwidth_up, number = true)
+                    Field(bandwidthDown, { bandwidthDown = it.filter(Char::isDigit).take(6) }, Res.string.manual_bandwidth_down, number = true)
                     Field(sni, { sni = it }, Res.string.manual_sni)
                     PickerField(
                         label = stringResource(Res.string.manual_alpn),
@@ -446,16 +441,13 @@ fun ManualConfigSheet(
                     Field(wgAllowedIps, { wgAllowedIps = it }, Res.string.manual_allowed_ips)
                     Field(wgDns, { wgDns = it }, Res.string.manual_wg_dns)
                     Field(reserved, { reserved = it }, Res.string.manual_reserved)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Field(wgMtu, { wgMtu = it.filter(Char::isDigit).take(4) }, Res.string.manual_mtu, number = true, modifier = Modifier.weight(1f))
-                        Field(
-                            wgKeepalive,
-                            { wgKeepalive = it.filter(Char::isDigit).take(4) },
-                            Res.string.manual_keepalive,
-                            number = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    Field(wgMtu, { wgMtu = it.filter(Char::isDigit).take(4) }, Res.string.manual_mtu, number = true)
+                    Field(
+                        wgKeepalive,
+                        { wgKeepalive = it.filter(Char::isDigit).take(4) },
+                        Res.string.manual_keepalive,
+                        number = true,
+                    )
                     if (protocol == Protocol.AMNEZIAWG) {
                         SectionTitle(stringResource(Res.string.manual_awg_section))
                         Text(
@@ -488,11 +480,11 @@ fun ManualConfigSheet(
             }
 
             if (protocol.supportsTransport) {
-                CompactChoice(
+                SectionTitle(stringResource(Res.string.manual_transport))
+                PickerField(
                     label = stringResource(Res.string.manual_transport),
                     options = NETWORKS.map { it to it.uppercase() },
                     selected = network,
-                    perRow = 4,
                     onSelect = { network = it },
                 )
                 if (network != "tcp" && network != "kcp" && network != "xdrive") {
@@ -501,7 +493,7 @@ fun ManualConfigSheet(
 
                 when (network) {
                     "tcp" -> {
-                        CompactChoice(
+                        PickerField(
                             label = stringResource(Res.string.manual_header_type),
                             options = TCP_HEADER_TYPES.map { it to it },
                             selected = headerType,
@@ -515,20 +507,17 @@ fun ManualConfigSheet(
                     }
 
                     "kcp", "mkcp" -> {
-                        CompactChoice(
+                        PickerField(
                             label = stringResource(Res.string.manual_header_type),
                             options = KCP_HEADER_TYPES.map { it to it },
                             selected = headerType,
-                            perRow = 4,
                             onSelect = { headerType = it },
                         )
 
                         if (headerType == "dns") Field(host, { host = it }, Res.string.manual_host)
                         Field(seed, { seed = it }, Res.string.manual_seed)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Field(kcpMtu, { kcpMtu = it }, Res.string.manual_kcp_mtu, modifier = Modifier.weight(1f))
-                            Field(kcpTti, { kcpTti = it }, Res.string.manual_kcp_tti, modifier = Modifier.weight(1f))
-                        }
+                        Field(kcpMtu, { kcpMtu = it }, Res.string.manual_kcp_mtu)
+                        Field(kcpTti, { kcpTti = it }, Res.string.manual_kcp_tti)
                     }
                     "ws", "httpupgrade" -> Field(path, { path = it }, Res.string.manual_path)
                     "xhttp" -> {
@@ -551,9 +540,7 @@ fun ManualConfigSheet(
                             value = xdriveSettings,
                             onValueChange = { xdriveSettings = it },
                             placeholder = { Text(stringResource(Res.string.manual_xdrive_settings)) },
-                            label = { Text(stringResource(Res.string.manual_xdrive_settings)) },
-                            minLines = 2,
-                            maxLines = 5,
+                            minLines = 3,
                             modifier = Modifier.fillMaxWidth().seated(),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     }
@@ -571,7 +558,8 @@ fun ManualConfigSheet(
 
             }
             if (tlsCapable) {
-                CompactChoice(
+                SectionTitle(stringResource(Res.string.manual_security))
+                PickerField(
                     label = stringResource(Res.string.manual_security),
                     options = if (proxyProtocol) PROXY_SECURITIES else SECURITIES,
                     selected = if (proxyProtocol && security == "reality") "" else security,
@@ -613,9 +601,8 @@ fun ManualConfigSheet(
             OutlinedTextField(
                 value = finalMask,
                 onValueChange = { finalMask = it },
-                label = { Text(stringResource(Res.string.manual_final_mask)) },
-                minLines = 1,
-                maxLines = 4,
+                placeholder = { Text(stringResource(Res.string.manual_final_mask)) },
+                minLines = 2,
                 modifier = Modifier.fillMaxWidth().seated(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 
@@ -649,9 +636,9 @@ fun ManualConfigSheet(
                     Protocol.MASQUE -> !warp || secretKey.isNotBlank() && localAddress.isNotBlank()
                     else -> userId.isNotBlank()
                 },
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -699,7 +686,7 @@ private fun problemText(problem: SingBoxConvert.Problem): String = when (problem
 @Composable
 private fun LabeledSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         Text(
@@ -718,8 +705,7 @@ private fun AwgField(key: String, value: String, onValueChange: (String) -> Unit
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(name) },
-        placeholder = desc?.let { { Text(it) } },
+        placeholder = { Text(if (desc == null) name else "$name — $desc") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
@@ -731,65 +717,15 @@ private fun Field(
     onValueChange: (String) -> Unit,
     labelRes: StringResource,
     number: Boolean = false,
-    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(stringResource(labelRes)) },
+        placeholder = { Text(stringResource(labelRes)) },
         singleLine = true,
         keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number)
         else KeyboardOptions.Default,
-        modifier = modifier.seated(),
+        modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
 
-
-/** vc161: equal Roya capsules replacing the tall expandable picker for short
- * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
-@Composable
-private fun <T> CompactChoice(
-    label: String?,
-    options: List<Pair<T, String>>,
-    selected: T,
-    perRow: Int = options.size,
-    onSelect: (T) -> Unit,
-) {
-    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOptions.forEach { (value, text) ->
-                    val on = value == selected
-                    androidx.compose.material3.Button(
-                        onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-                    ) {
-                        Text(
-                            text, fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}

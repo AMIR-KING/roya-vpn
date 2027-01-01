@@ -129,7 +129,7 @@ private val NoirServersRiseEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 private class NoirServersMetrics(val height: Dp, val flag: Dp, val name: TextUnit, val detail: TextUnit)
 
 private val NoirServersCompact = NoirServersMetrics(62.dp, 36.dp, 16.sp, 12.sp)
-private val NoirServersNormal = NoirServersMetrics(92.dp, 44.dp, 16.sp, 13.sp) // vc105 clean server card
+private val NoirServersNormal = NoirServersMetrics(76.dp, 44.dp, 17.sp, 13.sp)
 private val NoirServersRoomy = NoirServersMetrics(90.dp, 50.dp, 18.sp, 14.sp)
 
 private class NoirServersTool(
@@ -211,40 +211,37 @@ fun NoirServersTopBar(
         ),
         label = "boltRotation",
     )
-    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)) { // vc167 titleTopPadding=14.dp exact preview, no clip/overlap
-        // vc167 exact top capsule picked by Amir: circle=40.dp, label=11.sp
-        // blue bold one-line, padV=6.dp, gap=2.dp, radius=26.dp, equal
-        // columns with dividers. Dock and title untouched.
-        NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.fillMaxWidth())
-        Spacer(Modifier.height(10.dp))
-        val faTop = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 4.dp)) {
         Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
-                .background(if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
-                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(26.dp))
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Carbon: the title sits up beside the buttons, small enough to fit beside three of them.
+            NoirFitTitle(title, NoirType.hero(24.sp), c.text, Modifier.weight(1f))
             Box(contentAlignment = Alignment.Center) {
                 NoirIconButton(
                     icon = GlassIcons.Bolt,
                     label = stringResource(if (testing) Res.string.ping_stop else Res.string.ping_test),
                     onClick = onPing,
                     onLongClick = { platform.toast(if (testing) "توقف تست پینگ" else "تست پینگ همه سرورها") },
-                    size = 40.dp,
-                    iconSize = 22.dp,
+                    size = 36.dp,
+                    iconSize = 17.dp,
+                    // vc62-lightning-visible-v1: white bolt on the blue
+                    // circle in both states (accent-on-accent vanished).
                     tint = Color.White,
-                    container = Color(0xFFFF9F0A),
+                    container = Color(0xFF0A84FF),
                     outline = null,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_PING)
-                        .graphicsLayer { rotationZ = if (testing) boltRotation else 0f },
+                        .graphicsLayer {
+                            // vc61-top-buttons-v1: lightning rotates while ping testing.
+                            rotationZ = if (testing) boltRotation else 0f
+                        },
                 )
                 if (testing) {
                     androidx.compose.material3.CircularProgressIndicator(
                         progress = { if (pingTotal > 0) (pingDone.toFloat() / pingTotal).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(36.dp),
                         color = Color.White,
                         trackColor = Color.White.copy(alpha = 0.35f),
                         strokeWidth = 2.5.dp,
@@ -256,28 +253,17 @@ fun NoirServersTopBar(
                     content = pingMenu,
                 )
             }
-            Text(if (testing) (if (faTop) "توقف" else "Stop") else if (faTop) "تست سرعت" else "Speed", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
-            }
-            Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Box {
                 NoirIconButton(
                     icon = GlassIcons.More,
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     onLongClick = { platform.toast("گزینه‌های بیشتر سرورها") },
-                    size = 40.dp,
-                    iconSize = 22.dp,
-                    tint = Color.White,
-                    container = Color(0xFFBF5AF2),
-                    outline = null,
+                    size = 36.dp,
+                    iconSize = 17.dp,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                 )
             }
-            Text(if (faTop) "گزینه‌ها" else "Options", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
-            }
-            Box(Modifier.width(1.dp).height(58.dp).background(Color(0xFF0A84FF).copy(alpha = if (c.dark) 0.28f else 0.18f)))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             NoirIconButton(
                 icon = GlassIcons.Plus,
                 label = stringResource(Res.string.servers_add),
@@ -287,15 +273,13 @@ fun NoirServersTopBar(
                     platform.toast("افزودن سرور")
                     onAddLongPress()
                 },
-                tint = Color.White,
-                container = Color(0xFF30D158),
+                tint = c.onAccent,
+                container = c.accent,
                 outline = null,
-                size = 40.dp,
-                iconSize = 22.dp,
+                size = 36.dp,
+                iconSize = 17.dp,
                 modifier = Modifier.tourTarget(TourTargets.SERVERS_ADD),
             )
-            Text(if (faTop) "افزودن" else "Add", style = NoirType.caption(11.sp, androidx.compose.ui.text.font.FontWeight.Bold), color = if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF), maxLines = 1)
-            }
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 2.dp, end = 6.dp),
@@ -469,15 +453,17 @@ fun NoirServersRow(
     tag: String? = null, // Carbon: "Same IP" for engines that keep your address
     onTogglePin: (() -> Unit)? = null,
     onToggleCdnDecoy: (() -> Unit)? = null,
-    // vc161: "tcp"/"real" while that exact test runs for this server.
-    pingTestingKind: String? = null,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val c = Noir.colors
     val m = Noir.motion
     val prefs = Noir.prefs
     val haptics = rememberNoirHaptics()
-    val metrics = NoirServersNormal // vc105 exact: min84 flag54 name17 subtitle13 in every density
+    val metrics = when (prefs.density) {
+        NoirDensity.Compact -> NoirServersCompact
+        NoirDensity.Normal -> NoirServersNormal
+        NoirDensity.Roomy -> NoirServersRoomy
+    }
     val live = active && connection == ConnectionState.Connected
     val open = expanded && !selecting
     val chosen = selecting && selected
@@ -515,7 +501,7 @@ fun NoirServersRow(
             .fillMaxWidth()
             .bringIntoViewRequester(bring)
             .noirPress(interaction, 0.975f)
-            .seatedCard(shape = RoundedCornerShape(30.dp), fill = fill)
+            .seatedCard()
             .then(
                 if (wash.isNotEmpty()) {
                     Modifier.serversWash(wash, prefs.glowStrength, rtl, 16.dp + metrics.flag / 2, metrics.height / 2)
@@ -538,7 +524,7 @@ fun NoirServersRow(
                         if (selecting) haptics.tick() else if (!active) haptics.confirm()
                         onClick()
                     }
-                    .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -566,15 +552,14 @@ fun NoirServersRow(
                         if (active && country == null) {
                             NoirDot(color = if (live) c.accent else c.text2, pulsing = live, size = 7.dp)
                         }
-                        // vc165: server name always one full line (Lantern
-                        // Sweden wrapped); fit-shrink instead of wrapping
-                        // or truncating the name.
-                        NoirFitTitle(
+                        Text(
                             displayName,
                             style = NoirType.headline(metrics.name),
                             color = c.text,
-                            modifier = Modifier.weight(1f),
-                            minSize = 11.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (profile.pinned) {
                             Icon(GlassIcons.Pin, contentDescription = null, tint = c.text, modifier = Modifier.size(13.dp))
@@ -582,59 +567,52 @@ fun NoirServersRow(
                         if (tag != null) {
                             ServersTag(text = tag, color = c.text, container = c.raised3)
                         }
-                        Box(Modifier.clip(NoirShapes.pill).background(c.raised3).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                            if (pingTestingKind != null) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    androidx.compose.material3.CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = c.accent)
-                                    Text(
-                                        if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تست…" else "Testing…",
-                                        style = NoirType.caption(12.sp, FontWeight.SemiBold), color = c.text, maxLines = 1,
-                                    )
-                                }
-                            } else ServersLtr {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    if (prefs.rowSignal) NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
-                                    ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 34.dp), live = live)
-                                }
-                            }
+                        if (active) {
+                            ServersStateTag(live)
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (active) ServersStateTag(live)
-                        if (prefs.rowProtocol) {
-                            Box(Modifier.weight(1f)) {
-                                ServersDetailLine(
-                                    detail, metrics.detail,
-                                    state = !active && ping != null && ping <= 0,
-                                    live = false,
-                                    failed = !active && ping != null && ping <= 0,
-                                )
+                    if (prefs.rowProtocol) {
+                        ServersDetailLine(
+                            detail, metrics.detail,
+                            state = !active && ping != null && ping <= 0,
+                            live = false,
+                            failed = !active && ping != null && ping <= 0,
+                        )
+                    }
+                }
+                if (prefs.rowSignal || prefs.rowPing) {
+                    ServersLtr {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (prefs.rowSignal) {
+                                NoirSignal(pingMs = if (live && (ping == null || ping <= 0)) 100 else ping?.let { if (it > 0) it else -1 })
                             }
-                        } else {
-                            Spacer(Modifier.weight(1f))
+                            if (prefs.rowPing) {
+                                ServersPing(if (live && (ping == null || ping <= 0)) null else ping, Modifier.widthIn(min = 38.dp), live = live)
+                            }
                         }
                     }
                 }
                 if (selecting) {
                     Spacer(Modifier.width(6.dp))
                 } else {
-                    // vc114 clean card: flag/name/ping/switch only.
-                    // Pin/share/QR/edit/rename/favorite live in three-dot menu;
-                    // details stay collapsed until chosen there.
-                    NoirSwitch(checked = active, onCheckedChange = { onClick() })
-                    // vc133 expand/collapse chevron replaces three-dot; actions inside expanded details/menu.
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).background(c.raised3)
-                            .clickable(role = Role.Button) { onExpandedChange(!expanded) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
-                            targetValue = if (expanded) 270f else 90f,
-                            animationSpec = androidx.compose.animation.core.tween(280),
-                            label = "server-chevron",
-                        )
-                        Icon(GlassIcons.ChevronRight, contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جزئیات سرور" else "Server details",
-                            tint = c.text, modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = chevronRotation })
+                    if (!active) {
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape)
+                                .background(Color(0xFF0A84FF).copy(alpha = 0.12f))
+                                .clickable(role = Role.Button, onClick = onClick),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                GlassIcons.Bolt,
+                                contentDescription = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "اتصال" else "Connect",
+                                tint = Color(0xFF0A84FF),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                    ServersChevron(open) {
+                        haptics.tick()
+                        onExpandedChange(!expanded)
                     }
                 }
             }
@@ -662,7 +640,6 @@ fun NoirServersRow(
                     onDelete = onDelete,
                     onTogglePin = onTogglePin,
                     onToggleCdnDecoy = onToggleCdnDecoy,
-                    pingTestingKind = pingTestingKind,
                 )
             }
         }
@@ -671,12 +648,6 @@ fun NoirServersRow(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
             ) {
-                com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                    text = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جزئیات" else "Details",
-                    icon = null,
-                    glassIcon = GlassIcons.Info,
-                    onClick = { menuOpen = false; onExpandedChange(!expanded) },
-                )
                 menu { menuOpen = false }
             }
         }
@@ -845,37 +816,35 @@ fun NoirServersAutoCard(
         modifier
             .fillMaxWidth()
             .noirPress(interaction, 0.975f)
-            .clip(RoundedCornerShape(24.dp))
-            .background(fill)
-            .border(1.5.dp, c.line, RoundedCornerShape(24.dp))
+            .seated()
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button) {
                 haptics.confirm()
                 onSelect()
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .heightIn(min = 76.dp)
+            .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.size(40.dp).serversHalo(tone, live), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).serversHalo(tone, live), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().clip(CircleShape).background(tone))
             Icon(GlassIcons.Bolt, contentDescription = null, tint = NoirPalette.onColor(tone), modifier = Modifier.size(20.dp))
         }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     title,
-                    style = NoirType.headline(16.sp).copy(fontWeight = FontWeight.Normal),
+                    style = NoirType.headline(17.sp),
                     color = c.text,
                     maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (active) {
                     ServersTag(stringResource(Res.string.config_active), color = c.onAccent, container = c.accent)
                 }
             }
-            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 3, softWrap = true, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         // vc62-info-blue-v1: blue seated circle, white i, same 44dp size
         // and shadow as the lightning circle; never gray/clipped.
@@ -883,7 +852,7 @@ fun NoirServersAutoCard(
             icon = GlassIcons.Info,
             label = stringResource(Res.string.auto_details),
             onClick = onDetails,
-            size = 40.dp,
+            size = 44.dp,
             iconSize = 20.dp,
             tint = Color.White,
             container = Color(0xFF0A84FF),
@@ -987,7 +956,6 @@ private fun ServersTag(
         style = serversTagStyle(),
         color = color,
         maxLines = 1,
-        softWrap = false,
         modifier = modifier
             .clip(NoirShapes.pill)
             .background(container)
@@ -1028,8 +996,8 @@ private fun ServersDetailLine(detail: String, size: TextUnit, state: Boolean, li
             color = c.text2,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Visible,
-            modifier = Modifier.weight(1f),
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         if (singBox) {
             ServersTag("sing-box", color = c.text2, container = c.raised3, caps = false)
@@ -1071,7 +1039,7 @@ private fun ServersChevron(open: Boolean, onToggle: () -> Unit) {
     Box(
         Modifier
             .noirPress(interaction, 0.86f)
-            .size(44.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .background(back)
             .clickable(
@@ -1181,40 +1149,6 @@ private fun Modifier.serversWash(colors: List<Color>, strength: Float, rtl: Bool
     }
 }
 
-/** vc161 compact delay-test pill: equal width, >=52dp, full centered label,
- * spinner on the running test, both disabled while either runs. */
-@Composable
-private fun androidx.compose.foundation.layout.RowScope.ServersDelayButton(
-    kind: String,
-    labelRes: StringResource,
-    icon: ImageVector,
-    pingTestingKind: String?,
-    onClick: () -> Unit,
-) {
-    val running = pingTestingKind == kind
-    val enabled = pingTestingKind == null
-    Row(
-        Modifier.weight(1f).heightIn(min = 52.dp)
-            .seated(shape = NoirShapes.pill, fill = if (Noir.colors.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
-    ) {
-        if (running) {
-            androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = Noir.colors.accent)
-        } else {
-            Icon(icon, contentDescription = null, tint = if (enabled) Noir.colors.accent else Noir.colors.text3, modifier = Modifier.size(17.dp))
-        }
-        Text(
-            stringResource(labelRes),
-            style = NoirType.label(14.sp, FontWeight.Bold),
-            color = if (enabled || running) Noir.colors.text else Noir.colors.text3,
-            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Visible,
-        )
-    }
-}
-
 @Composable
 private fun ServersDetails(
     profile: VpnProfile,
@@ -1233,17 +1167,25 @@ private fun ServersDetails(
     onDelete: () -> Unit,
     onTogglePin: (() -> Unit)? = null,
     onToggleCdnDecoy: (() -> Unit)? = null,
-    pingTestingKind: String? = null,
 ) {
     val haptics = rememberNoirHaptics()
     val canPing = (!profile.isManagedTunnel || profile.isSingBoxConfig) && !profile.isDnsBasedTunnel
     val ping = profile.lastPingMs
     val tools = buildList {
-        if (canShare) add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
-        if (canShare) add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))
-        if (onTogglePin != null) add(NoirServersTool(GlassIcons.Pin, if (profile.pinned) Res.string.carbon_unpin else Res.string.carbon_pin, onTogglePin))
-        add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
+        // Carbon: pin instead of the per-server delay test and the group move.
+        if (onTogglePin != null) {
+            add(NoirServersTool(GlassIcons.Pin, if (profile.pinned) Res.string.carbon_unpin else Res.string.carbon_pin, onTogglePin))
+        }
+        if (canShare) {
+            add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))
+            add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
+        }
+        // Only a server behind Cloudflare's own certificate can be reached at another of its addresses.
+        if (onToggleCdnDecoy != null && profile.source is com.carbonvpn.app.domain.config.ProfileSource.Link && (profile.cdnDecoy || profile.linkServer?.tls?.security == "tls")) {
+            add(NoirServersTool(if (profile.cdnDecoy) GlassIcons.Check else GlassIcons.Globe, if (profile.cdnDecoy) Res.string.carbon_cdn_on else Res.string.carbon_cdn, onToggleCdnDecoy))
+        }
         if (profile.isEditable) add(NoirServersTool(GlassIcons.Sliders, Res.string.action_edit, onEdit))
+        add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
         add(NoirServersTool(GlassIcons.Trash, Res.string.action_delete, onDelete, danger = true))
     }
     val platform = LocalPlatform.current
@@ -1254,76 +1196,47 @@ private fun ServersDetails(
         profile.transportLabel.removeSuffix(NoirServersSingBox)
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // vc137 clean expanded details: no duplicate summary/protocol chips,
-        // no truncated chips; label/value rows wrap fully.
-        @Composable
-        fun DetailRow(label: String, value: String, icon: ImageVector, onClick: (() -> Unit)? = null) {
-            Row(
-                Modifier.fillMaxWidth()
-                    .clip(NoirShapes.small()).background(Noir.colors.raised3)
-                    .then(if (onClick != null) Modifier.clickable(role = Role.Button) { onClick() } else Modifier)
-                    .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(icon, contentDescription = null, tint = Noir.colors.text3, modifier = Modifier.size(16.dp))
-                Text(label, style = NoirType.caption(12.sp, FontWeight.SemiBold), color = Noir.colors.text3, maxLines = 1, softWrap = false)
-                Text(
-                    value, style = NoirType.caption(13.sp, FontWeight.SemiBold), color = Noir.colors.text,
-                    maxLines = 3, overflow = TextOverflow.Visible, modifier = Modifier.weight(1f),
+        // vc62-expanded-one-row-v1: address (tap copies, readable) and
+        // last-connection share one row; duplicate ping chip removed
+        // (ping already shows on the collapsed row).
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            serversEndpoint(profile)?.let { endpoint ->
+                Box(
+                    Modifier.weight(1f, fill = false)
+                        .clickable(role = Role.Button) { platform.copyToClipboard(endpoint) },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    ServersInfo(ltrIsolate(endpoint), GlassIcons.Copy)
+                }
+            }
+            if (subscription != null) {
+                ServersInfo(subscription, GlassIcons.Subscriptions, mono = false)
+            }
+            if (profile.bytesDown > 0 || profile.bytesUp > 0) {
+                ServersInfo(
+                    text = (if (faDetails) "آخرین اتصال · " else "Last connect · ") +
+                        ltrIsolate(formatBytes(profile.bytesDown + profile.bytesUp)),
+                    icon = GlassIcons.Check, mono = false,
                 )
             }
         }
-        DetailRow(if (faDetails) "پروتکل" else "Protocol", tech, GlassIcons.Shield)
-        if (subscription != null) DetailRow(if (faDetails) "سابلینک" else "Sublink", subscription, GlassIcons.Subscriptions)
-        serversEndpoint(profile)?.let { endpoint ->
-            DetailRow(if (faDetails) "آدرس" else "Address", ltrIsolate(maskedEndpoint(endpoint)), GlassIcons.Copy) {
-                platform.copyToClipboard(endpoint)
-            }
-        }
-        DetailRow(
-            if (faDetails) "ترافیک" else "Traffic",
-            "↓ " + ltrIsolate(formatBytes(profile.bytesDown)) + "  ↑ " + ltrIsolate(formatBytes(profile.bytesUp)),
-            GlassIcons.Bolt,
-        )
         ServersUse(active, connection) {
             haptics.confirm()
             onUse()
         }
-        // vc161: same per-server delay tests on Servers and Subscription
-        // (shared expanded card, one render path). Real wiring is the
-        // caller's onPingTcp/onPingReal; while one runs both buttons are
-        // disabled and the running one shows a spinner, never a number.
-        // Managed/DNS tunnels keep no fake test (their own engines are
-        // measured on their engine pages), exactly like ping-all.
-        if (canPing) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ServersDelayButton("tcp", Res.string.ping_tcp, GlassIcons.Speed, pingTestingKind) { haptics.tick(); onPingTcp() }
-            ServersDelayButton("real", Res.string.ping_real, GlassIcons.Bolt, pingTestingKind) { haptics.tick(); onPingReal() }
-        }
-        // vc168: six actions in ONE capsule row (QR/share/pin/rename/edit/delete),
-        // compact top-capsule style: circle 40dp, label 11sp, gap 2dp, radius 26dp.
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
-                .border(1.5.dp, Noir.colors.line, RoundedCornerShape(26.dp))
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxWidth()) {
             tools.forEachIndexed { i, tool ->
-                if (i > 0) Box(Modifier.width(1.dp).height(44.dp).background(Noir.colors.line))
                 ServersToolCell(tool, i, Modifier.weight(1f))
             }
         }
     }
-}
-
-private fun maskedEndpoint(endpoint: String): String {
-    val host = endpoint.substringBeforeLast(':'); val port = endpoint.substringAfterLast(':', "")
-    val masked = if (host.length <= 4) "•••" else host.take(2) + "•••" + host.takeLast(2)
-    return if (port.isBlank()) masked else "$masked:$port"
 }
 
 private fun serversEndpoint(profile: VpnProfile): String? {
@@ -1368,7 +1281,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
     if (active && connection.isActive) {
         // Vc61: active server labeled once; this is the disconnect button.
         Row(
-            Modifier.fillMaxWidth().height(48.dp)
+            Modifier.fillMaxWidth().height(36.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA))
                 .clickable(role = Role.Button, onClick = onUse),
             verticalAlignment = Alignment.CenterVertically,
@@ -1384,7 +1297,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
         }
     } else if (active) {
         Row(
-            Modifier.fillMaxWidth().height(48.dp)
+            Modifier.fillMaxWidth().height(36.dp)
                 .seated(shape = NoirShapes.pill, fill = if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1402,7 +1315,7 @@ private fun ServersUse(active: Boolean, connection: ConnectionState, onUse: () -
             text = stringResource(if (connection.isActive) Res.string.noir_servers_switch else Res.string.noir_servers_use),
             onClick = onUse,
             kind = NoirButtonKind.Accent,
-            height = 48.dp,
+            height = 36.dp,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -1435,35 +1348,33 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
                 haptics.tick()
                 tool.onClick()
             }
-            .padding(horizontal = 1.dp, vertical = 2.dp),
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(
             Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            listOf(Color(0xFF30D158), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFFFF375F), Color(0xFFFF9F0A), Color(0xFFEF4337))[index % 6].copy(alpha = 0.85f),
-                            listOf(Color(0xFF30D158), Color(0xFFBF5AF2), Color(0xFF0A84FF), Color(0xFFFF375F), Color(0xFFFF9F0A), Color(0xFFEF4337))[index % 6],
-                        ),
-                    ),
+                .size(42.dp)
+                .seated(
+                    shape = CircleShape,
+                    fill = if (tool.danger) {
+                        if (c.dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
+                    } else if (c.dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                    borderColor = if (tool.danger && !c.dark) Color(0xFFF3B8B2) else null,
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(tool.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(tool.icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         }
         Text(
             stringResource(tool.label),
-            style = NoirType.caption(11.sp, FontWeight.Bold),
-            color = if (tool.danger) c.bad else if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
+            style = NoirType.caption(11.sp, FontWeight.SemiBold),
+            color = if (tool.danger) c.bad else c.text2,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+            modifier = Modifier.padding(horizontal = 2.dp),
         )
     }
 }
@@ -1532,6 +1443,5 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
         }
     }
 }
-
 
 

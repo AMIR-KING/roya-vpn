@@ -455,12 +455,13 @@ private fun CreateLockedSheet(
                     Text(stringResource(Res.string.select_none))
                 }
             }
-            // Whole sheet scrolls as one: no nested inner list.
-            Column(
-                modifier = Modifier.fillMaxWidth(),
+            val listState = rememberLazyListState()
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).mouseDragScrollVertical(listState),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-              sources.forEach { profile ->
+              items(sources, key = { it.id }) { profile ->
                 val checked = profile.id in selected
                 Surface(
                     onClick = { selected = if (checked) selected - profile.id else selected + profile.id },

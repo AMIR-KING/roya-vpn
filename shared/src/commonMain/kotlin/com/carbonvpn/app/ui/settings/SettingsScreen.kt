@@ -194,9 +194,6 @@ fun SettingsScreen(
     val statusBar = contentPadding.calculateTopPadding()
     androidx.compose.animation.SharedTransitionLayout(Modifier.statusBarScrim(scrim, statusBar)) {
     val sharedScope = this
-    var prevPage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(page) }
-    val pageForward = pageDepth(page) >= pageDepth(prevPage)
-    androidx.compose.runtime.LaunchedEffect(page) { prevPage = page }
     androidx.compose.animation.AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -205,14 +202,14 @@ fun SettingsScreen(
                 forward = pageDepth(targetState) >= pageDepth(initialState),
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
-            ).using(androidx.compose.animation.SizeTransform(clip = true))
+            ).using(androidx.compose.animation.SizeTransform(clip = false))
         },
         label = "settings-page",
     ) { shown ->
     val visibilityScope = this
     val decoration = transitionDecoration(
         style = settings.screenTransition,
-        forward = pageForward,
+        forward = pageDepth(shown) >= pageDepth(page),
         direction = sign,
         reduceMotion = settings.reduceMotion,
     )
@@ -582,7 +579,7 @@ private fun RootPage(
             trigger = checkTrigger,
             onFinished = { checking = false },
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(28.dp))
     }
 }
 
@@ -1013,9 +1010,11 @@ private fun UiPage(
                 val faIcon = androidx.compose.ui.text.intl.Locale.current.language == "fa"
                 val iconDesign = iconId!!.substringBefore("|")
                 SettingsGroup(title = if (faIcon) "آیکون برنامه" else "App icon") {
-                    // vc136: equal icon grid, no horizontal scroll.
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                      listOf(
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        listOf(
                             "blue" to Res.drawable.ic_roya_facet_blue,
                             "green" to Res.drawable.ic_roya_facet_green,
                             "purple" to Res.drawable.ic_roya_facet_purple,
@@ -1026,9 +1025,9 @@ private fun UiPage(
                             "turquoise" to Res.drawable.ic_roya_facet_turquoise,
                             "orange" to Res.drawable.ic_roya_facet_orange,
                             "white" to Res.drawable.ic_roya_facet_white,
-                        ).chunked(5).forEach { rowIcons ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        rowIcons.forEach { (id, res) ->
+                            "mask" to Res.drawable.ic_roya_facet_mask,
+                            "bird" to Res.drawable.ic_roya_bird,
+                        ).forEach { (id, res) ->
                             val selected = iconDesign == id
                             androidx.compose.foundation.Image(
                                 painter = org.jetbrains.compose.resources.painterResource(res),
@@ -1036,7 +1035,7 @@ private fun UiPage(
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                                 modifier = Modifier.size(52.dp).padding(1.dp)
                                     .clip(com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
-                                    .border(if (selected) 2.5.dp else 1.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = if (selected) 1f else 0.25f), com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
+                                    .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp))
                                     .clickable {
                                         val pick = id
                                         if (platform.setAppIcon(pick)) {
@@ -1046,8 +1045,6 @@ private fun UiPage(
                                     },
                             )
                         }
-                        }
-                      }
                     }
                 }
             }
@@ -1063,6 +1060,77 @@ private fun UiPage(
             }
         } else {
             DesignColors(s, onUpdate, dynamicActive, pixelFamily, royaSeeded)
+        }
+
+        if (LocalPlatform.current.hasStatusNotification) {
+            SettingsGroup(title = stringResource(Res.string.settings_group_notification)) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.title_pref_live_notif),
+                    summary = stringResource(Res.string.summary_pref_live_notif),
+                    checked = s.liveNotification,
+                    onCheckedChange = { v -> onUpdate { it.copy(liveNotification = v) } },
+                )
+                val livePlatform = LocalPlatform.current
+                var liveAllowed by remember { mutableStateOf(livePlatform.liveUpdatesAllowed()) }
+                // The switch is in Android's settings; look again on the way back.
+                com.carbonvpn.app.ui.components.WhileStarted { liveAllowed = livePlatform.liveUpdatesAllowed() }
+                val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                if (s.liveNotification && liveAllowed == false) {
+                    SettingsMenuRow(
+                        title = if (fa) "اجازهٔ نوتیفیکیشن زنده" else "Allow Live Updates",
+                        subtitle = if (fa) "در تنظیمات گوشی برای Roya VPN خاموش است؛ بزنید و روشنش کنید"
+                            else "Off for Roya VPN in the phone's settings; tap and turn it on",
+                        art = SettingsArts.Monitor,
+                    ) { livePlatform.openLiveUpdateSettings() }
+                }
+                if (s.liveNotification) {
+                    CapsulePreview(s.notifChip)
+                    SettingsListRow(
+                        title = stringResource(Res.string.title_pref_notif_chip),
+                        options = listOf(
+                            NotifChip.Speed to stringResource(Res.string.notif_chip_opt_speed),
+                            NotifChip.BothSpeeds to stringResource(Res.string.notif_chip_opt_both),
+                            NotifChip.ConfigName to stringResource(Res.string.notif_chip_opt_name),
+                            NotifChip.Duration to stringResource(Res.string.notif_chip_opt_duration),
+                            NotifChip.Total to stringResource(Res.string.notif_chip_opt_total),
+                            NotifChip.None to stringResource(Res.string.notif_chip_opt_none),
+                        ),
+                        selected = s.notifChip,
+                        onSelected = { v -> onUpdate { it.copy(notifChip = v) } },
+                    )
+                    SettingsListRow(
+                        title = stringResource(Res.string.capsule_when),
+                        options = listOf(
+                            com.carbonvpn.app.domain.model.CapsuleWhen.Always to stringResource(Res.string.capsule_when_always),
+                            com.carbonvpn.app.domain.model.CapsuleWhen.Busy to stringResource(Res.string.capsule_when_busy),
+                        ),
+                        selected = s.capsuleWhen,
+                        onSelected = { v -> onUpdate { it.copy(capsuleWhen = v) } },
+                    )
+                }
+                SettingsListRow(
+                    title = stringResource(Res.string.notif_style_title),
+                    options = listOf(
+                        com.carbonvpn.app.domain.model.NotifStyle.Roya to stringResource(Res.string.notif_style_roya),
+                        com.carbonvpn.app.domain.model.NotifStyle.System to stringResource(Res.string.notif_style_system),
+                    ),
+                    selected = s.notifStyle,
+                    enabled = s.speedInNotification && (!s.liveNotification || liveAllowed != true || s.capsuleWhen == com.carbonvpn.app.domain.model.CapsuleWhen.Busy),
+                    onSelected = { v -> onUpdate { it.copy(notifStyle = v) } },
+                )
+                if (s.liveNotification && liveAllowed == true) {
+                    SettingsInfoRow(
+                        title = stringResource(Res.string.notif_style_title),
+                        body = stringResource(Res.string.notif_style_note),
+                    )
+                }
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.title_pref_speed_enabled),
+                    summary = stringResource(Res.string.summary_pref_speed_enabled),
+                    checked = s.speedInNotification,
+                    onCheckedChange = { v -> onUpdate { it.copy(speedInNotification = v) } },
+                )
+            }
         }
 
         SettingsGroup(title = stringResource(Res.string.settings_group_display)) {
@@ -1127,9 +1195,13 @@ private fun UiPage(
                     onSelect = { style -> onUpdate { it.copy(screenTransition = style) } },
                 )
             }
+        }
+
+        SettingsGroup {
             SettingsActionRow(
                 title = stringResource(Res.string.nav_style_title),
                 summary = navTabsSummary(s),
+                art = SettingsArts.Mode,
                 onClick = { onOpen(SettingsPage.NavBar) },
             )
         }

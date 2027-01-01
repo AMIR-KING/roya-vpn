@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.heightIn
 import com.carbonvpn.app.ui.theme.RoundedCornerShape
@@ -76,9 +75,6 @@ import org.jetbrains.compose.resources.StringResource
 fun SubscriptionsSheet(
     repository: ConfigRepository,
     onDismiss: () -> Unit,
-    // vc161: same delay-test settings the Servers page receives.
-    delayTestUrl: String = "",
-    detectServerLocation: Boolean = false,
 ) {
     val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
     EngineGuidePage(
@@ -87,7 +83,7 @@ fun SubscriptionsSheet(
         whyBody = if (fa) "سابسکریپشن یک لینک است که همه سرورها را می‌آورد و به‌روز نگه می‌دارد؛ سرور تازه که بیاید، خودش به لیست اضافه می‌شود." else "A subscription is one link that brings all the servers and keeps them fresh; new servers join the list by themselves.",
         account = EngineAccountSection(
             title = if (fa) "اکانت و لینک سابسکریپشن شما" else "Your subscription account and link",
-            body = if (fa) "لینک سابسکریپشن خودتان را در فرم پایین بچسبانید." else "Paste your own subscription link in the form below.",
+            body = if (fa) "سابسکریپشن اکانت مرکزی ندارد؛ لینک را ارائه‌دهنده یا سرور خودتان می‌دهد. لینک همان اکانت را در فرم پایین بچسبانید." else "A subscription has no central account; the link comes from your provider or your own server. Paste that account link in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "لینک سابسکریپشن را بچسبانید" else "Paste the subscription link", if (fa) "لینکی که ارائه‌دهنده داده را در کادر پایین بچسبانید." else "Paste the link your provider gave you below."),
@@ -100,8 +96,6 @@ fun SubscriptionsSheet(
             repository = repository,
             onImported = onDismiss,
             modifier = Modifier.fillMaxWidth(),
-            delayTestUrl = delayTestUrl,
-            detectServerLocation = detectServerLocation,
         )
     }
 }
@@ -111,8 +105,6 @@ fun SubscriptionsPanel(
     repository: ConfigRepository,
     onImported: () -> Unit,
     modifier: Modifier = Modifier,
-    delayTestUrl: String = "",
-    detectServerLocation: Boolean = false,
 ) {
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
@@ -196,81 +188,102 @@ fun SubscriptionsPanel(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // vc112: account explanation card deleted; page stays clean.
-        // vc112: ONE افزودن سابلینک capsule; menu holds link field,
-        // paste/add, name/user-agent and new group. Theme-aware.
-        val faAdd = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-        Pill(
-            if (faAdd) "افزودن سابلینک" else "Add sublink", look, strong = true,
-            icon = GlassIcons.Plus, open = openPanel == "add",
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-        ) { openPanel = if (openPanel == "add") null else "add" }
-        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = openPanel == "add") {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp).seated().padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Field(url, stringResource(Res.string.subs_paste_hint), look, Modifier.weight(1f), onDone = { add(url) }) { url = it; problem = null }
-                    when {
-                        adding -> Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
-                        url.isBlank() -> Pill(stringResource(Res.string.json_paste), look, strong = true) {
-                            url = platform.readClipboard().orEmpty().trim().take(4_000)
-                            if (url.isNotBlank()) add(url)
-                        }
-                        else -> Pill(stringResource(Res.string.action_add), look, strong = true) { add(url) }
-                    }
+        EngineAccountCard(
+            inset = 0.dp,
+            section = EngineAccountSection(
+                title = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "اکانت و لینک سابسکریپشن شما" else "Your subscription account and link",
+                body = if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "سابسکریپشن اکانت مرکزی ندارد؛ لینک را ارائه‌دهنده یا سرور خودتان می‌دهد. لینک همان اکانت را پایین بچسبانید تا همه سرورهایش اضافه شوند." else "A subscription has no central account; the link comes from your provider or your own server. Paste that account link below to add all its servers.",
+            ),
+        )
+        // One field: the link is all that is needed, everything else is under "More options".
+        Row(
+            Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Field(url, stringResource(Res.string.subs_paste_hint), look, Modifier.weight(1f), onDone = { add(url) }) { url = it; problem = null }
+            when {
+                adding -> Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
+                url.isBlank() -> Pill(stringResource(Res.string.json_paste), look, strong = true) {
+                    url = platform.readClipboard().orEmpty().trim().take(4_000)
+                    if (url.isNotBlank()) add(url)
                 }
-                Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
-                // vc137 simple form: advanced (User-Agent) collapsed by default.
-                var advancedOpen by remember { mutableStateOf(false) }
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .clickable(role = Role.Button) { advancedOpen = !advancedOpen }
-                        .padding(horizontal = 4.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        if (faAdd) "تنظیمات پیشرفته" else "Advanced",
-                        style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                        color = look.text, modifier = Modifier.weight(1f), maxLines = 1,
-                    )
-                    Chevron(advancedOpen, look.soft)
-                }
-                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = advancedOpen) {
-                    UserAgentPicker(userAgent) { userAgent = it }
-                }
-                // Group creation is its own separate collapsed section.
-                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-                var groupOpen by remember { mutableStateOf(false) }
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .clickable(role = Role.Button) { groupOpen = !groupOpen }
-                        .padding(horizontal = 4.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        if (faAdd) "گروه تازه" else "New group",
-                        style = look.body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                        color = look.text, modifier = Modifier.weight(1f), maxLines = 1,
-                    )
-                    Chevron(groupOpen, look.soft)
-                }
-                com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
-                    NewGroupForm(look) { repository.addGroup(it); openPanel = null }
-                }
+                else -> Pill(stringResource(Res.string.action_add), look, strong = true) { add(url) }
             }
         }
         problem?.let { Text(it, style = look.body.copy(fontSize = 13.5.sp, lineHeight = 19.sp), color = look.bad, modifier = Modifier.padding(horizontal = 6.dp)) }
-        // vc112: search, sort pills and update-all row deleted; clean page.
+        // Vc56: more-options (right in RTL) + new-group (left) in one
+        // row, equal weight/height, edges aligned with the cards.
+        val groupOpen = openPanel == "group"
+        // Vc60: one panel only. Both panels are real in-flow Column
+        // children, so update-all and cards below move simultaneously
+        // with the server-card spring; no overlap or ghost duplicate.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Pill(stringResource(Res.string.subs_more), look, strong = false, open = more, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (more) null else "more" }
+            Pill(stringResource(Res.string.groups_add), look, strong = false, icon = GlassIcons.Plus, open = groupOpen, modifier = Modifier.weight(1f).height(48.dp)) { openPanel = if (groupOpen) null else "group" }
+        }
+        // vc62-subscription-expand-v1: real in-flow height (below moves
+        // simultaneously, one panel open), shadow room inside the clip
+        // bounds so it never blinks/clips, server-card animation.
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = more) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp).seated().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Field(name, stringResource(Res.string.subs_name), look, Modifier.fillMaxWidth()) { name = it }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
+                UserAgentPicker(userAgent) { userAgent = it }
+            }
+        }
+        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = groupOpen) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 8.dp)) {
+                NewGroupForm(look) { repository.addGroup(it); openPanel = null }
+            }
+        }
+
+        val links = subs.filter { it.url.isNotBlank() }
+        if (subs.size > 1) {
+            Row(
+                Modifier.fillMaxWidth().seated().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Field(subQuery, if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "جستجوی اشتراک…" else "Search subscriptions…", look, Modifier.weight(1f)) { subQuery = it }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val faS = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                Pill(if (faS) "حجم باقی" else "Remaining", look, strong = subSort == "remaining", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "remaining") "default" else "remaining" }
+                Pill(if (faS) "انقضا" else "Expiry", look, strong = subSort == "expiry", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "expiry") "default" else "expiry" }
+                Pill(if (faS) "آخرین به‌روزرسانی" else "Last update", look, strong = subSort == "updated", modifier = Modifier.weight(1f).height(40.dp)) { subSort = if (subSort == "updated") "default" else "updated" }
+            }
+        }
+        if (links.isNotEmpty()) Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val last = links.maxOf { it.lastUpdated }
+            Text(
+                (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "آخرین به‌روزرسانی: " else "Last update: ") +
+                    if (last > 0) updatedAgo(last) else "—",
+                style = look.body.copy(fontSize = 13.sp), color = look.soft,
+                modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Pill(
+                stringResource(Res.string.subs_update_all), look, strong = false,
+                icon = GlassIcons.Refresh, enabled = busy.isEmpty(),
+                modifier = Modifier.height(44.dp),
+            ) { update(links.map { it.id }) }
+        }
         val shownSubs = subs
-        shownSubs.forEach { sub -> val index = shownSubs.indexOf(sub); Box(Modifier.fillMaxWidth()) { SubscriptionCard(
+            .filter { subQuery.isBlank() || it.name.lowercase().contains(subQuery.trim().lowercase()) || it.url.lowercase().contains(subQuery.trim().lowercase()) }
+            .let { list ->
+                when (subSort) {
+                    "remaining" -> list.sortedBy { val t = it.total; val u = it.used; if (t != null && u != null && t > 0) (t - u).toDouble() / t else 2.0 }
+                    "expiry" -> list.sortedBy { it.expireAt ?: Long.MAX_VALUE }
+                    "updated" -> list.sortedByDescending { it.lastUpdated }
+                    else -> list
+                }
+            }
+        shownSubs.forEachIndexed { index, sub ->
+            SubscriptionCard(
                 sub, look, busy = sub.id in busy || busyId == sub.id, open = open == sub.id,
                 onOpen = { open = if (open == sub.id) null else sub.id },
                 onUpdate = { update(listOf(sub.id)) },
@@ -289,13 +302,12 @@ fun SubscriptionsPanel(
                         else "${profile.name} is active; connect from Home",
                     )
                 },
-                delayTestUrl = delayTestUrl,
-                detectServerLocation = detectServerLocation,
                 failReason = failReasons[sub.id],
                 onRetry = { update(listOf(sub.id)) },
                 onDelete = { deleteTarget = sub },
                 onLink = platform::openUri,
-            ) } }
+            )
+        }
     }
 
     qrTarget?.let { (qrTitle, qrText) ->
@@ -329,7 +341,7 @@ fun SubscriptionsPanel(
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text(stringResource(Res.string.subs_name)) },
+                        placeholder = { Text(stringResource(Res.string.subs_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().seated(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
@@ -337,9 +349,8 @@ fun SubscriptionsPanel(
                     OutlinedTextField(
                         value = newUrl,
                         onValueChange = { newUrl = it },
-                        label = { Text(stringResource(Res.string.subs_url)) },
+                        placeholder = { Text(stringResource(Res.string.subs_url)) },
                         minLines = 2,
-                        maxLines = 4,
                         modifier = Modifier.fillMaxWidth().seated(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
                     UserAgentPicker(newUa) { newUa = it }
@@ -427,48 +438,9 @@ private fun SubscriptionCard(
     servers: List<com.carbonvpn.app.domain.config.VpnProfile> = emptyList(),
     activeId: String? = null,
     onConnectServer: (com.carbonvpn.app.domain.config.VpnProfile) -> Unit = {},
-    delayTestUrl: String = "",
-    detectServerLocation: Boolean = false,
     failReason: String? = null, onRetry: () -> Unit = {},
 ) {
     val link = sub.url.isNotBlank()
-    // vc161: per-server delay test state, profileId -> "tcp"/"real".
-    val pingScope = rememberCoroutineScope()
-    var pingTesting by remember(sub.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
-    fun pingServer(profile: com.carbonvpn.app.domain.config.VpnProfile, real: Boolean) {
-        val repo = repository ?: return
-        if (profile.id in pingTesting) return
-        pingTesting = pingTesting + (profile.id to if (real) "real" else "tcp")
-        pingScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-            try {
-                // Exactly the Servers page per-server wiring: clear the old
-                // number first, measure for real, store ms or FAILED_PING
-                // (the card then shows the honest timeout, never a fake ms).
-                repo.clearPings(listOf(profile.id), persist = false)
-                val ms = runCatching {
-                    if (real) {
-                        com.carbonvpn.app.data.net.PingService.realDelay(
-                            profile,
-                            url = delayTestUrl.ifBlank { com.carbonvpn.app.data.net.NetworkInfoRepository.DELAY_TEST_URL },
-                            chainConfig = repo::chainProbeConfig,
-                        )
-                    } else {
-                        com.carbonvpn.app.data.net.PingService.tcpPing(profile.address, profile.port)
-                    }
-                }.getOrDefault(-1L)
-                val cc = if (ms > 0 && detectServerLocation) {
-                    runCatching { com.carbonvpn.app.data.net.PingService.exitCountry(profile) }.getOrNull()
-                } else null
-                repo.setPing(
-                    profile.id,
-                    if (ms > 0) ms.toInt() else com.carbonvpn.app.data.net.PingService.FAILED_PING,
-                    cc,
-                )
-            } finally {
-                pingTesting = pingTesting - profile.id
-            }
-        }
-    }
     Column(Modifier.fillMaxWidth().seated()) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
@@ -476,22 +448,13 @@ private fun SubscriptionCard(
         ) {
             Icon(if (link) GlassIcons.Cloud else GlassIcons.Folder, null, tint = look.soft, modifier = Modifier.size(22.dp))
             Column(Modifier.weight(1f)) {
-                // vc136 clean one-line display name; raw URL only in details/menu.
-                val faName = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-                val rawName = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
-                val displayName = when {
-                    rawName.contains("://") || rawName.startsWith("www.") ->
-                        sub.url.substringAfter("://").substringBefore("/").substringBefore(":")
-                            .removePrefix("raw.").substringBefore(".").replaceFirstChar { it.uppercase() }
-                            .takeIf { it.isNotBlank() } ?: if (faName) "اشتراک" else "Subscription"
-                    rawName.equals("Subscription", true) || rawName == "اشتراک" ->
-                        if (faName) "اشتراک" else "Subscription"
-                    else -> rawName
-                }
                 Text(
-                    displayName,
+                    sub.title?.takeIf { it.isNotBlank() }
+                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) && it != "اشتراک" }
+                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").takeIf { it.isNotBlank() }
+                        ?: sub.name,
                     style = look.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-                    color = look.text, maxLines = 2, overflow = TextOverflow.Visible,
+                    color = look.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 val health = run {
                     val nowH = com.carbonvpn.app.platform.currentTimeMillis()
@@ -506,20 +469,14 @@ private fun SubscriptionCard(
                 }
                 Text(
                     listOfNotNull(health, stringResource(Res.string.servers_count, sub.serverCount), if (link) updatedAgo(sub.lastUpdated) else null).joinToString(" · "),
-                    style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 2, overflow = TextOverflow.Visible,
+                    style = look.body.copy(fontSize = 13.sp, lineHeight = 18.sp), color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (busy) Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { SettingsBusyIndicator() }
             else if (link) Box(
-                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
+                Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onUpdate), contentAlignment = Alignment.Center,
             ) { Icon(GlassIcons.Refresh, stringResource(Res.string.subs_update), tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp)) }
-            // vc137: expand arrow replaces the three-dot menu; actions live inside the card.
-            Box(
-                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpen),
-                contentAlignment = Alignment.Center,
-            ) {
-                Chevron(open, look.soft)
-            }
+            Chevron(open, look.soft, Modifier.padding(end = 8.dp))
         }
         SubscriptionUsage(sub, onOpen = onLink)
         // Vc58: exact Servers server-card expand/collapse (shared
@@ -530,12 +487,6 @@ private fun SubscriptionCard(
         // is never clipped by the inner content animation.
         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-            if (link) Text(
-                sub.url,
-                style = look.body.copy(fontSize = 12.sp, lineHeight = 17.sp), color = look.soft,
-                maxLines = 3, overflow = TextOverflow.Visible,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-            )
             if (link) Row(
                 Modifier.fillMaxWidth().clickable(role = Role.Switch) { onAuto(!sub.enabled) }.padding(start = 16.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -566,10 +517,7 @@ private fun SubscriptionCard(
                 )
                 var openServerId by remember { mutableStateOf<String?>(null) }
                 val subPlatform = com.carbonvpn.app.ui.platform.LocalPlatform.current
-                // vc161: every server of the sublink, no 20-row cap; the
-                // whole Subscription page scrolls (parent scaffold), this
-                // list itself never scrolls or clips a card.
-                sortedServers.forEach { profile ->
+                sortedServers.take(20).forEach { profile ->
                     // Vc61: exact Servers-page server card component,
                     // appearance and animation; old inner row deleted.
                     val active = profile.id == activeId
@@ -592,9 +540,8 @@ private fun SubscriptionCard(
                             } else if (!active) onConnectServer(profile)
                         },
                         canShare = shareLink != null,
-                        onPingReal = { pingServer(profile, real = true) },
-                        onPingTcp = { pingServer(profile, real = false) },
-                        pingTestingKind = pingTesting[profile.id],
+                        onPingReal = {},
+                        onPingTcp = {},
                         onShare = { shareLink?.let { subPlatform.shareText(it) } },
                         onShareQr = { shareLink?.let { onQr() } },
                         onEdit = { subPlatform.toast(if (faServers) "ویرایش سرور از صفحهٔ سرورها" else "Edit this server from the Servers page") },
@@ -605,80 +552,52 @@ private fun SubscriptionCard(
                         onToggleCdnDecoy = null,
                     ) { }
                 }
+                if (servers.size > 20) Text(
+                    "+${servers.size - 20}",
+                    style = look.body.copy(fontSize = 13.sp), color = look.soft,
+                )
             }
-            // vc137: labeled equal actions inside the expanded card; delete separated below.
-            val faActions = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            val actionPlatform = LocalPlatform.current
-            val subActions = buildList<Triple<ImageVector, String, () -> Unit>> {
-                if (sub.supportUrl != null) add(Triple(GlassIcons.Share, stringResource(Res.string.subs_support)) { onLink(sub.supportUrl) })
-                if (sub.webPageUrl != null) add(Triple(GlassIcons.Globe, stringResource(Res.string.subs_website)) { onLink(sub.webPageUrl) })
-                if (link) add(Triple(GlassIcons.Copy, if (faActions) "کپی لینک" else "Copy link") { actionPlatform.copyToClipboard(sub.url) })
-                add(Triple(GlassIcons.Pencil, if (faActions) "تغییر نام / ویرایش" else "Rename / edit", onEdit))
-                if (link) add(Triple(GlassIcons.Qr, if (faActions) "کد QR" else "QR code", onQr))
-                if (onUp != null) add(Triple(GlassIcons.Up, if (faActions) "بردن به بالا" else "Move up", onUp))
-            }
-            Column(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
-                    .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(28.dp))
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            // Vc58: edit / QR / delete icon only, one row, exact
+            // Servers server-card tool button (42dp seated circle,
+            // #EAF4FF, delete #FDECEA red, icon 18dp, weight cells).
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                subActions.chunked(3).forEach { rowActions ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        rowActions.forEach { (icon, label, act) ->
-                            SubTool(icon, label, false, look, Modifier.weight(1f), act)
-                        }
-                        repeat(3 - rowActions.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(look.line))
-                Row(
-                    Modifier.fillMaxWidth().height(48.dp).seated(shape = CircleShape, fill = if (com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current) Color(0xFF3A1D22) else Color(0xFFFDECEA))
-                        .clickable(role = Role.Button, onClick = onDelete),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                ) {
-                    Icon(GlassIcons.Trash, contentDescription = null, tint = look.bad, modifier = Modifier.size(18.dp))
-                    Text(stringResource(Res.string.action_delete), style = look.body.copy(fontWeight = FontWeight.Bold), color = look.bad, maxLines = 1)
-                }
+                SubTool(GlassIcons.Pencil, "ویرایش اشتراک", false, look, Modifier.weight(1f), onEdit)
+                if (link) SubTool(GlassIcons.Qr, "نمایش کد QR اشتراک", false, look, Modifier.weight(1f), onQr)
+                if (onUp != null) SubTool(GlassIcons.Up, "بردن اشتراک به بالا", false, look, Modifier.weight(1f), onUp)
+                SubTool(GlassIcons.Trash, "حذف اشتراک", true, look, Modifier.weight(1f), onDelete)
             }
         }
         }
     }
 }
 
-/** vc137: subscription action — same seated circle as server tools, full centered label below. */
+/** Vc58: exact copy of the Servers server-card tool button
+ * (ServersToolCell circle): 42dp seated circle, fill #EAF4FF
+ * (dark #1D3A5F), delete #FDECEA (dark #3A1D22, light border
+ * #F3B8B2), icon 18dp, seated shadow; icon only, Persian
+ * contentDescription, no text. */
 @Composable
-private fun SubTool(icon: ImageVector, label: String, danger: Boolean, look: AiLook, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun SubTool(icon: ImageVector, description: String, danger: Boolean, look: AiLook, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(
-        modifier.heightIn(min = 76.dp).clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+    Box(modifier.padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF0A84FF)).seated(
-                shape = CircleShape,
-                fill = if (danger) {
-                    if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
-                } else if (dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
-                borderColor = if (danger && !dark) Color(0xFFF3B8B2) else null,
-            ),
+            Modifier
+                .size(42.dp)
+                .seated(
+                    shape = CircleShape,
+                    fill = if (danger) {
+                        if (dark) Color(0xFF3A1D22) else Color(0xFFFDECEA)
+                    } else if (dark) Color(0xFF1D3A5F) else Color(0xFFEAF4FF),
+                    borderColor = if (danger && !dark) Color(0xFFF3B8B2) else null,
+                )
+                .clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = description, tint = if (danger) look.bad else look.text, modifier = Modifier.size(18.dp))
         }
-        Text(
-            label,
-            style = look.body.copy(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold),
-            color = if (danger) look.bad else look.soft,
-            maxLines = 2, softWrap = true, overflow = TextOverflow.Visible,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 30.dp).padding(horizontal = 2.dp),
-        )
     }
 }
 
@@ -711,12 +630,12 @@ private fun NewGroupForm(look: AiLook, onAdd: (String) -> Unit) {
 @Composable
 private fun Field(value: String, hint: String, look: AiLook, modifier: Modifier, onDone: () -> Unit = {}, onChange: (String) -> Unit) {
     BasicTextField(
-        value, onChange, modifier.heightIn(min = 48.dp).padding(vertical = 10.dp),
+        value, onChange, modifier.heightIn(min = 44.dp).padding(vertical = 10.dp),
         textStyle = look.body.copy(color = look.text), cursorBrush = SolidColor(look.accent), singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone() }),
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(hint, style = look.body, color = look.soft, maxLines = 2, overflow = TextOverflow.Visible)
+                if (value.isEmpty()) Text(hint, style = look.body, color = look.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 inner()
             }
         },
@@ -727,12 +646,12 @@ private fun Field(value: String, hint: String, look: AiLook, modifier: Modifier,
 private fun Pill(text: String, look: AiLook, strong: Boolean, icon: ImageVector? = null, enabled: Boolean = true, open: Boolean? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val color = if (strong) look.onAccent else look.text
     Row(
-        modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 48.dp).seated(shape = CircleShape, fill = if (strong) look.accent else null)
+        modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 40.dp).seated(shape = CircleShape, fill = if (strong) look.accent else null)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         if (icon != null) Icon(icon, null, tint = color, modifier = Modifier.size(15.dp))
-        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, style = look.body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (open != null) Chevron(open, color)
     }
 }
@@ -759,10 +678,9 @@ private fun PresetField(label: StringResource, value: String, singleLine: Boolea
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(stringResource(label)) },
+        placeholder = { Text(stringResource(label)) },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 2,
-        maxLines = if (singleLine) 1 else 4,
         modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
@@ -831,71 +749,97 @@ private fun SubscriptionUsage(
     val total = sub.total
     val expireAt = sub.expireAt
     if (used == null && total == null && expireAt == null && sub.supportUrl == null && sub.webPageUrl == null) return
+
     val now = com.carbonvpn.app.platform.currentTimeMillis()
-    val fraction = if (used != null && total != null && total > 0) (used.toDouble() / total).toFloat().coerceIn(0f, 1f) else null
+    val fraction = if (used != null && total != null && total > 0) (used.toDouble() / total).toFloat() else null
     val expired = expireAt != null && expireAt <= now
     val daysLeft = expireAt?.let { ((it - now) / 86_400_000L).toInt() }
-    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-    // vc162 bold data-driven quota card: whole old usage composable
-    // replaced, not layered. Real numbers only, no fake traffic.
+    val exhausted = fraction != null && fraction >= 1f
+    val warning = !expired && !exhausted && ((fraction != null && fraction > 0.8f) || (daysLeft != null && daysLeft < 3))
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val stateColor = when {
+        expired || exhausted -> MaterialTheme.colorScheme.error
+        warning -> if (dark) androidx.compose.ui.graphics.Color(0xFFFFB74D) else androidx.compose.ui.graphics.Color(0xFF9A5B00)
+        else -> MaterialTheme.colorScheme.primary
+    }
+
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF1E1B4B), Color(0xFF4C1D95), Color(0xFF2563EB))))
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(if (fa) "حجم اشتراک" else "Subscription quota", color = Color(0xFFC4B5FD), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                if (used != null && total != null && total > 0) {
-                    Text(
-                        ltrIsolate(formatBytes((total - used).coerceAtLeast(0))),
-                        color = Color.White, style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    )
-                    Text(
-                        if (fa) "باقی‌مانده از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
-                        else "left of ${ltrIsolate(formatBytes(total))} · ${ltrIsolate(formatBytes(used))} used",
-                        color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall, maxLines = 2,
-                    )
-                } else if (used != null) {
-                    Text(ltrIsolate(formatBytes(used)), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text(if (fa) "مصرف‌شده · نامحدود" else "used · unlimited", color = Color(0xFFE0E7FF), style = MaterialTheme.typography.bodySmall)
+            val faUsage = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+            val usageText = when {
+                used != null && total != null && total > 0 -> {
+                    val remaining = (total - used).coerceAtLeast(0)
+                    if (faUsage) {
+                        "باقی‌مانده ${ltrIsolate(formatBytes(remaining))} از ${ltrIsolate(formatBytes(total))} · مصرف ${ltrIsolate(formatBytes(used))}"
+                    } else {
+                        "${ltrIsolate(formatBytes(remaining))} left of ${ltrIsolate(formatBytes(total))} · ${ltrIsolate(formatBytes(used))} used"
+                    }
                 }
+                used != null -> stringResource(Res.string.subs_usage_unlimited, ltrIsolate(formatBytes(used)))
+                else -> null
             }
-            if (fraction != null) {
-                Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        progress = { fraction }, modifier = Modifier.size(72.dp),
-                        color = Color(0xFF22D3EE), trackColor = Color.White.copy(alpha = 0.18f), strokeWidth = 7.dp,
-                    )
-                    Text("${(fraction * 100).toInt()}%", color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
-                }
+            Text(
+                usageText.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val expiryText = when {
+                expired -> stringResource(Res.string.subs_expired)
+                exhausted -> stringResource(Res.string.subs_quota_exhausted)
+                daysLeft == null -> null
+                daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
+                daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
+                else -> stringResource(Res.string.subs_days_left, daysLeft)
+            }
+            if (expiryText != null) {
+                Text(
+                    expiryText,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (expired || exhausted || warning) stateColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         if (fraction != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                repeat(10) { i ->
-                    Box(
-                        Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(4.dp))
-                            .background(if (fraction * 10 > i) Color(0xFF818CF8) else Color.White.copy(alpha = 0.22f)),
-                    )
-                }
+            // Progress always fills left-to-right with the USED share,
+            // matching the numbers above in both RTL and LTR.
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+            ) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { fraction.coerceIn(0f, 1f) },
+                    color = stateColor,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                )
             }
         }
-        val expiryText = when {
-            expired -> stringResource(Res.string.subs_expired)
-            fraction != null && fraction >= 1f -> stringResource(Res.string.subs_quota_exhausted)
-            daysLeft == null -> null
-            daysLeft <= 0 -> stringResource(Res.string.subs_expires_today)
-            daysLeft == 1 -> stringResource(Res.string.subs_one_day_left)
-            else -> stringResource(Res.string.subs_days_left, daysLeft)
-        }
-        if (expiryText != null) {
-            Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Text(expiryText, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        if (sub.supportUrl != null || sub.webPageUrl != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                sub.supportUrl?.let { url ->
+                    com.carbonvpn.app.ui.components.SeatedChip(
+                        selected = false,
+                        onClick = { onOpen(url) },
+                        modifier = Modifier.weight(1f).height(34.dp),
+                        label = { Text(stringResource(Res.string.subs_support), maxLines = 1) },
+                    )
+                }
+                sub.webPageUrl?.let { url ->
+                    com.carbonvpn.app.ui.components.SeatedChip(
+                        selected = false,
+                        onClick = { onOpen(url) },
+                        modifier = Modifier.weight(1f).height(34.dp),
+                        label = { Text(stringResource(Res.string.subs_website), maxLines = 1) },
+                    )
+                }
             }
         }
     }
 }
+

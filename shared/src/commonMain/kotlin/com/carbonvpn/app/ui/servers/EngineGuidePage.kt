@@ -2,9 +2,6 @@ package com.carbonvpn.app.ui.servers
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -200,48 +197,59 @@ internal fun EnginePageScaffold(
 ) {
     val fa = Locale.current.language == "fa"
     EnginePageShell(title = title, subtitle = subtitle, onDismiss = onDismiss) {
-        // vc105 shared EngineSetupScreen order for every engine page:
-        // compact status/action, account/quota, real form/servers/settings,
-        // then explanations collapsed. Mozilla/Roya components only.
         if (status != null) {
             SettingsGroup(if (fa) "آماده" else "Ready") {
                 SettingsInfoRow(title = status.title, body = status.body)
-                status.action?.let { action -> SettingsActionRow(title = action) { status.onAction() } }
+                status.action?.let { action ->
+                    SettingsActionRow(title = action) { status.onAction() }
+                }
             }
         }
-        if (account != null) EngineAccountCard(account)
+        if (!whyBody.isNullOrBlank()) {
+            SettingsGroup {
+                SettingsInfoRow(
+                    title = if (fa) "چرا $title؟" else "Why $title?",
+                    body = whyBody,
+                )
+            }
+        }
+        if (account != null) {
+            EngineAccountCard(account)
+        }
         val activate = activateTitle ?: if (fa) "فعال‌سازی" else "Activate"
         if (wrapContentInActivateCard) {
             SettingsGroup(activate) {
                 SettingsSegment {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp), content = content)
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                        content = content,
+                    )
                 }
             }
         } else {
             SettingsGroupLabel(activate)
             content()
         }
-        // vc136: راهنما/Help card deleted from every engine page.
-
-    }
-}
-
-@Composable
-private fun EngineCollapsed(title: String, content: @Composable ColumnScope.() -> Unit) {
-    var open by androidx.compose.runtime.remember(title) { androidx.compose.runtime.mutableStateOf(false) }
-    val look = AiLook.current()
-    SettingsGroup {
-        SettingsSegment {
-            Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = look.text, modifier = Modifier.weight(1f))
-                Text(if (open) "⌃" else "⌄", style = look.body.copy(fontSize = 20.sp), color = look.soft)
+        if (steps.isNotEmpty()) {
+            SettingsGroup(if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step") {
+                GuideSteps(steps)
             }
         }
+        if (!helpBody.isNullOrBlank()) {
+            SettingsGroup {
+                SettingsInfoRow(
+                    title = helpTitle ?: if (fa) "کمک" else "Help",
+                    body = helpBody,
+                )
+            }
+        }
+        if (!footnote.isNullOrBlank()) {
+            AboutFootnote(footnote)
+        }
     }
-    com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) { Column(content = content) }
 }
+
 /**
  * Mozilla-style engine guide, same order as the Mozilla page:
  * «چرا X؟» info card, the account card, then «فعال‌سازی» with the

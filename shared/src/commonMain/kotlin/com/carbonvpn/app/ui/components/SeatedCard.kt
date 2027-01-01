@@ -106,19 +106,19 @@ fun seatedTextFieldColors(): androidx.compose.material3.TextFieldColors {
     val text = if (dark) Color(0xFFF2F5FA) else Color(0xFF111827)
     val hint = if (dark) Color(0xFFA3AEC2) else Color(0xFF6B7280)
     return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = if (dark) Color(0xFF0F1B33) else Color(0xFFF8FAFF),
-        unfocusedContainerColor = if (dark) Color(0xFF0F1B33) else Color(0xFFF8FAFF),
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
         disabledContainerColor = Color.Transparent,
         errorContainerColor = Color.Transparent,
-        focusedBorderColor = Color(0xFF2563EB),
-        unfocusedBorderColor = Color(0xFF2563EB),
+        focusedBorderColor = Color.Transparent,
+        unfocusedBorderColor = Color.Transparent,
         disabledBorderColor = Color.Transparent,
         errorBorderColor = Color.Transparent,
         focusedTextColor = text,
         unfocusedTextColor = text,
         disabledTextColor = hint,
         errorTextColor = text,
-        cursorColor = Color(0xFF2563EB),
+        cursorColor = Color(0xFF0A84FF),
         errorCursorColor = Color(0xFF0A84FF),
         focusedPlaceholderColor = hint,
         unfocusedPlaceholderColor = hint,
@@ -126,10 +126,10 @@ fun seatedTextFieldColors(): androidx.compose.material3.TextFieldColors {
         focusedLabelColor = hint,
         unfocusedLabelColor = hint,
         disabledLabelColor = hint,
-        focusedLeadingIconColor = Color(0xFF2563EB),
-        unfocusedLeadingIconColor = Color(0xFF2563EB),
-        focusedTrailingIconColor = Color(0xFF2563EB),
-        unfocusedTrailingIconColor = Color(0xFF2563EB),
+        focusedLeadingIconColor = Color(0xFF0A84FF),
+        unfocusedLeadingIconColor = Color(0xFF0A84FF),
+        focusedTrailingIconColor = Color(0xFF0A84FF),
+        unfocusedTrailingIconColor = Color(0xFF0A84FF),
     )
 }
 
@@ -227,10 +227,9 @@ fun SeatedIconButton(
     )
 }
 
-/** Exact server-count badge for sublink chips. vc161: never an empty/zero badge. */
+/** Exact server-count badge for sublink chips. */
 @Composable
 fun ServerCountBadge(count: Int, selected: Boolean) {
-    if (count <= 0) return
     Box(
         Modifier
             .defaultMinSize(minWidth = 22.1.dp)

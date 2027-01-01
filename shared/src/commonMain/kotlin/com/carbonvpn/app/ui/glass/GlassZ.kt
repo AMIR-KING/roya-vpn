@@ -435,7 +435,7 @@ fun GlassZMark(color: Color, modifier: Modifier = Modifier) {
             "R",
             color = color,
             fontFamily = com.carbonvpn.app.ui.theme.archivoFamily(),
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
             fontSize = androidx.compose.ui.unit.TextUnit.Unspecified,
             style = androidx.compose.ui.text.TextStyle(fontSize = (maxHeight.value * 0.92f).sp, lineHeight = (maxHeight.value * 0.92f).sp),
             modifier = Modifier.fillMaxSize(),

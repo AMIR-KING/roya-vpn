@@ -12,9 +12,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -75,7 +72,7 @@ fun MasterDnsSheet(
         whyBody = if (fa) "MasterDNS تونل DNS را روی چند مسیر هم‌زمان می‌برد تا هم سریع‌تر شود هم پایدارتر." else "MasterDNS runs the DNS tunnel over several paths at once, for more speed and stability.",
         account = EngineAccountSection(
             title = if (fa) "اکانت و کانفیگ MasterDNS شما" else "Your MasterDNS account and config",
-            body = if (fa) "دامنه‌ها و کلید سرور خودتان را در فرم پایین بنویسید." else "Write your own server domains and key in the form below.",
+            body = if (fa) "MasterDNS اکانت مرکزی ندارد؛ دامنه‌ها و کلید رمزنگاری را سرور خودتان می‌دهد. همان‌ها را در فرم پایین بنویسید." else "MasterDNS has no central account; the domains and encryption key come from your own server. Write them in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "دامنه‌ها و کلید را بنویسید" else "Write the domains and key", if (fa) "دامنه‌های تونل و کلید رمزنگاری سرور خودتان را وارد کنید." else "Enter your tunnel domains and your server encryption key."),
@@ -84,13 +81,12 @@ fun MasterDnsSheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Field(name, Res.string.manual_remark) { name = it }
             Field(domains, Res.string.master_dns_domains, placeholder = "v.example.com") { domains = it }
             Field(key, Res.string.master_dns_key) { key = it }
-            CompactChoice(
+            PickerField(
                 label = stringResource(Res.string.master_dns_method),
-                perRow = 3,
                 options = listOf(
                     MasterDnsProfile.ENC_NONE to "None",
                     MasterDnsProfile.ENC_XOR to "XOR",
@@ -124,15 +120,11 @@ fun MasterDnsSheet(
                 profile = { null },
                 onResolvers = { resolvers = it },
             )
-            TextButton(
-                onClick = { advancedOpen = !advancedOpen },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(Res.string.master_dns_advanced), modifier = Modifier.weight(1f))
-                Text(if (advancedOpen) "⌃" else "⌄")
+            TextButton(onClick = { advancedOpen = !advancedOpen }) {
+                Text(stringResource(Res.string.master_dns_advanced))
             }
             AnimatedVisibility(advancedOpen) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PickerField(
                         label = stringResource(Res.string.master_dns_balancing),
                         options = listOf(
@@ -144,13 +136,13 @@ fun MasterDnsSheet(
                         onSelect = { balancing = it },
                     )
                     Stepper(Res.string.master_dns_duplication, duplication, min = 1, max = 10) { duplication = it }
-                    CompactChoice(
+                    PickerField(
                         label = stringResource(Res.string.master_dns_compression),
                         options = listOf(0 to "Off", 1 to "ZSTD", 2 to "LZ4", 3 to "ZLIB"),
                         selected = compression,
                         onSelect = { compression = it },
                     )
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(Res.string.master_dns_auto_disable),
                             Modifier.weight(1f),
@@ -180,9 +172,8 @@ fun MasterDnsSheet(
                     )
                 },
                 enabled = valid && !allBad,
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
+                modifier = Modifier.fillMaxWidth(),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -203,11 +194,9 @@ private fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(if (numeric) it.filter { c -> c.isDigit() } else it) },
-        label = { Text(stringResource(labelRes)) },
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = { Text(placeholder ?: stringResource(labelRes)) },
         singleLine = minLines == 1,
         minLines = minLines,
-        maxLines = if (minLines == 1) 1 else 5,
         isError = error != null,
         supportingText = (error ?: supporting)?.let { { Text(it) } },
         modifier = Modifier.fillMaxWidth().seated(),
@@ -222,7 +211,7 @@ private fun Stepper(labelRes: StringResource, value: Int, min: Int, max: Int, on
             painter = painterResource(Res.drawable.ic_remove),
             label = null,
             onClick = { if (value > min) onChange(value - 1) },
-            size = 48.dp,
+            size = 40.dp,
             iconSize = 16.dp,
             enabled = value > min,
         )
@@ -231,58 +220,9 @@ private fun Stepper(labelRes: StringResource, value: Int, min: Int, max: Int, on
             icon = com.carbonvpn.app.ui.glass.GlassIcons.Plus,
             label = null,
             onClick = { if (value < max) onChange(value + 1) },
-            size = 48.dp,
+            size = 40.dp,
             iconSize = 16.dp,
             enabled = value < max,
         )
-    }
-}
-
-/** vc161: equal Roya capsules replacing the tall expandable picker for short
- * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
-@Composable
-private fun <T> CompactChoice(
-    label: String?,
-    options: List<Pair<T, String>>,
-    selected: T,
-    perRow: Int = options.size,
-    onSelect: (T) -> Unit,
-) {
-    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOptions.forEach { (value, text) ->
-                    val on = value == selected
-                    androidx.compose.material3.Button(
-                        onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-                    ) {
-                        Text(
-                            text, fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
-        }
     }
 }

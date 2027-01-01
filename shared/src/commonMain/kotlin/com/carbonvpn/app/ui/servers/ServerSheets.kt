@@ -19,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.widthIn
-import com.carbonvpn.app.ui.components.seated
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -165,7 +162,6 @@ internal fun AddServerSheet(
     onTelegramProxy: () -> Unit = {},
     onProxySystem: () -> Unit = {},
     onProton: () -> Unit = {},
-    onRoyaFree: () -> Unit = {},
     onUrnetwork: () -> Unit = {},
     onProtocol: (String) -> Unit = {},
 ) {
@@ -178,7 +174,7 @@ internal fun AddServerSheet(
     // Recent cards/tracking are deleted completely; categories remain.
     // Only one category card is open at a time.
     var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
-    var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) } // vc171 preserve expanded category on back
+    var openCategory by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
     data class AddOption(
         val id: String, val category: String, val color: Color, val icon: ImageVector,
         val title: String, val why: String, val action: () -> Unit,
@@ -207,23 +203,12 @@ internal fun AddServerSheet(
         if (mozilla.known && !mozilla.signedIn) {
             add(AddOption("mozilla", "engines", Color(0xFFE22865), GlassIcons.Globe, t.mozilla, t.mozillaWhy) { onDismiss(); CarbonGlobal.openPage() })
         }
-        // vc160 Roya TG: top of ready engines; real MTProto proxies + own Cloudflare Worker, no VPN permission.
-        add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, "Roya TG", if (fa) "پروکسی تلگرام FakeTLS و MTProto امن و SOCKS5؛ با یک ضربه داخل تلگرام باز می‌شود، بدون اجازه VPN" else "Telegram FakeTLS, secure MTProto and SOCKS5 proxy; opens in Telegram, no VPN permission", onTelegramProxy))
-        // vc161 architecture honesty: Lantern/Geph/Aether cores ship arm64 only;
-        // never show a card whose core cannot run on this device.
-        if ("arm64-v8a" in platform.deviceAbis) {
         add(AddOption("lantern", "engines", Color(0xFFFFB800), GlassIcons.Bolt, if (fa) "لنترن (Lantern)" else "Lantern", if (fa) "موتور واقعی Lantern؛ رایگان، بدون حساب، کشورها داخل صفحهٔ خودش" else "Real Lantern engine; free, no account, countries inside its own page", onLantern))
         add(AddOption("geph", "engines", Color(0xFF34C759), GlassIcons.CheckCircle, if (fa) "گف (Geph)" else "Geph", if (fa) "موتور واقعی Geph؛ اکانت رایگان داخل برنامه ساخته می‌شود" else "Real Geph engine; the free account is created in-app", onGeph))
         add(AddOption("aether", "engines", Color(0xFF32ADE6), GlassIcons.Bolt, if (fa) "اتر (Aether)" else "Aether", if (fa) "موتور MASQUE و WireGuard و Gool؛ رایگان، بدون حساب" else "MASQUE, WireGuard and Gool engine; free, no account", onAether))
-        // vc160 Roya WARP: same real Aether/WARP core (MASQUE H2/H3, WireGuard, WARP-in-WARP, Psiphon over WARP).
-        add(AddOption("roya-warp", "engines", Color(0xFF0A84FF), GlassIcons.Bolt, "Roya WARP", if (fa) "وارپ کلودفلر با MASQUE و WireGuard و وارپ‌در‌وارپ و سایفون روی وارپ؛ بدون حساب" else "Cloudflare WARP with MASQUE, WireGuard, WARP-in-WARP and Psiphon over WARP; no account", onAether))
-        }
-        add(AddOption("roya-free", "engines", Color(0xFF30D158), GlassIcons.Globe, "Roya Free", if (fa) "7 لوکیشن رایگان بدون حساب؛ هلند، فرانسه، انگلیس، روسیه، سنگاپور و آمریکا با پینگ واقعی" else "7 free locations, no account; NL, FR, UK, RU, SG and US with real ping", onRoyaFree))
-        add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard و Stealth رسمی ProTUN با TLS 443" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard and official ProTUN Stealth TLS 443", onProton))
-        // vc161: URnetwork SDK ships arm64/armeabi/x86_64 only, no x86 core.
-        if (platform.deviceAbis.any { it in setOf("arm64-v8a", "armeabi-v7a", "x86_64") }) {
+        add(AddOption("proton", "engines", Color(0xFF6D4AFF), GlassIcons.Shield, "Proton VPN", if (fa) "حساب خودت؛ ورود واقعی SRP با 2FA، سرورهای رایگان و Plus با پرچم و پینگ، اتصال WireGuard واقعی؛ Stealth غیرفعال است" else "Your own account; real SRP sign-in with 2FA, free and Plus servers with flags and ping, real WireGuard tunnel; Stealth disabled", onProton))
         add(AddOption("urnetwork", "engines", Color(0xFF00B8A9), GlassIcons.Shield, "URnetwork", if (fa) "30 گیگ روزانه رایگان، شبکه توزیع‌شده؛ حساب مهمان داخل برنامه" else "30 GB free daily, distributed network; guest account in-app", onUrnetwork))
-        }
+        add(AddOption("telegram", "engines", Color(0xFF229ED9), GlassIcons.Share, if (fa) "پروکسی‌های تلگرام" else "Telegram Proxies", if (fa) "پروکسی آماده MTProto از کانال‌ها با پینگ واقعی" else "Ready MTProto proxies from channels with real ping + create a proxy on your own Cloudflare", onTelegramProxy))
         add(AddOption("webtunnel", "engines", Color(0xFF7D5CFF), GlassIcons.Routing, "WebTunnel", if (fa) "پل واقعی تور؛ رایگان، بدون حساب، پل‌ها داخل صفحهٔ خودش" else "Real Tor bridge; free, no account, bridges inside its own page", onWebTunnel))
         add(AddOption("wireguard", "engines", Color(0xFFE63946), GlassIcons.Shield, "WireGuard", if (fa) "موتور WireGuard داخلی؛ سرور آماده و کانفیگ‌های خودتان داخل صفحهٔ خودش" else "Built-in WireGuard engine; the ready server and your own configs inside its own page", onWireGuard))
         add(AddOption("xray", "engines", Color(0xFF0A84FF), GlassIcons.Server, "Xray", if (fa) "VMess، VLESS، Shadowsocks، SOCKS، HTTP، Trojan، Hysteria2، MASQUE — با فرم دستی" else "VMess, VLESS, Shadowsocks, SOCKS, HTTP, Trojan, Hysteria2, MASQUE — by manual form", onManual))
@@ -242,7 +227,9 @@ internal fun AddServerSheet(
         add(AddOption("cross", "chains", Color(0xFFFF9500), GlassIcons.Merge, stringResource(Res.string.crosschain_add_title), t.cross, onCrossChain))
         add(AddOption("subscription", "subscription", Color(0xFF32ADE6), GlassIcons.Cloud, stringResource(Res.string.add_group_subscription), t.subWhy, onSubscription))
     }
-    fun record(option: AddOption) { option.action() }
+    fun record(option: AddOption) {
+        option.action()
+    }
     fun toggleFavorite(option: AddOption) {
         onPrefsChange(
             prefs.copy(
@@ -251,51 +238,20 @@ internal fun AddServerSheet(
             ),
         )
     }
-    // vc105 square import/engine cards with Roya/Carbon appearance:
-    // 3 columns, 10dp gaps, 112dp max, radius24, icon box46/r14/icon27,
-    // name14sp ExtraBold, status11sp, favorite star. Colors/type/icons
-    // are the app's own Noir/seated system in light and dark.
     @Composable
-    fun SquareGrid(items: List<AddOption>, inset: androidx.compose.ui.unit.Dp = 16.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            // vc136 balanced rows (7 -> 3/2/2, 11 -> 3/3/3/2): no lone card + empty area.
-            val rowCount = (items.size + 2) / 3
-            val rows = mutableListOf<List<AddOption>>(); var rest = items
-            for (r in 0 until rowCount) { val take = (rest.size + (rowCount - r) - 1) / (rowCount - r); rows += rest.take(take); rest = rest.drop(take) }
-            rows.forEachIndexed { rowIndex, row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEachIndexed { colIndex, option ->
-                        val stagger by androidx.compose.animation.core.animateFloatAsState(1f, androidx.compose.animation.core.tween(260, delayMillis = (rowIndex * 3 + colIndex) * 35), label = "add-stagger")
-                        Box(Modifier.weight(1f).aspectRatio(3f / row.size)
-                            .graphicsLayer { alpha = stagger; translationY = (1f - stagger) * 18f }.seated(shape = RoundedCornerShape(24.dp))
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { record(option) }
-                            .padding(10.dp)) {
-                            Box(Modifier.size(24.dp).align(Alignment.TopEnd).clip(CircleShape)
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { toggleFavorite(option) },
-                                contentAlignment = Alignment.Center) {
-                                Icon(GlassIcons.Star, null, tint = if (option.id in prefs.addOptionFavorites) Color(0xFFFFB800) else Noir.colors.text3, modifier = Modifier.size(12.dp))
-                            }
-                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.size(38.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(option.color.copy(alpha = 0.82f), option.color, option.color.copy(alpha = 0.9f)))),
-                                    contentAlignment = Alignment.Center) {
-                                    Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                                }
-                                Text(option.title, style = look.body.copy(fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
-                                    color = Noir.colors.text, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                Text(option.why, style = look.body.copy(fontSize = 12.sp, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()), color = Noir.colors.text3, maxLines = 2, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    fun OptionEntry(option: AddOption) {
+        Entry(
+            look, color = option.color, icon = option.icon, title = option.title, why = option.why,
+            favorite = option.id in prefs.addOptionFavorites,
+            onToggleFavorite = { toggleFavorite(option) },
+            onClick = { record(option) },
+        )
     }
     @Composable
     fun Section(title: String, items: List<AddOption>, top: androidx.compose.ui.unit.Dp = 22.dp) {
         if (items.isEmpty()) return
         Heading(look, title, top = top)
-        SquareGrid(items)
+        Group(look) { items.forEach { OptionEntry(it) } }
     }
     val needle = query.trim().lowercase()
     val searching = needle.isNotEmpty()
@@ -315,7 +271,7 @@ internal fun AddServerSheet(
     // slides this page away over the destination, so Servers never flashes.
     Box(Modifier.fillMaxSize().background(com.carbonvpn.app.ui.noir.Noir.colors.ground)) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }).padding(bottom = 112.dp)
+            Modifier.fillMaxSize().statusBarsPadding().appVerticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }).padding(bottom = 12.dp)
         ) {
             com.carbonvpn.app.ui.components.ProvidePageBack(onDismiss) {
                 com.carbonvpn.app.ui.noir.NoirTopBar(title = stringResource(Res.string.servers_add))
@@ -344,7 +300,7 @@ internal fun AddServerSheet(
                     // with its own colorful icon, subtitle and option count.
                     // Tapping opens options inside this same card; only one
                     // card stays open. Group padding keeps shadow unclipped.
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(12.dp))
                     Group(look) {
                         Row(
                             Modifier.fillMaxWidth()
@@ -353,11 +309,11 @@ internal fun AddServerSheet(
                                     indication = null,
                                     role = Role.Button,
                                 ) { openCategory = if (openCategory == key) null else key }
-                                .heightIn(min = 58.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp))
+                                Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
                                     .background(
                                         androidx.compose.ui.graphics.Brush.verticalGradient(
                                             listOf(category.color.copy(alpha = 0.82f), category.color, category.color.copy(alpha = 0.9f)),
@@ -372,17 +328,17 @@ internal fun AddServerSheet(
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     category.title,
-                                    style = look.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
+                                    style = look.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                                     color = Noir.colors.text,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Visible,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     category.subtitle,
                                     style = look.body.copy(fontSize = 12.sp),
                                     color = Noir.colors.text3,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Visible,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Box(
@@ -392,7 +348,7 @@ internal fun AddServerSheet(
                             ) {
                                 Text(
                                     if (fa) "${totalItems.size} گزینه" else "${totalItems.size} options",
-                                    style = look.body.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = com.carbonvpn.app.ui.theme.misansFamily()),
+                                    style = look.body.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
                                     color = category.color,
                                     maxLines = 1,
                                 )
@@ -400,11 +356,11 @@ internal fun AddServerSheet(
                             Spacer(Modifier.width(8.dp))
                             Icon(
                                 GlassIcons.ChevronRight, null, tint = Noir.colors.text3,
-                                modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = -90f + turn }, // vc136 mirrored RTL chevron: closed=down, open=up
+                                modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = 90f + turn },
                             )
                         }
                         com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
-                            Box(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) { SquareGrid(items, inset = 0.dp) }
+                            Column { items.forEach { OptionEntry(it) } }
                         }
                     }
                 }
@@ -522,7 +478,7 @@ internal fun ServerListSheet(
                         Text(
                             text,
                             // vc59: menu text uses the Android system font.
-                            fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (danger) dangerColor else textColor,
@@ -568,7 +524,7 @@ private fun Heading(look: AiLook, text: String, top: androidx.compose.ui.unit.Dp
 
 @Composable
 private fun Group(look: AiLook, modifier: Modifier = Modifier, content: @Composable () -> Unit) =
-    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 24.dp, borderWidth = 1.4.dp, content = content)
+    NoirSettingsStack(modifier.padding(horizontal = 16.dp), cornerOverride = 28.dp, borderWidth = 1.4.dp, content = content)
 
 @Composable
 private fun Entry(
@@ -589,8 +545,8 @@ private fun Entry(
         description = why,
         enabled = enabled,
         verticalPadding = 13.dp,
-        titleSize = 15.sp,
-        descriptionSize = 12.sp,
+        titleSize = 16.5.sp,
+        descriptionSize = 12.5.sp,
         modifier = Modifier.noirSettingsClick(enabled, onClick = onClick),
         leading = {
             Box(

@@ -11,10 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,10 +50,10 @@ private fun flowPalette(): FlowPalette {
     val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
     val scheme = MaterialTheme.colorScheme
     return if (dark) FlowPalette(
-        bg = Color(0xFF0B0F17), cardBg = Color(0xFF182131),
-        innerBg = Color(0xFF102544), blue = Color(0xFF0A84FF),
-        borderBlue = Color(0xFF3D7BD9), textMain = Color(0xFFF2F5FA),
-        textSub = Color(0xFFA3AEC2), green = Color(0xFF35C759),
+        bg = Color(0xFF070B14), cardBg = Color(0xFF141E30),
+        innerBg = Color(0xFF102544), blue = Color(0xFF1493FF),
+        borderBlue = Color(0xFF2E6BD8), textMain = Color.White,
+        textSub = Color(0xFFC2CBE0), green = Color(0xFF35C759),
         dotInactive = Color(0xFF4A556E),
     ) else FlowPalette(
         bg = scheme.background, cardBg = Color.White,
@@ -154,24 +150,23 @@ fun EngineFlowScaffold(
                 .fillMaxSize()
                 .background(Bg)
                 .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // هدر مثل صفحه سایفون: برگشت دایره‌ای بالا-راست، عنوان وسط
             Box(Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .size(48.dp)
+                        .size(56.dp)
                         .background(Blue, CircleShape)
                         .clickable { onBack() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("›", color = Color.White, fontSize = 28.sp)
+                    Text("›", color = Color.White, fontSize = 32.sp)
                 }
                 Text(
-                    title, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
+                    title, color = TextMain, fontSize = 27.sp, fontWeight = FontWeight.Bold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 64.dp),
                 )
@@ -186,7 +181,115 @@ fun EngineFlowScaffold(
                 )
             }
 
-            // vc121 clean engine pages: no مرحله بعد / primary guide row.
+            // کارت چرا این موتور؟
+            if (whyTitle.isNotEmpty() || whyText.isNotEmpty()) {
+                EngineCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        Text(whyTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (whyText.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(whyText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                    }
+                }
+            }
+
+            // عنوان بخش قدم‌به‌قدم
+            if (guideSectionTitle.isNotEmpty()) SectionTitle(guideSectionTitle)
+
+            // کارت مراحل شماره‌دار مثل صفحه گف (Geph): هر سه مرحله با
+            // دایره شماره و خط جداکننده، بدون باکس پیش‌نمایش بزرگ.
+            if (steps.isNotEmpty() || primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
+                EngineCard {
+                    steps.forEachIndexed { index, step ->
+                        if (index > 0) {
+                            Spacer(Modifier.height(16.dp))
+                            HorizontalDivider(color = BorderBlue)
+                            Spacer(Modifier.height(16.dp))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(
+                                modifier = Modifier.size(46.dp)
+                                    .background(CardBg, CircleShape)
+                                    .border(1.dp, BorderBlue, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("${index + 1}", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(step.title, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                if (step.description.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(step.description, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
+                                }
+                            }
+                        }
+                    }
+                    if (primaryButtonText.isNotEmpty() || nextButtonText.isNotEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (primaryButtonText.isNotEmpty()) {
+                                Button(
+                                    onClick = onPrimaryClick,
+                                    modifier = Modifier.weight(1.25f).height(62.dp),
+                                    shape = RoundedCornerShape(50),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Blue)
+                                ) { Text(primaryButtonText, color = Color.White, fontSize = 18.sp) }
+                            }
+                            if (nextButtonText.isNotEmpty()) {
+                                OutlinedButton(
+                                    onClick = onNextClick,
+                                    modifier = Modifier.weight(1f).height(62.dp),
+                                    shape = RoundedCornerShape(50),
+                                    border = BorderStroke(1.dp, BorderBlue)
+                                ) { Text(nextButtonText, color = TextMain, fontSize = 18.sp) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // کارت بدون حساب می‌شود؟
+            if (noAccountTitle.isNotEmpty() || noAccountText.isNotEmpty() || noAccountRowTitle.isNotEmpty()) {
+                EngineCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier.size(24.dp).background(TextSub, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { Text("i", color = Bg, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        Text(noAccountTitle, color = TextMain, fontSize = 20.sp)
+                    }
+                    if (noAccountText.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(noAccountText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
+                    }
+                    if (noAccountRowTitle.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(color = BorderBlue)
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onNoAccountClick() },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(64.dp).background(Green, RoundedCornerShape(18.dp)),
+                                contentAlignment = Alignment.Center
+                            ) { Text("▦", color = Color.White, fontSize = 30.sp) }
+                            Column {
+                                Text(noAccountRowTitle, color = TextMain, fontSize = 20.sp)
+                                if (noAccountRowSubtitle.isNotEmpty())
+                                    Text(noAccountRowSubtitle, color = TextSub, fontSize = 16.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
             // کارت وضعیت حساب
             if (accountSectionTitle.isNotEmpty()) SectionTitle(accountSectionTitle)
             if (emailValue.isNotEmpty() || volumeValue.isNotEmpty() || countValue.isNotEmpty() ||
@@ -218,12 +321,22 @@ fun EngineFlowScaffold(
                 }
             }
 
-            extraContent()
+            // کارت رفع مشکل
+            if (troubleshootingTitle.isNotEmpty() || troubleshootingText.isNotEmpty()) {
+                EngineCard {
+                    Text(troubleshootingTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    if (troubleshootingText.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(troubleshootingText, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
+                    }
+                }
+            }
+
             // کارت تنظیمات
             if (settingsTitle.isNotEmpty() || settings.isNotEmpty()) {
                 EngineCard {
                     if (settingsTitle.isNotEmpty())
-                        Text(settingsTitle, color = TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(settingsTitle, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     settings.forEach { row ->
                         Row(
                             modifier = Modifier
@@ -232,14 +345,14 @@ fun EngineFlowScaffold(
                                 .padding(vertical = 15.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(row.title, color = TextMain, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                            Spacer(Modifier.width(12.dp))
+                            Text(row.title, color = TextMain, fontSize = 17.sp)
                             Text(row.value, color = TextSub, fontSize = 15.sp)
                         }
                     }
                 }
             }
-            // vc121 راهنما card deleted from all engine pages.
+            extraContent()
+            Spacer(Modifier.height(70.dp))
         }
 
         // مودال سه‌مرحله‌ای ورود
@@ -253,7 +366,7 @@ fun EngineFlowScaffold(
                         .fillMaxSize()
                         .background(Bg)
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 40.dp),
+                        .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     Column(
@@ -302,7 +415,7 @@ fun EngineFlowScaffold(
                         }
 
                         if (modalBannerText.isNotEmpty())
-                            Text(modalBannerText, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
+                            Text(modalBannerText, color = TextSub, fontSize = 16.sp, lineHeight = 28.sp)
 
                         if (googleButtonText.isNotEmpty()) {
                             Button(
@@ -344,7 +457,7 @@ fun EngineFlowScaffold(
                         if (modalBodyTitle.isNotEmpty())
                             Text(modalBodyTitle, color = TextMain, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         if (modalBodyText.isNotEmpty())
-                            Text(modalBodyText, color = TextSub, fontSize = 14.sp, lineHeight = 22.sp)
+                            Text(modalBodyText, color = TextSub, fontSize = 17.sp, lineHeight = 30.sp)
 
                         val persianNumbers = listOf("۱", "۲", "۳", "۴", "۵")
                         modalNumberedSteps.forEachIndexed { index, text ->
@@ -433,26 +546,6 @@ fun EngineFlowScaffold(
     }
 }
 
-
-@Composable
-private fun EngineExpandable(title: String, content: @Composable ColumnScope.() -> Unit) {
-    var open by remember(title) { mutableStateOf(false) }
-    val palette = flowPalette()
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .background(palette.cardBg, RoundedCornerShape(24.dp))
-            .border(1.dp, palette.borderBlue, RoundedCornerShape(24.dp))
-            .clickable { open = !open }.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = palette.textMain, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text(if (open) "⌃" else "⌄", color = palette.textSub, fontSize = 20.sp)
-        }
-        com.carbonvpn.app.ui.components.ExpandableCardContent(visible = open) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
-        }
-    }
-}
-
 @Composable
 private fun SectionTitle(text: String) {
     val palette = flowPalette()
@@ -473,7 +566,7 @@ private fun EngineCard(content: @Composable ColumnScope.() -> Unit) {
             .fillMaxWidth()
             .background(palette.cardBg, RoundedCornerShape(28.dp))
             .border(1.dp, palette.borderBlue, RoundedCornerShape(28.dp))
-            .padding(16.dp),
+            .padding(20.dp),
         content = content
     )
 }
@@ -486,8 +579,7 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, color = palette.textSub, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
+        Text(label, color = palette.textSub, fontSize = 16.sp)
         Text(value, color = palette.textMain, fontSize = 16.sp)
     }
 }

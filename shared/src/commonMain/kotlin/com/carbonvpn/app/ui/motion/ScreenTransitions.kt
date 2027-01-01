@@ -26,9 +26,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.carbonvpn.app.domain.model.ScreenTransition
 import kotlin.math.abs
 
-const val PageAnimationMs = 220
-const val FlipAnimationMs = 360
-
 fun screenTransition(
     style: ScreenTransition,
     forward: Boolean,
@@ -40,22 +37,22 @@ fun screenTransition(
     if (reduceMotion) return fadeIn(tween(1)) togetherWith fadeOut(tween(1))
     val sign = (if (forward) 1 else -1) * direction
     return when (style) {
-        ScreenTransition.Fade -> fadeIn(tween(PageAnimationMs)) togetherWith fadeOut(tween(PageAnimationMs))
+        ScreenTransition.Fade -> fadeIn(tween(1)) togetherWith fadeOut(tween(1))
 
         ScreenTransition.Slide ->
-            (slideInHorizontally(tween(PageAnimationMs)) { w -> sign * w / 3 }) togetherWith
-                (slideOutHorizontally(tween(PageAnimationMs)) { w -> -sign * w / 3 })
+            (slideInHorizontally(tween(220)) { w -> sign * w / 3 }) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 })
 
         ScreenTransition.Push ->
-            (slideInHorizontally(tween(PageAnimationMs)) { w -> sign * w }) togetherWith
-                (slideOutHorizontally(tween(PageAnimationMs)) { w -> -sign * w / 3 })
+            (slideInHorizontally(tween(220)) { w -> sign * w }) togetherWith
+                (slideOutHorizontally(tween(220)) { w -> -sign * w / 3 })
 
         ScreenTransition.Depth -> if (forward) {
-            (scaleIn(tween(PageAnimationMs), initialScale = 0.88f)) togetherWith
-                (scaleOut(tween(PageAnimationMs), targetScale = 1.12f))
+            (scaleIn(tween(220), initialScale = 0.88f)) togetherWith
+                (scaleOut(tween(220), targetScale = 1.12f))
         } else {
-            (scaleIn(tween(PageAnimationMs), initialScale = 1.12f)) togetherWith
-                (scaleOut(tween(PageAnimationMs), targetScale = 0.88f))
+            (scaleIn(tween(220), initialScale = 1.12f)) togetherWith
+                (scaleOut(tween(220), targetScale = 0.88f))
         }
 
         ScreenTransition.Elastic ->
@@ -68,17 +65,17 @@ fun screenTransition(
                         initialScale = 0.9f,
                     )
                 ) togetherWith
-                (scaleOut(tween(PageAnimationMs), targetScale = 0.96f))
+                (scaleOut(tween(220), targetScale = 0.96f))
 
         ScreenTransition.Curtain -> if (forward) {
-            (slideInVertically(tween(PageAnimationMs)) { h -> h / 2 }) togetherWith
-                (scaleOut(tween(PageAnimationMs), targetScale = 0.94f))
+            (slideInVertically(tween(220)) { h -> h / 2 }) togetherWith
+                (scaleOut(tween(220), targetScale = 0.94f))
         } else {
-            (scaleIn(tween(PageAnimationMs), initialScale = 0.94f)) togetherWith
-                (slideOutVertically(tween(PageAnimationMs)) { h -> h / 2 })
+            (scaleIn(tween(220), initialScale = 0.94f)) togetherWith
+                (slideOutVertically(tween(220)) { h -> h / 2 })
         }
 
-        ScreenTransition.Flip -> fadeIn(tween(FlipAnimationMs)) togetherWith fadeOut(tween(FlipAnimationMs))
+        ScreenTransition.Flip -> fadeIn(tween(1)) togetherWith fadeOut(tween(1))
     }
 }
 
@@ -92,7 +89,7 @@ fun AnimatedVisibilityScope.transitionDecoration(
     if (style != ScreenTransition.Flip || reduceMotion) return Modifier
     val sign = (if (forward) 1 else -1) * direction
     val angle by transition.animateFloat(
-        transitionSpec = { tween(FlipAnimationMs) },
+        transitionSpec = { tween(360) },
         label = "flip-angle",
     ) { state ->
         when (state) {

@@ -35,9 +35,9 @@ fun RoyaWordmark(modifier: Modifier = Modifier, fontSize: Float = 44f, centered:
         // beside the icon and above the version line (Amir 2026-12-29).
         Box(modifier.fillMaxWidth(), contentAlignment = when { centered -> Alignment.Center; alignEnd -> Alignment.CenterEnd; else -> Alignment.CenterStart }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Roya", style = TextStyle(color = roya, fontFamily = archivo, fontSize = fontSize.sp, lineHeight = fontSize.sp, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Normal, letterSpacing = (-1.5).sp), maxLines = 1, textAlign = TextAlign.Center)
+                Text("Roya", style = TextStyle(color = roya, fontFamily = archivo, fontSize = fontSize.sp, lineHeight = fontSize.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Normal, letterSpacing = (-1.5).sp), maxLines = 1, textAlign = TextAlign.Center)
                 Spacer(Modifier.width((fontSize * 0.23f).dp))
-                Text("VPN", style = TextStyle(color = Color(0xFF0A84FF), fontFamily = archivo, fontSize = fontSize.sp, lineHeight = fontSize.sp, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Normal, letterSpacing = (-1.5).sp), maxLines = 1, textAlign = TextAlign.Center)
+                Text("VPN", style = TextStyle(color = Color(0xFF0A84FF), fontFamily = archivo, fontSize = fontSize.sp, lineHeight = fontSize.sp, fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Normal, letterSpacing = (-1.5).sp), maxLines = 1, textAlign = TextAlign.Center)
             }
         }
     }

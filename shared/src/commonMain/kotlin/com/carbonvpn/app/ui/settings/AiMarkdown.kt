@@ -93,7 +93,7 @@ internal fun inline(text: String, accent: Color, codeFill: Color, onLink: ((Stri
         val (code, bold, bold2, label, url, light) = m.destructured
         when {
             // Marked left to right, so a path or setting name keeps its order inside Persian.
-            code.isNotEmpty() -> withStyle(SpanStyle(background = codeFill)) { append("\u2068$code\u2069") }
+            code.isNotEmpty() -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeFill)) { append("\u2068$code\u2069") }
             bold.isNotEmpty() || bold2.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(inline(bold + bold2, accent, codeFill, onLink)) }
             label.isNotEmpty() -> withLink(
                 LinkAnnotation.Clickable(url, TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline))) { onLink?.invoke(url) },
@@ -139,7 +139,7 @@ internal fun MarkdownText(source: String, style: TextStyle, color: Color, accent
                 is MdBlock.Code -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
                         b.text,
-                        style = style.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), fontSize = style.fontSize * 0.86f, textDirection = TextDirection.Ltr),
+                        style = style.copy(fontFamily = FontFamily.Monospace, fontSize = style.fontSize * 0.86f, textDirection = TextDirection.Ltr),
                         color = color,
                         softWrap = false,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(codeFill).horizontalScroll(rememberScrollState()).padding(14.dp),

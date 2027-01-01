@@ -591,6 +591,7 @@ private val flickerFadeIn = fadeIn(
 )
 
 private val consoleStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
     fontWeight = FontWeight.Medium,
     fontSize = 12.sp,
     lineHeight = 14.sp,

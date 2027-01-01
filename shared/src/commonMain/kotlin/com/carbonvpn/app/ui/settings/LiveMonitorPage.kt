@@ -388,7 +388,7 @@ private fun CoreCard(stats: LiveStats, crypto: String, modifier: Modifier) {
             Text(
                 crypto,
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

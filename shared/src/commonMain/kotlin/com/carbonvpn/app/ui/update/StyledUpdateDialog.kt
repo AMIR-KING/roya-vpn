@@ -109,7 +109,6 @@ import com.carbonvpn.app.ui.theme.CarbonGradients
 import com.carbonvpn.app.ui.theme.LocalAppDesign
 import com.carbonvpn.app.ui.theme.PixelMode
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -131,21 +130,17 @@ internal class UpdateOffer(val info: UpdateInfo, private val platform: Platform,
     val busy get() = progress != null
     private val installable = platform.canInstallUpdate(info)
 
-    private var job: Job? = null
-    var startedAt by mutableStateOf(0L)
-        private set
     fun later() { if (!busy) dismiss() }
-    fun cancel() { job?.cancel(); job = null; progress = null }
 
     fun take() {
         if (busy) return
-        // vc113: always download inside the app; never open browser/GitHub.
-        if (installable) {
-            failed = false
+        if (installable && !failed) {
             progress = 0f
-            startedAt = com.carbonvpn.app.platform.currentTimeMillis(); job = scope.launch { platform.installUpdate(info) { done -> progress = done }.onFailure { progress = null; failed = true } }
+            scope.launch { platform.installUpdate(info) { done -> progress = done }.onFailure { progress = null; failed = true } }
         } else {
-            failed = true
+            val url = info.downloadUrl
+            if (url != null) platform.openUri(url) else platform.openStorePage()
+            dismiss()
         }
     }
 }
@@ -182,35 +177,21 @@ internal fun UpdateCard(offer: UpdateOffer) {
 @Composable private fun haveText() = if (fa()) "نسخهٔ شما ${ltrIsolate(AppInfo.versionName)}" else "You have ${AppInfo.versionName}"
 
 @Composable private fun title() = stringResource(Res.string.update_available_title)
-@Composable private fun takeText(o: UpdateOffer) = stringResource(Res.string.update_action_update)
+@Composable private fun takeText(o: UpdateOffer) = stringResource(if (o.failed) Res.string.update_open_page else Res.string.update_action_update)
 @Composable private fun laterText() = stringResource(Res.string.update_action_later)
 @Composable private fun workText(done: Float) =
     if (done >= 1f) stringResource(Res.string.update_verifying) else stringResource(Res.string.update_downloading, ltrIsolate("${(done * 100).toInt()}%"))
 
 /** The news, in the app's own language, a line for each with the design's mark before it. */
 @Composable
-private fun News(o: UpdateOffer, style: TextStyle, ink: Color, max: androidx.compose.ui.unit.Dp = 260.dp, mark: @Composable () -> Unit) {
+private fun News(o: UpdateOffer, style: TextStyle, ink: Color, max: androidx.compose.ui.unit.Dp = 210.dp, mark: @Composable () -> Unit) {
     val persian = fa()
     val lines = remember(o.info, persian) { UpdateChecker.notesIn(o.info.releaseNotes, persian) }
     if (lines.isEmpty()) return
-    val tones = listOf(Color(0xFF0A84FF), Color(0xFFFF375F), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF9F0A), Color(0xFF32ADE6))
-    val icons = listOf(GlassIcons.List, GlassIcons.Search, GlassIcons.More, GlassIcons.CheckCircle, GlassIcons.Bolt, GlassIcons.Cloud)
-    // vc123 changelog each own icon card, scrollable if many.
     Column(Modifier.fillMaxWidth().heightIn(max = max).appVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        lines.forEachIndexed { index, line ->
-            val tone = tones[index % tones.size]
-            Row(
-                Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-                    .background(Noir.colors.raised).border(1.dp, tone.copy(alpha = 0.35f), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
-                        .background(Brush.verticalGradient(listOf(lerp(tone, Color.White, 0.22f), tone, lerp(tone, Color.Black, 0.13f)))),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(icons[index % icons.size], null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+        lines.forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Box(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.takeIf { it.isSp }?.toDp() ?: 21.dp }), contentAlignment = Alignment.Center) { mark() }
                 Text(line, style = style, color = ink, modifier = Modifier.weight(1f))
             }
         }
@@ -288,50 +269,8 @@ private fun NoirUpdate(o: UpdateOffer) {
             News(o, NoirType.body(14.5.sp).copy(lineHeight = 22.sp), c.text2) { Box(Modifier.size(5.dp).clip(NoirShapes.pill).background(c.accent)) }
             Failure(o, NoirType.body(13.5.sp), c.bad)
             val p = o.progress
-            if (p != null) {
-                // vc123 in-app download card: progress/size/speed/cancel/install.
-                val faDl = fa()
-                val elapsedSec = ((com.carbonvpn.app.platform.currentTimeMillis() - o.startedAt) / 1000.0).coerceAtLeast(0.1)
-                val totalMb = 234.0
-                val doneMb = totalMb * p
-                val speed = if (p > 0f) doneMb / elapsedSec else 0.0
-                fun fmt(v: Double) = ((v * 10).toInt() / 10.0).toString()
-                Column(
-                    Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-                        .background(c.raised).border(1.dp, c.accent.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(
-                            Modifier.size(46.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp)).background(c.accent),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(GlassIcons.Download, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
-                        Text(
-                            if (p >= 1f) (if (faDl) "در حال نصب…" else "Installing…")
-                            else if (faDl) "در حال دانلود به‌روزرسانی…" else "Downloading update…",
-                            style = NoirType.label(16.sp, FontWeight.Bold), color = c.text, modifier = Modifier.weight(1f),
-                        )
-                        Text(ltrIsolate("${(p * 100).toInt()}%"), style = NoirType.mono(24.sp, FontWeight.Bold), color = c.accent)
-                    }
-                    Box(Modifier.fillMaxWidth().height(10.dp).clip(NoirShapes.pill).background(c.raised3)) {
-                        Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().clip(NoirShapes.pill).background(c.accent))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            ltrIsolate("${fmt(doneMb)} / ${fmt(totalMb)} MB") + " · " + ltrIsolate("${fmt(speed)} MB/s"),
-                            style = NoirType.caption(12.sp), color = c.text2, modifier = Modifier.weight(1f), maxLines = 1,
-                        )
-                        if (p < 1f) Box(
-                            Modifier.clip(NoirShapes.pill).border(1.dp, c.bad.copy(alpha = 0.6f), NoirShapes.pill)
-                                .clickable(role = Role.Button) { o.cancel() }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                        ) {
-                            Text(if (faDl) "✕ لغو دانلود" else "✕ Cancel", style = NoirType.caption(12.sp, FontWeight.SemiBold), color = c.bad, maxLines = 1)
-                        }
-                    }
-                }
-            } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (p != null) Text(workText(p), style = NoirType.label(15.sp), color = c.text, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp), textAlign = TextAlign.Center)
+            else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NoirButton(laterText(), o::later, Modifier.weight(0.8f), kind = NoirButtonKind.Secondary)
                 NoirButton(takeText(o), o::take, Modifier.weight(1.2f), kind = NoirButtonKind.Accent)
             }

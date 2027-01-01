@@ -344,7 +344,7 @@ fun AutoSelectSheet(
                                 Text(
                                     memberFacts(m),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                                    fontFamily = FontFamily.Monospace,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
@@ -487,7 +487,7 @@ private fun LiveMemberRow(
                             Text(
                                 memberFacts(m),
                                 style = MaterialTheme.typography.labelMedium,
-                                fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                                fontFamily = FontFamily.Monospace,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -508,7 +508,7 @@ private fun LiveMemberRow(
                 Text(
                     error.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = com.carbonvpn.app.ui.theme.misansFamily(),
+                    fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

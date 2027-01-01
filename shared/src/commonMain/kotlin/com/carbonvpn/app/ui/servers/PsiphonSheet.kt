@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Row
-import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -84,16 +81,21 @@ fun PsiphonSheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text(stringResource(Res.string.manual_remark)) },
+            placeholder = { Text(stringResource(Res.string.manual_remark)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().seated(),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
-        // vc161: duplicated display-only country card deleted; the regions
-        // list below is the one country surface and shows the active pick.
+        // Display only (Amir 2026-12-28): selection happens in the regions
+        // card below; this card just shows the selected country + flag.
+        PsiphonCountryField(
+            selected = country,
+            onSelect = { country = it },
+            displayOnly = true,
+        )
         EngineServerListSection(
             title = if (fa) "منطقه‌های سایفون" else "Psiphon regions",
             rows = listOf(
@@ -122,7 +124,7 @@ fun PsiphonSheet(
                 )
             },
         )
-        CompactChoice(
+        PickerField(
             label = stringResource(Res.string.psiphon_mode),
             options = PsiphonConfigBuilder.MODES.map {
                 it to stringResource(when (it) {
@@ -138,74 +140,23 @@ fun PsiphonSheet(
             OutlinedTextField(
                 value = cdnIps,
                 onValueChange = { cdnIps = it },
-                label = { Text(stringResource(Res.string.psiphon_cdn_ips)) },
-                minLines = 1,
-                maxLines = 3,
+                placeholder = { Text(stringResource(Res.string.psiphon_cdn_ips)) },
+                minLines = 2,
                 modifier = Modifier.fillMaxWidth().seated(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
             OutlinedTextField(
                 value = cdnSni,
                 onValueChange = { cdnSni = it },
-                label = { Text(stringResource(Res.string.psiphon_cdn_sni)) },
-                minLines = 1,
-                maxLines = 3,
+                placeholder = { Text(stringResource(Res.string.psiphon_cdn_sni)) },
+                minLines = 2,
                 modifier = Modifier.fillMaxWidth().seated(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
         }
         // Roya/Vc44: add button at the bottom of every engine page.
         com.carbonvpn.app.ui.settings.AiButton(
             if (fa) "افزودن و فعال‌کردن" else "Add and activate",
-            primary = true, enabled = true, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            primary = true, enabled = true, modifier = Modifier.fillMaxWidth(),
         ) { save() }
-        }
-    }
-}
-
-/** vc161: equal Roya capsules replacing the tall expandable picker for short
- * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
-@Composable
-private fun <T> CompactChoice(
-    label: String?,
-    options: List<Pair<T, String>>,
-    selected: T,
-    perRow: Int = options.size,
-    onSelect: (T) -> Unit,
-) {
-    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOptions.forEach { (value, text) ->
-                    val on = value == selected
-                    androidx.compose.material3.Button(
-                        onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-                    ) {
-                        Text(
-                            text, fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
         }
     }
 }

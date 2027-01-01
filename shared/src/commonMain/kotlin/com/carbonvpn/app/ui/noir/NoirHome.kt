@@ -23,7 +23,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -302,7 +301,7 @@ internal fun NoirHome(
         ConnectionState.Connected -> when {
             !showInfo -> NoirBoardText.ONLINE
             info.countryCode == null && (info.loading || info.placeLoading) -> NoirBoardText.LOCATING
-            else -> NoirBoardText.exit(null, info.countryCode, info.country)
+            else -> NoirBoardText.exit(info.city, info.countryCode, info.country)
         }
         ConnectionState.Connecting, ConnectionState.Reconnecting -> NoirBoardText.CONNECTING
         else -> NoirBoardText.OFFLINE
@@ -377,7 +376,6 @@ internal fun NoirHome(
                         connecting = connecting,
                         glowColors = glowColors,
                         exitCode = exitCode,
-                        exitCity = if (showInfo) info.city else null,
                         originCode = (originCode?.takeIf { it.isNotBlank() }
                             ?: info.countryCode?.takeIf { !live && !connecting && !info.underVpn && !info.loading }
                             ?: homeCountry)?.uppercase()?.takeUnless { it == "IR" },
@@ -446,10 +444,6 @@ internal fun NoirHome(
                             flagActive = live || connecting,
                             modifier = Modifier.rise(2),
                         )
-                        if (live && showInfo && !info.city.isNullOrBlank()) {
-                            Text(info.city!!.uppercase(), color = c.text2, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                            Spacer(Modifier.height(4.dp))
-                        }
                         Spacer(Modifier.height(8.dp))
                     }
                     ServerLine(
@@ -493,10 +487,6 @@ internal fun NoirHome(
                                         flagActive = live || connecting,
                                         modifier = Modifier.rise(order),
                                     )
-                                    if (live && showInfo && !info.city.isNullOrBlank()) {
-                                        Text(info.city!!.uppercase(), color = c.text2, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                                        Spacer(Modifier.height(4.dp))
-                                    }
                                 }
                                 NoirBlock.Speed -> {
                                     Spacer(Modifier.height(if (!c.dark) 14.dp else 20.dp))
@@ -624,12 +614,12 @@ private fun Header(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Roya", fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = 0.sp, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1) // vc63-title-40-20
+                Text("Roya", fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp, color = androidx.compose.ui.graphics.Color(0xFF0A84FF), maxLines = 1) // vc63-title-40-20
                 Row {
                     "VPN".forEachIndexed { i, ch ->
                         val idx = ((phase + i).toInt()) % cycle.size
                         val col by androidx.compose.animation.animateColorAsState(cycle[idx], androidx.compose.animation.core.tween(4500 / cycle.size.coerceAtLeast(1)), label = "roya-vpn-$i")
-                        Text(ch.toString(), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = 0.sp, color = col, maxLines = 1)
+                        Text(ch.toString(), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, letterSpacing = 0.sp, color = col, maxLines = 1)
                     }
                 }
             }
@@ -664,7 +654,7 @@ private fun BoxScope.HeroOverlay(
             .align(Alignment.TopStart)
             .fillMaxWidth()
             // In the window the title bar comes first.
-            .padding(start = 16.dp, end = 16.dp, top = 18.dp), // vc129 capsules fully visible
+            .padding(start = 14.dp, end = 14.dp, top = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HeroChip {
@@ -705,7 +695,6 @@ private fun BoxScope.HeroOverlay(
             }
         }
     }
-    // vc112: duplicate country/city inside sunrise card deleted; capsule letters below card remain.
     if (minimal) {
         Column(
             Modifier
@@ -720,7 +709,7 @@ private fun BoxScope.HeroOverlay(
                     style = NoirType.hero(30.sp),
                     color = if (live) c.text else c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (live) {
@@ -734,7 +723,7 @@ private fun BoxScope.HeroOverlay(
 private fun HeroChip(onClick: (() -> Unit)? = null, clickLabel: String? = null, content: @Composable () -> Unit) {
     Row(
         Modifier
-            .height(34.dp)
+            .height(28.dp)
             .clip(NoirShapes.pill)
             .background(if (Noir.colors.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.78f))
             .border(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f), NoirShapes.pill)
@@ -766,14 +755,14 @@ private fun FaultStrip(fault: ConnectionFault, onShowLogs: () -> Unit) {
                     style = NoirType.label(14.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(cause?.let { faultHint(it) } ?: Res.string.fault_unknown),
                     style = NoirType.caption(12.5.sp),
                     color = c.text2,
                     maxLines = 3,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Icon(
@@ -829,7 +818,7 @@ private fun ErrorCard(
                 style = NoirType.mono(11.5.sp).copy(textDirection = TextDirection.Ltr),
                 color = c.text3,
                 maxLines = if (rawOpen) 10 else 2,
-                overflow = TextOverflow.Visible,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clickable { rawOpen = !rawOpen },
             )
         }
@@ -876,11 +865,11 @@ private fun ServerLine(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = ServerLineHeight)
             .noirPress(interaction, 0.98f)
             // Vc56: selected server is its own seated card, same as
             // download/upload; whole card tappable, edges aligned.
-            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+            .seated(shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -899,41 +888,37 @@ private fun ServerLine(
                     style = NoirType.headline(17.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(Res.string.roya_no_server_hint),
                     style = NoirType.caption(12.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         } else {
-            // vc105 Home server capsule, app design system only:
-            // dotted/flag identity, full server name, engine/detail.
-            if (flag != null) NoirFlag(flag.country, size = 44.dp)
-            else Icon(GlassIcons.Bolt, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(20.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(active.name, style = NoirType.headline(16.sp), color = c.text,
-                    maxLines = 3, overflow = TextOverflow.Visible)
-                Text(listOfNotNull(active.engine.takeIf { it.isNotBlank() }, active.detail?.takeIf { it.isNotBlank() }).joinToString(" · "),
-                    style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 3, overflow = TextOverflow.Visible)
-            }
+            // Vc61: engine icon + engine name at start (right in RTL),
+            // تغییر سرور + arrow at end. No server name/flag/ping here.
+            Icon(GlassIcons.Bolt, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF0A84FF), modifier = Modifier.size(18.dp))
+            Text(
+                active.engine.ifBlank { active.name },
+                style = NoirType.headline(16.sp),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
             if (active.locked) {
                 Icon(GlassIcons.Lock, contentDescription = null, tint = c.text2, modifier = Modifier.size(14.dp))
             }
-            Box(
-                Modifier.clip(NoirShapes.pill).background(c.raised2)
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-            ) {
-                Text(
-                    if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
-                    style = NoirType.caption(12.5.sp, FontWeight.SemiBold),
-                    color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
-                    maxLines = 1,
-                )
-            }
+            Text(
+                if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "تغییر سرور" else "Change server",
+                style = NoirType.caption(13.sp, FontWeight.SemiBold),
+                color = androidx.compose.ui.graphics.Color(0xFF0A84FF),
+                maxLines = 1,
+            )
         }
         Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(14.dp))
     }
@@ -964,7 +949,7 @@ private fun ProxyChip(address: String, modifier: Modifier) {
             style = NoirType.caption(13.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -984,7 +969,9 @@ private fun LockedNote(note: String) {
             color = c.text2,
             modifier = Modifier
                 .fillMaxWidth()
-                                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .heightIn(max = 140.dp)
+                .appVerticalScroll(noteScroll)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
 }
@@ -1088,14 +1075,14 @@ private fun SpeedCard(
                 style = NoirType.eyebrow(10.5.sp),
                 color = c.text2,
                 maxLines = 1,
-                overflow = TextOverflow.Visible,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(verticalAlignment = Alignment.Bottom) {
                 NoirOdometer(
                     text = value,
-                    style = NoirType.mono(32.sp, FontWeight.SemiBold),
+                    style = NoirType.mono(28.sp, FontWeight.SemiBold),
                     color = if (live) c.text else c.text3,
                 )
                 Spacer(Modifier.width(5.dp))
@@ -1108,7 +1095,7 @@ private fun SpeedCard(
                 )
             }
         }
-        Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(36.dp))
+        Spark(history, if (live) tone else c.line2, Modifier.fillMaxWidth().height(28.dp))
     }
 }
 
@@ -1163,121 +1150,39 @@ private fun QuickBlock(
     modifier: Modifier,
 ) {
     val haptics = rememberNoirHaptics()
-    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-    // Real best: lowest measured ping among the healthy picks that are
-    // not already connected (picks arrive ping-tested, failures excluded
-    // upstream); falls back to the connected pick, never a fake target.
-    val bestPick = picks.filter { !it.connected }
-        .minByOrNull { it.pingMs?.takeIf { ping -> ping > 0 } ?: Int.MAX_VALUE }
-        ?: picks.firstOrNull()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // vc161 approved screenshot: section title at the start, then the
-        // two equal colourful circles (Servers add-option style) with
-        // their labels below — no card/pill behind them. The old pill
-        // buttons in the eyebrow trailing slot are deleted, not layered.
-        // vc165: approved compact capsule exact system — title on its
-        // own row, then ONE full-width capsule, two equal halves,
-        // subtle divider, equal 52dp circles, blue one-line labels.
-        Row(
-            Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF0A84FF)))
-            Spacer(Modifier.width(7.dp))
-            Text(
+        if (picks.isNotEmpty()) {
+            val best = picks.firstOrNull { !it.connected } ?: picks.first()
+            NoirEyebrow(
                 stringResource(Res.string.noir_home_quick),
-                style = NoirType.headline(),
-                color = if (Noir.colors.dark) Color.White else Color(0xFF0B1220),
-                maxLines = 1,
-                overflow = TextOverflow.Visible,
+                Modifier.padding(horizontal = 4.dp),
+                color = Noir.colors.text2,
+                trailing = {
+                    // Best server: fastest healthy pick, one tap.
+                    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+                    Box(
+                        Modifier
+                            .clip(NoirShapes.pill)
+                            .background(Noir.colors.raised3)
+                            .clickable(role = Role.Button) { haptics.tick(); onPick(best.id) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            if (fa) "بهترین سرور" else "Best server",
+                            style = NoirType.caption(12.sp, FontWeight.SemiBold),
+                            color = Noir.colors.accent,
+                            maxLines = 1,
+                        )
+                    }
+                },
             )
         }
-        Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(30.dp))
-                .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.72f))
-                .border(1.5.dp, Color(0xFF0A84FF).copy(alpha = 0.45f), RoundedCornerShape(30.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            QuickCircleButton(
-                icon = GlassIcons.Bolt,
-                label = if (fa) "بهترین سرور" else "Best server",
-                color = Color(0xFFFF9500),
-                enabled = bestPick != null,
-                modifier = Modifier.weight(1f),
-            ) {
-                bestPick?.let { haptics.tick(); onPick(it.id) }
-            }
-            Box(
-                Modifier.width(1.dp).height(62.dp)
-                    .background(Color(0xFF0A84FF).copy(alpha = if (Noir.colors.dark) 0.28f else 0.18f)),
-            )
-            QuickCircleButton(
-                icon = GlassIcons.Server,
-                label = if (fa) "سرورهای بیشتر" else "More servers",
-                color = Color(0xFF0A84FF),
-                enabled = true,
-                modifier = Modifier.weight(1f),
-            ) {
-                haptics.tick(); onBrowse()
+        picks.filter { !it.connected }.forEach { pick ->
+            QuickRow(pick, showLocation) {
+                haptics.tick()
+                onPick(pick.id)
             }
         }
-        if (bestPick != null) {
-            QuickRow(bestPick, showLocation) { haptics.tick(); onPick(bestPick.id) }
-        }
-    }
-}
-
-/** vc165 equal quick circle: compact 52dp disc, centred blue one-line label below. */
-@Composable
-private fun QuickCircleButton(
-    icon: ImageVector,
-    label: String,
-    color: Color,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Column(
-        modifier
-            .noirPress(interaction, 0.96f)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClickLabel = label.replace("\n", " "),
-                onClick = onClick,
-            )
-            .graphicsLayer { alpha = if (enabled) 1f else 0.4f },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Box(
-            Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(color.copy(alpha = 0.82f), color, color.copy(alpha = 0.9f)),
-                    ),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-        }
-        Text(
-            label,
-            style = NoirType.caption(13.sp, FontWeight.SemiBold),
-            color = if (Noir.colors.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Visible,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -1295,7 +1200,7 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = height)
+            .height(height)
             .noirPress(interaction, 0.98f)
             .seated(shape = shape, fill = c.raised)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
@@ -1315,8 +1220,8 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                 style = NoirType.label(15.sp, FontWeight.SemiBold),
                 color = c.text,
                 // Long names stay readable on two lines.
-                maxLines = 3,
-                overflow = TextOverflow.Visible,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             // Country and protocol on their own separate line.
             val sub = listOfNotNull(
@@ -1328,8 +1233,8 @@ private fun QuickRow(pick: RoyaServerPick, showLocation: Boolean, onClick: () ->
                     sub,
                     style = NoirType.caption(12.sp),
                     color = c.text2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Visible,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -1404,7 +1309,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
         }.getOrNull()
     }
     val updated = royaUpdatedAgo(sub.lastUpdated)
-    val filled by animateFloatAsState(remainingFraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
+    val filled by animateFloatAsState(fraction ?: 0f, motion.tween(900, RiseEase), label = "noir-plan-fill")
     NoirCard(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
@@ -1420,22 +1325,13 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    // vc137 clean subscription name on Home: never raw URL.
-                    run {
-                        val raw = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
-                        when {
-                            raw.equals("Subscription", true) || raw == "اشتراک" -> if (faPlan) "اشتراک" else "Subscription"
-                            raw.startsWith("http://") || raw.startsWith("https://") ->
-                                raw.substringAfter("://").substringBefore("/").substringBefore(":")
-                                    .removePrefix("raw.").substringBefore(".")
-                                    .replaceFirstChar { it.uppercase() }.ifBlank { if (faPlan) "اشتراک" else "Subscription" }
-                            else -> raw
-                        }
-                    },
+                    sub.title?.takeIf { it.isNotBlank() }
+                        ?: sub.name.takeIf { it.isNotBlank() && !it.equals("Subscription", true) }
+                        ?: sub.url.substringAfter("://").substringBefore("/").substringBefore(":").ifBlank { sub.name },
                     style = NoirType.label(15.sp, FontWeight.SemiBold),
                     color = c.text,
                     maxLines = 2,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (updated != null) {
                     Text(
@@ -1446,7 +1342,7 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
             }
             if (expiryText != null) {
                 NoirBadge(
-                    expiryText,
+                    expiryText + (expiryDate?.let { " · " + ltrIsolate(it) } ?: ""),
                     color = if (alert) c.bad else c.text2,
                     container = if (alert) c.bad.copy(alpha = 0.14f) else c.raised2,
                 )
@@ -1489,23 +1385,13 @@ private fun PlanBlock(sub: Subscription, onClick: () -> Unit, onRefresh: () -> U
               }
             }
         }
-        if (used != null && total != null) {
-            val faBig = androidx.compose.ui.text.intl.Locale.current.language == "fa"
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    ltrIsolate(NoirHomeFormat.bytes((total - used).coerceAtLeast(0))),
-                    style = NoirType.mono(26.sp, FontWeight.SemiBold),
-                    color = if (alert) c.bad else c.text, maxLines = 1,
-                )
-                Text(
-                    (if (faBig) "باقی‌مانده از " else "remaining of ") + ltrIsolate(NoirHomeFormat.bytes(total)),
-                    style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 1,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
-        } else if (usageText != null) {
-            Text(usageText, style = NoirType.label(14.sp, FontWeight.SemiBold),
-                color = if (alert) c.bad else c.text, maxLines = 1, overflow = TextOverflow.Visible)
+        if (usageText != null) {
+            Text(
+                usageText + (fraction?.let { " · " + ltrIsolate("${(it * 100).toInt()}%") } ?: ""),
+                style = NoirType.label(14.sp, FontWeight.SemiBold),
+                color = if (alert) c.bad else c.text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
         if (alert && !expired && !exhausted) {
             Text(
@@ -1574,7 +1460,7 @@ private fun ConnectionSheet(
                     style = NoirType.title(24.sp),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 NoirBadge(
@@ -1772,7 +1658,7 @@ private fun PassCard(
                                 style = NoirType.mono(10.sp).copy(letterSpacing = 0.12.em),
                                 color = c.text2,
                                 maxLines = 1,
-                                overflow = TextOverflow.Visible,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -1825,14 +1711,14 @@ private fun PassField(label: String, value: String, mono: Boolean, modifier: Mod
             style = NoirType.eyebrow(9.5.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             value,
             style = if (mono) NoirType.mono(12.sp) else NoirType.label(13.sp, FontWeight.SemiBold),
             color = c.text,
             maxLines = 1,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -1924,14 +1810,14 @@ private fun RouteLine(
                     style = NoirType.label(15.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     NoirType.caps(stringResource(Res.string.noir_home_your_network)),
                     style = NoirType.eyebrow(9.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (middle.isNotBlank()) {
@@ -1941,7 +1827,7 @@ private fun RouteLine(
                     color = c.text2,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(top = 3.dp, start = 6.dp, end = 6.dp),
                 )
             }
@@ -1955,7 +1841,7 @@ private fun RouteLine(
                     style = NoirType.label(15.sp, FontWeight.Bold),
                     color = c.text,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
                 )
                 Text(
@@ -1963,7 +1849,7 @@ private fun RouteLine(
                     style = NoirType.eyebrow(9.5.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -2106,7 +1992,7 @@ private fun FactRow(fact: NoirHomeFact) {
             style = NoirType.body(14.sp),
             color = c.text2,
             maxLines = 1,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(0.42f),
         )
         Row(
@@ -2121,8 +2007,8 @@ private fun FactRow(fact: NoirHomeFact) {
                 if (fact.mono) ltrIsolate(fact.value) else fact.value,
                 style = if (fact.mono) NoirType.mono(13.5.sp) else NoirType.body(14.sp, FontWeight.Medium),
                 color = fact.tone ?: c.text,
-                maxLines = 3,
-                overflow = TextOverflow.Visible,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -2152,7 +2038,7 @@ private fun SheetTools(tools: List<NoirHomeTool>, modifier: Modifier) {
                     style = NoirType.caption(12.sp),
                     color = c.text2,
                     maxLines = 1,
-                    overflow = TextOverflow.Visible,
+                    overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
             }

@@ -58,7 +58,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -375,10 +374,10 @@ fun NoirSwitch(
     val progress by animateFloatAsState(if (checked) 1f else 0f, m.bouncy(), label = "noir-switch")
     val stretch by animateFloatAsState(if (pressed && enabled) 1f else 0f, m.snappy(), label = "noir-switch-press")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val trackOff = if (c.dark) Color(0xFF334155) else Color(0xFFD1D5DB)
-    val trackOn = Color(0xFF2563EB)
-    val thumbOff = Color.White
-    val thumbOn = Color.White
+    val trackOff = c.raised3
+    val trackOn = c.accent
+    val thumbOff = c.text2
+    val thumbOn = c.onAccent
     val border = c.line2
     Box(
         modifier
@@ -565,8 +564,8 @@ fun NoirChip(
     Row(
         modifier
             .noirPress(interaction, 0.94f)
-            .height(42.dp)
-            .seatedCard(shape = RoundedCornerShape(21.dp), fill = bg)
+            .height(48.dp)
+            .seatedCard(fill = bg)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),

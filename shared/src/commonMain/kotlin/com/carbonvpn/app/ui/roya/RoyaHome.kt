@@ -368,7 +368,9 @@ internal fun RoyaHomeRest(ui: ConnectionUiState, more: HomeMore, onStatusTap: ()
                 color = c.muted,
                 modifier = Modifier
                     .fillMaxWidth()
-                                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .heightIn(max = 140.dp)
+                    .appVerticalScroll(noteScroll)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }
     }
@@ -700,7 +702,7 @@ private fun RoyaErrorCard(
         if (fault != null && fault.raw.isNotBlank()) {
             Text(
                 fault.raw,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = com.carbonvpn.app.ui.theme.misansFamily(), textDirection = TextDirection.Ltr),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, textDirection = TextDirection.Ltr),
                 color = c.coral.content.copy(alpha = 0.7f),
                 maxLines = if (rawOpen) 10 else 2,
                 overflow = TextOverflow.Ellipsis,

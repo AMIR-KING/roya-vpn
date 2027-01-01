@@ -217,7 +217,7 @@ fun SettingsGroup(
         GlassSettingsGroup(title, modifier, content)
         return
     }
-    Column(modifier.fillMaxWidth().padding(top = if (title == null) 10.dp else 4.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = if (title == null) 14.dp else 6.dp)) {
         if (title != null) SettingsGroupLabel(title)
         Box(Modifier.fillMaxWidth().padding(horizontal = inset).seatedCard()) { SegmentedColumn(Modifier.fillMaxWidth(), content) }
     }
@@ -241,7 +241,7 @@ fun SettingsGroupLabel(title: String, modifier: Modifier = Modifier) {
         title,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 10.dp, bottom = 6.dp),
+        modifier = modifier.padding(start = 32.dp, end = 32.dp, top = 12.dp, bottom = 10.dp),
     )
 }
 
@@ -348,12 +348,12 @@ private fun RowBody(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
             leading()
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLargeEmphasized, color = titleColor.copy(alpha = titleColor.alpha * alpha))
@@ -730,7 +730,7 @@ fun <T> SettingsListRow(
         return
     }
     val selectedLabel = labelled.firstOrNull { it.first == selected }?.second ?: labelled.firstOrNull()?.second.orEmpty()
-    var open by remember(title) { mutableStateOf(false) } // collapsed on every entry, never persisted
+    var open by rememberSaveable(title) { mutableStateOf(false) }
     val source = remember { MutableInteractionSource() }
     val turn by animateFloatAsState(if (open && enabled) 180f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "list-turn")
     SettingsSegment(interactionSource = source) {
@@ -802,7 +802,7 @@ fun ChoiceChip(label: String, selected: Boolean, enabled: Boolean = true, onClic
     val outline = if (selected) Color.Transparent else cs.outlineVariant.copy(alpha = 0.6f)
     Row(
         Modifier
-            .heightIn(min = 48.dp)
+            .height(40.dp)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .seatedCard(fill = if (selected) container else null)
             .selectable(selected, source, LocalIndication.current, enabled, Role.RadioButton, onClick)
@@ -977,8 +977,8 @@ private fun ConnectedChoice(
             label,
             style = MaterialTheme.typography.labelLarge,
             color = content,
-            maxLines = 2,
-            overflow = TextOverflow.Visible,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -1132,7 +1132,7 @@ fun SettingsPageScaffold(
         SettingsHeader(title = title, subtitle = subtitle, art = art, titleIcon = titleIcon, scroll = scroll)
         Spacer(Modifier.height(6.dp))
         content()
-        Spacer(Modifier.height(16.dp)) // contentPadding already clears the dock; no double empty space
+        Spacer(Modifier.height(104.dp)) // clear of the dock (Amir)
     }
 }
 

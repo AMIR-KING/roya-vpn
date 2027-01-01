@@ -19,12 +19,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -44,10 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import org.jetbrains.compose.resources.painterResource
@@ -116,9 +106,6 @@ fun MainScaffold(
         com.carbonvpn.app.core.VpnManager.disconnectRequest = {
             if (com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
         }
-        com.carbonvpn.app.core.VpnManager.connectRequest = {
-            if (!com.carbonvpn.app.core.VpnManager.status.value.state.isActive) onToggleConnection()
-        }
     }
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
 
@@ -151,7 +138,7 @@ fun MainScaffold(
     }
     fun orderOf(destination: TopDestination): Int = tabs.indexOf(destination).takeIf { it >= 0 } ?: (tabs.size + destination.ordinal)
     val barStyle = if (roya) settings.roya.navStyle else settings.navBarStyle
-    val dock = true // vc136 root fix: approved RoyaDock is the only dock; roya=false had disabled it and old Noir dock rendered instead
+    val dock = roya && barStyle == com.carbonvpn.app.domain.model.NavBarStyle.Dock
     var dockShown by rememberSaveable { mutableStateOf(true) }
     androidx.compose.runtime.LaunchedEffect(current) {
         dockShown = true
@@ -159,24 +146,16 @@ fun MainScaffold(
     androidx.compose.runtime.LaunchedEffect(platform) {
         platform.droppedFiles.collect { if (it.isNotEmpty()) current = TopDestination.Servers }
     }
-    // vc161 dock spec (Amir confirmed): fixed on Home and Subscription,
-    // hidden on Settings, and on Servers it hides smoothly while the
-    // server cards scroll down and returns scrolling up. Driven by the
-    // real nested-scroll deltas of the servers grid, accumulated past a
-    // small threshold so it never jitters on tiny movements.
-    val dockScroll = androidx.compose.runtime.remember(current) {
-        var travelled = 0f
+    val autoHide = settings.roya.dockAutoHide
+    val dockScroll = androidx.compose.runtime.remember(autoHide) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPostScroll(
                 consumed: androidx.compose.ui.geometry.Offset,
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
-                if (current == TopDestination.Servers) {
-                    if ((travelled < 0f && consumed.y > 0f) || (travelled > 0f && consumed.y < 0f)) travelled = 0f
-                    travelled += consumed.y
-                    if (travelled < -48f) { dockShown = false; travelled = 0f }
-                    else if (travelled > 48f || available.y > 24f) { dockShown = true; travelled = 0f }
+                if (autoHide) {
+                    if (consumed.y < -4f) dockShown = false else if (consumed.y > 4f || available.y > 24f) dockShown = true
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
             }
@@ -330,17 +309,20 @@ fun MainScaffold(
     } else {
         null
     }
-    val baseDensity = LocalDensity.current
-    CompositionLocalProvider(
-        LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * settings.uiFontScale.scale),
-    ) {
     Box(Modifier.fillMaxSize()) {
 
     Scaffold(
         containerColor = if (glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
-            // vc136: no CarbonNavBar duplicate; RoyaDock below is the only dock.
+            if (!dock && !glass && !noir && !hideDockForTour) {
+                com.carbonvpn.app.ui.navigation.CarbonNavBar(
+                    style = barStyle,
+                    tabs = tabs,
+                    current = current,
+                    onSelect = { current = it },
+                )
+            }
         },
     ) { scaffoldPadding ->
       val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
@@ -349,10 +331,13 @@ fun MainScaffold(
               start = scaffoldPadding.calculateStartPadding(layoutDirection),
               top = scaffoldPadding.calculateTopPadding(),
               end = scaffoldPadding.calculateEndPadding(layoutDirection),
-              bottom = scaffoldPadding.calculateBottomPadding() +
-                  WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                  if (current == TopDestination.Settings) 8.dp
-                  else com.carbonvpn.app.ui.roya.RoyaDockHeight + com.carbonvpn.app.ui.roya.RoyaDockMargin + 8.dp,
+              bottom = scaffoldPadding.calculateBottomPadding() + if (noir) {
+                  com.carbonvpn.app.ui.noir.NoirDockMetrics.reserve(
+                      settings.noir.statusPill && current != TopDestination.Home && activeProfile != null,
+                  )
+              } else {
+                  com.carbonvpn.app.ui.roya.RoyaDockHeight + com.carbonvpn.app.ui.roya.RoyaDockMargin + 8.dp
+              },
           )
       } else {
           scaffoldPadding
@@ -372,9 +357,6 @@ fun MainScaffold(
       ) {
       run {
         val sign = com.carbonvpn.app.ui.motion.layoutSign()
-        var prevDest by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(current) }
-        val pageForward = orderOf(current) >= orderOf(prevDest)
-        androidx.compose.runtime.LaunchedEffect(current) { prevDest = current }
         AnimatedContent(
             targetState = current,
             transitionSpec = {
@@ -383,7 +365,7 @@ fun MainScaffold(
                     forward = orderOf(targetState) >= orderOf(initialState),
                     direction = sign,
                     reduceMotion = settings.reduceMotion,
-                ).using(SizeTransform(clip = true))
+                ).using(SizeTransform(clip = false))
             },
             label = "top-destination",
             modifier = Modifier.fillMaxSize(),
@@ -391,7 +373,7 @@ fun MainScaffold(
 
             val decoration = transitionDecoration(
                 style = settings.screenTransition,
-                forward = pageForward,
+                forward = orderOf(dest) >= orderOf(current),
                 direction = sign,
                 reduceMotion = settings.reduceMotion,
             )
@@ -549,7 +531,6 @@ fun MainScaffold(
                     autoSortAfterTest = settings.autoSortAfterTest,
                     personalization = settings.toPersonalization(),
                     reduceMotion = settings.reduceMotion,
-                    screenTransition = settings.screenTransition,
                     onServerActivated = {
                         if (settings.homeAfterSelect) current = TopDestination.Home
 
@@ -566,11 +547,7 @@ fun MainScaffold(
                     onImportRequested = onImportZsx,
                     onActiveChanged = onActiveServerChanged,
                 )
-                TopDestination.Subscriptions -> com.carbonvpn.app.ui.navigation.SubscriptionsTabPage(
-                    configRepository, innerPadding,
-                    delayTestUrl = settings.delayTestUrl,
-                    detectServerLocation = settings.detectServerLocation,
-                )
+                TopDestination.Subscriptions -> com.carbonvpn.app.ui.navigation.SubscriptionsTabPage(configRepository, innerPadding)
                 TopDestination.Logs -> com.carbonvpn.app.ui.navigation.LogsTabPage(innerPadding)
                 TopDestination.SpeedTest -> com.carbonvpn.app.ui.components.ProvidePageBack(null) {
                     com.carbonvpn.app.ui.speedtest.SpeedTestScreen(
@@ -719,60 +696,47 @@ fun MainScaffold(
       }
     }
 
-    // vc161: frosted status bar restored. Content keeps its full-page
-    // scroll and slides under this band; the band samples the already
-    // recorded noirBackdrop layer with a real blur plus a theme-ground
-    // tint (readable in light and dark), then fades out below the safe
-    // top inset. No backdrop (other design / unsupported renderer)
-    // falls back to a matte theme tint. It never consumes touches, and
-    // the dock/tour still draw above it.
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    if (statusTop > 0.dp) {
-        val ground = if (noir) com.carbonvpn.app.ui.noir.Noir.colors.ground
-            else MaterialTheme.colorScheme.background
-        val blurPx = with(LocalDensity.current) { 18.dp.toPx() }
-        androidx.compose.foundation.layout.Column(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth(),
-        ) {
-            Box(
-                Modifier.fillMaxWidth().height(statusTop).then(
-                    if (noirBackdrop != null) {
-                        Modifier.drawBackdrop(
-                            backdrop = noirBackdrop,
-                            shape = { androidx.compose.ui.graphics.RectangleShape },
-                            effects = { blur(blurPx) },
-                            onDrawSurface = { drawRect(ground.copy(alpha = 1f)) },
-                        )
-                    } else {
-                        Modifier.background(ground.copy(alpha = 1f))
-                    },
-                ),
-            )
-            Box(
-                Modifier.fillMaxWidth().height(14.dp).background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(ground.copy(alpha = 0.45f), androidx.compose.ui.graphics.Color.Transparent),
-                    ),
-                ),
-            )
-        }
-    }
-
     if (dock) {
         com.carbonvpn.app.ui.roya.RoyaDock(
             tabs = tabs,
             current = current,
             onSelect = { current = it },
-            visible = current != TopDestination.Settings &&
-                (current != TopDestination.Servers || dockShown) &&
-                !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
+            visible = (dockShown || !autoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 
 
 
-    // vc136: NoirDockChrome duplicate render path deleted; only RoyaDock above.
+    if (noir) {
+        com.carbonvpn.app.ui.noir.NoirDockChrome(
+            tabs = tabs,
+            current = current,
+            onSelect = { current = it },
+            dockVisible = (dockShown || !settings.noir.dockAutoHide) && !com.carbonvpn.app.ui.servers.AddPageUi.open && !com.carbonvpn.app.ui.settings.PerAppUi.open && !hideDockForTour,
+            backdrop = noirBackdrop,
+            ui = connectionVm.ui,
+            info = homeVm.info,
+            serverName = activeProfile?.let { p ->
+                if (p.isAutoSelect) {
+                    stringResource(
+                        Res.string.auto_title_for,
+                        com.carbonvpn.app.ui.servers.autoSelectGroupLabel(p),
+                    )
+                } else {
+                    p.name
+                }
+            },
+            serverCountry = activeProfile?.takeIf { settings.detectServerLocation }?.let {
+                com.carbonvpn.app.domain.config.ProfileCountry.of(it)
+            },
+            exitGeneration = exitGeneration,
+            locatesExit = activeProfile?.isDnsTunnel != true,
+            onLocate = { key -> homeVm.refresh(settleDelayMs = 300, exitKey = key) },
+            onOpenHome = { current = TopDestination.Home },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 
     if (tourStep in tourSteps.indices) {
         val step = tourSteps[tourStep]
@@ -805,7 +769,6 @@ fun MainScaffold(
 
             onTargetMissing = advance,
         )
-    }
     }
     }
 }

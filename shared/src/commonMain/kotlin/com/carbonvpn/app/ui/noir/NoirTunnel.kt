@@ -84,7 +84,6 @@ internal fun NoirTunnelHero(
     connecting: Boolean,
     glowColors: List<Color>,
     exitCode: String?,
-    exitCity: String? = null,
     originCode: String?,
     flashKey: Int,
     animate: Boolean,
@@ -284,7 +283,7 @@ internal fun NoirTunnelHero(
             val live = running
             val stars = prefs.stars
             val flash = prefs.arrivalFlash
-            val topInset = 0f // vc125 image fills whole card top to bottom, no empty strip; capsules overlay inside
+            val topInset = with(LocalDensity.current) { 46.dp.toPx() }
             Spacer(
                 Modifier
                     .fillMaxSize()
@@ -293,7 +292,7 @@ internal fun NoirTunnelHero(
                         if (hero == NoirHero.Globe) {
                             drawNoirGlobe(globe, sceneState, t, live, on, connecting, exitCode, originCode, accent, ink, stars, byDay)
                         } else {
-                            drawNoirFlag(flags, sceneState, t, live, on, connecting, exitCode, accent, flash, topInset, byDay, colors, countrySkyHour(exitCode, exitCity))
+                            drawNoirFlag(flags, sceneState, t, live, on, connecting, exitCode, accent, flash, topInset, byDay)
                         }
                     },
             )
@@ -471,23 +470,4 @@ private fun DrawScope.drawBlob(
         radius = radius,
         center = center,
     )
-}
-
-// vc106: sky follows the server city's real local hour (fixed offsets for
-// the preview countries; unknown places use a neutral daytime sky).
-private fun countrySkyHour(code: String?, city: String?): Float {
-    val c = city?.lowercase().orEmpty()
-    val offset = when {
-        "los angeles" in c || "san francisco" in c || "seattle" in c -> -8f
-        "denver" in c -> -7f
-        "chicago" in c || "dallas" in c -> -6f
-        "new york" in c || "toronto" in c || "montreal" in c -> -5f
-        "london" in c -> 0f
-        else -> when (code?.uppercase()) {
-            "GB" -> 0f; "DE","FR","NL","SE" -> 1f; "TR" -> 3f; "AE" -> 4f
-            "JP" -> 9f; "CA","US" -> -5f; else -> return 12f
-        }
-    }
-    val utc = (com.carbonvpn.app.platform.currentTimeMillis() / 3600000.0) % 24.0
-    return ((utc + offset + 24.0) % 24.0).toFloat()
 }

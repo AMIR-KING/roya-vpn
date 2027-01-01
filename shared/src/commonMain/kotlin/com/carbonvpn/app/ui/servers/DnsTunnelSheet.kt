@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -148,7 +147,7 @@ fun DnsTunnelSheet(
         whyBody = if (fa) "تونل DNS ترافیک را داخل پرس‌وجوهای DNS پنهان می‌کند؛ کند است ولی وقتی فقط DNS باز است، سمج‌ترین راه است." else "A DNS tunnel hides traffic inside DNS queries; slow, but the most stubborn route when only DNS gets out.",
         account = EngineAccountSection(
             title = if (fa) "اکانت و کانفیگ تونل DNS شما" else "Your DNS tunnel account and config",
-            body = if (fa) "دامنه و کلید عمومی سرور خودتان را در فرم پایین بنویسید." else "Write your own server domain and public key in the form below.",
+            body = if (fa) "تونل DNS اکانت مرکزی ندارد؛ دامنه و کلید عمومی را سرور خودتان می‌دهد. همان‌ها را در فرم پایین بنویسید." else "A DNS tunnel has no central account; the domain and public key come from your own server. Write them in the form below.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "دامنه و کلید سرور را بنویسید" else "Write the server domain and key", if (fa) "دامنه تونل و کلید عمومی سرور خودتان را وارد کنید." else "Enter your tunnel domain and your server public key."),
@@ -157,8 +156,8 @@ fun DnsTunnelSheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            CompactChoice(
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PickerField(
                 label = stringResource(Res.string.dns_tunnel_engine),
                 options = listOf(
                     DnsTunnelProfile.ENGINE_DNSTT to "DNSTT",
@@ -172,7 +171,7 @@ fun DnsTunnelSheet(
             Field(publicKey, Res.string.dns_tunnel_pubkey) { publicKey = it }
 
             Label(Res.string.dns_tunnel_transport)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 DnsTunnelProfile.TRANSPORTS.forEachIndexed { i, (value, display) ->
                     SegmentedButton(
                         selected = transport == value,
@@ -209,12 +208,14 @@ fun DnsTunnelSheet(
 
                 if (multiResolver) {
                     Label(Res.string.dns_tunnel_resolver_mode)
-                    CompactChoice(
-                        label = null,
-                        options = DnsTunnelProfile.RESOLVER_MODES,
-                        selected = resolverMode,
-                        onSelect = { resolverMode = it },
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DnsTunnelProfile.RESOLVER_MODES.forEach { (value, display) ->
+                            com.carbonvpn.app.ui.components.SeatedChip(
+                                selected = resolverMode == value,
+                                onClick = { resolverMode = value },
+                                label = { Text(display) },)
+                        }
+                    }
                     if (resolverMode == DnsTunnelProfile.MODE_ROUND_ROBIN) {
                         Stepper(
                             labelRes = Res.string.dns_tunnel_spread,
@@ -232,13 +233,17 @@ fun DnsTunnelSheet(
 
             if (isVaydns) {
                 Label(Res.string.dns_tunnel_record_type)
-                CompactChoice(
-                    label = null,
-                    options = DnsTunnelProfile.RECORD_TYPES.map { it to it.uppercase() },
-                    selected = recordType,
-                    perRow = 5,
-                    onSelect = { recordType = it },
-                )
+                Row(
+                    Modifier.draggableHorizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DnsTunnelProfile.RECORD_TYPES.forEach { rt ->
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = recordType == rt,
+                            onClick = { recordType = rt },
+                            label = { Text(rt.uppercase()) },)
+                    }
+                }
                 run {
                     Label(Res.string.dns_tunnel_query_len, suffix = "$qnameLen")
                     @Suppress("DEPRECATION")
@@ -275,7 +280,7 @@ fun DnsTunnelSheet(
                     }
                 }
                 AnimatedVisibility(advancedOpen) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Field(idleTimeout, Res.string.dns_tunnel_idle, placeholder = "10", numeric = true) { idleTimeout = it }
                         Field(keepalive, Res.string.dns_tunnel_keepalive, placeholder = "2", numeric = true) { keepalive = it }
                         Field(udpTimeout, Res.string.dns_tunnel_udp_timeout, placeholder = "500", numeric = true) { udpTimeout = it }
@@ -285,28 +290,29 @@ fun DnsTunnelSheet(
                 }
             } else {
                 Label(Res.string.dns_tunnel_query_size, suffix = if (payloadSize == 0) "full" else "$payloadSize")
-                CompactChoice(
-                    label = null,
-                    options = DnsTunnelProfile.PAYLOAD_PRESETS.map { it to if (it == 0) "Full" else "$it" },
-                    selected = payloadSize,
-                    onSelect = { payloadSize = it },
-                )
+                Row(
+                    Modifier.draggableHorizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DnsTunnelProfile.PAYLOAD_PRESETS.forEach { p ->
+                        com.carbonvpn.app.ui.components.SeatedChip(
+                            selected = payloadSize == p,
+                            onClick = { payloadSize = p },
+                            label = { Text(if (p == 0) "Full" else "$p") },)
+                    }
+                }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(socksUser, Res.string.dns_tunnel_socks_user, modifier = Modifier.weight(1f)) { socksUser = it }
-                Field(socksPass, Res.string.dns_tunnel_socks_pass, modifier = Modifier.weight(1f)) { socksPass = it }
-            }
+            Field(socksUser, Res.string.dns_tunnel_socks_user) { socksUser = it }
+            Field(socksPass, Res.string.dns_tunnel_socks_pass) { socksPass = it }
 
             SwitchRow(Res.string.dns_ssh_enable, sshEnabled) { sshEnabled = it }
             AnimatedVisibility(sshEnabled) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Field(sshHost, Res.string.ssh_host, placeholder = "example.com", modifier = Modifier.weight(1f)) { sshHost = it }
-                        Field(sshPort, Res.string.ssh_port, numeric = true, modifier = Modifier.weight(0.42f)) { sshPort = it }
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Field(sshHost, Res.string.ssh_host, placeholder = "example.com") { sshHost = it }
+                    Field(sshPort, Res.string.ssh_port, numeric = true) { sshPort = it }
                     Field(sshUser, Res.string.ssh_username) { sshUser = it }
-                    CompactChoice(
+                    PickerField(
                         label = stringResource(Res.string.ssh_auth),
                         options = listOf(
                             DnsTunnelProfile.AUTH_PASSWORD to stringResource(Res.string.ssh_auth_password),
@@ -316,7 +322,7 @@ fun DnsTunnelSheet(
                         onSelect = { sshAuth = it },
                     )
                     if (sshAuth == DnsTunnelProfile.AUTH_KEY) {
-                        Field(sshKey, Res.string.ssh_private_key, minLines = 3) { sshKey = it }
+                        Field(sshKey, Res.string.ssh_private_key, minLines = 4) { sshKey = it }
                         Field(sshKeyPass, Res.string.ssh_passphrase) { sshKeyPass = it }
                     } else {
                         Field(sshPass, Res.string.manual_password) { sshPass = it }
@@ -330,17 +336,16 @@ fun DnsTunnelSheet(
             }
 
             Button(
-                enabled = domain.isNotBlank() && publicKey.isNotBlank() &&
-                    (!sshEnabled || com.carbonvpn.app.core.SshHostKeys.isFingerprint(sshServerKey)),
+                enabled = com.carbonvpn.app.core.SshHostKeys.isFingerprint(sshServerKey),
                 onClick = {
                     onSave(
                         name.trim(),
                         current(),
                     )
                 },
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) {
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) {
                 Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold)
             }
         }
@@ -354,18 +359,15 @@ private fun Field(
     placeholder: String? = null,
     minLines: Int = 1,
     numeric: Boolean = false,
-    modifier: Modifier = Modifier.fillMaxWidth(),
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(if (numeric) it.filter { c -> c.isDigit() || c == '.' } else it) },
-        label = { Text(stringResource(labelRes)) },
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = { Text(placeholder ?: stringResource(labelRes)) },
         singleLine = minLines == 1,
         minLines = minLines,
-        maxLines = if (minLines == 1) 1 else 5,
-        modifier = modifier.seated(),
+        modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
 }
 
@@ -380,7 +382,7 @@ private fun Label(res: StringResource, suffix: String? = null) {
 
 @Composable
 private fun SwitchRow(labelRes: StringResource, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(labelRes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(checked = checked, onCheckedChange = onChange)
     }
@@ -403,7 +405,7 @@ private fun Stepper(labelRes: StringResource, value: Int, min: Int, max: Int, on
             painter = painterResource(Res.drawable.ic_remove),
             label = null,
             onClick = { if (value > min) onChange(value - 1) },
-            size = 48.dp,
+            size = 40.dp,
             iconSize = 16.dp,
             enabled = value > min,
         )
@@ -412,58 +414,9 @@ private fun Stepper(labelRes: StringResource, value: Int, min: Int, max: Int, on
             icon = com.carbonvpn.app.ui.glass.GlassIcons.Plus,
             label = null,
             onClick = { if (value < max) onChange(value + 1) },
-            size = 48.dp,
+            size = 40.dp,
             iconSize = 16.dp,
             enabled = value < max,
         )
-    }
-}
-
-/** vc161: equal Roya capsules replacing the tall expandable picker for short
- * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
-@Composable
-private fun <T> CompactChoice(
-    label: String?,
-    options: List<Pair<T, String>>,
-    selected: T,
-    perRow: Int = options.size,
-    onSelect: (T) -> Unit,
-) {
-    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOptions.forEach { (value, text) ->
-                    val on = value == selected
-                    androidx.compose.material3.Button(
-                        onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-                    ) {
-                        Text(
-                            text, fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
-        }
     }
 }

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -65,7 +63,7 @@ fun SshSheet(
         whyBody = if (fa) "ترافیک از راه یک سرور لینوکسی که به آن دسترسی SSH دارید رد می‌شود؛ وقتی بقیه راه‌ها بسته‌اند، SSH روی پورت‌های معمولی گاهی رد می‌شود." else "Traffic goes through a Linux server you can reach over SSH; when other routes are blocked, SSH on ordinary ports sometimes gets through.",
         account = EngineAccountSection(
             title = if (fa) "اکانت سرور SSH شما" else "Your SSH server account",
-            body = if (fa) "مشخصات سرور لینوکسی خودتان را در فرم پایین بنویسید." else "Write your own Linux server details in the form below.",
+            body = if (fa) "SSH اکانت مرکزی ندارد؛ نام کاربری و رمز یا کلید خصوصی را سرور خودتان می‌دهد. همان‌ها را در فرم پایین بنویسید؛ ساخت اکانت تازه‌ای در کار نیست." else "SSH has no central account; the username and password or private key come from your own server. Write them in the form below; there is no new account to create.",
         ),
         steps = listOf(
             com.carbonvpn.app.ui.carbon.GuideStep(if (fa) "مشخصات سرور را بنویسید" else "Write the server details", if (fa) "نشانی، پورت و نام کاربری سرور لینوکسی خودتان را وارد کنید." else "Enter your Linux server address, port and username."),
@@ -74,16 +72,12 @@ fun SshSheet(
         ),
         onDismiss = onDismiss,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             F(name, Res.string.manual_remark) { name = it }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                F(host, Res.string.ssh_host, "example.com", modifier = Modifier.weight(1f)) { host = it }
-                F(port, Res.string.ssh_port, numeric = true, modifier = Modifier.weight(0.42f)) { port = it }
-            }
+            F(host, Res.string.ssh_host, "example.com") { host = it }
+            F(port, Res.string.ssh_port, numeric = true) { port = it }
             F(username, Res.string.ssh_username) { username = it }
-            // vc161: one compact auth row; the old expandable picker duplicated
-            // the selected auth label above its own option rows and clipped.
-            CompactChoice(
+            PickerField(
                 label = stringResource(Res.string.ssh_auth),
                 options = listOf(
                     SshProfile.AUTH_PASSWORD to stringResource(Res.string.ssh_auth_password),
@@ -93,7 +87,7 @@ fun SshSheet(
                 onSelect = { authType = it },
             )
             if (isKey) {
-                F(privateKey, Res.string.ssh_private_key, minLines = 3) { privateKey = it }
+                F(privateKey, Res.string.ssh_private_key, minLines = 4) { privateKey = it }
                 F(passphrase, Res.string.ssh_passphrase) { passphrase = it }
             } else {
                 F(password, Res.string.manual_password) { password = it }
@@ -101,8 +95,7 @@ fun SshSheet(
             SshServerKey(SshHostKeys.placeOf(host, port.toIntOrNull() ?: 22), serverKey) { serverKey = it }
 
             Button(
-                enabled = host.isNotBlank() && username.isNotBlank() && SshHostKeys.isFingerprint(serverKey) &&
-                    (if (isKey) privateKey.isNotBlank() else password.isNotBlank()),
+                enabled = SshHostKeys.isFingerprint(serverKey),
                 onClick = {
                     onSave(
                         name.trim(),
@@ -118,72 +111,21 @@ fun SshSheet(
                         ),
                     )
                 },
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).height(54.dp),
-            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White, disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.45f), disabledContentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+            elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 7.dp), border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A84FF), contentColor = androidx.compose.ui.graphics.Color.White)) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
         }
     }
 }
 
 @Composable
-private fun F(value: String, labelRes: StringResource, placeholder: String? = null, minLines: Int = 1, numeric: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), onChange: (String) -> Unit) {
+private fun F(value: String, labelRes: StringResource, placeholder: String? = null, minLines: Int = 1, numeric: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(if (numeric) it.filter { c -> c.isDigit() } else it) },
-        label = { Text(stringResource(labelRes)) },
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = { Text(placeholder ?: stringResource(labelRes)) },
         singleLine = minLines == 1,
         minLines = minLines,
-        maxLines = if (minLines == 1) 1 else 6,
-        modifier = modifier.seated(),
+        modifier = Modifier.fillMaxWidth().seated(),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = com.carbonvpn.app.ui.components.seatedTextFieldColors())
-}
-
-/** vc161: equal Roya capsules replacing the tall expandable picker for short
- * option sets; full centered labels wrap, never ellipsize, touch >= 52dp. */
-@Composable
-private fun <T> CompactChoice(
-    label: String?,
-    options: List<Pair<T, String>>,
-    selected: T,
-    perRow: Int = options.size,
-    onSelect: (T) -> Unit,
-) {
-    val dark = com.carbonvpn.app.ui.theme.LocalAppDarkTheme.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        options.chunked(perRow.coerceAtLeast(1)).forEach { rowOptions ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOptions.forEach { (value, text) ->
-                    val on = value == selected
-                    androidx.compose.material3.Button(
-                        onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = if (on) androidx.compose.ui.graphics.Color(0xFF0A84FF)
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFF182131) else androidx.compose.ui.graphics.Color.White,
-                            contentColor = if (on) androidx.compose.ui.graphics.Color.White
-                                else if (dark) androidx.compose.ui.graphics.Color(0xFFF2F5FA) else androidx.compose.ui.graphics.Color(0xFF16181D),
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.4.dp, androidx.compose.ui.graphics.Color(0xFF0A84FF).copy(alpha = 0.40f)),
-                    ) {
-                        Text(
-                            text, fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-                repeat(perRow.coerceAtLeast(1) - rowOptions.size) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-    }
 }
