@@ -45,7 +45,7 @@ object ConfigParser {
             Protocol.HYSTERIA -> parseHysteria(trimmed)
             Protocol.WIREGUARD, Protocol.AMNEZIAWG -> parseWireguard(trimmed, protocol)
             Protocol.MASQUE -> parseMasque(trimmed)
-            null -> throw ConfigParseException("Unsupported or invalid link scheme")
+            null -> throw ConfigParseException(if (scheme == "ssr") "پروتکل SSR در هسته‌های فعلی پشتیبانی نمی‌شود؛ کانفیگ Shadowsocks یا sing-box بده" else "نوع کانفیگ شناخته نشد؛ لینک کامل VLESS، VMess، Trojan، Shadowsocks، WireGuard، Hysteria2، TUIC، SOCKS یا HTTP را وارد کن")
         }
     }
 
