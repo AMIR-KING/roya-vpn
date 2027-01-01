@@ -3183,7 +3183,7 @@ private fun RawJsonSheet(
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                placeholder = { Text(stringResource(Res.string.custom_json_hint)) },
+                placeholder = { Text(stringResource(Res.string.custom_json_hint), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -3206,6 +3206,8 @@ private fun RawJsonSheet(
                                     stringResource(Res.string.json_broken, it.message?.take(120).orEmpty())
                                 },
                             ),
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 } else null,
