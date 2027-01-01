@@ -875,7 +875,7 @@ fun NoirServersAutoCard(
                     ServersTag(stringResource(Res.string.config_active), color = c.onAccent, container = c.accent)
                 }
             }
-            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+            Text(line, style = NoirType.body(13.sp), color = c.text2, maxLines = 3, softWrap = true, overflow = TextOverflow.Visible, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         // vc62-info-blue-v1: blue seated circle, white i, same 44dp size
         // and shadow as the lightning circle; never gray/clipped.
