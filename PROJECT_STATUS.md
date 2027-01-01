@@ -613,3 +613,12 @@
 - App icons: کد هست ولی تست/اتصال ندارد — original vc111 facet PNGs restored byte-for-byte in CI with SHA gate, order blue/green/purple/red/gold/black/pink/turquoise/orange/white/mask/bird, 52dp, selected blue ring; phone proof owed.
 - Play Protect: نصفه پیاده شده — vc162/vc163 same package/key/SDK/permissions; likely unknown hash + split install; official appeal https://support.google.com/android/answer/2992033?hl=en ; removal not guaranteed, no bypass/disable.
 - Core packs + Aether→Proton chain preserved from vc163; real traffic phone proof owed.
+
+## vc165 — همه هسته‌ها داخل برنامه، بدون split (2027-01-01)
+
+| قابلیت | وضعیت | فایل / تابع | دلیل / باقی‌مانده |
+|---|---|---|---|
+| هسته‌های داخل APK پایه | کد هست ولی تست/اتصال ندارد | `app/build.gradle.kts` packaging، `BundledCores.kt` | پک‌های دانلودی split vc163 کامل حذف شدند (UI، PackageInstaller، manifest)؛ همه هسته‌ها داخل APK؛ حجم arm64 باید زیر ۲۰۰ مگابایت در گیت CI ثابت شود؛ تست گوشی بدهکار |
+| نصب بدون اسکن Play Protect | کد هست ولی تست/اتصال ندارد | ساختار vc162 برگشت | vc162 بدون اسکن نصب شد، vc163 به بعد اسکن آمد؛ حذف اسکن تضمین نمی‌شود، فقط گوشی امیر ثابت می‌کند |
+| کپسول جمع‌وجور خانه/سرورها | کد هست ولی تست/اتصال ندارد | `NoirHome.kt` QuickBlock 52dp، `NoirServers.kt` NoirServersTopBar 48dp | vc164 بزرگ بود؛ اسکرین‌شات واقعی بدهکار |
+| اسم سرور یک‌خطی (Lantern سوئد) | کد هست ولی تست/اتصال ندارد | `NoirServers.kt` NoirFitTitle | پیچیدن اسم رفع شد؛ تست گوشی بدهکار |
