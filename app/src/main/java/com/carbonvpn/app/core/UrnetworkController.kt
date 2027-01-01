@@ -365,7 +365,7 @@ object UrnetworkController {
                 specs.add(ProviderSpec().apply { bestAvailable = true })
                 val args = FindProviders2Args().apply {
                     this.specs = specs
-                    count = 64L
+                    count = 256L
                 }
                 val started = System.currentTimeMillis()
                 api.findProviders2(args) { result, err ->
