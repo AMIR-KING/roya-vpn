@@ -69,7 +69,6 @@ class CarbonVpnService : VpnService() {
     private var sniSpoofEdge: String? = null
     private var openConnect: OpenConnectController? = null
     private var singBox: SingBoxEngine? = null
-    private var mihomo: MihomoController? = null
     private var protonStealth: ProtonProTunController? = null
     private var protonLastRx = 0L
     private var protonLastTx = 0L
@@ -386,7 +385,6 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_DNS_TUNNEL -> startDnsTunnel(configJson, descriptor, tunMtu, settings)
             VpnManager.KIND_MASTERDNS -> startMasterDns(configJson, descriptor, tunMtu, settings)
             VpnManager.KIND_TOR -> startTor(settings, descriptor, tunMtu)
-            VpnManager.KIND_MIHOMO -> startMihomo(configJson, settings, descriptor, tunMtu)
             VpnManager.KIND_SSH -> startSsh(configJson, descriptor, tunMtu, settings)
             VpnManager.KIND_SNISPOOF -> startSniSpoof(configJson, socksPort, descriptor, tunMtu)
             VpnManager.KIND_CROSS_CHAIN -> startCrossChain(configJson, descriptor, tunMtu, settings)
@@ -618,29 +616,6 @@ class CarbonVpnService : VpnService() {
                 stopEverything(); return@launch
             }
             bridgeEngine(descriptor, port, tunMtu)
-        }
-    }
-
-    private fun startMihomo(
-        yaml: String,
-        settings: AppSettings,
-        descriptor: ParcelFileDescriptor?,
-        tunMtu: Int,
-    ) {
-        advance(VpnNotifications.Stage.Engine)
-        val bridged = java.util.concurrent.atomic.AtomicBoolean(false)
-        val controller = MihomoController(
-            context = this,
-            yaml = yaml,
-            enableIpv6 = settings.enableIpv6,
-            onReady = { port ->
-                if (bridged.compareAndSet(false, true)) bridgeEngine(descriptor, port, tunMtu)
-            },
-            onStopped = { reason -> onTunnelFailed(reason ?: "Mihomo بسته شد") },
-        )
-        mihomo = controller
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            if (!controller.start()) stopEverything()
         }
     }
 
@@ -877,7 +852,6 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_MASTERDNS -> startMasterDns(configJson, null, mtu, settings)
             VpnManager.KIND_TOR -> startTor(settings, null, mtu)
             VpnManager.KIND_SSH -> startSsh(configJson, null, mtu, settings)
-            VpnManager.KIND_MIHOMO -> startMihomo(configJson, settings, null, mtu)
         }
     }
 
@@ -1456,7 +1430,6 @@ class CarbonVpnService : VpnService() {
             VpnManager.KIND_SSH -> "SSH"
             VpnManager.KIND_OPENCONNECT -> "OpenConnect"
             VpnManager.KIND_SINGBOX -> "sing-box"
-            VpnManager.KIND_MIHOMO -> "Mihomo"
             VpnManager.KIND_PROTON_STEALTH -> "Proton Stealth"
             VpnManager.KIND_AWG -> "AmneziaWG"
             VpnManager.KIND_IKEV2 -> "IKEv2"
@@ -2177,7 +2150,6 @@ class CarbonVpnService : VpnService() {
         sniSpoof?.stop(); sniSpoof = null
         openConnect?.stop(); openConnect = null
         singBox?.stop(); singBox = null
-        mihomo?.stop(); mihomo = null
         protonStealth?.stop(); protonStealth = null
         AwgEngine.stop(this)
         outerPsiphon?.stop(); outerPsiphon = null
