@@ -561,3 +561,5 @@
 - vc162 blue dock exact approved tokens: equal buttons, height 72, radius 24, padding 8, icon 24, label 12, dot 4; light active #E6F0FF/#2563EB, dark active #256FFB->#1D4ED8 white, inactive gray, behavior preserved. Phone proof owed.
 
 - vc162 solid status bar title system: status band solid theme ground (no transparency), readable icons, safe inset, page titles preserved. Phone proof owed.
+
+- vc162 quota/traffic: SubscriptionUsage whole composable replaced (not layered) with bold colorful data-driven card, real remaining/used/total/percent/days only. Replace-not-layer applied to Home capsule, expanded actions, quota; old UI deleted in those paths. Phone proof owed.
