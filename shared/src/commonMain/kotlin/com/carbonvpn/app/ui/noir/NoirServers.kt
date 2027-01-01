@@ -211,7 +211,7 @@ fun NoirServersTopBar(
         ),
         label = "boltRotation",
     )
-    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)) { // vc128 no clip/overlap
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)) { // vc167 titleTopPadding=14.dp exact preview, no clip/overlap
         // vc165 approved compact capsule: title on its own row, then
         // ONE full-width capsule, three equal halves, subtle
         // dividers, equal 48dp circles, blue one-line labels below.
@@ -1311,19 +1311,23 @@ private fun ServersDetails(
             ServersDelayButton("tcp", Res.string.ping_tcp, GlassIcons.Speed, pingTestingKind) { haptics.tick(); onPingTcp() }
             ServersDelayButton("real", Res.string.ping_real, GlassIcons.Bolt, pingTestingKind) { haptics.tick(); onPingReal() }
         }
-        // Equal action buttons in balanced rows; labels wrap, never ellipsis.
+        // vc167 exact preview values picked by Amir (replaces old grid):
+        // circleSize=48.dp, labelSize=12.sp, rowGap=6.dp, cardRadius=22.dp,
+        // titleTopPadding=14.dp; equal columns, row2 centered (3+2),
+        // labels blue bold, maxLines=1, no clipping.
         val actions = tools.filter { !it.danger }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
                 .background(if (Noir.colors.dark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f))
-                .border(1.2.dp, Color(0xFF0A84FF).copy(alpha = 0.35f), RoundedCornerShape(28.dp))
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .border(1.5.dp, Noir.colors.line, RoundedCornerShape(22.dp))
+                .padding(horizontal = 10.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
         actions.chunked(3).forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 88.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
                 row.forEachIndexed { i, tool -> ServersToolCell(tool, rowIndex * 3 + i, Modifier.weight(1f)) }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
             }
         }
         }
@@ -1481,13 +1485,13 @@ private fun ServersToolCell(tool: NoirServersTool, index: Int, modifier: Modifie
         }
         Text(
             stringResource(tool.label),
-            style = NoirType.caption(11.sp, FontWeight.SemiBold),
-            color = if (tool.danger) c.bad else c.text2,
-            maxLines = 2,
-            softWrap = true,
+            style = NoirType.caption(12.sp, FontWeight.Bold),
+            color = if (tool.danger) c.bad else if (c.dark) Color(0xFF5EB1FF) else Color(0xFF0A84FF),
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Visible,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp).heightIn(min = 32.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         )
     }
 }
