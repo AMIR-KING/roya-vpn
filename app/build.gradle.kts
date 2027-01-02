@@ -435,6 +435,32 @@ val applyRoyaLogo = tasks.register("applyRoyaLogo") {
             .directory(rootProject.projectDir).redirectErrorStream(true).start()
         val out = proc.inputStream.readBytes().decodeToString()
         check(proc.waitFor() == 0) { "vc95 icon restore failed: $out" }
+        // Size only: vc95 facet artwork resampled to 256px (display
+        // <=72dp) with colors/alpha preserved, no recolor, no white
+        // background change; keeps arm64 under 200MB with all cores.
+        fun shrink(path: String) {
+            val file = file(path); if (!file.exists()) return
+            val img = ImageIO.read(file) ?: return
+            if (maxOf(img.width, img.height) <= 256) return
+            val scale = 256.0 / maxOf(img.width, img.height)
+            val w = (img.width * scale).toInt().coerceAtLeast(1)
+            val h = (img.height * scale).toInt().coerceAtLeast(1)
+            val outImg = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
+            val g = outImg.createGraphics()
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g.drawImage(img, 0, 0, w, h, null); g.dispose()
+            ImageIO.write(outImg, "png", file)
+        }
+        (names + listOf("mask", "bird")).forEach { name ->
+            shrink("src/main/res/drawable-nodpi/ic_roya_facet_$name.png")
+            shrink("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png")
+            shrink("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png")
+            shrink("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite_fg.png")
+            shrink("src/main/res/drawable-nodpi/ic_roya_${name}_bgblack.png")
+            shrink("src/main/res/drawable-nodpi/ic_roya_${name}_bgblack_fg.png")
+        }
+        shrink("src/main/res/drawable-nodpi/ic_roya_bird.png")
+        shrink("../shared/src/commonMain/composeResources/drawable/ic_roya_bird.png")
     }
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
