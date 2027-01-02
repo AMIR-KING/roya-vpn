@@ -422,109 +422,19 @@ dependencies {
 
 // vc160 Roya logo: exact all-blue faceted R, white inside, no orange anywhere.
 // Decodes tools/roya-logo.png.b64 and replaces launcher + in-app logos.
+// vc174: icon system exact vc95 (pre white-inside). The later
+// applyRoyaLogo recolor/white-background task is deleted; icons ship
+// exactly as the vc95 assets. Shared facet PNGs are restored from
+// the vc95 commit in this repo history (binary cannot ride the
+// text snapshot push); launcher/res assets already match vc95.
 val applyRoyaLogo = tasks.register("applyRoyaLogo") {
     doLast {
-        val b64 = rootProject.file("tools/roya-logo.png.b64").readText().replace("\\s".toRegex(), "")
-        val bytes = Base64.getDecoder().decode(b64)
-        val src = ImageIO.read(ByteArrayInputStream(bytes))
-        fun save(path: String, size: Int) {
-            val out = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
-            val g = out.createGraphics()
-            g.color = AwtColor.WHITE; g.fillRect(0, 0, size, size)
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-            g.drawImage(src, 0, 0, size, size, null); g.dispose()
-            val f = file(path); f.parentFile.mkdirs()
-            ImageIO.write(out, "png", f)
-        }
-        listOf("mdpi" to 48, "hdpi" to 72, "xhdpi" to 96, "xxhdpi" to 144, "xxxhdpi" to 192).forEach { (d, s) ->
-            save("src/main/res/mipmap-$d/ic_launcher.png", s)
-            save("src/main/res/mipmap-$d/ic_launcher_round.png", s)
-        }
-        listOf("ic_roya_logo.png", "ic_roya_logo_rounded.png", "ic_roya_logo_small.png", "ic_splash_logo.png", "ic_launcher_transparent.png", "ic_roya_logo_notification.png")
-            .forEach { save("src/main/res/drawable-nodpi/$it", 512) }
-        save("src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png", 432)
-        save("src/main/res/drawable-xxxhdpi/ic_launcher_monochrome.png", 432)
-        val bg = BufferedImage(432, 432, BufferedImage.TYPE_INT_RGB)
-        val g = bg.createGraphics(); g.color = AwtColor.WHITE; g.fillRect(0, 0, 432, 432); g.dispose()
-        ImageIO.write(bg, "png", file("src/main/res/drawable-xxxhdpi/ic_launcher_background.png"))
-        file("src/main/res/drawable-nodpi/ic_launcher_ice.jpg").delete()
-        // vc160: in-app OrigamiMark uses the same all-blue logo.
-        save("../shared/src/commonMain/composeResources/drawable/ic_origami.png", 512)
-        // Exact icon picker restore: original 12 icons keep their own
-        // shape/size/colors/order. ONLY two pixel classes change:
-        //  (1) orange-tip pixels (hue 0.03..0.12, sat>0.45, bright>0.45)
-        //      -> same saturation/brightness, hue of the icon's own
-        //      color family (gray for black/white);
-        //  (2) inside/outside background pixels (transparent, or
-        //      near-white sat<0.08 bright>0.92) -> pure white.
-        // Every other pixel is copied byte-identical (alpha kept), so
-        // nothing pales, shrinks or redraws. Idempotent: a recolored
-        // tip is outside the orange range (gold/orange map to
-        // themselves) and white stays white, so rebuilds never drift.
-        fun recolor(path: String, targetHue: Float?, grayFactor: Float = 0f, sourcePath: String = path) {
-            val f = file(path); if (!f.exists()) return
-            val srcFile = file(sourcePath).takeIf { it.exists() } ?: f
-            val img = ImageIO.read(srcFile) ?: return
-            // vc165 size: facet icons display at <=72dp; 256px stays
-            // sharp on the phone and keeps arm64 under 200MB with all
-            // cores bundled. Same shape/colors/order, only resampled.
-            val scale = if (maxOf(img.width, img.height) > 256) 256.0 / maxOf(img.width, img.height) else 1.0
-            val outW = (img.width * scale).toInt().coerceAtLeast(1)
-            val outH = (img.height * scale).toInt().coerceAtLeast(1)
-            val scaled = BufferedImage(outW, outH, BufferedImage.TYPE_INT_ARGB)
-            val sg = scaled.createGraphics()
-            sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-            sg.drawImage(img, 0, 0, outW, outH, null); sg.dispose()
-            val out = BufferedImage(outW, outH, BufferedImage.TYPE_INT_ARGB)
-            for (y in 0 until outH) for (x in 0 until outW) {
-                val argb = scaled.getRGB(x, y)
-                val a = (argb ushr 24) and 0xFF
-                var r = (argb shr 16) and 0xFF; var g = (argb shr 8) and 0xFF; var b = argb and 0xFF
-                val hsb = AwtColor.RGBtoHSB(r, g, b, null)
-                when {
-                    a < 128 -> { r = 255; g = 255; b = 255 }
-                    hsb[0] in 0.03f..0.12f && hsb[1] > 0.45f && hsb[2] > 0.45f -> {
-                        if (targetHue == null) {
-                            val v = (hsb[2] * 255 * grayFactor).toInt().coerceIn(0, 255); r = v; g = v; b = v
-                        } else {
-                            val c = AwtColor.HSBtoRGB(targetHue, hsb[1], hsb[2])
-                            r = (c shr 16) and 0xFF; g = (c shr 8) and 0xFF; b = c and 0xFF
-                        }
-                    }
-                    hsb[1] < 0.08f && hsb[2] > 0.92f -> { r = 255; g = 255; b = 255 }
-                    else -> Unit // byte-identical original pixel
-                }
-                out.setRGB(x, y, (0xFF shl 24) or (r shl 16) or (g shl 8) or b)
-            }
-            ImageIO.write(out, "png", f)
-        }
-        val hues = mapOf(
-            "blue" to 0.58f, "green" to 0.36f, "purple" to 0.75f, "red" to 0f,
-            "gold" to 0.12f, "pink" to 0.92f, "turquoise" to 0.50f, "orange" to 0.07f, "mask" to 0.58f,
-        )
-        hues.forEach { (name, hue) ->
-            // Facet tile is its own source: tinted tile background
-            // (near-white class) becomes white, R pixels identical.
-            recolor("src/main/res/drawable-nodpi/ic_roya_facet_$name.png", hue)
-            recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png", hue)
-            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png", hue)
-            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite_fg.png", hue)
-        }
-        recolor("src/main/res/drawable-nodpi/ic_roya_bird.png", 0.58f)
-        recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_bird.png", 0.58f)
-        // Black/white keep their OWN original R; only the orange tip
-        // becomes gray and the background white (never derived from blue).
-        // Black tile background is dark, so its facet takes the R from
-        // its own *_bgwhite asset (same original R, white inside);
-        // white tile is its own source like the colored tiles.
-        listOf("black" to 0.35f, "white" to 0.82f).forEach { (name, factor) ->
-            val bgWhite = "src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite.png"
-            val facetSource = if (name == "black") bgWhite else "src/main/res/drawable-nodpi/ic_roya_facet_$name.png"
-            recolor("src/main/res/drawable-nodpi/ic_roya_facet_$name.png", null, factor, sourcePath = facetSource)
-            recolor("../shared/src/commonMain/composeResources/drawable/ic_roya_facet_$name.png", null, factor, sourcePath = facetSource)
-            recolor(bgWhite, null, factor)
-            recolor("src/main/res/drawable-nodpi/ic_roya_${name}_bgwhite_fg.png", null, factor)
-        }
+        val names = listOf("black","blue","gold","green","orange","pink","purple","red","turquoise","white")
+        val paths = names.map { "shared/src/commonMain/composeResources/drawable/ic_roya_facet_$it.png" }
+        val proc = ProcessBuilder(listOf("git", "checkout", "9e58fae", "--") + paths)
+            .directory(rootProject.projectDir).redirectErrorStream(true).start()
+        val out = proc.inputStream.readBytes().decodeToString()
+        check(proc.waitFor() == 0) { "vc95 icon restore failed: $out" }
     }
 }
 tasks.named("preBuild") { dependsOn(applyRoyaLogo) }
