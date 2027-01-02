@@ -123,7 +123,7 @@ private fun AboutHero() {
         Box(Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF0A84FF)).padding(horizontal = 12.dp, vertical = 4.dp)) {
             Text(version, style = com.carbonvpn.app.ui.noir.NoirType.body(13.sp).copy(fontWeight = FontWeight.Bold), color = Color.White)
         }
-        Text("ROYA-BUILD-MARKER-vc174-icons-vc95-ui-vc101-royatg-probe-proton-ur-isolated", style = com.carbonvpn.app.ui.noir.NoirType.body(9.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("ROYA-BUILD-MARKER-vc174-icons-vc95-design-vc101-icons-keep-vc172", style = com.carbonvpn.app.ui.noir.NoirType.body(9.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Developed block exactly as Amir picked (2026-12-29).
         Column(
             Modifier.fillMaxWidth().padding(top = 22.dp).offset(x = 0.dp),
