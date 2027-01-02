@@ -12,6 +12,8 @@ import android.os.ParcelFileDescriptor
 import com.carbonvpn.app.core.AppLog as Log
 import dev.amirzr.flutter_v2ray_client.v2ray.core.HevTunCore
 import com.carbonvpn.app.R
+import com.carbonvpn.app.proton.ProtonStealthController
+import com.carbonvpn.app.urnetwork.UrRemote
 import com.carbonvpn.app.data.settings.SettingsRepository
 import com.carbonvpn.app.domain.config.LocalPorts
 import com.carbonvpn.app.domain.config.RoutingMigration
@@ -69,7 +71,7 @@ class CarbonVpnService : VpnService() {
     private var sniSpoofEdge: String? = null
     private var openConnect: OpenConnectController? = null
     private var singBox: SingBoxEngine? = null
-    private var protonStealth: ProtonProTunController? = null
+    private var protonStealth: ProtonStealthController? = null
     private var protonLastRx = 0L
     private var protonLastTx = 0L
 
@@ -470,7 +472,7 @@ class CarbonVpnService : VpnService() {
             return
         }
         protonLastRx = 0L; protonLastTx = 0L
-        val controller = ProtonProTunController(
+        val controller = ProtonStealthController(
             context = this,
             profile = profile,
             settings = settings,
@@ -490,7 +492,7 @@ class CarbonVpnService : VpnService() {
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 val peer = runCatching { JSONObject(configJson).optString("peer") }.getOrDefault("")
-                UrnetworkRemote.startTunnel(this@CarbonVpnService, descriptor, peer)
+                UrRemote.startTunnel(this@CarbonVpnService, descriptor, peer)
                 finishConnected(trafficProven = true); startStatsLoop()
             } catch (e: Exception) {
                 Log.e(TAG, "URnetwork start failed", e)
@@ -1806,7 +1808,7 @@ class CarbonVpnService : VpnService() {
                     VpnManager.KIND_SSH -> ssh?.isRunning == true
                     VpnManager.KIND_OPENCONNECT -> openConnect?.isRunning == true
                     VpnManager.KIND_SINGBOX -> singBox?.isRunning == true
-                    VpnManager.KIND_URNETWORK -> UrnetworkRemote.isAlive()
+                    VpnManager.KIND_URNETWORK -> UrRemote.isAlive()
                     VpnManager.KIND_AWG -> AwgEngine.readState(this@CarbonVpnService).let { it.error.isBlank() && it.handshake > 0 }
                     VpnManager.KIND_PROTON_STEALTH -> protonStealth != null
 
@@ -1819,7 +1821,7 @@ class CarbonVpnService : VpnService() {
                     // spawning) is not a disconnect: only a sustained death
                     // ends the session, and then with a stated reason.
                     if (++deadTicks < DEAD_TICKS) continue
-                    LogBus.append("E/roya مرحله: قطع با علت — موتور kind=$kind $deadTicks ثانیه پاسخ نداد (singBox=${singBox?.isRunning} urnetworkBinder=${UrnetworkRemote.isAlive()} xray=${XrayController.isRunning})")
+                    LogBus.append("E/roya مرحله: قطع با علت — موتور kind=$kind $deadTicks ثانیه پاسخ نداد (singBox=${singBox?.isRunning} urnetworkBinder=${UrRemote.isAlive()} xray=${XrayController.isRunning})")
                     onTunnelFailed("موتور اتصال پاسخ نداد و بسته شد؛ سرور یا شبکه دیگری را امتحان کنید.")
                     break
                 }
@@ -2137,7 +2139,7 @@ class CarbonVpnService : VpnService() {
         stopNetworkTypeWatch()
         stopUnderlyingWatch()
         stopAutoSelectSession()
-        UrnetworkRemote.stopTunnel(this)
+        UrRemote.stopTunnel(this)
         psiphon?.stop(); psiphon = null
         carbon?.stop(); carbon = null
         com.carbonvpn.core.vpn.VpnShare.tunnelAddress = null
