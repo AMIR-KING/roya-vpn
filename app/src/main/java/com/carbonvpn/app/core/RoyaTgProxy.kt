@@ -134,7 +134,7 @@ object RoyaTgProxy {
             .removePrefix("wss://").removePrefix("ws://")
         h = h.substringBefore("/").substringBefore("?").trim()
         if (h.isBlank()) return ""
-        val ok = h.matches(Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?"))
+        val ok = h.matches(Regex("""[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?"""))
         return if (ok) h else ""
     }
 
@@ -211,7 +211,7 @@ object RoyaTgProxy {
         return try { conn.responseCode in 200..499 } finally { conn.disconnect() }
     }
 
-    \@Synchronized
+    @Synchronized
     private fun startServers() {
         if (running) return
         lastError = ""
