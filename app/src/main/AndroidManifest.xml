@@ -670,7 +670,7 @@
 
         <!-- URnetwork gomobile SDK isolated from libbox/go.Seq in main process -->
         <service
-            android:name=".core.UrnetworkService"
+            android:name=".urnetwork.UrService"
             android:exported="false"
             android:process=":urnetwork" />
 
