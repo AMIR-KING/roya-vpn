@@ -133,7 +133,7 @@ internal fun NoirSettingsRoot(
                         stringResource(Res.string.title_ui_settings),
                         if (fa) "تم و زبان" else "Theme & language",
                         SettingsArts.Ui,
-                        listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.title_pref_live_notif), stringResource(Res.string.settings_group_notification), stringResource(Res.string.home_design_title)),
+                        listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.home_design_title)),
                     ) { onOpen(SettingsPage.Ui) },
                 )
                 add(
