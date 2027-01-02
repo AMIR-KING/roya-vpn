@@ -1,5 +1,7 @@
 package com.carbonvpn.app.proton
 
+import com.carbonvpn.app.data.net.ApiNet
+
 import com.carbonvpn.app.core.LogBus
 import com.carbonvpn.app.core.LogSource
 import com.carbonvpn.app.platform.httpJson
