@@ -117,8 +117,8 @@ class SettingsRepository(context: Context) {
             showServerPing = prefs.getBoolean("show_server_ping", d.showServerPing),
             showServerUsage = prefs.getBoolean("show_server_usage", d.showServerUsage),
             monospaceAddress = prefs.getBoolean("monospace_address", d.monospaceAddress),
-            speedInNotification = prefs.getBoolean("speed_notif", d.speedInNotification),
-            liveNotification = prefs.getBoolean("live_notif", d.liveNotification),
+            speedInNotification = false, // vc174: notification capsule/speed card deleted, feature OFF
+            liveNotification = false,
             notifChip = prefs.enum("notif_chip", d.notifChip),
             capsuleWhen = prefs.enum("capsule_when", d.capsuleWhen),
             notifStyle = prefs.enum("notif_style", d.notifStyle),
