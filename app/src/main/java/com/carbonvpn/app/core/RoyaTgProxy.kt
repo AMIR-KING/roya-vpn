@@ -170,13 +170,13 @@ object RoyaTgProxy {
         }.filter { it != "worker" || workerHost.isNotBlank() }
         val results = mutableListOf<String>()
         for (layer in order) {
-            val ok = runCatching {
+            val ok = try {
                 when (layer) {
                     "direct" -> probeDirect()
                     "wspool" -> probeWsPool()
                     else -> probeWorker()
                 }
-            }.getOrDefault(false)
+            } catch (e: Exception) { false }
             results += "$layer=" + if (ok) "ok" else "fail"
             probeInfo = results.joinToString(" ")
             if (ok) return@withContext layer
