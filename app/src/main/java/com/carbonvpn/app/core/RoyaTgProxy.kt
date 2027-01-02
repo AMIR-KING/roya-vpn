@@ -1,6 +1,8 @@
 package com.carbonvpn.app.core
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
@@ -18,7 +20,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -45,7 +51,10 @@ object RoyaTgProxy {
     )
 
     @Volatile private var running = false
-    @Volatile private var mode = "direct"
+    @Volatile private var mode = "auto"
+    @Volatile private var chosenMode = ""
+    @Volatile private var probeInfo = ""
+    @Volatile private var vpnWarn = ""
     @Volatile private var secretHex = ""
     @Volatile private var workerHost = ""
     @Volatile private var startedAt = 0L
@@ -64,17 +73,39 @@ object RoyaTgProxy {
         return when (action) {
             "start" -> {
                 val o = runCatching { Json.parseToJsonElement(arg).jsonObject }.getOrNull()
-                val secret = o?.get("secret")?.jsonPrimitive?.contentOrNull.orEmpty()
-                    .lowercase().filter { it in '0'..'9' || it in 'a'..'f' }
-                if (secret.length != 32) return statusJson("سکرت Roya TG باید 32 حرف hex باشد")
-                mode = o?.get("mode")?.jsonPrimitive?.contentOrNull ?: "direct"
-                workerHost = o?.get("workerHost")?.jsonPrimitive?.contentOrNull.orEmpty().trim()
-                if (mode == "worker" && workerHost.isBlank()) {
-                    return statusJson("برای حالت Worker اول آدرس Worker خودت را وارد کن")
+                val rawSecret = o?.get("secret")?.jsonPrimitive?.contentOrNull.orEmpty().trim().lowercase()
+                // Accept bare 32-hex, dd+32hex, ee+32hex+domainhex; store core 32.
+                val core = when {
+                    rawSecret.startsWith("dd") && rawSecret.length >= 34 -> rawSecret.substring(2, 34)
+                    rawSecret.startsWith("ee") && rawSecret.length >= 34 -> rawSecret.substring(2, 34)
+                    else -> rawSecret.filter { it in '0'..'9' || it in 'a'..'f' }
                 }
-                secretHex = secret
+                if (core.length != 32 || core.any { it !in '0'..'9' && it !in 'a'..'f' }) {
+                    return statusJson("سکرت Roya TG معتبر نیست؛ باید 32 حرف hex یا با پیشوند ee/dd باشد. «سکرت تازه» را بزن")
+                }
+                val requested = (o?.get("mode")?.jsonPrimitive?.contentOrNull ?: "auto").lowercase()
+                workerHost = normalizeWorkerHost(o?.get("workerHost")?.jsonPrimitive?.contentOrNull.orEmpty())
+                if (requested == "worker" && workerHost.isBlank()) {
+                    return statusJson("برای حالت Worker آدرس معتبر Worker خودت را وارد کن (مثل name.account.workers.dev)")
+                }
+                secretHex = core
+                // vc174 root fix: never default to Direct on a blocked
+                // network. Probe every layer for real first, pick the
+                // first that actually connects, persist the choice.
+                vpnWarn = detectVpnWarn(context)
+                val picked = probeLayers(requested)
+                if (picked == null) {
+                    mode = requested; chosenMode = ""
+                    return statusJson("هیچ‌کدام از لایه‌ها وصل نشد: $probeInfo — اینترنت یا VPN گوشی را چک کن، یا آدرس Worker خودت را وارد کن")
+                }
+                mode = picked; chosenMode = picked
+                runCatching {
+                    context.getSharedPreferences("roya_tg", Context.MODE_PRIVATE)
+                        .edit().putString("chosenMode", picked).apply()
+                }
+                LogBus.append("I/RoyaTG probe picked=$picked ($probeInfo)")
                 startServers()
-                statusJson(lastError)
+                statusJson(if (vpnWarn.isNotBlank()) vpnWarn else lastError)
             }
             "stop" -> { stopServers(); statusJson("") }
             else -> statusJson(lastError)
@@ -84,6 +115,9 @@ object RoyaTgProxy {
     private fun statusJson(error: String): String = buildJsonObject {
         put("running", if (running) 1 else 0)
         put("mode", mode)
+        put("chosenMode", chosenMode)
+        put("probe", probeInfo)
+        put("vpnWarn", vpnWarn)
         put("mtPort", MT_PORT)
         put("socksPort", SOCKS_PORT)
         put("connections", connections.get())
@@ -94,7 +128,90 @@ object RoyaTgProxy {
         put("error", error)
     }.toString()
 
-    @Synchronized
+    private fun normalizeWorkerHost(raw: String): String {
+        var h = raw.trim().lowercase()
+        h = h.removePrefix("https://").removePrefix("http://")
+            .removePrefix("wss://").removePrefix("ws://")
+        h = h.substringBefore("/").substringBefore("?").trim()
+        if (h.isBlank()) return ""
+        val ok = h.matches(Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?"))
+        return if (ok) h else ""
+    }
+
+    private fun detectVpnWarn(context: Context): String = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val vpn = cm.allNetworks.any { n ->
+            cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        }
+        if (vpn) "هشدار: یک VPN روی گوشی فعال است و ترافیک Roya TG از داخل آن رد می‌شود (تونل دوتایی)؛ اگر وصل نشد VPN را خاموش کن یا Roya VPN را از تونل مستثنا کن" else ""
+    }.getOrDefault("")
+
+    private fun persianError(e: Exception): String {
+        val m = e.message.orEmpty()
+        return when {
+            m.contains("ECONNREFUSED") || m.contains("Connection refused") ->
+                "اتصال به سرور تلگرام رد شد؛ این لایه روی شبکه تو بسته است، Roya TG را خاموش و دوباره روشن کن تا لایه بعدی تست شود"
+            m.contains("timed out", true) || m.contains("timeout", true) ->
+                "اتصال به تلگرام طول کشید و قطع شد؛ شبکه ضعیف یا فیلتر است، دوباره تلاش کن"
+            m.contains("UnknownHost") || m.contains("Unable to resolve") ->
+                "آدرس سرور تلگرام پیدا نشد؛ DNS یا اینترنت گوشی را چک کن"
+            m.isNotBlank() && m.any { it in '\u0600'..'\u06FF' } -> m
+            else -> "اتصال Roya TG ناموفق بود (${e.javaClass.simpleName})؛ دوباره تلاش کن"
+        }
+    }
+
+    /** Real probe of Direct / WsPool / Worker; first working wins. */
+    private suspend fun probeLayers(requested: String): String? = withContext(Dispatchers.IO) {
+        val order = when (requested) {
+            "worker" -> listOf("worker", "wspool", "direct")
+            "wspool" -> listOf("wspool", "worker", "direct")
+            "direct" -> listOf("direct", "wspool", "worker")
+            else -> listOf("wspool", "direct", "worker") // auto: blocked-safe first
+        }.filter { it != "worker" || workerHost.isNotBlank() }
+        val results = mutableListOf<String>()
+        for (layer in order) {
+            val ok = runCatching {
+                when (layer) {
+                    "direct" -> probeDirect()
+                    "wspool" -> probeWsPool()
+                    else -> probeWorker()
+                }
+            }.getOrDefault(false)
+            results += "$layer=" + if (ok) "ok" else "fail"
+            probeInfo = results.joinToString(" ")
+            if (ok) return@withContext layer
+        }
+        null
+    }
+
+    private suspend fun probeDirect(): Boolean = coroutineScope {
+        // DC1-5 x 443/80/5222 in parallel, real TCP connect.
+        val jobs = DC_IPS.values.flatMap { ip -> listOf(443, 80, 5222).map { ip to it } }
+            .map { (ip, port) -> async(Dispatchers.IO) {
+                runCatching {
+                    Socket().use { it.connect(InetSocketAddress(ip, port), 2500) }; true
+                }.getOrDefault(false)
+            } }
+        jobs.awaitAll().any { it }
+    }
+
+    private fun probeWsPool(): Boolean {
+        for (dc in listOf(2, 4, 1, 3, 5)) {
+            val ok = runCatching { WsUpstream(dc).also { it.close() }; true }.getOrDefault(false)
+            if (ok) return true
+        }
+        return false
+    }
+
+    private fun probeWorker(): Boolean {
+        if (workerHost.isBlank()) return false
+        val conn = java.net.URL("https://$workerHost/").openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 5000; conn.readTimeout = 8000
+        conn.instanceFollowRedirects = false
+        return try { conn.responseCode in 200..499 } finally { conn.disconnect() }
+    }
+
+    \@Synchronized
     private fun startServers() {
         if (running) return
         lastError = ""
@@ -128,7 +245,7 @@ object RoyaTgProxy {
                 scope.launch {
                     active.incrementAndGet(); connections.incrementAndGet()
                     try { handler(client) } catch (e: Exception) {
-                        lastError = e.message ?: e.javaClass.simpleName
+                        lastError = persianError(e)
                         LogBus.append("E/RoyaTG ${e.javaClass.simpleName}: ${e.message}")
                     } finally {
                         active.decrementAndGet()
@@ -212,12 +329,24 @@ object RoyaTgProxy {
         val upstream: Upstream = when (mode) {
             "wspool" -> WsUpstream(dc)
             else -> {
-                val ip = DC_IPS[kotlin.math.abs(dc)] ?: DC_IPS[2]!!
-                val socket = Socket()
-                socket.connect(InetSocketAddress(ip, 443), 10_000)
-                socket.tcpNoDelay = true
-                sockets += socket
-                SocketUpstream(socket)
+                // DC rotation: own DC first on 443/80/5222, then others.
+                val own = DC_IPS[kotlin.math.abs(dc)] ?: DC_IPS[2]!!
+                val candidates = (listOf(own) + DC_IPS.values.filter { it != own })
+                    .flatMap { ip -> listOf(443, 80, 5222).map { ip to it } }
+                var socket: Socket? = null
+                var lastErr: Exception? = null
+                for ((ip, port) in candidates) {
+                    try {
+                        val s = Socket()
+                        s.connect(InetSocketAddress(ip, port), 4000)
+                        s.tcpNoDelay = true
+                        socket = s; break
+                    } catch (e: Exception) { lastErr = e }
+                }
+                val connected = socket ?: throw IllegalStateException(
+                    "Direct: هیچ دیتاسنتر تلگرام روی این شبکه جواب نداد؛ لایه WsPool یا Worker لازم است")
+                sockets += connected
+                SocketUpstream(connected)
             }
         }
         upstream.write(wire)
@@ -505,31 +634,46 @@ object RoyaTgProxy {
         private val sendLock = Any()
 
         init {
-            val host = "kws${kotlin.math.abs(dc).coerceIn(1, 5)}.web.telegram.org"
+            // Real WSS to Telegram web DCs with rotation kws<dc>,2,4,1,3,5:
+            // TLS with SNI/Host = kwsN.web.telegram.org, WS upgrade /apiws.
+            val order = (listOf(kotlin.math.abs(dc).coerceIn(1, 5)) + listOf(2, 4, 1, 3, 5)).distinct()
+            var connected: Triple<Socket, InputStream, OutputStream>? = null
+            var lastErr: Exception? = null
+            for (n in order) {
+                try { connected = connectOne("kws$n.web.telegram.org"); break }
+                catch (e: Exception) { lastErr = e }
+            }
+            val c = connected ?: throw IllegalStateException(
+                "WsPool: هیچ‌کدام از kws1 تا kws5 تلگرام وب جواب نداد؛ لایه Worker یا VPN لازم است")
+            socket = c.first; input = c.second; output = c.third
+        }
+
+        private fun connectOne(host: String): Triple<Socket, InputStream, OutputStream> {
             val raw = Socket()
-            raw.connect(InetSocketAddress(host, 443), 10_000)
+            raw.connect(InetSocketAddress(host, 443), 6000)
             val ssl = (javax.net.ssl.SSLSocketFactory.getDefault()
                 as javax.net.ssl.SSLSocketFactory)
                 .createSocket(raw, host, 443, true) as javax.net.ssl.SSLSocket
+            ssl.soTimeout = 8000
             ssl.startHandshake()
-            socket = ssl
-            input = ssl.inputStream; output = ssl.outputStream
+            val inp = ssl.inputStream; val out = ssl.outputStream
             val key = java.util.Base64.getEncoder().encodeToString(ByteArray(16).also { SecureRandom().nextBytes(it) })
             val handshake = "GET /apiws HTTP/1.1\r\nHost: $host\r\nUpgrade: websocket\r\n" +
                 "Connection: Upgrade\r\nSec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n" +
                 "Sec-WebSocket-Protocol: binary\r\nOrigin: https://web.telegram.org\r\n\r\n"
-            output.write(handshake.encodeToByteArray()); output.flush()
-            // Read response headers
+            out.write(handshake.encodeToByteArray()); out.flush()
             val head = StringBuilder()
-            var prev = 0
             while (!head.endsWith("\r\n\r\n")) {
-                val b = input.read(); if (b < 0) break
-                head.append(b.toChar()); prev = b
+                val b = inp.read(); if (b < 0) break
+                head.append(b.toChar())
                 if (head.length > 8192) break
             }
             if (!head.contains("101")) {
-                throw IllegalStateException("WsPool: تلگرام وب اتصال را قبول نکرد (${head.lineSequence().firstOrNull()})")
+                runCatching { ssl.close() }
+                throw IllegalStateException("WsPool: $host اتصال را قبول نکرد")
             }
+            ssl.soTimeout = 0
+            return Triple(ssl, inp, out)
         }
 
         override fun write(data: ByteArray) {
