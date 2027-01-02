@@ -59,7 +59,7 @@ class CarbonApp : Application(), SingletonImageLoader.Factory {
         com.carbonvpn.app.domain.config.CarbonBuiltIns.hasLantern = "arm64-v8a" in android.os.Build.SUPPORTED_ABIS
         container = AppContainer(this)
         // vc105: official Proton ProTUN must exist before its VpnService can be system-started.
-        runCatching { com.carbonvpn.app.core.ProtonProTun.init(this) }
+        runCatching { com.carbonvpn.app.proton.ProtonProTun.init(this) }
             .onFailure { android.util.Log.e("Roya/Proton", "ProTUN init failed", it) }
         com.carbonvpn.app.core.RoyaLogStore.start(this)
         // Carbon's engines read the same geo files Settings > Asset files keeps current.
