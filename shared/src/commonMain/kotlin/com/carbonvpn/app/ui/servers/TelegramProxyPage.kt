@@ -117,7 +117,7 @@ private fun RoyaTgCard(repository: ConfigRepository, fa: Boolean) {
     val platform = LocalPlatform.current
     val look = AiLook.current()
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(repository.getExtra("royatg.mode") ?: "direct") }
+    var mode by remember { mutableStateOf(repository.getExtra("royatg.mode") ?: "auto") }
     var secretKind by remember { mutableStateOf(repository.getExtra("royatg.kind") ?: "ee") }
     var secret by remember {
         mutableStateOf(repository.getExtra("royatg.secret") ?: TelegramProxy.newSecretHex().also {
@@ -201,7 +201,7 @@ private fun RoyaTgCard(repository: ConfigRepository, fa: Boolean) {
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("direct" to "Direct", "wspool" to "WsPool", "worker" to "Worker").forEach { (key, label) ->
+            listOf("auto" to (if (fa) "خودکار" else "Auto"), "wspool" to "WsPool", "direct" to "Direct", "worker" to "Worker").forEach { (key, label) ->
                 androidx.compose.material3.FilterChip(
                     selected = mode == key, onClick = { mode = key },
                     label = { Text(label, fontSize = 12.sp) },
@@ -234,7 +234,7 @@ private fun RoyaTgCard(repository: ConfigRepository, fa: Boolean) {
                 colors = com.carbonvpn.app.ui.components.seatedTextFieldColors(),
             )
         }
-        if (mode == "worker") {
+        if (mode == "worker" || mode == "auto") {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 workerHost, { workerHost = it }, singleLine = true,
