@@ -640,3 +640,10 @@
 
 ## vc169
 - کد هست ولی تست/اتصال ندارد: توضیح کارت خودکار کامل، MiSans همه متن‌ها، کارت سابلینک و خودکار با محتوا اسکرول می‌شوند؛ تست گوشی بدهکار است.
+
+## vc174 (2.5.13.144) — کد هست ولی تست/اتصال ندارد
+- آیکون‌ها دقیق vc95: PNGهای facet داخل برنامه از vc95 برگشت، assets/app_icons اوریگامی حذف شد؛ لانچر/aliasها/انتخاب‌گر/نوتیفیکیشن/ویجت با vc95 diff خالی. UI بقیه vc101.
+- Roya TG: قبل از شروع، لایه‌ها واقعی پروب می‌شوند (WsPool/Direct/Worker)، اولین سالم انتخاب و ذخیره می‌شود؛ Direct روی DC1-5 و پورت 443/80/5222 می‌چرخد؛ WsPool روی kws1-5؛ سکرت ee/dd و آدرس Worker اعتبارسنجی؛ هشدار VPN فعال (تونل دوتایی)؛ خطاها فارسی، بدون ECONNREFUSED خام.
+- Proton به ماژول جدا `proton/ProtonEngine.kt` + `ProtonPage.kt` + `ProtonStealthController.kt` منتقل و نام‌های قدیمی حذف شد؛ SRP/2FA/refresh/مهمان/Stealth/WireGuard/زنجیره Aether حفظ شد؛ کش سرور مهمان اضافه شد.
+- URnetwork به ماژول جدا `urnetwork/UrEngine.kt` + `UrRemote.kt` + `UrnetworkPage.kt` منتقل و نام‌های قدیمی حذف شد؛ ساخت مهمان REST رسمی `api.bringyour.com/auth/network-create` به‌عنوان fallback، خطای 429 فارسی بدون پاک شدن حساب.
+- صادقانه: بازنویسی از صفر Proton/URnetwork انجام نشد؛ کد موجود به ماژول جدا منتقل و اصلاح شد تا موتورهای ثابت‌شده نشکنند. اثبات گوشی لازم است.
