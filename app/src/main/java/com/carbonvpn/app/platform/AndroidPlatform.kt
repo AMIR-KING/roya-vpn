@@ -427,7 +427,7 @@ class AndroidPlatform(
 
 
     override suspend fun urnetwork(action: String, arg: String): String =
-        com.carbonvpn.app.core.UrnetworkRemote.handle(context, action, arg)
+        com.carbonvpn.app.urnetwork.UrRemote.handle(context, action, arg)
 
     override fun urnetworkSecure(enabled: Boolean) {
         val activity = context as? android.app.Activity ?: return
